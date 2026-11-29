@@ -1,0 +1,157 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>02 Receiving — PROTOTYPE</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.grid{flex:1;display:grid;grid-template-columns:292px 1fr 368px;gap:14px;min-height:0}
+.list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.dl{border-radius:18px;background:#222226;padding:13px 14px;border:1px solid transparent;display:flex;flex-direction:column;gap:7px;font-size:12.5px}
+.dl.on{border-color:var(--lime);background:rgba(214,248,76,.05)}
+.dl .t{display:flex;justify-content:space-between;align-items:center}
+.dl b{font-size:13.5px;font-weight:600}
+.center{display:flex;flex-direction:column;gap:14px;min-height:0}
+.cam{flex:1;border-radius:20px;overflow:hidden;position:relative;margin-top:14px;background:#0d0d0f}
+.cam svg{display:block;width:100%;height:100%}
+.ov{position:absolute;display:flex;gap:8px}
+.glass{background:rgba(10,10,12,.72);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:7px 12px;font-size:12px;display:inline-flex;align-items:center;gap:7px}
+.rec{width:8px;height:8px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 4px rgba(255,77,77,.2)}
+.scale{background:#0f0f11;border-radius:20px;padding:18px;margin-top:14px;border:1px solid #2a2a2f;position:relative}
+.lines td{padding:8px 10px}.lines .thumb{width:26px;height:26px;font-size:14px}
+.scale .read{font-family:Bahnschrift,sans-serif;font-size:56px;color:var(--lime);letter-spacing:-.02em;line-height:1;text-shadow:0 0 24px rgba(214,248,76,.25)}
+.seg{display:flex;height:40px;border-radius:14px;overflow:hidden;margin-top:12px;gap:4px}
+.steps{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.step{display:flex;gap:12px;align-items:center;font-size:12.5px}
+.step .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:#26262b;color:#bbb;flex:none}
+.step .n.ok{background:var(--lime);color:var(--lime-ink)}
+.step .n svg{width:14px;height:14px}
+.step .v{margin-left:auto;font-family:Bahnschrift;font-size:14px}
+.ev{display:flex;gap:8px;margin-top:12px}
+.ev .ph{width:64px;height:52px;border-radius:12px;background:#2a1612;overflow:hidden;border:1px solid #3a2a26}
+</style></head>
+<body><div class="shell"><div class="app">
+  <div class="top" id="top"></div>
+  <div class="head">
+    <h1>Receiving</h1>
+    <div class="tabs"><span class="on">Today · 8</span><span>Waiting · 3</span><span>Done · 5</span></div>
+    <div class="right">
+      <span class="pill" data-ic="cal">Sat, 28 Nov</span>
+      <span class="pill" data-ic="cam">Camera 1 · Bench</span>
+      <span class="btn" data-ic="plus">Delivery without PO</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- deliveries -->
+    <div class="card" style="display:flex;flex-direction:column">
+      <h3>Deliveries</h3>
+      <div class="corner"><span class="mini" data-ic="filter"></span></div>
+      <div class="list">
+        <div class="dl on"><div class="t"><b>Sayur Segar</b><span class="chip lime"><span class="d"></span>Checking</span></div>
+          <div class="muted">PO-1128 · 08:10 · 5 lines</div>
+          <div class="bar-track" style="height:6px"><div class="bar-fill" style="width:40%"></div></div></div>
+        <div class="dl"><div class="t"><b>Ladang Ayam Maju</b><span class="chip"><span class="d"></span>Done</span></div>
+          <div class="muted">PO-1126 · 07:35 · 2 lines · 100% usable</div></div>
+        <div class="dl"><div class="t"><b>Kedai Runcit Hock</b><span class="chip coral"><span class="d"></span>1 rejected</span></div>
+          <div class="muted">PO-1125 · 07:20 · 4 lines · eggs 1 tray cracked</div></div>
+        <div class="dl"><div class="t"><b>Ikan Segar Pantai</b><span class="chip amber"><span class="d"></span>Arriving 10:30</span></div>
+          <div class="muted">PO-1129 · 2 lines</div></div>
+        <div class="dl"><div class="t"><b>Beras Cap Padi</b><span class="chip amber"><span class="d"></span>Arriving 14:00</span></div>
+          <div class="muted">PO-1130 · 1 line · 25 kg rice</div></div>
+      </div>
+      <div class="note" style="margin-top:auto;line-height:1.5">Each delivery is matched to the purchase order you confirmed last night.</div>
+    </div>
+
+    <!-- camera + lines -->
+    <div class="center">
+      <div class="card" style="flex:1;display:flex;flex-direction:column;padding-bottom:16px">
+        <h3>Tomato · PO line 1 of 5 <span class="chip">ordered 12.0 kg</span></h3>
+        <div class="corner"><span class="btn" style="padding:7px 13px;font-size:12px" data-ic="photo">Capture</span></div>
+        <div class="cam">
+          <svg id="crate" viewBox="0 0 720 470" preserveAspectRatio="xMidYMid slice"></svg>
+          <div class="ov" style="top:14px;left:14px"><span class="glass"><span class="rec"></span>LIVE · Camera 1</span><span class="glass">Vision check · visible surfaces only</span></div>
+          <div class="ov" style="bottom:14px;left:14px;right:14px;justify-content:space-between">
+            <span class="glass"><b class="num">38</b> visible</span>
+            <span style="display:flex;gap:8px"><span class="glass" style="color:var(--lime)">● 34 OK</span><span class="glass" style="color:var(--coral)">● 3 mould / rot</span><span class="glass" style="color:var(--amber)">● 1 unclear → check by hand</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="card lines" style="height:238px;padding:16px 20px">
+        <h3>Lines in this delivery</h3>
+        <table style="margin-top:6px">
+          <tr><th>Item</th><th>Ordered</th><th>Accepted</th><th>Rejected</th><th>Status</th></tr>
+          <tr><td><span class="thumb">🍅</span>Tomato</td><td class="num">12.0 kg</td><td class="num lime-t">10.0 kg</td><td class="num coral-t">2.0 kg</td><td><span class="chip lime">Weighing</span></td></tr>
+          <tr><td><span class="thumb">🥬</span>Kangkung</td><td class="num">5.0 kg</td><td class="num">5.0 kg</td><td class="num dim">0</td><td><span class="chip">Accepted</span></td></tr>
+          <tr><td><span class="thumb">🌶️</span>Red chilli</td><td class="num">2.0 kg</td><td class="num dim">—</td><td class="num dim">—</td><td><span class="chip amber">Unclear · check</span></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- scale -->
+    <div class="card" style="display:flex;flex-direction:column">
+      <h3 data-ic="scale">Scale · live</h3>
+      <div class="corner"><span class="chip lime"><span class="d"></span>Stable</span></div>
+      <div class="scale">
+        <div class="muted" style="font-size:12px">Accepted weight (after removing flagged)</div>
+        <div style="display:flex;align-items:baseline;gap:8px;margin-top:8px"><span class="read"><span data-count="10" data-dec="2">10.00</span></span><span class="lime-t" style="font-size:20px">kg</span></div>
+        <div class="seg">
+          <div data-growx style="flex:10;background:var(--lime);display:flex;align-items:center;padding-left:12px;color:var(--lime-ink);font-size:12px;font-weight:700">10.0 usable</div>
+          <div data-growx style="flex:2;background:repeating-linear-gradient(135deg,rgba(255,122,89,.8) 0 2px,transparent 2px 6px);border:1.5px solid var(--coral);border-radius:0 14px 14px 0"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-top:7px" class="muted"><span>Ordered 12.0 kg</span><span class="coral-t">Rejected 2.0 kg</span></div>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="n ok">✓</span>Weigh full delivery<span class="v">12.00 kg</span></div>
+        <div class="step"><span class="n ok">✓</span>Remove 3 flagged + weigh them<span class="v coral-t">2.00 kg</span></div>
+        <div class="step"><span class="n" style="background:var(--amber);color:#2b1d00">!</span>1 unclear item set aside<span class="v amber-t">check</span></div>
+        <div class="step"><span class="n">4</span>Add usable weight to stock<span class="v lime-t">10.00 kg</span></div>
+      </div>
+      <div style="margin-top:16px;font-size:12.5px" class="muted">Evidence for supplier · 3 photos</div>
+      <div class="ev"><div class="ph" id="ev1"></div><div class="ph" id="ev2"></div><div class="ph" id="ev3"></div><div class="ph" style="display:grid;place-items:center;background:#222226;border-color:#333;color:#8c8c93;font-size:12px">+ add</div></div>
+      <div style="margin-top:14px;background:#222226;border-radius:16px;padding:12px 14px;font-size:12.5px;line-height:1.6">
+        <div style="display:flex;justify-content:space-between"><span class="muted">Claim</span><b class="num">2.0 kg × RM 4.80 = RM 9.60</b></div>
+        <div class="muted" style="font-size:11.5px">Photos, PO-1128 and weights are attached to the message. Unclear items are never added to stock automatically.</div>
+      </div>
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:9px">
+        <span class="btn lime" data-ic="check">Accept 10 kg into stock</span>
+        <span class="btn coral" data-ic="wa">Send rejection to Sayur Segar · RM 9.60</span>
+      </div>
+    </div>
+  </div>
+</div></div>
+<script src="anime.umd.min.js"></script>
+<script src="shell.js"></script>
+<script>
+topBar('receiving');
+document.querySelectorAll('.step .n').forEach(n=>{ if(n.textContent.includes('✓')) n.innerHTML=ic('check',3); });
+// draw a crate of tomatoes with a few defects + detection boxes
+let seed=7; const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+let s=`<defs>
+ <radialGradient id="tm" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ff8a6a"/><stop offset=".45" stop-color="#e2362a"/><stop offset="1" stop-color="#7d1410"/></radialGradient>
+ <radialGradient id="rot" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#3a2410"/><stop offset=".7" stop-color="#5a3518" stop-opacity=".9"/><stop offset="1" stop-color="#5a3518" stop-opacity="0"/></radialGradient>
+ <radialGradient id="mould" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e9ecdf"/><stop offset=".6" stop-color="#a7b49a" stop-opacity=".85"/><stop offset="1" stop-color="#a7b49a" stop-opacity="0"/></radialGradient>
+ <linearGradient id="wood" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5b4128"/><stop offset="1" stop-color="#3a2817"/></linearGradient>
+ <radialGradient id="vig" cx="50%" cy="50%" r="70%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".65"/></radialGradient>
+</defs>
+<rect width="720" height="470" fill="#2a2522"/>
+<rect x="40" y="6" width="640" height="470" rx="10" fill="url(#wood)"/>
+<rect x="58" y="20" width="604" height="460" rx="6" fill="#1d130b"/>`;
+const T=[], at={}; for(let r=0;r<7;r++) for(let c=0;c<10;c++){ const x=88+c*60+(r%2)*28+(rnd()-.5)*10, y=56+r*62+(rnd()-.5)*8; if(x<640){ at[r+'-'+c]=T.length; T.push([x,y,30+rnd()*6]); } }
+const bad={[at['1-6']]:'mould',[at['3-2']]:'rot',[at['4-7']]:'rot'}, unclear=at['5-4'];
+T.forEach(([x,y,R],i)=>{
+  s+=`<circle cx="${x}" cy="${y}" r="${R}" fill="url(#tm)"/><path d="M${x-7},${y-R+6} l7,5 l7,-5 l-3,8 l-4,-3 l-4,3z" fill="#3f7d2a"/>`;
+  s+=`<ellipse cx="${x-R*.35}" cy="${y-R*.4}" rx="${R*.25}" ry="${R*.14}" fill="#fff" opacity=".22"/>`;
+  if(bad[i]==='rot') s+=`<circle cx="${x+6}" cy="${y+5}" r="${R*.62}" fill="url(#rot)"/><circle cx="${x+3}" cy="${y+8}" r="${R*.25}" fill="#24150a"/>`;
+  if(bad[i]==='mould') s+=`<circle cx="${x+4}" cy="${y+2}" r="${R*.7}" fill="url(#mould)"/><circle cx="${x-6}" cy="${y+10}" r="${R*.3}" fill="url(#mould)"/>`;
+});
+// leaf covering one tomato (unclear)
+const [ux,uy]=T[unclear]; s+=`<path d="M${ux-40},${uy-6} q40,-46 84,-8 q-38,38 -84,8z" fill="#2f6b2a"/><path d="M${ux-40},${uy-6} q42,-6 84,-8" stroke="#1d4a1a" stroke-width="2" fill="none"/>`;
+s+=`<rect width="720" height="470" fill="url(#vig)"/>`;
+// boxes
+const box=(i,col,label,dash)=>{const [x,y,R]=T[i]; const w=R*2+12; s+=`<rect x="${x-w/2}" y="${y-w/2}" width="${w}" height="${w}" rx="10" fill="none" stroke="${col}" stroke-width="${col[0]==='r'?1.6:2.5}" ${dash?'stroke-dasharray="6 5"':''}/>`;
+ if(label){const lw=label.length*6.6+16; s+=`<rect x="${x-w/2}" y="${y-w/2-24}" width="${lw}" height="20" rx="10" fill="${col}"/><text x="${x-w/2+8}" y="${y-w/2-10}" font-size="11.5" font-weight="700" font-family="Segoe UI" fill="#1a0c06">${label}</text>`;}};
+['1-2','2-4','3-5','5-1','4-0','2-8'].forEach(k=>box(at[k],'rgba(214,248,76,.7)',k==='2-4'?'ok 0.97':''));
+box(at['1-6'],'#ff7a59','mould 0.91'); box(at['3-2'],'#ff7a59','rot 0.88'); box(at['4-7'],'#ff7a59','rot 0.84'); box(unclear,'#ffc24b','hidden · check',true);
+document.getElementById('crate').innerHTML=s;
+// evidence thumbnails: crop of defects
+['ev1','ev2','ev3'].forEach((id,k)=>{const i=[at['1-6'],at['3-2'],at['4-7']][k],[x,y]=T[i]; document.getElementById(id).innerHTML=`<svg viewBox="${x-48} ${y-38} 96 76" width="64" height="52">${s.replace(/<rect width="720" height="470" fill="url\(#vig\)"\/>[\s\S]*$/,'')}</svg>`;});
+</script>
+</body></html>

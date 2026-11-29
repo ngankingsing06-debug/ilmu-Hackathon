@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><title>05 Owner plan & orders — PROTOTYPE</title><link rel="stylesheet" href="style.css">
+<style>.calc{font-family:Bahnschrift;font-size:11.5px;color:var(--muted)} .calc b{color:var(--text)}
+.msg{background:#151517;border-radius:14px;padding:9px 11px;font-size:11px;line-height:1.5;color:#d8d8dc;margin-top:8px}
+.tg{width:38px;height:22px;border-radius:99px;background:var(--lime);position:relative;flex:none}.tg:after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--lime-ink)}</style></head><body>
+<script src="anime.umd.min.js"></script><script src="kit.js"></script><script>
+const B=[['🥐','Kaya roll',35,40,'lime'],['🌭','Sausage bun',40,40],['🍞','Chicken floss bun',36,38],['🥥','Coconut bun',30,28],['🥧','Egg tart',60,64],['🥐','Butter croissant',24,24],['🍰','Pandan chiffon',32,32],['🍞','Wholemeal loaf',12,10,'coral'],['🫘','Red bean bun',30,30],['🐟','Tuna bun',24,24]];
+const s1 = phone({time:'21:16', n:1, cap:'Tomorrow\'s Bake Plan: every change comes with a reason',
+ body: hdr("Tomorrow's bake plan",'Tue, 1 Dec · vs last Tuesday',{right:`<span class="mini">${ic('edit')}</span>`}) + `<div class="body" style="gap:7px">
+  <div class="c lime" style="padding:10px 12px"><div class="between"><b style="font-size:13px">🥐 Kaya roll 35 → 40</b><span class="chip dark">+14%</span></div>
+   <div style="font-size:11px;margin-top:4px;line-height:1.45">Sold out before 2pm on 3 of the last 4 Tuesdays. Real demand ≈ 49, but we raise at most +20% at a time, then watch waste.</div></div>
+  <div class="c" style="padding:4px 12px"><div class="list">${B.slice(1).map(([e,n,a,b,c])=>`<div class="li" style="padding:6px 0"><span class="th" style="width:26px;height:26px;font-size:13px">${e}</span><span style="flex:1">${n}</span>${a!==b?`<span class="num dim" style="font-size:11px;text-decoration:line-through">${a}</span>`:''}<b class="num" style="width:26px;text-align:right;${c?'color:var(--coral)':a!==b?'color:var(--lime)':''}">${b}</b></div>`).join('')}</div></div>
+  <div class="c" style="padding:9px 12px;font-size:11px;line-height:1.45"><b class="coral-t">Wholemeal 12 → 10</b> <span class="muted">· sales −18% over 4 weeks, not from sell-outs.</span></div>
+  <div class="between" style="font-size:11px;padding:0 4px"><span class="muted">Ingredient cost</span><b class="num">RM 398</b><span class="muted">Expected sales</span><b class="num">RM 1,530</b></div>
+ </div>` + tabbar('owner','Bake plan')});
+
+const O=[["Kilang Tepung Mewah",'contract',[['🌾','Bread flour','38 + 5 − 12 − 0 = 31 kg','2 bags',' (50 kg)','124.00',1]]],
+ ["Bakers' Mart Trading",'',[['🥚','Eggs','330 + 30 − 268 = 92','5 trays','','67.50',0,'4'],['🧈','Butter','7.2 + 1 − 4.6 = 3.6 kg','1 block','','148.00'],['🥛','Fresh cream','6 + 1 − 4 − 1 = 2 L','2','','35.00']]]];
+const s2 = phone({time:'21:18', n:2, cap:'Purchase suggestions: computed by formula, then rounded to pack sizes',
+ body: hdr('What to buy','For Tue–Wed · edit any number',{right:`<span class="chip lime">RM 374.50</span>`}) + `<div class="body" style="gap:7px">
+  <div class="c lime" style="padding:10px 12px"><div class="between"><b style="font-size:12.5px">🌾 Bread flour · 2 bags</b><span class="chip dark">25 kg / bag</span></div>
+   <div style="font-family:Bahnschrift;font-size:12px;margin-top:5px">38 need + 5 buffer − 12 in stock − 0 on the way = <b>31 kg</b> → 2 bags (50 kg)</div>
+   <div style="font-size:10.5px;margin-top:3px;opacity:.7">1 bag would leave you 6 kg short on Wednesday.</div></div>
+  ${O.map(([sup,tag,rows])=>`<div class="c" style="padding:8px 12px"><div class="between"><b style="font-size:12px">${sup}</b>${tag?`<span class="chip">${ic('lock')}contract price</span>`:''}</div>
+   ${rows.map(([e,n,calc,q,x,rm,hl,was])=>`<div style="padding:7px 0;border-top:1px solid #26262a;margin-top:6px"><div class="row"><span style="flex:1;font-size:12.5px;white-space:nowrap">${e} ${n}</span><span class="stp ${was?'on':''}"><span>${ic('minus',2.5)}</span><b style="min-width:50px;font-size:11.5px">${q}</b><span>${ic('plus',2.5)}</span></span><b class="num" style="width:46px;text-align:right;font-size:11.5px">${rm}</b></div><div class="calc" style="font-size:10.5px;margin-top:3px">${calc}${was?` · <span class="lime-t">you changed ${was} → 5</span>`:''}</div></div>`).join('')}</div>`).join('')}
+  <div class="note muted" style="font-size:10px;padding:0 4px">Stock that expires before it's used is not counted. 1 L cream (exp. 3 Dec) excluded.</div>
+ </div>` + tabbar('owner','Orders')});
+
+const s3 = phone({time:'21:19', n:3, cap:'AI agent drafts: orders, price negotiation, Returns; the Owner OKs each one',
+ body: hdr('Messages to send','Drafted by RotiPilot · nothing sent yet',{}) + `<div class="body" style="gap:7px">
+  <div class="c" style="padding:10px 12px"><div class="between"><h4>${ic('cart')}Order · Kilang Tepung</h4><span class="tg"></span></div>
+   <div class="row" style="margin-top:5px"><span class="chip">contract supplier · no price talk</span></div>
+   <div class="msg">Hi, order from Kedai Roti Demo for Tue 1 Dec: <b>Bread flour 25 kg × 2 bags</b>. Please deliver before 10am. Thank you!</div></div>
+  <div class="c" style="padding:10px 12px"><div class="between"><h4>${ic('cart')}Order + price · Bakers' Mart</h4><span class="tg"></span></div>
+   <div class="msg">Order for Wed 2 Dec: Eggs 5 trays, Butter 5 kg × 1, Fresh cream 1 L × 2 (+1 short from INV-58213).<br><span class="amber-t">Eggs were RM 13.00/tray for 8 weeks; today's invoice says RM 13.50. We take ~30 trays a month. Can you keep RM 13.00?</span></div></div>
+  <div class="c" style="padding:10px 12px;border-color:rgba(255,122,89,.4)"><div class="between"><h4 class="coral-t">${ic('undo')}Return · Bakers' Mart</h4><span class="tg"></span></div>
+   <div class="msg">INV-58213 (30 Nov): 2 eggs cracked and 1 punnet strawberries spoiled on arrival. Photos: rotipilot.app/r/RT-0012. Please credit <b>RM 7.90</b> on the next invoice.</div></div>
+  <div class="btn lime" style="margin-top:auto">${ic('wa')}Send 3 messages</div>
+ </div>`});
+
+board({role:'Owner', title:'Evening: how much to bake and buy tomorrow, what to send', en:'Owner · Bake plan · What to buy · Drafts',
+ desc:'The Owner only needs to look at three pages: tomorrow\'s Bake Plan, the purchase suggestions, and the messages the AI has drafted. Every number can be edited and amounts are recalculated instantly; every suggestion shows how it was worked out.',
+ points:['Forecast = median for the same weekday (Sell-out days filled back in) × trend × holiday; increases are at most +20% at a time (§7 ②③)','Purchase = demand + buffer − usable stock (minus what will expire first) − on the way, then rounded to pack sizes (§7 ⑦)','No negotiation with a Contract Supplier; for non-contract Suppliers, a negotiation is drafted from past purchase prices (§5 M5)','The spoiled goods have already become a Return message, with the photos in a link'],
+ ref:'Proposal §5 M4/M5, §7 ②③⑦, ADR-0003',
+ phones:[s1,s2,s3]});
+</script></body></html>

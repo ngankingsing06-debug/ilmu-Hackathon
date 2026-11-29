@@ -1,0 +1,37 @@
+/* The only place colours are defined. Values and rules: ../../../result/DESIGN.md §2.
+   Red only for spoiled / reject (border --red, text --red-ink). Amber only for Needs Inspection.
+   No green. src/app/tokens.test.ts fails on any hex colour outside this file. */
+:root {
+  --black: #000000;
+  --white: #FFFFFF;
+  --gray-50: #F3F3F3;
+  --gray-100: #E2E2E2;
+  --gray-400: #AFAFAF;
+  --gray-500: #757575;
+  --gray-600: #5E5E5E;
+  --gray-800: #282828;
+  --red: #D92D20;
+  --red-ink: #B42318;
+  --red-bg: #FEE4E2;
+  --amber: #B54708;
+  --amber-bg: #FEF0C7;
+  --amber-line: #F79009;
+  --focus: #276EF1;
+  --scrim: rgb(0 0 0 / 0.5);
+  --shadow-sheet: 0 -8px 24px rgb(0 0 0 / 0.12);
+  --shadow-undo: 0 4px 16px rgb(0 0 0 / 0.24);
+
+  /* Sample photo drawings only (demo store, pic/07 screen 2): the "photos" judges pick. Never UI chrome. */
+  --sample-egg: #E9D3B0;
+  --sample-egg-shade: #C9A777;
+  --sample-tray: #B9A486;
+  --sample-paper: #FAF7F0;
+  --sample-blue: #2B5DA8;
+
+  --radius-card: 16px;
+  --radius-photo: 8px;
+  --h-primary-receiving: 72px;
+  --h-primary: 56px;
+  --h-card-button: 56px;
+  --touch-min: 48px;
+}

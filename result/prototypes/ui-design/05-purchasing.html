@@ -1,0 +1,114 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>05 Purchasing — PROTOTYPE</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.grid{flex:1;display:grid;grid-template-columns:1fr 400px;gap:14px;min-height:0}
+.rcol{display:flex;flex-direction:column;gap:14px}
+.sup{display:flex;align-items:center;gap:10px;margin:14px 0 2px;font-size:13.5px}
+.sup b{font-weight:600}
+.po{table-layout:fixed}.po td{padding:6px 10px;font-size:12.5px;white-space:nowrap}
+.po th{padding:7px 10px}
+.calc{font-family:Bahnschrift;color:var(--muted);font-size:12.5px;white-space:nowrap}
+.calc .m{color:#6c6c73}
+.stp{display:inline-flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:999px;background:#151517;overflow:hidden}
+.stp span{width:26px;height:28px;display:grid;place-items:center;color:#9a9aa1}
+.stp span svg{width:12px;height:12px}
+.stp b{font-family:Bahnschrift;font-size:13.5px;min-width:58px;text-align:center}
+tr.edited td{background:rgba(214,248,76,.05)}
+tr.edited .stp{border-color:var(--lime)}
+tr.edited .stp b{color:var(--lime)}
+.trk{display:flex;align-items:center;gap:0;margin-top:10px}
+.trk .s{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:10.5px;color:var(--muted);flex:1;position:relative}
+.trk .s i{width:22px;height:22px;border-radius:50%;background:#26262b;display:grid;place-items:center;font-style:normal;z-index:1}
+.trk .s i svg{width:12px;height:12px}
+.trk .s.ok i{background:var(--lime);color:var(--lime-ink)}
+.trk .s.warn i{background:var(--coral);color:#2a0b03}
+.trk .s:not(:last-child):after{content:"";position:absolute;top:11px;left:50%;width:100%;height:2px;background:#2c2c31}
+.trk .s.ok:not(:last-child):after{background:var(--lime)}
+.sl{display:flex;align-items:center;gap:10px;font-size:12.5px;padding:10px 12px;border-radius:14px;background:rgba(20,26,0,.08)}
+.sl .ch{width:28px;height:28px;border-radius:50%;background:rgba(20,26,0,.14);display:grid;place-items:center}
+.sl .ch svg{width:14px;height:14px}
+</style></head>
+<body><div class="shell"><div class="app">
+  <div class="top" id="top"></div>
+  <div class="head">
+    <h1>Purchasing</h1>
+    <div class="tabs"><span class="on">Draft · tomorrow</span><span>Sent · 3</span><span>History</span></div>
+    <div class="right">
+      <span class="pill" data-ic="cal">Deliver Sun, 29 Nov</span>
+      <span class="pill">Buffer <b class="lime-t" style="margin-left:4px">+8%</b> <span data-ic="down"></span></span>
+      <span class="btn" data-ic="plus">Add item</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card" style="padding:18px 20px">
+      <h3>Order draft <span class="chip">generated 22:06 after closing · edit anything</span></h3>
+      <div class="corner"><span class="mini" data-ic="more"></span></div>
+      <div id="draft"></div>
+      <div style="margin-top:12px;background:#232327;border-radius:16px;padding:11px 14px;display:flex;gap:12px;align-items:center;font-size:12.5px">
+        <span class="mini" data-ic="info" style="flex:none"></span>
+        <span><b>Tomato:</b> <span class="calc">15 kg needed <span class="m">+</span> 1 buffer <span class="m">−</span> 6 usable in stock <span class="m">−</span> 2 already due = <b style="color:var(--text)">8 kg</b></span> · you set <b class="lime-t">10 kg</b> for the 20-pax booking.</span>
+      </div>
+    </div>
+
+    <div class="rcol">
+      <div class="card lime" style="flex:none">
+        <h3>Ready to send</h3>
+        <div class="corner"><span class="mini" data-ic="arrow"></span></div>
+        <div class="big num" style="margin-top:14px"><span style="font-size:20px">RM </span><span id="tot" data-count="333.33" data-dec="2">333.33</span></div>
+        <div style="font-size:12px;opacity:.7;margin-top:6px">9 items · 3 suppliers · incl. the +2 kg tomato you added</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
+          <div class="sl"><span class="ch" data-ic="wa"></span><div style="flex:1"><b>Sayur Segar</b><div style="opacity:.65;font-size:11.5px">WhatsApp · 07:30 · pay on delivery</div></div><b class="num">RM 82.33</b></div>
+          <div class="sl"><span class="ch" data-ic="send"></span><div style="flex:1"><b>Ladang Ayam Maju</b><div style="opacity:.65;font-size:11.5px">Email · 07:00 · monthly bill, due 31 Dec</div></div><b class="num">RM 149.00</b></div>
+          <div class="sl"><span class="ch" data-ic="wa"></span><div style="flex:1"><b>Kedai Runcit Hock</b><div style="opacity:.65;font-size:11.5px">WhatsApp · 09:00 · pay on delivery</div></div><b class="num">RM 102.00</b></div>
+        </div>
+        <span class="btn" style="width:100%;margin-top:14px;background:var(--lime-ink);color:var(--lime);border-color:var(--lime-ink);padding:13px" data-ic="send">Confirm &amp; send 3 orders</span>
+        <div style="font-size:11px;opacity:.6;margin-top:8px;text-align:center">Payments are recorded here, not charged. Re-sending never creates a duplicate order.</div>
+      </div>
+      <div class="card" style="flex:1">
+        <h3>Last orders</h3><div class="corner"><span class="mini" data-ic="arrow"></span></div>
+        <div style="margin-top:14px;font-size:12.5px;display:flex;justify-content:space-between"><span><b>PO-1128</b> <span class="muted">· Sayur Segar</span></span><span class="coral-t">RM 9.60 credit owed</span></div>
+        <div class="trk">
+          <div class="s ok"><i data-ic="check"></i>Sent</div><div class="s ok"><i data-ic="check"></i>Confirmed</div><div class="s ok"><i data-ic="check"></i>Delivered</div><div class="s warn"><i>!</i>2 kg rejected</div><div class="s"><i></i>Paid</div>
+        </div>
+        <div style="margin-top:18px;font-size:12.5px;display:flex;justify-content:space-between"><span><b>PO-1126</b> <span class="muted">· Ladang Ayam Maju</span></span><span class="muted">on monthly bill</span></div>
+        <div class="trk">
+          <div class="s ok"><i data-ic="check"></i>Sent</div><div class="s ok"><i data-ic="check"></i>Confirmed</div><div class="s ok"><i data-ic="check"></i>Delivered</div><div class="s ok"><i data-ic="check"></i>100% usable</div><div class="s"><i></i>Paid</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<script src="anime.umd.min.js"></script>
+<script src="shell.js"></script>
+<script>
+topBar('purchasing');
+document.querySelectorAll('.trk i[data-ic]').forEach(i=>i.innerHTML=ic('check',3));
+const S=[
+ ['Sayur Segar','wa','WhatsApp','07:30',[
+   ['🍅','Tomato',15,1,6,2,'kg',8,10,4.80],
+   ['🥬','Kangkung',6.2,0.5,3.2,0,'kg',3.5,3.5,3.50],
+   ['🥒','Cucumber',4,0.5,2.1,0,'kg',2.4,2.4,3.20],
+   ['🌱','Bean sprouts',3.5,0.3,0.8,0,'kg',3,3,2.80],
+   ['🧅','Spring onion',1.2,0.1,0.3,0,'kg',1,1,6.00]]],
+ ['Ladang Ayam Maju','send','Email','07:00',[
+   ['🍗','Chicken',17.7,1.5,18,0,'kg',1.2,10,9.50,'min. order 10 kg'],
+   ['🥚','Egg',300,30,210,0,'pcs',120,120,0.45]]],
+ ['Kedai Runcit Hock','wa','WhatsApp','09:00',[
+   ['🫗','Cooking oil 5 L',2.5,0.5,1,0,'tins',2,2,38.00],
+   ['🥥','Santan',18,2,12,0,'packs',8,10,2.60,'packs of 5']]],
+];
+const f=v=>Number.isInteger(v)?v:v.toFixed(1);
+document.getElementById('draft').innerHTML=S.map(([n,i,ch,t,rows],k)=>`
+  <div class="sup"><b>${n}</b><span class="chip">${ic(i)}${ch} · arrives ${t}</span><span class="muted" style="margin-left:auto;font-size:12px">RM ${rows.reduce((a,r)=>a+r[8]*r[9],0).toFixed(2)}</span></div>
+  <table class="po"><colgroup><col style="width:165px"><col style="width:185px"><col style="width:95px"><col style="width:232px"><col style="width:90px"><col></colgroup>${k===0?`<tr><th>Item</th><th>Need + buffer − stock − due</th><th>Suggested</th><th>Order</th><th>Price</th><th style="text-align:right">Subtotal</th></tr>`:''}
+  ${rows.map(([e,nm,need,buf,st,due,u,sug,ord,pr,why])=>`<tr class="${nm==='Tomato'?'edited':''}"><td><span class="thumb" style="width:24px;height:24px;font-size:13px">${e}</span>${nm}</td>
+   <td class="calc">${f(need)} <span class="m">+</span> ${f(buf)} <span class="m">−</span> ${f(st)} <span class="m">−</span> ${f(due)}</td>
+   <td class="num muted">${f(sug)} ${u}</td>
+   <td><span class="stp"><span>${ic('minus',2.4)}</span><b>${f(ord)} ${u}</b><span>${ic('plus',2.4)}</span></span>${nm==='Tomato'?' <span class="chip lime" style="margin-left:6px">edited</span>':why?` <span class="chip" style="margin-left:6px">${why}</span>`:''}</td>
+   <td class="num muted">RM ${pr.toFixed(2)}</td><td class="num" style="text-align:right"><b>RM ${(ord*pr).toFixed(2)}</b></td></tr>`).join('')}
+  </table>`).join('');
+document.querySelectorAll('.chip svg').forEach(s=>{s.style.width='12px';s.style.height='12px'});
+</script>
+</body></html>

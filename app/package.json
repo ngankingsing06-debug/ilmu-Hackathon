@@ -1,0 +1,42 @@
+{
+  "name": "rotipilot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bakery receiving inspection, stock, bake planning and purchasing (ILMUcode: Jom Bina)",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node scripts/vitest.mjs run",
+    "test:watch": "node scripts/vitest.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint:boundaries": "depcruise src",
+    "check": "npm run typecheck && npm run lint:boundaries && npm run test",
+    "simulate": "tsx scripts/simulate-day.ts",
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "e2e": "playwright test",
+    "migrations:bundle": "node scripts/bundle-migrations.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "next": "^16.4.6",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.60.0",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "dependency-cruiser": "^18.9.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

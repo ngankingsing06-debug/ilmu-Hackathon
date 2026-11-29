@@ -1,1 +1,38 @@
-# ilmu-Hackathon
+# RotiPilot
+
+Our entry for the [ILMUcode: Jom Bina Hackathon](https://hackathon.ilmu.ai/competitions/2) (team Chill chill).
+
+RotiPilot helps a small bakery run its three daily decisions with evidence instead of memory:
+
+- **Receiving**: Staff photograph the supplier's invoice, the goods and the expiry labels. The ILMU vision model reads them, flags bad goods, and only the accepted quantity enters stock. Rejected goods become a return claim with the photo.
+- **Baking**: the Bake Plan for tomorrow comes from POS sales, corrected for days that sold out early, with a reason for every number.
+- **Buying**: purchase suggestions per supplier, and order, price and return messages that the AI agent prepares and the Owner sends from WhatsApp. Nothing is sent or paid by the system.
+
+## Where things are
+
+| Folder | What is in it |
+|---|---|
+| [`app/`](app/) | The system: TypeScript packages for the backend (PGlite locally, Postgres/Supabase in production) and the Next.js web app. Start with [`app/README.md`](app/README.md). |
+| [`result/`](result/) | The plan and its decisions: the proposal ([English](result/proposal.md), [Chinese](result/企划书.md)), [`GLOSSARY.md`](result/GLOSSARY.md), [`grilling-log.md`](result/grilling-log.md), [`interaction-design.md`](result/interaction-design.md), [`DESIGN.md`](result/DESIGN.md), the ADRs in [`docs/adr/`](result/docs/adr/), research notes, prototypes and review reports. |
+| [`pic/`](pic/) | UI designs and the screenshots kept from each review round. |
+| [`CLAUDE.md`](CLAUDE.md) | The working rules for the coding agents on this project. |
+
+The review reports in `result/reviews/` are internal working records and stay in Chinese.
+
+## Running it
+
+See [`app/README.md`](app/README.md). In short, inside `app/`: `npm install`, then `npm run check` (typecheck, module boundaries and tests), `npm run simulate` (one full day at the demo bakery) and `npm run dev` (the web app).
+
+## Skill libraries (not in this repository)
+
+The agents working on this project load skills from a local `skills/` folder that is not committed. It holds clones of these open-source repositories, each under its own license:
+
+- [mattpocock/skills](https://github.com/mattpocock/skills)
+- [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach)
+- [D4Vinci/Scrapling](https://github.com/D4Vinci/Scrapling)
+- [browser-use/browser-use](https://github.com/browser-use/browser-use)
+- [unclecode/crawl4ai](https://github.com/unclecode/crawl4ai)
+
+It also holds skills the team collected or wrote locally (`skills/self`, `skills/idea`, `skills/data`, `skills/frontend`, `skills/backend`, `skills/general/CLI-Anything`).
+
+Third-party software the app itself uses is credited in [`app/README.md`](app/README.md#credits).

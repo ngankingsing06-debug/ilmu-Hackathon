@@ -1,0 +1,316 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Icon } from "../icons";
+import type { PosColumn, PosFormat, PosImport, Result } from "./types";
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** What the last import did, in words: imported, already in, changed since, skipped rows, products not on the list. */
+function ImportResult({ last }: { last: PosImport }) {
+  const { receipts, lines, duplicates, changedReceipts, skipped, unknownProducts } = last;
+  const changed = changedReceipts ?? [];
+  return (
+    <div className="pos-result" role="status" aria-label="Last POS upload">
+      <p className="body-text">
+        {receipts === 0 ? (
+          <>Nothing new in the last file{duplicates > 0 ? `: ${plural(duplicates, "receipt")} were already in` : ""}.</>
+        ) : (
+          <>
+            <b className="ink">{plural(receipts, "receipt")}</b> imported ({plural(lines, "line")})
+            {duplicates > 0 ? ` · ${duplicates} already in` : ""}
+          </>
+        )}
+      </p>
+      {changed.length > 0 && (
+        <p className="caption ink">
+          <b>
+            {changed.length} receipt{changed.length === 1 ? "" : "s"} changed in the POS since {changed.length === 1 ? "it was" : "they were"} imported
+          </b>{" "}
+          ({changed.slice(0, 5).join(", ")}
+          {changed.length > 5 ? ` and ${changed.length - 5} more` : ""}). The first import is kept: if the POS is right, check those sales by hand.
+        </p>
+      )}
+      {skipped.length > 0 && (
+        <p className="caption">
+          {plural(skipped.length, "row")} skipped:{" "}
+          {skipped
+            .slice(0, 3)
+            .map((s) => `line ${s.line}, ${s.reason}`)
+            .join("; ")}
+          {skipped.length > 3 ? ` and ${skipped.length - 3} more` : ""}
+        </p>
+      )}
+      {unknownProducts.length > 0 && <p className="caption">Not on the product list, so not counted: {unknownProducts.join(", ")}.</p>}
+      {skipped.length === 0 && unknownProducts.length === 0 && changed.length === 0 && receipts > 0 && <p className="caption">Every row was read.</p>}
+    </div>
+  );
+}
+
+/** The header row and first data row of a CSV, split the way the import splits it (comma or semicolon, quotes). */
+function peek(csv: string): { headers: string[]; first: string[] } {
+  const rows = csv.split(/\r?\n/).filter((l) => l.trim() !== "");
+  const head = rows[0] ?? "";
+  const sep = (head.match(/;/g)?.length ?? 0) > (head.match(/,/g)?.length ?? 0) ? ";" : ",";
+  const split = (line: string) => {
+    const cells: string[] = [];
+    let cell = "";
+    let quoted = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i]!;
+      if (quoted) {
+        if (ch === '"' && line[i + 1] === '"') {
+          cell += '"';
+          i++;
+        } else if (ch === '"') quoted = false;
+        else cell += ch;
+      } else if (ch === '"') quoted = true;
+      else if (ch === sep) {
+        cells.push(cell.trim());
+        cell = "";
+      } else cell += ch;
+    }
+    cells.push(cell.trim());
+    return cells;
+  };
+  return { headers: split(head).filter((h) => h !== ""), first: rows[1] ? split(rows[1]) : [] };
+}
+
+/** What the Owner picks a column for. `amount` becomes unit_price or line_total. */
+const FIELDS = [
+  { key: "sold_at", label: "Date", required: true, guess: /date|tarikh|day|hari/i },
+  { key: "time", label: "Time", required: false, guess: /time|masa|jam|waktu/i },
+  { key: "receipt_id", label: "Receipt no.", required: true, guess: /receipt|resit|bill|invoice|no\b|order/i },
+  { key: "product", label: "Product", required: true, guess: /product|item|barang|produk|name|nama/i },
+  { key: "quantity", label: "Quantity", required: true, guess: /qty|quantity|kuantiti|bil|count/i },
+  { key: "amount", label: "Amount (RM)", required: true, guess: /amount|jumlah|total|price|harga|rm/i },
+] as const;
+type Field = (typeof FIELDS)[number]["key"];
+
+/** The Owner's earlier picks, or a guess from the header names. */
+function startingPicks(headers: string[], saved: PosFormat | null): { picks: Record<Field, string>; amountIs: "unit_price" | "line_total"; dates: "iso" | "dmy" } {
+  const has = (h: string | undefined) => (h && headers.some((x) => x.toLowerCase() === h.toLowerCase()) ? headers.find((x) => x.toLowerCase() === h.toLowerCase())! : "");
+  const picks = {} as Record<Field, string>;
+  const taken = new Set<string>();
+  for (const f of FIELDS) {
+    const fromSaved = saved
+      ? f.key === "amount"
+        ? has(saved.columns.line_total ?? saved.columns.unit_price)
+        : has(saved.columns[f.key as PosColumn])
+      : "";
+    const guessed = headers.find((h) => !taken.has(h) && f.guess.test(h)) ?? "";
+    picks[f.key] = fromSaved || guessed;
+    if (picks[f.key]) taken.add(picks[f.key]);
+  }
+  const amountIs = saved?.columns.unit_price ? "unit_price" : /price|harga|unit/i.test(picks.amount) ? "unit_price" : "line_total";
+  return { picks, amountIs, dates: saved?.dates ?? "dmy" };
+}
+
+/** "Which column is which" (handoff 11): for a POS that writes its own column names and dates. */
+function ColumnPicker({
+  csv,
+  saved,
+  busy,
+  onImport,
+  onCancel,
+}: {
+  csv: string;
+  saved: PosFormat | null;
+  busy: boolean;
+  onImport: (format: PosFormat) => void;
+  onCancel: () => void;
+}) {
+  const { headers, first } = peek(csv);
+  const start = startingPicks(headers, saved);
+  const [picks, setPicks] = useState(start.picks);
+  const [amountIs, setAmountIs] = useState(start.amountIs);
+  const [dates, setDates] = useState(start.dates);
+  const example = (h: string) => {
+    const v = first[headers.indexOf(h)];
+    return v ? `e.g. ${v.length > 24 ? `${v.slice(0, 24)}…` : v}` : "";
+  };
+  const ready = FIELDS.every((f) => !f.required || picks[f.key]);
+
+  return (
+    <form
+      className="pos-columns"
+      aria-label="Which column is which"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const columns: PosFormat["columns"] = { [amountIs]: picks.amount };
+        for (const f of FIELDS) if (f.key !== "amount" && picks[f.key]) columns[f.key as PosColumn] = picks[f.key];
+        onImport({ columns, dates });
+      }}
+    >
+      <p className="body-text">
+        <b className="ink">Which column is which?</b> Pick them once: the next upload uses the same.
+      </p>
+      {FIELDS.map((f) => (
+        <label key={f.key}>
+          <span className="caption">
+            <b className="ink">{f.label}</b>
+            {f.required ? "" : " · if the date column has no time"}
+            {picks[f.key] && example(picks[f.key]) ? ` · ${example(picks[f.key])}` : ""}
+          </span>
+          <select className="field" value={picks[f.key]} onChange={(e) => setPicks((p) => ({ ...p, [f.key]: e.target.value }))} required={f.required}>
+            <option value="">{f.required ? "Pick a column" : "None: the time is in the date column"}</option>
+            {headers.map((h) => (
+              <option key={h} value={h}>
+                {h}
+              </option>
+            ))}
+          </select>
+        </label>
+      ))}
+      <fieldset className="reasons">
+        <legend className="caption">
+          <b className="ink">The amount is</b>
+        </legend>
+        <div className="chips">
+          {(
+            [
+              ["line_total", "Total of the line"],
+              ["unit_price", "Price of one"],
+            ] as const
+          ).map(([value, label]) => (
+            <button key={value} type="button" className="chip-select" aria-pressed={amountIs === value} onClick={() => setAmountIs(value)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="reasons">
+        <legend className="caption">
+          <b className="ink">Dates look like</b>
+        </legend>
+        <div className="chips">
+          {(
+            [
+              ["dmy", "30/11/2026 (day first)"],
+              ["iso", "2026-11-30T09:15"],
+            ] as const
+          ).map(([value, label]) => (
+            <button key={value} type="button" className="chip-select" aria-pressed={dates === value} onClick={() => setDates(value)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <div className="pair">
+        <button type="button" className="btn sm" onClick={onCancel}>
+          Cancel
+        </button>
+        <button type="submit" className="btn primary sm" disabled={busy || !ready}>
+          {busy ? "Importing…" : "Import with these columns"}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/**
+ * The POS card's upload (interaction-design §0.5, handoffs 10–12): pick the export, see what came in.
+ * `last` is the server's record of the last import, so the result stays on screen after the page
+ * refreshes, and the file can always be uploaded again. A file in the shop's own column names opens
+ * "Which column is which"; the picks are kept for the shop (`format`).
+ */
+export function PosUpload({
+  synced,
+  last,
+  format,
+  forDay,
+  importPos,
+  importSample,
+}: {
+  synced: boolean;
+  last: PosImport | null;
+  /** This shop's saved column picks (null: the app's own columns). */
+  format: PosFormat | null;
+  /** "Upload that day" from the missing days list: which day the Owner is uploading, in words. */
+  forDay: string | null;
+  importPos: (csv: string, format?: PosFormat) => Promise<Result<PosImport>>;
+  importSample: () => Promise<Result<PosImport>>;
+}) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  /** The file last picked: kept so its columns can be set without picking it again. */
+  const [csv, setCsv] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
+
+  async function run(work: () => Promise<Result<PosImport>>, file: string | null) {
+    setBusy(true);
+    setError(null);
+    const result = await work().catch(() => ({ ok: false as const, error: "Could not reach the shop's server. Try again." }));
+    setBusy(false);
+    if (!result.ok) {
+      setError(result.error);
+      // Columns the app does not know: let the Owner say which is which.
+      if (file && /missing the columns/.test(result.error)) setPicking(true);
+      return;
+    }
+    setPicking(false);
+    // Every row skipped usually means the dates or columns were read wrongly: offer the picker.
+    if (file && result.value.receipts === 0 && result.value.skipped.length > 0) setPicking(true);
+    router.refresh();
+  }
+
+  const order: PosColumn[] = ["receipt_id", "sold_at", "time", "product", "quantity", "unit_price", "line_total"];
+  const savedColumns = format ? order.map((c) => format.columns[c]).filter(Boolean) : [];
+
+  return (
+    <div className="throw-away">
+      {forDay && (
+        <p className="caption ink" role="status">
+          <b>Uploading {forDay}:</b> export that day&apos;s receipts from the POS and pick the file.
+        </p>
+      )}
+      {last && <ImportResult last={last} />}
+      {error && (
+        <p className="caption red-ink" role="alert">
+          {error}
+          {picking ? ". Tell the app which column is which below." : ""}
+        </p>
+      )}
+      {picking && csv ? (
+        <ColumnPicker csv={csv} saved={format} busy={busy} onCancel={() => setPicking(false)} onImport={(f) => void run(() => importPos(csv, f), csv)} />
+      ) : (
+        <>
+          <label className={`btn ${synced ? "" : "primary "}sm`} aria-disabled={busy}>
+            <Icon name="plus" stroke={2.4} />
+            {busy ? "Importing…" : synced || last ? "Upload again" : "Upload POS export (CSV)"}
+            <input
+              type="file"
+              accept=".csv,text/csv"
+              className="visually-hidden"
+              disabled={busy}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = ""; // the same file can be picked again
+                if (!file) return;
+                void (async () => {
+                  const text = await file.text();
+                  setCsv(text);
+                  setPicking(false);
+                  await run(() => importPos(text), text);
+                })();
+              }}
+            />
+          </label>
+          {csv && (
+            <button type="button" className="btn quiet text-btn" disabled={busy} onClick={() => setPicking(true)}>
+              Set which column is which
+            </button>
+          )}
+          {!synced && (
+            <button type="button" className="btn sm" disabled={busy} onClick={() => run(importSample, null)}>
+              Use the sample bakery&apos;s export
+            </button>
+          )}
+          {savedColumns.length > 0 && <p className="caption">This shop&apos;s columns: {savedColumns.join(", ")}.</p>}
+        </>
+      )}
+    </div>
+  );
+}

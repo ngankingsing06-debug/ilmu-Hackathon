@@ -1,0 +1,171 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>01 Dashboard — PROTOTYPE</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.grid{flex:1;display:grid;grid-template-columns:1fr 1.12fr 1fr 372px;grid-template-rows:236px 1fr;gap:14px;min-height:0}
+.rcol{grid-row:1/3;grid-column:4;display:flex;flex-direction:column;gap:14px}
+.sales{grid-column:1/4;display:grid;grid-template-columns:1fr 300px;gap:20px}
+.bars{display:flex;align-items:flex-end;gap:12px;height:370px;margin-top:22px;position:relative}
+.bars .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;height:100%;justify-content:flex-end;position:relative}
+.bars .b{width:100%;border-radius:16px;background:var(--hatch);border:1px solid #34343a}
+.bars .b.on{background:var(--lime) var(--hatch-lime);border-color:var(--lime)}
+.bars .b.din{background:repeating-linear-gradient(135deg,#55555c 0 2px,transparent 2px 8px)}
+.bars .lbl{font-size:12px;color:var(--muted)}
+.capsules{display:flex;gap:10px;position:absolute;right:20px;bottom:20px}
+.cap{width:58px;height:118px;border-radius:30px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:10px 0;font-size:12px;font-weight:700}
+.cap.a{background:var(--lime-ink);color:var(--lime)}
+.cap.r{background:var(--hatch-lime);border:1.5px solid rgba(20,26,0,.45);color:var(--lime-ink)}
+.stat-side{display:flex;flex-direction:column;gap:18px;border-left:1px solid var(--line);padding-left:22px}
+.dish{display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+.dish .row{display:flex;justify-content:space-between}
+</style></head>
+<body><div class="shell"><div class="app">
+  <div class="top" id="top"></div>
+
+  <div class="head">
+    <h1>Dashboard</h1>
+    <div class="tabs"><span class="on">All day</span><span>Lunch</span><span>Dinner</span></div>
+    <div class="right">
+      <span class="pill" data-ic="cal">Sat, 28 Nov</span>
+      <span class="pill">Today <span data-ic="down"></span></span>
+      <span class="btn lime" data-ic="check">Close day &amp; plan tomorrow</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- received -->
+    <div class="card">
+      <h3>Received today</h3>
+      <div class="corner"><span class="mini" data-ic="more"></span><span class="mini" data-ic="arrow"></span></div>
+      <div style="margin-top:22px" class="big num"><span class="muted" style="font-size:22px;vertical-align:14px;margin-right:4px">RM</span><span data-count="1284" data-dec="0">1,284</span></div>
+      <div class="muted" style="font-size:12.5px;margin-top:8px">value of goods accepted into stock</div>
+      <div style="display:flex;align-items:flex-end;gap:6px;height:58px;margin-top:22px">
+        <div data-grow class="hatch" style="flex:1;height:46%;border-radius:8px;border:1px solid #34343a"></div>
+        <div data-grow class="hatch" style="flex:1;height:70%;border-radius:8px;border:1px solid #34343a"></div>
+        <div data-grow class="hatch" style="flex:1;height:52%;border-radius:8px;border:1px solid #34343a"></div>
+        <div data-grow class="hatch" style="flex:1;height:84%;border-radius:8px;border:1px solid #34343a"></div>
+        <div data-grow class="hatch" style="flex:1;height:60%;border-radius:8px;border:1px solid #34343a"></div>
+        <div data-grow class="hatch" style="flex:1;height:76%;border-radius:8px;border:1px solid #34343a"></div>
+        <div data-grow style="flex:1;height:100%;border-radius:8px;background:var(--lime)"></div>
+        <div style="margin-left:10px;font-size:12px;line-height:1.5" class="muted"><b style="color:var(--text)">8</b> deliveries<br><b style="color:var(--text)">5</b> suppliers</div>
+      </div>
+    </div>
+
+    <!-- usable rate (lime hero) -->
+    <div class="card lime">
+      <h3>Usable rate</h3>
+      <div class="corner"><span class="mini" data-ic="more"></span><span class="mini" data-ic="arrow"></span></div>
+      <div style="margin-top:22px" class="big num"><span data-count="92.4" data-dec="1">92.4</span><span style="font-size:24px">%</span></div>
+      <div style="font-size:12.5px;margin-top:8px;opacity:.75;max-width:160px">of today's delivered weight passed inspection</div>
+      <div style="position:absolute;left:20px;bottom:20px;font-size:12.5px;line-height:1.6">
+        <b class="num" style="font-size:15px">186.5 kg</b> accepted<br><b class="num" style="font-size:15px">15.3 kg</b> rejected · RM 71 claim
+      </div>
+      <div class="capsules">
+        <div class="cap a" data-grow>92%</div>
+        <div class="cap r" data-grow style="height:118px">8%</div>
+      </div>
+    </div>
+
+    <!-- inspection donut -->
+    <div class="card">
+      <h3>Needs inspection</h3>
+      <div class="corner"><span class="mini" data-ic="arrow"></span></div>
+      <div style="display:flex;align-items:center;gap:18px;margin-top:18px">
+        <svg width="132" height="132" viewBox="0 0 132 132">
+          <defs><pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="7" fill="#46464c"/></pattern></defs>
+          <circle cx="66" cy="66" r="50" fill="none" stroke="url(#h)" stroke-width="22"/>
+          <circle cx="66" cy="66" r="50" fill="none" stroke="#d6f84c" stroke-width="22" stroke-dasharray="250 314" stroke-linecap="round" transform="rotate(-90 66 66)"/>
+          <circle cx="66" cy="66" r="50" fill="none" stroke="#ffc24b" stroke-width="22" stroke-dasharray="22 314" stroke-dashoffset="-268" stroke-linecap="round" transform="rotate(-90 66 66)"/>
+          <text x="66" y="64" text-anchor="middle" fill="#f4f4f2" font-size="30" font-family="Bahnschrift" font-weight="600">3</text>
+          <text x="66" y="84" text-anchor="middle" fill="#8c8c93" font-size="11" font-family="Segoe UI">pending</text>
+        </svg>
+        <div style="display:flex;flex-direction:column;gap:9px;font-size:12.5px">
+          <span><i class="chip lime"><span class="d"></span>21 cleared</i></span>
+          <span><i class="chip amber"><span class="d"></span>3 unclear</i></span>
+          <span class="muted" style="font-size:11.5px;max-width:120px;line-height:1.4">Hidden or unclear items stay out of stock until a person checks them.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- right column -->
+    <div class="rcol">
+      <div class="card" style="flex:1.25">
+        <h3>Tomato · stock vs need</h3>
+        <div class="corner"><span class="mini" data-ic="arrow"></span></div>
+        <div style="display:flex;gap:8px;margin-top:12px"><span class="chip">Stock</span><span class="chip">Daily need</span><span class="chip lime">Kg</span></div>
+        <svg id="line" width="330" height="234" style="margin-top:8px;overflow:visible"></svg>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12.5px">
+          <span class="muted">Tomorrow needs <b style="color:var(--text)">15 kg</b></span>
+          <span class="chip solid">order 8 kg</span>
+        </div>
+      </div>
+      <div class="card" style="flex:1">
+        <h3>Tomorrow's order draft</h3>
+        <div class="corner"><span class="mini" data-ic="more"></span></div>
+        <div class="muted" style="font-size:12px;margin-top:6px">Generated after you close the day</div>
+        <div style="display:flex;gap:12px;margin-top:18px">
+          <div style="flex:1;background:#232327;border-radius:18px;padding:14px">
+            <div class="muted" style="font-size:11.5px">Items</div><div class="num" style="font-size:26px;font-weight:600;margin-top:4px">9</div>
+            <div class="muted" style="font-size:11.5px;margin-top:2px">3 suppliers</div>
+          </div>
+          <div style="flex:1.3;background:#232327;border-radius:18px;padding:14px">
+            <div class="muted" style="font-size:11.5px">Estimated</div><div class="num" style="font-size:26px;font-weight:600;margin-top:4px">RM 333</div>
+            <div class="lime-t" style="font-size:11.5px;margin-top:2px">−RM 58 vs last Sat</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;font-size:12.5px">
+          <div style="display:flex;justify-content:space-between"><span>Sayur Segar <span class="muted">· 5 items</span></span><b class="num">RM 82</b></div>
+          <div style="display:flex;justify-content:space-between"><span>Ladang Ayam Maju <span class="muted">· 2 items</span></span><b class="num">RM 149</b></div>
+          <div style="display:flex;justify-content:space-between"><span>Kedai Runcit Hock <span class="muted">· 2 items</span></span><b class="num">RM 102</b></div>
+        </div>
+        <div class="btn ghost-lime" style="width:100%;margin-top:12px;padding:10px">Review draft <span data-ic="arrow"></span></div>
+      </div>
+    </div>
+
+    <!-- sales -->
+    <div class="card sales">
+      <div style="position:relative">
+        <h3>Sales by hour <span class="muted" style="font-size:12px">· from POS</span></h3>
+        <div class="legend" style="position:absolute;right:0;top:0"><span><i class="hatch" style="border:1px solid #444"></i>Lunch</span><span><i style="background:repeating-linear-gradient(135deg,#77777e 0 2px,transparent 2px 6px)"></i>Dinner</span><span><i style="background:var(--lime)"></i>Peak</span><span class="mini" data-ic="more" style="margin-left:6px"></span></div>
+        <div class="bars" id="bars"></div>
+      </div>
+      <div class="stat-side">
+        <div><div class="big num"><span style="font-size:22px" class="muted">RM </span><span data-count="4620">4,620</span></div><div class="muted" style="font-size:12.5px;margin-top:6px">sales today</div></div>
+        <div><div class="big num" style="font-size:34px"><span data-count="312">312</span></div><div class="muted" style="font-size:12.5px;margin-top:6px">portions sold · 17 dishes</div></div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="muted" style="font-size:12px">Top dishes</div>
+          <div class="dish"><div class="row"><span>Tomato &amp; egg stir-fry</span><b class="num">65</b></div><div class="bar-track"><div class="bar-fill" data-growx style="width:100%"></div></div></div>
+          <div class="dish"><div class="row"><span>Nasi lemak ayam</span><b class="num">58</b></div><div class="bar-track"><div class="bar-fill" data-growx style="width:89%;background:#e8e8ea"></div></div></div>
+          <div class="dish"><div class="row"><span>Chicken rice</span><b class="num">51</b></div><div class="bar-track"><div class="bar-fill" data-growx style="width:78%;background:#e8e8ea"></div></div></div>
+          <div class="dish"><div class="row"><span>Mee goreng mamak</span><b class="num">44</b></div><div class="bar-track"><div class="bar-fill" data-growx style="width:68%;background:#e8e8ea"></div></div></div>
+          <div class="dish"><div class="row"><span>Kangkung belacan</span><b class="num">38</b></div><div class="bar-track"><div class="bar-fill" data-growx style="width:58%;background:#e8e8ea"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<script src="anime.umd.min.js"></script>
+<script src="shell.js"></script>
+<script>
+topBar('overview');
+// sales bars
+const hours=[['10',4],['11',28],['12',86],['13',72],['14',30],['15',12],['16',10],['17',18],['18',44],['19',68],['20',52],['21',20]];
+document.getElementById('bars').innerHTML = hours.map(([h,v],i)=>`
+  <div class="col">${v===86?`<span class="tooltip" style="bottom:${v/86*320+38}px">86 portions</span>`:''}
+    <div class="b ${v===86?'on':(i>=7?'din':'')}" data-grow style="height:${Math.max(v/86*320,14)}px"></div>
+    <span class="lbl">${h}:00</span></div>`).join('');
+// line chart
+const svg=document.getElementById('line'), W=320,H=198, days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const stock=[14,9,12,7,11,8,6], need=[12,10,11,10,12,13,15];
+const X=i=>22+i*(W-30)/6, Y=v=>H-(v/16)*H+6;
+let g='';
+[0,5,10,15].forEach(v=>g+=`<line x1="22" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2a2a2f" stroke-dasharray="3 5"/><text x="0" y="${Y(v)+4}" fill="#5d5d64" font-size="10">${v}</text>`);
+days.forEach((d,i)=>g+=`<text x="${X(i)}" y="${H+26}" fill="${i===6?'#d6f84c':'#8c8c93'}" font-size="11" text-anchor="middle">${d}</text>`);
+g+=`<path d="${smooth(need.map((v,i)=>[X(i),Y(v)]))}" fill="none" stroke="#6c6c73" stroke-width="2" stroke-dasharray="5 5"/>`;
+g+=`<path d="${smooth(stock.map((v,i)=>[X(i),Y(v)]))}" fill="none" stroke="#d6f84c" stroke-width="3"/>`;
+g+=`<line x1="${X(6)}" x2="${X(6)}" y1="${Y(6)}" y2="${H+8}" stroke="#d6f84c" stroke-dasharray="2 4"/>`;
+g+=`<circle cx="${X(6)}" cy="${Y(6)}" r="7" fill="#121214" stroke="#d6f84c" stroke-width="3"/>`;
+g+=`<rect x="${X(6)-86}" y="${Y(6)-40}" width="80" height="26" rx="13" fill="#d6f84c"/><text x="${X(6)-46}" y="${Y(6)-23}" text-anchor="middle" font-size="12" font-weight="700" fill="#141a00">6.0 kg left</text>`;
+svg.innerHTML=g;
+</script>
+</body></html>

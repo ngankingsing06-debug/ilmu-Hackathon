@@ -1,0 +1,24 @@
+# Third-party skill and tool libraries, cloned locally (each has its own repository and license; see README.md)
+/skills/
+
+# Dependencies, builds and caches
+node_modules/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+coverage/
+test-results/
+playwright-report/
+__pycache__/
+*.pyc
+
+# Secrets and local data: keys live only in .env, never in the repository
+.env
+.env.*
+!.env.example
+app/.data/
+*.log
+
+# Local editor and agent settings
+.claude/settings.local.json
+.vscode/

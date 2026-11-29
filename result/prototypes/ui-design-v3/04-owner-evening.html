@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8"><title>04 Owner evening — PROTOTYPE v3</title><link rel="stylesheet" href="style.css">
+<style>.track{height:6px;border-radius:9px;background:var(--g100)}.fill{height:100%;border-radius:9px;background:#000}</style></head><body>
+<script src="kit.js"></script><script src="kit2.js"></script><script>
+const s1 = phone({time:'21:12', n:1, cap:'Today\'s summary: exceptions first, then the numbers',
+ body: hdr('Today','Mon, 30 Nov · closed 19:30',{back:false,right:chip('plain',`${ic('check',3)}POS synced`)}) + `<div class="body" style="gap:8px">
+  <div class="c red" style="padding:11px 13px"><div class="between"><h4 class="red-t">${ic('undo')}Return to send</h4><b class="num red-t">RM 7.00</b></div>
+   <div class="sub" style="margin-top:3px">Bakers' Mart · 1 punnet strawberries · window ends <b style="color:#000">1 Dec 08:43</b></div>
+   <div class="btn sm danger" style="margin-top:8px">Review return</div></div>
+  <div class="c" style="padding:10px 13px"><div class="between"><h4>${ic('check')}Today's checks</h4><span class="t2" style="font-size:11px">View ${ic('right')}</span></div>
+   <div class="sub" style="margin-top:3px">2 deliveries · <b style="color:#000">5 items checked by hand</b> · staff overruled the AI <b style="color:#000">0 times</b></div></div>
+  <div class="c" style="padding:6px 13px"><h4 style="padding-top:5px">${ic('clock')}Sold out early</h4>
+   <div class="li"><span class="th sm">🥐</span><span style="flex:1">Kaya roll <span class="t2">35/35</span></span>${chip('solid','2:00 pm')}${ic('right')}</div>
+   <div class="li"><span class="th sm">🥧</span><span style="flex:1">Egg tart <span class="t2">60/60</span></span>${chip('plain','4:40 pm')}${ic('right')}</div></div>
+  <div class="row" style="gap:8px">
+   <div class="c" style="flex:1;padding:10px 12px"><div class="sub">Sales</div><b class="num" style="font-size:19px">RM 1,126</b><div class="sub">308 of 323 sold</div></div>
+   <div class="c" style="flex:1;padding:10px 12px"><div class="sub">Waste today</div><b class="num" style="font-size:19px">RM 18</b><div class="sub">15 unsold · 4 loaves</div></div></div>
+  <div class="c black"><div class="between"><h4>Tomorrow is ready</h4>${chip('plain','~3 min')}</div>
+   <div class="sub" style="margin-top:3px">Bake plan · 2 orders · 1 price note</div>
+   <div class="btn inv sm" style="margin-top:9px">Review &amp; send ${ic('right',2.4)}</div></div>
+ </div>` + tabbar('owner','Today')});
+
+const H=[8,9,10,11,12,13,14,15,16,17,18,19], typ=[5,14,24,33,45,58,70,79,86,92,97,100], tod=[6,17,30,44,62,83,100];
+const X=i=>18+i*22, Y=v=>130-v*1.12;
+let ch=`<svg width="270" height="150" style="overflow:visible">`;
+[0,50,100].forEach(v=>ch+=`<line x1="18" x2="260" y1="${Y(v)}" y2="${Y(v)}" stroke="#e2e2e2"/><text x="0" y="${Y(v)+3}" font-size="10" fill="#5e5e5e">${v}%</text>`);
+ch+=`<polyline points="${typ.map((v,i)=>X(i)+','+Y(v)).join(' ')}" fill="none" stroke="#afafaf" stroke-width="2" stroke-dasharray="5 4"/>`;
+ch+=`<polyline points="${tod.map((v,i)=>X(i)+','+Y(v)).join(' ')}" fill="none" stroke="#000" stroke-width="3"/>`;
+ch+=`<circle cx="${X(6)}" cy="${Y(100)}" r="5" fill="#fff" stroke="#000" stroke-width="2.5"/><circle cx="${X(6)}" cy="${Y(70)}" r="4" fill="#afafaf"/>`;
+ch+=`<text x="${X(6)+8}" y="${Y(70)+4}" font-size="10" fill="#5e5e5e">usually 70% by 2pm</text><text x="${X(6)-8}" y="${Y(100)-9}" font-size="10" font-weight="700" text-anchor="end">sold out 2:00</text>`;
+[0,4,8,11].forEach(i=>ch+=`<text x="${X(i)}" y="149" font-size="10" fill="#5e5e5e" text-anchor="middle">${H[i]>12?H[i]-12+'pm':H[i]+(H[i]===12?'pm':'am')}</text>`);
+ch+='</svg>';
+const s2 = phone({time:'21:13', n:2, cap:'Sell-out: estimate the real demand and how much in sales was lost',
+ body: hdr('Kaya roll sold out','Today 2:00 pm · baked 35') + `<div class="body" style="gap:8px">
+  <div class="c"><h4>Share of the day's sales</h4>
+   <div class="row" style="gap:12px;margin:6px 0 6px;font-size:10px"><span class="row" style="gap:4px"><i style="width:14px;border-top:3px solid #000"></i>today</span><span class="row" style="gap:4px"><i style="width:14px;border-top:2px dashed #afafaf"></i>usual Monday</span></div>${ch}</div>
+  <div class="c black"><div class="sub">Estimated real demand</div>
+   <div class="row" style="align-items:baseline;gap:8px;margin-top:5px"><span class="big" style="font-size:32px">≈ 50</span><span style="font-size:12px;color:var(--g400)">= 35 ÷ 70%</span></div>
+   <div style="font-size:12.5px;margin-top:7px"><b>~15 kaya rolls missed ≈ RM 40</b></div></div>
+  <div class="c"><h4>${ic('undo')}Customers switched to</h4>
+   <div class="between" style="margin-top:7px;font-size:12px"><span>🍰 Pandan chiffon after 2pm</span><b class="num">1.4× usual</b></div>
+   <div class="sub" style="margin-top:4px">Seen on 3 of the last 5 sell-out days → likely substitution.</div></div>
+  <div class="sub" style="padding:0 4px">Kaya roll also sold out before 2pm on 3 of the last 4 Tuesdays. Tomorrow (Tue) the plan suggests 35 → 40 (max +20% at a time).</div>
+ </div>` + tabbar('owner','Insights')});
+
+const s3 = phone({time:'21:15', n:3, cap:'Insights: numbers computed by code, AI only writes the promotion copy',
+ body: hdr('Insights','Last 8 weeks of POS receipts',{back:false}) + `<div class="body" style="gap:8px">
+  <div class="c"><h4>${ic('chart')}Best sellers · last 7 days</h4>
+   ${[['Egg tart',386,100],['Kaya roll',238,62],['Sausage bun',231,60]].map(([n,v,w])=>`<div style="margin-top:8px;font-size:12px"><div class="between"><span>${n}</span><b class="num">${v}</b></div><div class="track" style="margin-top:4px"><div class="fill" style="width:${w}%"></div></div></div>`).join('')}</div>
+  <div class="c">${p1()}<div class="between"><h4>${ic('chart')}Slowing down</h4>${chip('plain','−18%')}</div>
+   <div style="font-size:12px;margin-top:6px">🍞 Wholemeal loaf · last 4 weeks vs the 4 before</div>
+   <div class="sub" style="margin-top:3px">Not caused by sell-outs. Plan suggests 12 → 10.</div></div>
+  <div class="c black">${p1()}<div class="between"><h4>${ic('sparkle')}Bundle idea</h4>${chip('plain','bought together 4.1%')}</div>
+   <div style="font-size:12px;margin-top:6px"><b>Kaya roll + Egg tart</b></div>
+   <div style="background:var(--g800);border-radius:12px;padding:9px 11px;margin-top:8px;font-size:11.5px;line-height:1.5">"Pagi combo: Kaya roll + Egg tart, RM 5.00 (save RM 0.30). Until 11am!"</div>
+   <div class="row" style="margin-top:8px"><span class="btn sm inv" style="flex:1">Copy text</span><span class="btn sm quiet" style="flex:1;color:var(--g400)">Dismiss</span></div></div>
+  <div class="c" style="padding:10px 12px;font-size:11.5px"><div class="between"><span>${ic('tag')} Stock · 14 ingredients</span><span class="t2">View ${ic('right')}</span></div></div>
+ </div>` + tabbar('owner','Insights')});
+
+board({role:'Owner', title:'Evening: today\'s summary, Sell-outs, insights', en:'Owner · Today · Sell-out · Insights',
+ desc:'After closing, the POS is synced (without an API, a CSV is uploaded). The Owner opens the phone and looks at the exceptions first: goods to return and their deadline, today\'s hand checks, products that sold out early; revenue comes after.',
+ points:['Returns appear on Today during the day, with the deadline stated; red is used only for rejection-related things like Returns (DESIGN.md §2)','"Today’s checks" shows two numbers: how many items Staff pressed Accept / Reject on by hand today (5 items = all of both Deliveries), and how many times Staff\'s decision went against the AI\'s suggestion (Needs Inspection has no suggestion, so it does not count); definitions in GLOSSARY (interaction §3.4, §9)','Sell-out demand = quantity sold ÷ the share usually sold by this time (§7 ①); Substitution is concluded only when repeated over several days (§7 ④)','Bundle numbers are computed by code (lift) and ILMU only writes the copy; cards tagged "P1 · TBD" wait for the user to decide whether they move up to P0. Stock is reached from Insights (interaction §0.5)'],
+ ref:'Proposal §5 M3, §7; interaction-design.md §0.5, §5',
+ phones:[s1,s2,s3]});
+</script></body></html>

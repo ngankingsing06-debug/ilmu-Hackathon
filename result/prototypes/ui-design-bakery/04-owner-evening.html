@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><title>04 Owner evening — PROTOTYPE</title><link rel="stylesheet" href="style.css"></head><body>
+<script src="anime.umd.min.js"></script><script src="kit.js"></script><script>
+const hrs=[[8,18],[9,34],[10,41],[11,38],[12,52],[13,47],[14,40],[15,31],[16,36],[17,42],[18,25],[19,8]];
+const s1 = phone({time:'21:12', n:1, cap:'Today\'s summary after closing (POS synced automatically)',
+ body: hdr('Today','Mon, 30 Nov · closed 19:30',{back:false,right:`<span class="chip lime">${ic('check',3)}POS synced 21:05</span>`}) + `<div class="body" style="gap:8px">
+  <div class="c"><div class="between"><div><div class="sub">Sales</div><div class="big" style="font-size:30px;margin-top:4px"><span style="font-size:15px" class="muted">RM </span>1,486</div></div>
+    <div style="text-align:right;font-size:11.5px;line-height:1.6"><b class="num">412</b> <span class="muted">sold</span><br><b class="num">31</b> <span class="muted">left over</span></div></div>
+   <div style="display:flex;align-items:flex-end;gap:4px;height:44px;margin-top:10px">${hrs.map(([h,v])=>`<div data-grow style="flex:1;height:${v/52*100}%;border-radius:5px;${h===12?'background:var(--lime)':'background:var(--hatch);border:1px solid #38383e'}"></div>`).join('')}</div>
+   <div class="between dim" style="font-size:9.5px;margin-top:4px"><span>8am</span><span>12pm</span><span>4pm</span><span>7pm</span></div></div>
+  <div class="c"><h4>${ic('clock')}Sold out early</h4><div class="list" style="margin-top:4px">
+    <div class="li"><span class="th">🥐</span><span style="flex:1">Kaya roll <span class="muted">35/35</span></span><span class="chip coral">2:00 pm</span>${ic('right')}</div>
+    <div class="li"><span class="th">🥧</span><span style="flex:1">Egg tart <span class="muted">60/60</span></span><span class="chip amber">4:40 pm</span>${ic('right')}</div></div></div>
+  <div class="row" style="gap:8px">
+   <div class="c" style="flex:1;padding:10px 12px"><div class="sub">Returns to send</div><b class="num coral-t" style="font-size:18px">RM 7.90</b><div class="sub">2 eggs · 1 punnet</div></div>
+   <div class="c" style="flex:1;padding:10px 12px"><div class="sub">Waste today</div><b class="num" style="font-size:18px">RM 18</b><div class="sub">1 L cream expired</div></div></div>
+  <div class="c lime"><div class="between"><h4>${ic('sparkle')}Tomorrow is ready</h4><span class="chip dark">~3 min</span></div>
+   <div class="sub" style="margin-top:3px">Bake plan · 2 orders · 1 return · 1 price note</div>
+   <div class="btn ink" style="margin-top:9px;padding:11px">Review &amp; send ${ic('right')}</div></div>
+ </div>` + tabbar('owner','Today')});
+
+// sell-out chart: cumulative share sold by hour
+const H=[8,9,10,11,12,13,14,15,16,17,18,19], typ=[5,14,24,33,45,58,70,79,86,92,97,100], tod=[6,17,30,44,62,83,100];
+const X=i=>18+i*22, Y=v=>130-v*1.12;
+let ch=`<svg width="270" height="150" style="overflow:visible">`;
+[0,50,100].forEach(v=>ch+=`<line x1="18" x2="260" y1="${Y(v)}" y2="${Y(v)}" stroke="#2a2a2f" stroke-dasharray="3 4"/><text x="0" y="${Y(v)+3}" font-size="9" fill="#5d5d64">${v}%</text>`);
+ch+=`<polyline points="${typ.map((v,i)=>X(i)+','+Y(v)).join(' ')}" fill="none" stroke="#7a7a82" stroke-width="2" stroke-dasharray="5 4"/>`;
+ch+=`<polyline points="${tod.map((v,i)=>X(i)+','+Y(v)).join(' ')}" fill="none" stroke="#d6f84c" stroke-width="3"/>`;
+ch+=`<line x1="${X(6)}" x2="${X(6)}" y1="${Y(100)}" y2="138" stroke="#ff7a59" stroke-dasharray="2 3"/><circle cx="${X(6)}" cy="${Y(100)}" r="5" fill="#121214" stroke="#ff7a59" stroke-width="2.5"/>`;
+ch+=`<circle cx="${X(6)}" cy="${Y(70)}" r="4" fill="#7a7a82"/><text x="${X(6)+8}" y="${Y(70)+4}" font-size="10" fill="#b8b8be">usually 70% by 2pm</text>`;
+ch+=`<text x="${X(6)-6}" y="${Y(100)-9}" font-size="10" font-weight="700" fill="#ff7a59" text-anchor="end">sold out 2:00</text>`;
+[0,4,8,11].forEach(i=>ch+=`<text x="${X(i)}" y="148" font-size="9" fill="#8c8c93" text-anchor="middle">${H[i]>12?H[i]-12+'pm':H[i]+(H[i]===12?'pm':'am')}</text>`);
+ch+='</svg>';
+const s2 = phone({time:'21:13', n:2, cap:'Sell-out analysis: estimate the real demand and Substitution',
+ body: hdr('Kaya roll sold out','Today 2:00 pm · baked 35',{}) + `<div class="body" style="gap:8px">
+  <div class="c"><div class="between"><h4>Share of the day's sales</h4></div>
+   <div class="row" style="gap:10px;margin:6px 0 4px;font-size:10px" ><span class="row" style="gap:4px"><i style="width:12px;border-top:3px solid var(--lime)"></i>today</span><span class="row" style="gap:4px"><i style="width:12px;border-top:2px dashed #7a7a82"></i>usual Monday</span></div>${ch}</div>
+  <div class="c lime"><div class="sub">Estimated real demand</div>
+   <div class="row" style="align-items:baseline;gap:8px;margin-top:4px"><span class="big" style="font-size:32px">≈ 50</span><span style="font-size:12px">= 35 ÷ 70%</span></div>
+   <div style="font-size:12px;margin-top:6px"><b>~15 kaya rolls missed ≈ RM 40</b></div></div>
+  <div class="c"><h4>${ic('undo')}Customers switched to</h4>
+   <div class="between" style="margin-top:7px;font-size:12px"><span>🍰 Pandan chiffon after 2pm</span><b class="num amber-t">1.4× usual</b></div>
+   <div class="sub" style="margin-top:4px">Seen on 3 of the last 5 sell-out days → likely substitution.</div></div>
+  <div class="c" style="font-size:11.5px;line-height:1.5"><b>Same pattern on 3 of the last 4 Tuesdays.</b> <span class="muted">Tomorrow's plan raises kaya roll 35 → 40 (max +20% a time).</span></div>
+ </div>`});
+
+const s3 = phone({time:'21:15', n:3, cap:'Trends, decline, bundle: numbers computed by code, AI only writes the copy',
+ body: hdr('Insights','Last 8 weeks of POS receipts',{back:false}) + `<div class="body" style="gap:8px">
+  <div class="c"><h4>${ic('chart')}Best sellers this week</h4>
+   ${[['Egg tart',386,100],['Kaya roll',238,62],['Sausage bun',231,60]].map(([n,v,w],i)=>`<div style="margin-top:8px;font-size:12px"><div class="between"><span>${n}</span><b class="num">${v}</b></div><div class="track" style="margin-top:4px"><div class="fill" data-growx style="width:${w}%;${i?'background:#e8e8ea':''}"></div></div></div>`).join('')}</div>
+  <div class="c"><div class="between"><h4>${ic('alert')}Slowing down</h4><span class="chip coral">−18%</span></div>
+   <div style="font-size:12px;margin-top:6px">🍞 Wholemeal loaf · last 4 weeks vs the 4 before</div>
+   <div class="sub" style="margin-top:3px">Not caused by sell-outs. Plan suggests 12 → 10.</div></div>
+  <div class="c lime"><div class="between"><h4>${ic('sparkle')}Bundle idea</h4><span class="chip dark">lift 1.9</span></div>
+   <div style="font-size:12px;margin-top:6px"><b>Kaya roll + Egg tart</b> are bought together in 4.1% of receipts.</div>
+   <div style="background:rgba(20,26,0,.08);border-radius:14px;padding:9px 11px;margin-top:8px;font-size:11.5px;line-height:1.5">"Pagi combo: Kaya roll + Egg tart, RM 5.00 only (save RM 0.30). Until 11am!"</div>
+   <div class="row" style="margin-top:8px"><span class="btn sm" style="flex:1;background:var(--lime-ink);color:var(--lime);border-color:var(--lime-ink)">Copy text</span><span class="btn sm" style="flex:1;background:transparent;border-color:rgba(20,26,0,.3);color:var(--lime-ink)">Dismiss</span></div></div>
+  <div class="c" style="padding:10px 12px;font-size:11.5px" ><div class="between"><span>🎄 Christmas in 25 days</span><span class="chip">set holiday factor</span></div></div>
+ </div>` + tabbar('owner','Insights')});
+
+board({role:'Owner', title:'Evening: today\'s summary, Sell-outs, insights', en:'Owner · Today · Sell-out · Insights',
+ desc:'After closing the system syncs the POS, and the Owner opens the phone to look at today first: how much sold, how much is left, which items sold out early, the goods to return and the Waste. Tapping a sold-out item shows how much in sales was lost and what customers bought instead.',
+ points:['Sell-out demand = quantity sold ÷ the share usually sold by this time, F(T) (§7 ①)','Substitution: concluded only when, after a Sell-out, a similar product sells more than 1.3× faster than usual, repeated over several days (§7 ④)','Decline: the last 4 weeks are more than 15% below the 4 before, and not caused by Sell-outs (§7 ⑤)','Bundle: lift ≥ 1.5; ILMU writes the promotion copy and the Owner copies it to use (§7 ⑥)'],
+ ref:'Proposal §5 M3, §7 Data and algorithms, §8',
+ phones:[s1,s2,s3]});
+</script></body></html>

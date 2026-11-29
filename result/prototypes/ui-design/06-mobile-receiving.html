@@ -1,0 +1,123 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>06 Mobile receiving — PROTOTYPE</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body{width:1440px;height:900px;display:flex;align-items:center;gap:40px;padding:0 40px;background:radial-gradient(circle at 20% 30%,#1a1d0c 0,#070708 55%)}
+.intro{width:236px;flex:none}
+.intro h1{font-size:34px;line-height:1.1;letter-spacing:-.02em;font-weight:600}
+.intro p{color:var(--muted);font-size:13.5px;line-height:1.6;margin-top:14px}
+.phones{display:flex;gap:24px}
+.ph{width:336px;height:740px;border-radius:48px;background:#000;padding:10px;box-shadow:0 0 0 2px #2a2a2f,0 30px 60px rgba(0,0,0,.6);position:relative}
+.scr{width:100%;height:100%;border-radius:39px;background:var(--shell);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:96px;height:26px;border-radius:20px;background:#000;z-index:3}
+.sb{display:flex;justify-content:space-between;padding:14px 26px 0;font-size:12.5px;font-weight:600;height:40px}
+.hd{display:flex;align-items:center;gap:10px;padding:8px 18px 12px}
+.hd .t{font-size:17px;font-weight:600}
+.hd .s{font-size:11.5px;color:var(--muted)}
+.stepper{display:flex;gap:6px;padding:0 18px 12px}
+.stepper i{flex:1;height:4px;border-radius:4px;background:#2c2c31}
+.stepper i.on{background:var(--lime)}
+.body{flex:1;padding:0 14px 16px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.cam{border-radius:24px;overflow:hidden;position:relative;flex:1}
+.glass{background:rgba(10,10,12,.72);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:6px 11px;font-size:11.5px;display:inline-flex;align-items:center;gap:6px}
+.shutter{width:66px;height:66px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;margin:0 auto}
+.shutter i{width:52px;height:52px;border-radius:50%;background:var(--lime)}
+.mcard{background:var(--card);border-radius:22px;padding:14px 16px;border:1px solid #232327}
+.read{font-family:Bahnschrift;font-size:58px;color:var(--lime);line-height:1;letter-spacing:-.02em}
+.big-btn{border-radius:20px;padding:16px;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+.big-btn svg{width:18px;height:18px}
+.wa{background:#0b141a;border-radius:22px;padding:12px;flex:1;display:flex;flex-direction:column;gap:8px}
+.bub{background:#005c4b;color:#e9edef;border-radius:14px 14px 4px 14px;padding:9px 11px;font-size:12px;line-height:1.5;align-self:flex-end;max-width:92%}
+</style></head>
+<body>
+<div class="intro">
+  <span class="chip lime" style="margin-bottom:16px"><span class="d"></span>Phone · at the back door</span>
+  <h1>Receive a delivery in 3 steps</h1>
+  <p>Staff use any phone and the scale the shop already has. The camera flags what looks bad; a person always makes the final call.</p>
+  <div style="display:flex;flex-direction:column;gap:10px;margin-top:22px;font-size:13px">
+    <div><b class="lime-t num">1</b>&nbsp; Scan the crate against the PO</div>
+    <div><b class="lime-t num">2</b>&nbsp; Weigh, remove flagged items, accept</div>
+    <div><b class="lime-t num">3</b>&nbsp; Send proof to the supplier</div>
+  </div>
+</div>
+<div class="phones">
+  <!-- 1 scan -->
+  <div class="ph"><div class="scr"><div class="notch"></div>
+    <div class="sb"><span>08:14</span><span>●●● 5G</span></div>
+    <div class="hd"><span class="mini" data-ic="x"></span><div><div class="t">Tomato · 12.0 kg</div><div class="s">Sayur Segar · PO-1128 · line 1 of 5</div></div></div>
+    <div class="stepper"><i class="on"></i><i></i><i></i></div>
+    <div class="body">
+      <div class="cam"><svg id="c1" viewBox="0 0 320 400" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block"></svg>
+        <div style="position:absolute;top:12px;left:12px"><span class="glass"><span style="width:7px;height:7px;border-radius:50%;background:#ff4d4d"></span>Scanning</span></div>
+        <div style="position:absolute;bottom:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px"><span class="glass" style="color:var(--coral)">● 3 look bad</span><span class="glass" style="color:var(--amber)">● 1 hidden</span><span class="glass" style="color:var(--lime)">● 34 OK</span></div>
+      </div>
+      <div class="mcard" style="font-size:12.5px;line-height:1.5"><b>Take out the 3 red-boxed tomatoes</b><div class="muted">and lift the leaf to check the hidden one.</div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 10px"><span class="mini" data-ic="photo"></span><div class="shutter"><i></i></div><span class="mini" data-ic="layers"></span></div>
+    </div>
+  </div></div>
+
+  <!-- 2 weigh -->
+  <div class="ph"><div class="scr"><div class="notch"></div>
+    <div class="sb"><span>08:16</span><span>●●● 5G</span></div>
+    <div class="hd"><span class="mini" data-ic="x"></span><div><div class="t">Weigh</div><div class="s">Bluetooth scale · stable</div></div></div>
+    <div class="stepper"><i class="on"></i><i class="on"></i><i></i></div>
+    <div class="body">
+      <div class="mcard" style="background:#0f0f11;padding:18px">
+        <div class="muted" style="font-size:12px">Good tomatoes on the scale</div>
+        <div style="display:flex;align-items:baseline;gap:6px;margin-top:8px"><span class="read">10.00</span><span class="lime-t" style="font-size:18px">kg</span></div>
+        <div style="display:flex;height:34px;gap:4px;margin-top:14px"><div style="flex:10;background:var(--lime);border-radius:12px 4px 4px 12px"></div><div style="flex:2;border-radius:4px 12px 12px 4px;border:1.5px solid var(--coral);background:repeating-linear-gradient(135deg,rgba(255,122,89,.8) 0 2px,transparent 2px 6px)"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-top:6px"><span class="muted">Ordered 12.0</span><span class="coral-t">Rejected 2.0</span></div>
+      </div>
+      <div class="mcard" style="display:flex;flex-direction:column;gap:12px;font-size:13px">
+        <div style="display:flex;justify-content:space-between"><span>Full delivery</span><b class="num">12.00 kg</b></div>
+        <div style="display:flex;justify-content:space-between"><span>Rejected (3 pcs + bruised)</span><b class="num coral-t">2.00 kg</b></div>
+        <div style="display:flex;justify-content:space-between"><span>Hidden one, checked</span><b class="lime-t">OK ✓</b></div>
+      </div>
+      <div class="mcard" style="font-size:12px;line-height:1.5;display:flex;gap:10px;align-items:center"><span class="mini" data-ic="info" style="flex:none"></span><span class="muted">Only the 10 kg you accept goes into stock and tomorrow's plan.</span></div>
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">
+        <div class="big-btn" style="background:var(--lime);color:var(--lime-ink)" data-ic="check">Accept 10 kg</div>
+        <div class="big-btn" style="background:#1f1f23;border:1px solid var(--line);font-weight:600;font-size:13.5px">Re-weigh</div>
+      </div>
+    </div>
+  </div></div>
+
+  <!-- 3 send -->
+  <div class="ph"><div class="scr"><div class="notch"></div>
+    <div class="sb"><span>08:17</span><span>●●● 5G</span></div>
+    <div class="hd"><span class="mini" data-ic="x"></span><div><div class="t">Tell the supplier</div><div class="s">Preview · nothing sent yet</div></div></div>
+    <div class="stepper"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+    <div class="body">
+      <div class="mcard" style="display:flex;align-items:center;gap:12px"><div style="width:44px;height:44px;border-radius:50%;background:var(--lime);display:grid;place-items:center;color:var(--lime-ink)" data-ic="check"></div><div><b style="font-size:14px">10 kg added to stock</b><div class="muted" style="font-size:12px">Tomato · Chiller · 08:16</div></div></div>
+      <div class="wa">
+        <div class="muted" style="font-size:11px;text-align:center">WhatsApp · Sayur Segar</div>
+        <div class="bub" style="padding:5px"><svg id="c3" viewBox="96 36 190 114" style="width:100%;border-radius:10px;display:block"></svg></div>
+        <div class="bub">Hi, PO-1128 tomatoes: 12 kg delivered, <b>2 kg rejected</b> (mould/rot, photo attached). Please credit <b>RM 9.60</b> or replace in the next delivery. Thank you.</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="big-btn" style="background:var(--lime);color:var(--lime-ink)" data-ic="wa">Send on WhatsApp</div>
+        <div class="big-btn" style="background:#1f1f23;border:1px solid var(--line);font-weight:600;font-size:13.5px">Next line · Kangkung 5 kg</div>
+      </div>
+    </div>
+  </div></div>
+</div>
+<script src="anime.umd.min.js"></script>
+<script src="shell.js"></script>
+<script>
+document.querySelectorAll('.big-btn[data-ic] svg,[data-ic="check"] > svg').forEach(s=>{s.style.width='20px';s.style.height='20px'});
+let seed=3; const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+let s=`<defs><radialGradient id="tm" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ff8a6a"/><stop offset=".45" stop-color="#e2362a"/><stop offset="1" stop-color="#7d1410"/></radialGradient>
+<radialGradient id="rot"><stop offset="0" stop-color="#3a2410"/><stop offset=".7" stop-color="#5a3518" stop-opacity=".9"/><stop offset="1" stop-color="#5a3518" stop-opacity="0"/></radialGradient>
+<radialGradient id="mould"><stop offset="0" stop-color="#e9ecdf"/><stop offset=".6" stop-color="#a7b49a" stop-opacity=".85"/><stop offset="1" stop-color="#a7b49a" stop-opacity="0"/></radialGradient></defs>
+<rect width="320" height="400" fill="#1d130b"/>`;
+const T={}; for(let r=0;r<7;r++)for(let c=0;c<6;c++){const x=22+c*56+(r%2)*26+(rnd()-.5)*8,y=26+r*56+(rnd()-.5)*6;T[r+'-'+c]=[x,y,26+rnd()*4];}
+const bad={'1-2':'mould','3-4':'rot','4-1':'rot'}, hid='5-3';
+Object.entries(T).forEach(([k,[x,y,R]])=>{s+=`<circle cx="${x}" cy="${y}" r="${R}" fill="url(#tm)"/><path d="M${x-6},${y-R+5} l6,4 l6,-4 l-2,7 l-4,-3 l-4,3z" fill="#3f7d2a"/><ellipse cx="${x-R*.35}" cy="${y-R*.4}" rx="${R*.25}" ry="${R*.14}" fill="#fff" opacity=".22"/>`;
+ if(bad[k]==='rot')s+=`<circle cx="${x+5}" cy="${y+4}" r="${R*.62}" fill="url(#rot)"/><circle cx="${x+3}" cy="${y+6}" r="${R*.25}" fill="#24150a"/>`;
+ if(bad[k]==='mould')s+=`<circle cx="${x+3}" cy="${y+2}" r="${R*.7}" fill="url(#mould)"/>`;});
+const [hx,hy]=T[hid]; s+=`<path d="M${hx-34},${hy-4} q34,-40 70,-6 q-32,32 -70,6z" fill="#2f6b2a"/>`;
+const box=(k,col,l,d)=>{const [x,y,R]=T[k],w=R*2+10;s+=`<rect x="${x-w/2}" y="${y-w/2}" width="${w}" height="${w}" rx="9" fill="none" stroke="${col}" stroke-width="2.5" ${d?'stroke-dasharray="5 4"':''}/>`;if(l){const lw=l.length*6.2+14;s+=`<rect x="${x-w/2}" y="${y-w/2-20}" width="${lw}" height="17" rx="8.5" fill="${col}"/><text x="${x-w/2+7}" y="${y-w/2-8}" font-size="10.5" font-weight="700" font-family="Segoe UI" fill="#1a0c06">${l}</text>`;}};
+box('1-2','#ff7a59','mould'); box('3-4','#ff7a59','rot'); box('4-1','#ff7a59','rot'); box(hid,'#ffc24b','hidden',true);
+document.getElementById('c1').innerHTML=s;
+document.getElementById('c3').innerHTML=s;
+</script>
+</body></html>

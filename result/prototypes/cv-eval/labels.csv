@@ -1,0 +1,6 @@
+task,file,expected
+condition,example-eggs.jpg,spoiled
+expiry,example-cream.jpg,2026-12-15
+invoice,example-do.jpg,86.50
+shelf,example-closing.jpg,23
+scale,example-scale.jpg,2.35
