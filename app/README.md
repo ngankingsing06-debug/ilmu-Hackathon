@@ -1,6 +1,8 @@
-# RotiPilot backend
+# Stockvia
 
-The backend of the bakery system in `../result/proposal.md` (Chinese: `../result/企划书.md`): receiving with AI photo inspection, a stock ledger, POS sales, the Bake Plan and forecast, insights, purchase orders, and the messages the AI agent prepares for the Owner. The web app (Next.js, `src/app`, `src/ui`, `src/packages/screens`) is built by another session on top of these packages.
+The desktop frontend opens at `/` and expects the [retail API](docs/retail-api.md). The development workspace at `/sample` uses local fixture records. See the [walkthrough](../result/retail-desktop.md) for sales import, inventory, promotion, procurement and reporting flows.
+
+The original bakery backend remains available through `/legacy`. Its packages cover the stock ledger, photo inspection, POS imports, forecasts, bake plans, and purchasing. Its design is recorded in [the original proposal](../result/proposal.md).
 
 ## Run it
 

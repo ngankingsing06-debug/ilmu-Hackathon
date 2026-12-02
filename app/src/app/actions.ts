@@ -10,13 +10,13 @@ import { sign } from "./signed";
 
 /** The entry screen: the only place a visitor's sample bakery is made (r5 I-E). */
 export async function chooseRole(role: Role): Promise<void> {
-  if (role !== "staff" && role !== "owner") redirect("/");
+  if (role !== "staff" && role !== "owner") redirect("/legacy");
   const jar = await cookies();
   const id = (await visitorId()) ?? crypto.randomUUID();
   try {
     await newVisitor(id); // made now, so the first screen opens ready
   } catch (e) {
-    if (e instanceof SandboxesBusy) redirect("/?busy=1");
+    if (e instanceof SandboxesBusy) redirect("/legacy?busy=1");
     throw e;
   }
   jar.set(DEMO_COOKIE, sign(id), COOKIE_OPTIONS);
@@ -31,5 +31,5 @@ export async function resetDemo(): Promise<void> {
   if (await visitorId()) await (await demoStore()).reset();
   jar.delete(ROLE_COOKIE);
   jar.delete(STAFF_COOKIE);
-  redirect("/");
+  redirect("/legacy");
 }

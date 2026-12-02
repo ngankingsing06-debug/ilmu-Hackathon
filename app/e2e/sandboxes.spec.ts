@@ -4,7 +4,7 @@ import { E2E_IDLE_MS as IDLE_MS } from "./enter";
 
 async function judge(browser: Browser, role: "staff" | "owner"): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
-  await page.goto("/");
+  await page.goto("/legacy");
   await page.getByRole("button", { name: role === "staff" ? "I'm the staff" : "I'm the owner" }).click();
   return page;
 }
@@ -37,7 +37,7 @@ test("When every sandbox is in use, a newcomer is told so and nobody in use is d
   for (const p of busy) await p.waitForURL("**/staff");
 
   const late = await judge(browser, "owner");
-  await late.waitForURL(/\/\?busy=1/);
+  await late.waitForURL(/\/legacy\?busy=1/);
   await expect(late.getByText("Every sample bakery is in use")).toBeVisible();
 
   await busy[0]!.reload();
@@ -45,14 +45,15 @@ test("When every sandbox is in use, a newcomer is told so and nobody in use is d
   for (const p of [...busy, late]) await p.context().close();
 });
 
-test("A hand-made cookie neither opens the Owner pages nor makes a sandbox (r5 I-E)", async ({ browser }) => {
+test("A hand-made cookie neither opens the Owner pages nor makes a sandbox (r5 I-E)", async ({ browser, baseURL }) => {
+  if (!baseURL) throw new Error("A test server URL is required.");
   const context = await browser.newContext();
   await context.addCookies([
-    { name: "rp-role", value: "owner", url: "http://localhost:3130" },
-    { name: "rp-demo", value: "11111111-2222-3333-4444-555555555555", url: "http://localhost:3130" },
+    { name: "rp-role", value: "owner", url: baseURL },
+    { name: "rp-demo", value: "11111111-2222-3333-4444-555555555555", url: baseURL },
   ]);
   const page = await context.newPage();
   await page.goto("/owner");
-  await expect(page).toHaveURL(/localhost:3130\/(\?.*)?$/);
+  await expect(page).toHaveURL((url) => url.pathname === "/legacy");
   await expect(page.getByRole("button", { name: "I'm the owner" })).toBeVisible();
 });

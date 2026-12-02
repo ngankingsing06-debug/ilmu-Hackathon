@@ -199,7 +199,7 @@ test("Each browser has its own sample bakery: one judge's receiving and Reset le
 
   await eggsToCheck(b);
   await a.getByRole("button", { name: "Reset now" }).click();
-  await a.waitForURL("/");
+  await a.waitForURL("/legacy");
   await b.goto("/staff/receive");
   await expect(b.getByText("Draft · continue")).toBeVisible();
   await a.context().close(); // open pages send heartbeats and keep their places (r6 I-1)

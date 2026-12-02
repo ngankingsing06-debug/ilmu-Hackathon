@@ -32,7 +32,7 @@ export async function currentRole(): Promise<Role | null> {
 
 /** For pages of one role: anyone else goes back to the entry screen. */
 export async function requireRole(role: Role): Promise<void> {
-  if ((await currentRole()) !== role) redirect("/");
+  if ((await currentRole()) !== role) redirect("/legacy");
 }
 
 export async function currentStaffName(): Promise<string> {

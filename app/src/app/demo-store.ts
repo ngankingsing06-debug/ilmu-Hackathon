@@ -44,12 +44,12 @@ export async function newVisitor(id: string): Promise<DemoStore> {
 /** This visitor's store; a visitor with no (or an unknown) sandbox, or a full demo, goes to the entry screen. */
 export async function demoStore(): Promise<DemoStore> {
   const id = await visitorId();
-  if (!id) redirect("/?expired=1");
+  if (!id) redirect("/legacy?expired=1");
   try {
     return await pool.get(id);
   } catch (e) {
-    if (e instanceof SandboxesBusy) redirect("/?busy=1");
-    if (e instanceof UnknownVisitor) redirect("/?expired=1");
+    if (e instanceof SandboxesBusy) redirect("/legacy?busy=1");
+    if (e instanceof UnknownVisitor) redirect("/legacy?expired=1");
     throw e;
   }
 }

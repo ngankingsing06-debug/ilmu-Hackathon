@@ -22,3 +22,16 @@ app/.data/
 # Local editor and agent settings
 .claude/settings.local.json
 .vscode/
+
+# Local agent workspaces and generated database or credential files
+/.agents/
+/.codex/
+/app/.scratch/
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.pem
+*.key
+*.p12
+*.pfx

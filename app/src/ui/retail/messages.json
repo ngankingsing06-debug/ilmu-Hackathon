@@ -1,0 +1,5893 @@
+{
+  "Find products to promote together": ["查看适合搭配促销的商品", "Cari produk untuk promosi bersama"],
+  "More stock tools": ["更多库存工具", "Alat stok lain"],
+  "Supplier messages, payment and delivery tracking are unavailable in the sample.": ["样本不提供供应商消息、付款和配送追踪。", "Mesej pembekal, bayaran dan penjejakan penghantaran tidak tersedia dalam sampel."],
+  "Account": ["账户", "Akaun"],
+  "Awaiting receipt": ["待收货", "Menunggu penerimaan"],
+  "Mobile navigation": ["移动端导航", "Navigasi mudah alih"],
+  "More": ["更多", "Lagi"],
+  "Workspace navigation": ["工作区导航", "Navigasi ruang kerja"],
+  "Verify the recipient {0}. WhatsApp opens a draft for you to review and send.": ["请核对收件人 {0}。WhatsApp 会打开草稿，由你查看并手动发送。","Sahkan penerima {0}. WhatsApp membuka draf untuk anda semak dan hantar."],
+  "Open draft in WhatsApp": ["在 WhatsApp 打开草稿","Buka draf dalam WhatsApp"],
+  "Usable for plan: {0}": ["补货计划可用库存：{0}","Stok boleh guna untuk pelan: {0}"],
+  "Excluded before use: {0}": ["预计使用前过期：{0}","Dijangka luput sebelum digunakan: {0}"],
+  "Contract supplier · Fixed terms": ["签约供应商 · 按合约条款","Pembekal kontrak · Terma tetap"],
+  "Negotiation eligibility not reported": ["议价资格未确认","Kelayakan rundingan belum disahkan"],
+  "Paid": ["已付","Dibayar"],
+  "Unpaid": ["未付","Belum dibayar"],
+  "Monthly terms": ["月结","Terma bulanan"],
+  "Payment due date": ["付款到期日","Tarikh akhir bayaran"],
+  "Review supplier order draft": ["核对供应商订单草稿","Semak draf pesanan pembekal"],
+  "Please confirm delivery for {0} on {1}.": ["请确认在 {1} 向 {0} 交货。","Sila sahkan penghantaran kepada {0} pada {1}."],
+  "This draft does not update the order status. Record sending only after you send it.": ["草稿不会更新订单状态。请在实际发送后再登记。","Draf ini tidak mengemas kini pesanan. Rekodkan penghantaran mesej selepas anda menghantarnya."],
+  "Supplier contact unavailable. You can still copy the draft.": ["暂时无法取得供应商联系方式，仍可复制草稿。","Maklumat hubungan pembekal tidak tersedia. Anda masih boleh menyalin draf."],
+  "{0}-day demand of {1} plus {2} safety stock, less {3} usable and {4} confirmed due in.": ["{0} 天需求 {1} 加安全库存 {2}，减可用库存 {3} 和确认在期内到货的 {4}。","Permintaan {0} hari sebanyak {1} ditambah stok keselamatan {2}, ditolak stok boleh guna {3} dan kuantiti disahkan bakal tiba {4}."],
+  "The recorded supplier return window has closed.": ["已超过记录的供应商退货时限。","Tempoh pemulangan pembekal yang direkodkan telah tamat."],
+  "Trading evidence unavailable": ["交易分析依据暂不可用","Bukti analisis jualan belum tersedia"],
+  "Recorded stockouts, time-stamped sales and comparable periods are needed to show these signals.": ["此分析需要已记录的缺货事件、带时间的销售记录和可比较时段。","Analisis ini memerlukan rekod kehabisan stok, jualan bertanda masa dan tempoh yang setara."],
+  "Review the recommended action, then open the evidence before deciding.": ["先查看建议，再核对依据后决定。","Semak cadangan dan buka bukti sebelum membuat keputusan."],
+  "Review evidence": ["查看依据","Semak bukti"],
+  "A recorded sell-out is separate from a future stockout forecast. Unmet demand and lost revenue are estimates.": ["实际售罄与预测缺货分别记录。未满足需求及销售损失均为估算。","Kehabisan stok yang direkodkan berbeza daripada ramalan. Permintaan tidak dipenuhi dan jualan terlepas ialah anggaran."],
+  "The pattern needs repeated comparisons during stockouts. A basket association alone is not substitution evidence.": ["需要多次比较缺货时段。商品经常一起购买本身不能证明替代。","Corak ini memerlukan beberapa perbandingan semasa kehabisan stok. Pembelian bersama sahaja tidak membuktikan penggantian."],
+  "Check stock availability and seasonal changes before treating lower sales as lower demand.": ["先核对库存可用性及季节变化，再判断需求是否下降。","Semak ketersediaan stok dan perubahan bermusim sebelum menyimpulkan permintaan menurun."],
+  "Actual sell-out time": ["实际售罄时间","Masa sebenar stok habis"],
+  "Stockout duration (minutes)": ["缺货持续时间（分钟）","Tempoh kehabisan stok (minit)"],
+  "Historical demand": ["历史需求","Permintaan terdahulu"],
+  "Estimated unmet demand": ["预计未满足需求","Anggaran permintaan tidak dipenuhi"],
+  "Estimated lost revenue": ["预计错失销售收入","Anggaran hasil jualan terlepas"],
+  "Comparable stockout days": ["可比较的缺货天数","Hari kehabisan stok yang setara"],
+  "Sales rate vs. usual": ["相对于平时的销售速率","Kadar jualan berbanding biasa"],
+  "Recent comparable period ({0} days)": ["近期可比期间（{0} 天）","Tempoh setara terkini ({0} hari)"],
+  "Previous comparable period": ["上一可比期间","Tempoh setara sebelumnya"],
+  "Stock availability": ["库存可用性","Ketersediaan stok"],
+  "Supply constraints may explain the decline.": ["销量下滑可能与供应受限有关。","Kekangan bekalan mungkin menjelaskan penurunan."],
+  "Confirm the delivery against the order. Only accepted goods qualify for sellable stock.": ["核对实际交付与订单。只有通过验收的商品才可计入可售库存。","Semak penghantaran dengan pesanan. Hanya barangan yang diterima selepas pemeriksaan layak dijual."],
+  "Damaged, rejected and pending quantities must fit the quantity that arrived.": ["损坏、拒收及待检数量之和不能超过实到数量。","Jumlah rosak, ditolak dan menunggu pemeriksaan tidak boleh melebihi kuantiti tiba."],
+  "Assign expired goods to damaged, rejected or pending inspection before preparing the review.": ["生成核对记录前，请把过期商品计入损坏、拒收或待检。","Rekod barangan luput sebagai rosak, ditolak atau menunggu pemeriksaan sebelum menyediakan semakan."],
+  "Enter a reason for each receiving exception.": ["请填写每项收货异常的原因。","Masukkan sebab bagi setiap pengecualian penerimaan."],
+  "Accepted quantities cannot exceed the balance due.": ["接受数量不能超过订单尚欠数量。","Kuantiti diterima tidak boleh melebihi baki pesanan."],
+  "Receiving review · {0} · {1}": ["收货核对 · {0} · {1}","Semakan penerimaan · {0} · {1}"],
+  "Arrived {0} · Accepted {1} · Damaged {2} · Rejected {3} · Pending {4}": ["实到 {0} · 接受 {1} · 损坏 {2} · 拒收 {3} · 待检 {4}","Tiba {0} · Diterima {1} · Rosak {2} · Ditolak {3} · Menunggu {4}"],
+  "{0} · {1} {2} still due after acceptance": ["{0} · 验收后仍欠 {1} {2}","{0} · Baki selepas penerimaan {1} {2}"],
+  "Receipt recorded.": ["已记录收货。","Penerimaan direkodkan."],
+  "Receiving exceptions": ["收货异常","Pengecualian penerimaan"],
+  "Damaged quantity": ["损坏数量","Kuantiti rosak"],
+  "Other rejected quantity": ["其他拒收数量","Kuantiti lain yang ditolak"],
+  "Pending inspection quantity": ["待检数量","Kuantiti menunggu pemeriksaan"],
+  "Exception reason or evidence reference": ["异常原因或证据参考","Sebab pengecualian atau rujukan bukti"],
+  "Accepted quantity is calculated after subtracting these quantities from what arrived.": ["接受数量由实到数量减去以上数量得出。","Kuantiti diterima dikira dengan menolak kuantiti ini daripada kuantiti tiba."],
+  "Remove batch {0}": ["移除批次 {0}","Buang kelompok {0}"],
+  "Add batch": ["添加批次","Tambah kelompok"],
+  "Unposted review": ["待入账核对","Semakan belum direkodkan"],
+  "The connected receipt command handles one accepted batch per order line. This review has not changed the order or stock.": ["现有收货指令每个订单行仅处理一个验收批次。此核对稿尚未修改订单或库存。","Arahan penerimaan menyokong satu kelompok diterima bagi setiap baris. Semakan ini belum mengubah pesanan atau stok."],
+  "Receiving review draft": ["收货核对稿","Draf semakan penerimaan"],
+  "Prepare supplier inquiry": ["准备供应商询问稿","Sediakan pertanyaan pembekal"],
+  "Unsent draft · No supplier claim or refund has been recorded.": ["未发送草稿 · 尚未登记供应商索赔或退款。","Draf belum dihantar · Tuntutan atau bayaran balik belum direkodkan."],
+  "Requested remedy": ["请求处理方式","Penyelesaian yang diminta"],
+  "Purchase order {0} · {1}": ["采购单 {0} · {1}","Pesanan belian {0} · {1}"],
+  "Please confirm your terms for this request: {0}.": ["请确认此请求的处理条件：{0}。","Sila sahkan syarat bagi permintaan ini: {0}."],
+  "Claim requested": ["已提出索赔","Tuntutan diminta"],
+  "Supplier confirmed": ["供应商已确认","Pembekal mengesahkan"],
+  "Goods returned": ["实物已退回","Barang dipulangkan"],
+  "Replacement received": ["已收到补发","Barang ganti diterima"],
+  "Refund recorded": ["已登记退款","Bayaran balik direkodkan"],
+  "Supplier credit recorded": ["已登记供应商抵扣","Kredit pembekal direkodkan"],
+  "Claim refused": ["索赔被拒","Tuntutan ditolak"],
+  "Supplier returns and claims": ["供应商退货与索赔","Pemulangan dan tuntutan pembekal"],
+  "Claim deadline": ["索赔截止日","Tarikh akhir tuntutan"],
+  "Supplier return terms": ["供应商退货条款","Terma pemulangan pembekal"],
+  "Actual returned quantity": ["实际退货数量","Kuantiti dipulangkan sebenar"],
+  "Actual refund": ["实际退款","Bayaran balik sebenar"],
+  "Actual supplier credit": ["实际供应商抵扣","Kredit pembekal sebenar"],
+  "No supplier claims recorded": ["没有已登记的供应商索赔","Tiada tuntutan pembekal direkodkan"],
+  "Supplier claim history unavailable": ["供应商索赔历史暂不可用","Sejarah tuntutan pembekal tidak tersedia"],
+  "An inquiry draft does not create a supplier claim or a financial entry.": ["询问草稿不会建立供应商索赔或财务分录。","Draf pertanyaan tidak menghasilkan tuntutan pembekal atau catatan kewangan."],
+  "Keep using your existing POS for checkout. A CSV history import does not change stock.": ["请继续使用现有 POS 结账。导入 CSV 历史记录不会改动库存。","Terus gunakan POS sedia ada untuk bayaran. Import sejarah CSV tidak mengubah stok."],
+  "Review import result": ["查看导入结果","Semak hasil import"],
+  "Finished": ["完成时间","Masa selesai"],
+  "Skipped records": ["已跳过记录","Rekod dilangkau"],
+  "Changed receipts": ["发生变更的收据","Resit yang berubah"],
+  "Sales data coverage": ["销售数据覆盖期间","Tempoh liputan data jualan"],
+  "CSV row {0}": ["CSV 第 {0} 行","Baris CSV {0}"],
+  "Detailed import diagnostics were not supplied.": ["服务未提供详细导入诊断。","Butiran diagnostik import tidak dibekalkan."],
+  "Review product mappings": ["检查商品映射","Semak pemetaan produk"],
+  "Review movement": ["查看库存变动","Semak pergerakan stok"],
+  "Write-off details": ["报废详情","Butiran hapus kira"],
+  "Movement details": ["库存变动详情","Butiran pergerakan stok"],
+  "Recorded by": ["登记人","Direkod oleh"],
+  "Recorded inventory loss": ["已入账库存损失","Kerugian inventori direkodkan"],
+  "Correction reference": ["更正记录编号","Rujukan pembetulan"],
+  "A write-off correction needs a linked ledger entry. This record is preserved.": ["更正报废需要关联库存流水。原记录会保留。","Pembetulan hapus kira memerlukan catatan lejar berkaitan. Rekod ini dikekalkan."],
+  "Inventory report": ["库存报告","Laporan inventori"],
+  "Import request accepted. Review the run for actual results.": ["导入请求已受理。请查看任务记录确认实际结果。","Permintaan import diterima. Semak proses untuk keputusan sebenar."],
+  "Enter at least one received quantity greater than zero.": ["请至少填写一个大于零的实收数量。","Masukkan sekurang-kurangnya satu kuantiti tiba yang melebihi sifar."],
+  " · {0} expired units excluded": [
+    " · 已排除 {0} 件过期商品",
+    " · {0} unit luput dikecualikan"
+  ],
+  " · {0} matching": [
+    " · {0} 条匹配",
+    " · {0} sepadan"
+  ],
+  " · until {0}": [
+    " · 截至 {0}",
+    " · sehingga {0}"
+  ],
+  "-day outlook ·": [
+    "天展望 ·",
+    "hari unjuran ·"
+  ],
+  "? Supplier correspondence, payment and carrier records are unavailable in this sample.": [
+    "· 示例环境没有供应商往来、付款或承运记录。",
+    "· Contoh ini tiada rekod komunikasi, bayaran atau pembawa."
+  ],
+  ". Outcomes are based on your assumptions.": [
+    "。结果基于你输入的假设。",
+    ". Hasil berdasarkan andaian anda."
+  ],
+  "· Discount": [
+    "· 折扣",
+    "· Diskaun"
+  ],
+  "· Pack of": [
+    "· 每包",
+    "· Saiz pek"
+  ],
+  "{0} · Expected {1}": [
+    "{0} · 预计 {1}",
+    "{0} · Dijangka {1}"
+  ],
+  "{0} available · above maximum stock": [
+    "可用 {0} 件 · 超出库存上限",
+    "{0} tersedia · melebihi stok maksimum"
+  ],
+  "{0} days": [
+    "{0} 天",
+    "{0} hari"
+  ],
+  "{0} days of recorded sales. Exact values are available in the daily figures table.": [
+    "{0} 天的销售记录。可在每日数据表中查看准确数值。",
+    "{0} hari jualan direkodkan. Nilai tepat tersedia dalam jadual angka harian."
+  ],
+  "{0} days remaining": [
+    "还剩 {0} 天",
+    "{0} hari berbaki"
+  ],
+  "{0} gross margin": [
+    "毛利率 {0}",
+    "Margin kasar {0}"
+  ],
+  "{0} matching products or families": [
+    "{0} 个匹配商品或商品系列",
+    "{0} produk atau keluarga produk sepadan"
+  ],
+  "{0} search": [
+    "搜索{0}",
+    "Cari {0}"
+  ],
+  "{0} sellable units expire within 7 days": [
+    "{0} 件可售商品将在 7 天内到期",
+    "{0} unit boleh jual akan luput dalam 7 hari"
+  ],
+  "{0} shown": [
+    "已显示 {0} 条",
+    "{0} dipaparkan"
+  ],
+  "{0} SKUs in the replenishment queue": [
+    "补货队列中有 {0} 个 SKU",
+    "{0} SKU dalam senarai pengisian semula"
+  ],
+  "{0} transactions": [
+    "{0} 笔交易",
+    "{0} transaksi"
+  ],
+  "{0} variants": [
+    "{0} 种规格",
+    "{0} varian"
+  ],
+  "{0}-day forecast · {1}": [
+    "{0} 天预测 · {1}",
+    "Ramalan {0} hari · {1}"
+  ],
+  "{0}–{1} of {2} {3}": [
+    "共 {2} 项{3}，显示第 {0}–{1} 项",
+    "{0}–{1} daripada {2} {3}"
+  ],
+  "{0}, {1}, {2} transactions": [
+    "{0}，{1}，{2} 笔交易",
+    "{0}, {1}, {2} transaksi"
+  ],
+  "A draft already contains this SKU. Review the existing purchase order first.": [
+    "已有草稿包含此 SKU。请先审查现有采购单。",
+    "Draf sedia ada mengandungi SKU ini. Semak pesanan belian sedia ada dahulu."
+  ],
+  "A product with this barcode already exists.": [
+    "已存在使用相同条码的商品。",
+    "Produk dengan kod bar ini sudah wujud."
+  ],
+  "A product with this SKU already exists.": [
+    "已存在使用相同 SKU 的商品。",
+    "Produk dengan SKU ini sudah wujud."
+  ],
+  "A supplier with this name already exists.": [
+    "已存在同名供应商。",
+    "Pembekal dengan nama ini sudah wujud."
+  ],
+  "Access by role": [
+    "按角色查看权限",
+    "Akses mengikut peranan"
+  ],
+  "Action": [
+    "操作",
+    "Tindakan"
+  ],
+  "Actions": [
+    "操作",
+    "Tindakan"
+  ],
+  "active": [
+    "已启用",
+    "Aktif"
+  ],
+  "Active": [
+    "在售",
+    "Aktif"
+  ],
+  "Active account": [
+    "启用账户",
+    "Akaun aktif"
+  ],
+  "Active products": [
+    "在售商品",
+    "Produk aktif"
+  ],
+  "Active supplier": [
+    "启用供应商",
+    "Pembekal aktif"
+  ],
+  "Active suppliers": [
+    "已启用供应商",
+    "Pembekal aktif"
+  ],
+  "Activity log": [
+    "活动日志",
+    "Log aktiviti"
+  ],
+  "Add a product and an active supplier first": [
+    "请先添加商品和启用的供应商",
+    "Tambah produk dan pembekal aktif dahulu"
+  ],
+  "Add a supplier quote or change the filters.": [
+    "添加供应商报价或更改筛选条件。",
+    "Tambah sebut harga pembekal atau ubah penapis."
+  ],
+  "Add an active product before comparing supplier quotes.": [
+    "请添加在售商品，再比较供应商报价。",
+    "Tambah produk aktif sebelum membandingkan sebut harga."
+  ],
+  "Add at least one product to the purchase order.": [
+    "请在采购订单中添加至少一种商品。",
+    "Tambah sekurang-kurangnya satu produk pada pesanan belian."
+  ],
+  "Add demo user": [
+    "添加示例用户",
+    "Tambah pengguna contoh"
+  ],
+  "Add more sales records to estimate demand for this product.": [
+    "录入更多销售记录以估算该商品需求。",
+    "Tambah rekod jualan untuk menganggar permintaan produk ini."
+  ],
+  "Add order line": [
+    "添加订单明细",
+    "Tambah baris pesanan"
+  ],
+  "Add product": [
+    "添加商品",
+    "Tambah produk"
+  ],
+  "Add product line": [
+    "新增商品明细",
+    "Tambah baris produk"
+  ],
+  "Add quote": [
+    "添加报价",
+    "Tambah sebut harga"
+  ],
+  "Add supplier": [
+    "添加供应商",
+    "Tambah pembekal"
+  ],
+  "Add supplier quote": [
+    "新增供应商报价",
+    "Tambah sebut harga pembekal"
+  ],
+  "Add team member": [
+    "添加团队成员",
+    "Tambah ahli pasukan"
+  ],
+  "Add user": [
+    "添加用户",
+    "Tambah pengguna"
+  ],
+  "Additional campaign cost": [
+    "额外活动成本",
+    "Kos kempen tambahan"
+  ],
+  "Adjust {0} stock": [
+    "调整 {0} 的库存",
+    "Laraskan stok {0}"
+  ],
+  "Adjust stock": [
+    "调整库存",
+    "Laraskan stok"
+  ],
+  "adjustment": [
+    "库存调整",
+    "Pelarasan"
+  ],
+  "Adjustment": [
+    "库存调整",
+    "Pelarasan"
+  ],
+  "Adjustment direction": [
+    "调整方向",
+    "Arah pelarasan"
+  ],
+  "After stockout": [
+    "缺货后到达",
+    "Selepas stok habis"
+  ],
+  "Agent authorization": [
+    "智能代理授权",
+    "Kebenaran ejen"
+  ],
+  "AI output": [
+    "AI 生成",
+    "Dijana AI"
+  ],
+  "AI recommendation": [
+    "AI 建议",
+    "Cadangan AI"
+  ],
+  "All": [
+    "全部",
+    "Semua"
+  ],
+  "All brands": [
+    "全部品牌",
+    "Semua jenama"
+  ],
+  "All categories": [
+    "全部类别",
+    "Semua kategori"
+  ],
+  "All dates": [
+    "全部日期",
+    "Semua tarikh"
+  ],
+  "All orders": [
+    "全部订单",
+    "Semua pesanan"
+  ],
+  "All products": [
+    "全部商品",
+    "Semua produk"
+  ],
+  "All risks (": [
+    "全部风险（",
+    "Semua risiko ("
+  ],
+  "All statuses": [
+    "全部状态",
+    "Semua status"
+  ],
+  "All stock statuses": [
+    "全部库存状态",
+    "Semua status stok"
+  ],
+  "All suppliers": [
+    "全部供应商",
+    "Semua pembekal"
+  ],
+  "All transactions in this file have already been imported.": [
+    "此文件中的所有交易都已导入。",
+    "Semua transaksi dalam fail ini telah pun diimport."
+  ],
+  "Allowed": [
+    "允许",
+    "Dibenarkan"
+  ],
+  "Also purchased": [
+    "也常购买",
+    "Turut dibeli"
+  ],
+  "Amount": [
+    "金额",
+    "Amaun"
+  ],
+  "An execution service must supply the policies and authorized actions.": [
+    "执行服务须提供授权策略和操作范围。",
+    "Perkhidmatan pelaksanaan perlu membekalkan dasar dan tindakan yang dibenarkan."
+  ],
+  "An item with this name already exists.": [
+    "已存在同名记录。",
+    "Item dengan nama ini sudah wujud."
+  ],
+  "An owner can access supplier contacts, quotes, and purchase costs.": [
+    "店主可查看供应商联系人、报价和采购成本。",
+    "Pemilik boleh mengakses maklumat hubungan, sebut harga dan kos pembelian."
+  ],
+  "Apply date range": [
+    "应用日期范围",
+    "Guna julat tarikh"
+  ],
+  "Apply filters": [
+    "应用筛选",
+    "Guna penapis"
+  ],
+  "Approval recorded.": [
+    "已登记审批。",
+    "Kelulusan direkodkan."
+  ],
+  "Approval records this decision. Inventory increases after an actual delivery is received.": [
+    "审批会记录此决定。实际到货并收货后才增加库存。",
+    "Kelulusan merekodkan keputusan ini. Stok bertambah selepas penghantaran benar-benar diterima."
+  ],
+  "Approval requires complete quantities, landed costs and current confirmed supplier quotes.": [
+    "审批需要完整的数量、到岸成本和当前已确认的供应商报价。",
+    "Kelulusan memerlukan kuantiti dan kos sampai yang lengkap serta sebut harga pembekal semasa yang disahkan."
+  ],
+  "Approve and track supplier orders. Stock updates follow confirmed goods receipt and the workspace's synchronization policy.": [
+    "审批和追踪供应商订单。库存按实收确认及工作区的同步规则更新。",
+    "Luluskan dan jejak pesanan pembekal. Stok dikemas kini selepas barang diterima mengikut dasar penyegerakan ruang kerja."
+  ],
+  "approved": [
+    "已审批",
+    "Diluluskan"
+  ],
+  "Archive": [
+    "归档",
+    "Arkib"
+  ],
+  "Archive {0}": [
+    "归档 {0}",
+    "Arkibkan {0}"
+  ],
+  "Archive {0}?": [
+    "归档 {0}？",
+    "Arkibkan {0}?"
+  ],
+  "Archive product": [
+    "归档商品",
+    "Arkibkan produk"
+  ],
+  "Archived": [
+    "已归档",
+    "Diarkibkan"
+  ],
+  "Archived products": [
+    "已归档商品",
+    "Produk diarkibkan"
+  ],
+  "Arrival": [
+    "到货",
+    "Ketibaan"
+  ],
+  "At current unit cost": [
+    "按当前单位成本计算",
+    "Mengikut kos seunit semasa"
+  ],
+  "at risk": [
+    "可能受损",
+    "berisiko"
+  ],
+  "At-risk inventory cost recovered": [
+    "回收的临期库存成本",
+    "Kos stok berisiko yang dipulihkan"
+  ],
+  "Authorization is managed by the connected service.": [
+    "由所连接服务管理授权。",
+    "Kebenaran diurus oleh perkhidmatan yang disambungkan."
+  ],
+  "Authorized actions": [
+    "已授权操作",
+    "Tindakan dibenarkan"
+  ],
+  "Automatic image lookup is unavailable for this workspace. You can enter an approved HTTPS product image URL.": [
+    "当前工作区未提供自动图片检索。你可以输入获准使用的 HTTPS 商品图片地址。",
+    "Carian imej automatik tidak tersedia untuk ruang kerja ini. Anda boleh memasukkan URL HTTPS untuk foto produk yang dibenarkan."
+  ],
+  "Availability and inbound stock": [
+    "可用库存和在途库存",
+    "Stok tersedia dan masuk"
+  ],
+  "Available": [
+    "可用",
+    "Tersedia"
+  ],
+  "available ·": [
+    "可用 ·",
+    "tersedia ·"
+  ],
+  "Available quotes arrive after estimated stockout. Review timing before committing.": [
+    "现有报价均预计在缺货后到达。提交前请核对交期。",
+    "Tawaran yang ada tiba selepas anggaran stok habis. Semak masa penghantaran sebelum membuat komitmen."
+  ],
+  "Available stock": [
+    "可用库存",
+    "Stok tersedia"
+  ],
+  "Available stock and expiry dates are within their thresholds.": [
+    "可用库存和到期日期均在阈值范围内。",
+    "Stok tersedia dan tarikh luput berada dalam had yang ditetapkan."
+  ],
+  "Available stock value": [
+    "可用库存价值",
+    "Nilai stok tersedia"
+  ],
+  "Available value MYR": [
+    "可用库存价值（MYR）",
+    "Nilai stok tersedia (MYR)"
+  ],
+  "Average order": [
+    "平均订单金额",
+    "Purata nilai pesanan"
+  ],
+  "Average receipt": [
+    "平均客单价",
+    "Purata nilai resit"
+  ],
+  "Awaiting arrangement": [
+    "等待安排",
+    "Menunggu pengaturan"
+  ],
+  "Awaiting details": [
+    "等待详情",
+    "Menunggu butiran"
+  ],
+  "Awaiting quote": [
+    "等待报价",
+    "Menunggu sebut harga"
+  ],
+  "awaiting-reply": [
+    "等待回复",
+    "Menunggu balasan"
+  ],
+  "Back to comparison": [
+    "返回比较",
+    "Kembali ke perbandingan"
+  ],
+  "Back to order": [
+    "返回订单",
+    "Kembali ke pesanan"
+  ],
+  "Backend connection": [
+    "后端连接",
+    "Sambungan perkhidmatan"
+  ],
+  "Barcode": [
+    "条码",
+    "Kod bar"
+  ],
+  "Barcode match": [
+    "条码相符",
+    "Kod bar sepadan"
+  ],
+  "Barcode not supplied": [
+    "未提供条码",
+    "Kod bar tidak diberikan"
+  ],
+  "Basket associations": [
+    "购物篮关联",
+    "Perkaitan bakul"
+  ],
+  "Basket evidence": [
+    "购物篮分析依据",
+    "Bukti analisis bakul"
+  ],
+  "Baskets": [
+    "购物篮数",
+    "Bilangan bakul"
+  ],
+  "Batch": [
+    "批次",
+    "Kelompok"
+  ],
+  "Batch code": [
+    "批次编号",
+    "Kod kelompok"
+  ],
+  "Batch code (optional)": [
+    "批次编号（选填）",
+    "Kod kelompok (pilihan)"
+  ],
+  "batches": [
+    "批次",
+    "kelompok"
+  ],
+  "Batches & expiry": [
+    "批次与到期",
+    "Kelompok dan tarikh luput"
+  ],
+  "Best sellers": [
+    "畅销商品",
+    "Produk terlaris"
+  ],
+  "Best selling": [
+    "销量最高",
+    "Paling laris"
+  ],
+  "blocked": [
+    "已阻止",
+    "Disekat"
+  ],
+  "Brand": [
+    "品牌",
+    "Jenama"
+  ],
+  "Brand and size match": [
+    "品牌和规格相符",
+    "Jenama dan saiz sepadan"
+  ],
+  "Break-even offers": [
+    "盈亏平衡销量",
+    "Bilangan tawaran untuk pulang modal"
+  ],
+  "Breakdown unavailable": [
+    "销售明细不可用",
+    "Pecahan jualan tidak tersedia"
+  ],
+  "Browse master records, packaging and prices by SKU.": [
+    "按 SKU 浏览商品资料、包装规格和价格。",
+    "Semak rekod induk, pembungkusan dan harga mengikut SKU."
+  ],
+  "Browse product master records, packaging and prices.": [
+    "浏览商品资料、包装规格和价格。",
+    "Semak rekod induk produk, pembungkusan dan harga."
+  ],
+  "Bundle SKU": [
+    "组合 SKU",
+    "SKU pakej"
+  ],
+  "Business": [
+    "业务管理",
+    "Perniagaan"
+  ],
+  "Business analysis is available in the owner workspace.": [
+    "经营分析可在店主工作区查看。",
+    "Analisis perniagaan tersedia dalam ruang kerja pemilik."
+  ],
+  "Business database": [
+    "业务数据库",
+    "Pangkalan data perniagaan"
+  ],
+  "Business date": [
+    "营业日期",
+    "Tarikh perniagaan"
+  ],
+  "Business impact": [
+    "经营成效",
+    "Impak perniagaan"
+  ],
+  "Business overview": [
+    "经营概览",
+    "Gambaran perniagaan"
+  ],
+  "Business type": [
+    "业务类型",
+    "Jenis perniagaan"
+  ],
+  "Business workspace": [
+    "业务工作区",
+    "Ruang kerja perniagaan"
+  ],
+  "Buying": [
+    "采购",
+    "Belian"
+  ],
+  "By category": [
+    "按类别",
+    "Mengikut kategori"
+  ],
+  "By product": [
+    "按商品",
+    "Mengikut produk"
+  ],
+  "By quantity · last 7 days": [
+    "按销量排序 · 过去 7 天",
+    "Mengikut kuantiti · 7 hari lalu"
+  ],
+  "By recorded quantity": [
+    "按已记录销量",
+    "Mengikut kuantiti direkodkan"
+  ],
+  "Calculated from sample records": [
+    "根据示例记录计算",
+    "Dikira daripada rekod contoh"
+  ],
+  "Cancel": [
+    "取消",
+    "Batal"
+  ],
+  "Cancel {0}?": [
+    "取消 {0}？",
+    "Batalkan {0}?"
+  ],
+  "Cancel order": [
+    "取消订单",
+    "Batalkan pesanan"
+  ],
+  "cancelled": [
+    "已取消",
+    "Dibatalkan"
+  ],
+  "Cancelled": [
+    "已取消",
+    "Dibatalkan"
+  ],
+  "Catalog data source": [
+    "目录数据来源",
+    "Sumber data katalog"
+  ],
+  "Catalog inputs": [
+    "目录数据",
+    "Input katalog"
+  ],
+  "Catalog item": [
+    "目录商品",
+    "Item katalog"
+  ],
+  "Catalog layout": [
+    "目录布局",
+    "Susun atur katalog"
+  ],
+  "Catalog product": [
+    "目录商品",
+    "Produk katalog"
+  ],
+  "Catalog quotes": [
+    "目录报价",
+    "Sebut harga katalog"
+  ],
+  "Catalog values could not be loaded. Enter assumptions manually or select another SKU.": [
+    "无法加载目录数据。请手动输入假设或选择其他 SKU。",
+    "Nilai katalog tidak dapat dimuatkan. Masukkan andaian secara manual atau pilih SKU lain."
+  ],
+  "categories": [
+    "类别",
+    "kategori"
+  ],
+  "Category": [
+    "类别",
+    "Kategori"
+  ],
+  "Category revenue": [
+    "各类别销售额",
+    "Hasil mengikut kategori"
+  ],
+  "change in estimated contribution": [
+    "预计净贡献变化",
+    "perubahan anggaran sumbangan"
+  ],
+  "Change the search or filters to see more catalog entries.": [
+    "调整搜索或筛选条件，查看更多商品。",
+    "Ubah carian atau penapis untuk melihat lebih banyak produk."
+  ],
+  "Change the search, category, or status to see more products.": [
+    "调整搜索、类别或状态，查看更多商品。",
+    "Ubah carian, kategori atau status untuk melihat lebih banyak produk."
+  ],
+  "Change vs. prior week": [
+    "较上一周变化",
+    "Perubahan berbanding minggu lalu"
+  ],
+  "Change vs. prior week’s pace": [
+    "较上一周销售速度变化",
+    "Perubahan berbanding kadar jualan minggu lalu"
+  ],
+  "Changes update the local team list.": [
+    "更改会更新本地团队名单。",
+    "Perubahan mengemas kini senarai pasukan setempat."
+  ],
+  "Chart period": [
+    "图表时段",
+    "Tempoh carta"
+  ],
+  "Check and record actual quantities on arrival": [
+    "到货时核对并录入实收数量",
+    "Semak dan rekod kuantiti sebenar semasa tiba"
+  ],
+  "Check available stock, batch expiry and movement history.": [
+    "查看可用库存、批次到期情况和变动历史。",
+    "Semak stok tersedia, tarikh luput kelompok dan sejarah pergerakan."
+  ],
+  "Check batch dates": [
+    "核对批次日期",
+    "Semak tarikh kelompok"
+  ],
+  "Check product details": [
+    "请核对商品资料",
+    "Semak butiran produk"
+  ],
+  "Check sellable stock for every item, exposed units, and the offer price. Expected sales must fit the available stock and the offer price must be at or below the regular price.": [
+    "请核对每种商品的可售库存、临期数量和优惠价。预计销量不得超过可用库存，优惠价不得高于原价。",
+    "Semak stok boleh jual setiap item, unit berisiko dan harga tawaran. Anggaran jualan mesti dalam had stok dan harga tawaran tidak boleh melebihi harga biasa."
+  ],
+  "Check the values and try again.": [
+    "请核对输入值后重试。",
+    "Semak nilai dan cuba lagi."
+  ],
+  "Choose a .csv export.": [
+    "请选择导出的 .csv 文件。",
+    "Pilih fail eksport .csv."
+  ],
+  "Choose a CSV file": [
+    "选择 CSV 文件",
+    "Pilih fail CSV"
+  ],
+  "Choose a CSV smaller than 2 MB, or split it into several files.": [
+    "请选择小于 2 MB 的 CSV，或拆分为多个文件。",
+    "Pilih CSV di bawah 2 MB atau bahagikan kepada beberapa fail."
+  ],
+  "Choose a different SKU, or use a volume tier for several units of the same SKU.": [
+    "请选择不同的 SKU。同一 SKU 的多件优惠可使用阶梯方案。",
+    "Pilih SKU lain atau gunakan peringkat kuantiti untuk beberapa unit SKU yang sama."
+  ],
+  "Choose a file under 2 MB or split the file by date.": [
+    "请选择小于 2 MB 的文件，或按日期拆分文件。",
+    "Pilih fail di bawah 2 MB atau bahagikan fail mengikut tarikh."
+  ],
+  "Choose a JPEG, PNG or WebP photo of up to 8 MB.": [
+    "请选择不超过 8 MB 的 JPEG、PNG 或 WebP 图片。",
+    "Pilih foto JPEG, PNG atau WebP yang tidak melebihi 8 MB."
+  ],
+  "Choose a product and quantity": [
+    "选择商品及数量",
+    "Pilih produk dan kuantiti"
+  ],
+  "Choose a role": [
+    "选择角色",
+    "Pilih peranan"
+  ],
+  "Choose an unexpired batch for this product.": [
+    "请选择该商品尚未过期的批次。",
+    "Pilih kelompok produk ini yang belum luput."
+  ],
+  "Clearance or limited-time discount": [
+    "清仓或限时折扣",
+    "Penghabisan stok atau diskaun terhad"
+  ],
+  "Clipboard unavailable. Select the text to copy it manually.": [
+    "无法使用剪贴板。请选择文本并手动复制。",
+    "Papan klip tidak tersedia. Pilih teks untuk menyalinnya secara manual."
+  ],
+  "Close": [
+    "关闭",
+    "Tutup"
+  ],
+  "Close dialog": [
+    "关闭对话框",
+    "Tutup dialog"
+  ],
+  "Close navigation": [
+    "关闭导航",
+    "Tutup navigasi"
+  ],
+  "Compare & review": [
+    "比较与审查",
+    "Bandingkan dan semak"
+  ],
+  "Compare a promotion": [
+    "比较促销方案",
+    "Bandingkan promosi"
+  ],
+  "Compare an offer with regular pricing using your own volume assumptions.": [
+    "根据你输入的销量假设，比较促销方案与原价销售。",
+    "Bandingkan tawaran dengan harga biasa menggunakan andaian kuantiti anda."
+  ],
+  "Compare landed cost and arrival against the stock deadline. Review quantities and recorded supplier terms before drafting.": [
+    "比较到岸成本，并核对到货是否符合库存期限。创建草稿前，请审查数量及已登记的供应商条款。",
+    "Bandingkan kos sampai dan tarikh ketibaan dengan had stok. Semak kuantiti dan terma pembekal sebelum menyediakan draf."
+  ],
+  "Compare landed cost, order quantities and delivery timing for one SKU.": [
+    "比较单一 SKU 的到岸成本、订货量和交期。",
+    "Bandingkan kos sampai, kuantiti pesanan dan tempoh penghantaran bagi satu SKU."
+  ],
+  "Compare quotes": [
+    "比较报价",
+    "Bandingkan sebut harga"
+  ],
+  "Compare scenarios": [
+    "比较情景",
+    "Bandingkan senario"
+  ],
+  "Compare SKU offers": [
+    "比较此 SKU 的报价",
+    "Bandingkan tawaran SKU"
+  ],
+  "Comparison": [
+    "比较",
+    "Perbandingan"
+  ],
+  "complete": [
+    "已完成",
+    "Selesai"
+  ],
+  "completed": [
+    "已完成",
+    "Selesai"
+  ],
+  "Condition": [
+    "情况",
+    "Keadaan"
+  ],
+  "Confidence": [
+    "置信度",
+    "Keyakinan"
+  ],
+  "Confirm purchase order": [
+    "确认采购订单",
+    "Sahkan pesanan belian"
+  ],
+  "Confirm received quantities": [
+    "确认实收数量",
+    "Sahkan kuantiti diterima"
+  ],
+  "Confirm that this order should be cancelled.": [
+    "请确认是否取消此订单。",
+    "Sahkan pembatalan pesanan ini."
+  ],
+  "Confirm the new status for this order.": [
+    "确认此订单的新状态。",
+    "Sahkan status baharu pesanan ini."
+  ],
+  "Confirm the order before receiving goods.": [
+    "请先确认订单，再登记收货。",
+    "Sahkan pesanan sebelum menerima barang."
+  ],
+  "Confirm the SKU, brand and pack size or enter a verified URL.": [
+    "请核对 SKU、品牌及包装规格，或填写已验证的图片地址。",
+    "Sahkan SKU, jenama dan saiz pek, atau masukkan URL yang disahkan."
+  ],
+  "confirmed": [
+    "已确认",
+    "Disahkan"
+  ],
+  "Confirmed": [
+    "已确认",
+    "Disahkan"
+  ],
+  "Confirming approves this local purchase order. Supplier communication takes place separately.": [
+    "确认后会记录此采购订单的审批。供应商沟通在独立流程中处理。",
+    "Pengesahan merekodkan kelulusan pesanan ini. Hubungan dengan pembekal diurus secara berasingan."
+  ],
+  "Connect a business workspace to see synchronization status, imports and product mapping.": [
+    "连接正式工作区以查看同步状态、导入记录和商品映射。",
+    "Sambungkan ruang kerja perniagaan untuk melihat status penyegerakan, import dan pemetaan produk."
+  ],
+  "Connected": [
+    "已连接",
+    "Disambungkan"
+  ],
+  "Connection details unavailable": [
+    "连接详情不可用",
+    "Butiran sambungan tidak tersedia"
+  ],
+  "Connection status": [
+    "连接状态",
+    "Status sambungan"
+  ],
+  "Contact": [
+    "联系人",
+    "Orang hubungan"
+  ],
+  "Contact details": [
+    "联系方式",
+    "Butiran hubungan"
+  ],
+  "Contact name": [
+    "联系人姓名",
+    "Nama orang hubungan"
+  ],
+  "Contact person": [
+    "联系人",
+    "Orang hubungan"
+  ],
+  "Contact your workspace administrator to request access.": [
+    "请联系工作区管理员申请权限。",
+    "Hubungi pentadbir ruang kerja untuk memohon akses."
+  ],
+  "Conversation": [
+    "对话",
+    "Perbualan"
+  ],
+  "Conversation feed unavailable": [
+    "对话数据源不可用",
+    "Suapan perbualan tidak tersedia"
+  ],
+  "Copy a reviewed draft": [
+    "复制已审核草稿",
+    "Salin draf yang disemak"
+  ],
+  "Copy draft": [
+    "复制草稿",
+    "Salin draf"
+  ],
+  "Copy reviewed draft": [
+    "复制审核后的草稿",
+    "Salin draf yang disemak"
+  ],
+  "Cost of goods sold": [
+    "销货成本",
+    "Kos barang dijual"
+  ],
+  "Cost price": [
+    "进货成本",
+    "Harga kos"
+  ],
+  "Could not load the workspace.": [
+    "无法加载工作区。",
+    "Ruang kerja tidak dapat dimuatkan."
+  ],
+  "Could not load this data.": [
+    "无法加载数据。",
+    "Data ini tidak dapat dimuatkan."
+  ],
+  "Could not open this photo. Choose a valid JPEG, PNG or WebP.": [
+    "无法打开此图片。请使用有效的 JPEG、PNG 或 WebP 文件。",
+    "Foto tidak dapat dibuka. Pilih JPEG, PNG atau WebP yang sah."
+  ],
+  "Could not reach the retail service. Check the connection and try again.": [
+    "无法连接零售服务。请检查连接后重试。",
+    "Perkhidmatan runcit tidak dapat dicapai. Semak sambungan dan cuba lagi."
+  ],
+  "Could not read this file. Try another file or paste CSV text.": [
+    "无法读取此文件。请试用其他文件或粘贴 CSV 文本。",
+    "Fail tidak dapat dibaca. Cuba fail lain atau tampal teks CSV."
+  ],
+  "Create a new quotation to change the product or supplier.": [
+    "更换商品或供应商时请创建新报价。",
+    "Cipta sebut harga baharu untuk mengubah produk atau pembekal."
+  ],
+  "Create draft": [
+    "创建草稿",
+    "Cipta draf"
+  ],
+  "Create purchase draft": [
+    "创建采购草稿",
+    "Cipta draf belian"
+  ],
+  "Create purchase order": [
+    "创建采购单",
+    "Cipta pesanan belian"
+  ],
+  "Created": [
+    "创建日期",
+    "Tarikh dicipta"
+  ],
+  "Cross-selling opportunity": [
+    "关联销售机会",
+    "Peluang jualan silang"
+  ],
+  "Cross-selling or product placement": [
+    "关联销售或商品陈列",
+    "Jualan silang atau penempatan produk"
+  ],
+  "CSV file": [
+    "CSV 文件",
+    "Fail CSV"
+  ],
+  "CSV import": [
+    "CSV 导入",
+    "Import CSV"
+  ],
+  "CSV must include a header and at least one sales row.": [
+    "CSV 必须包含表头及至少一条销售记录。",
+    "CSV perlu mengandungi pengepala dan sekurang-kurangnya satu baris jualan."
+  ],
+  "CSV text": [
+    "CSV 文本",
+    "Teks CSV"
+  ],
+  "Currency": [
+    "币种",
+    "Mata wang"
+  ],
+  "Current inventory across active products": [
+    "各在售商品的当前库存",
+    "Inventori semasa bagi semua produk aktif"
+  ],
+  "Current page session": [
+    "当前页面会话",
+    "Sesi halaman semasa"
+  ],
+  "Current quote": [
+    "当前报价",
+    "Sebut harga semasa"
+  ],
+  "Customer discount": [
+    "主要商品剩余件数",
+    "Baki unit produk utama"
+  ],
+  "Daily demand figures": [
+    "每日需求数据",
+    "Angka permintaan harian"
+  ],
+  "Daily figures": [
+    "每日数据",
+    "Angka harian"
+  ],
+  "Daily sales revenue": [
+    "每日销售额",
+    "Hasil jualan harian"
+  ],
+  "damaged": [
+    "已损坏",
+    "Rosak"
+  ],
+  "Damaged": [
+    "已损坏",
+    "Rosak"
+  ],
+  "Damaged stock": [
+    "损坏库存",
+    "Stok rosak"
+  ],
+  "Data connections": [
+    "数据连接",
+    "Sambungan data"
+  ],
+  "Data source": [
+    "数据来源",
+    "Sumber data"
+  ],
+  "Date": [
+    "日期",
+    "Tarikh"
+  ],
+  "day": [
+    "天",
+    "hari"
+  ],
+  "day lead time": [
+    "天交期",
+    "hari tempoh bekalan"
+  ],
+  "days": [
+    "天",
+    "hari"
+  ],
+  "days of recorded sales. Exact values are available in the daily figures table.": [
+    "天的销售记录。每日数据表提供准确数值。",
+    "hari jualan direkodkan. Nilai tepat tersedia dalam jadual angka harian."
+  ],
+  "days remaining": [
+    "天后到期",
+    "hari berbaki"
+  ],
+  "Days remaining": [
+    "剩余天数",
+    "Baki hari"
+  ],
+  "Dead stock": [
+    "滞销库存",
+    "Stok tidak bergerak"
+  ],
+  "Decision brief": [
+    "经营决策摘要",
+    "Ringkasan keputusan"
+  ],
+  "Decrease stock": [
+    "减少库存",
+    "Kurangkan stok"
+  ],
+  "Delivery": [
+    "配送",
+    "Penghantaran"
+  ],
+  "Delivery charge": [
+    "配送费",
+    "Caj penghantaran"
+  ],
+  "Delivery charge (RM)": [
+    "运费（RM）",
+    "Caj penghantaran (RM)"
+  ],
+  "Delivery fee": [
+    "运费",
+    "Caj penghantaran"
+  ],
+  "Delivery fee (RM)": [
+    "运费（RM）",
+    "Caj penghantaran (RM)"
+  ],
+  "demand": [
+    "需求",
+    "permintaan"
+  ],
+  "Demand / safety stock": [
+    "需求 / 安全库存",
+    "Permintaan / stok keselamatan"
+  ],
+  "Demand for {0}": [
+    "{0} 的需求",
+    "Permintaan untuk {0}"
+  ],
+  "Demand forecast": [
+    "需求预测",
+    "Ramalan permintaan"
+  ],
+  "Demand forecasts by product": [
+    "按商品查看需求预测",
+    "Ramalan permintaan mengikut produk"
+  ],
+  "Demand outlook": [
+    "需求展望",
+    "Unjuran permintaan"
+  ],
+  "Demo data": [
+    "示例数据",
+    "Data contoh"
+  ],
+  "Demo data reset": [
+    "已重置示例数据",
+    "Data contoh ditetapkan semula"
+  ],
+  "Demo role": [
+    "示例角色",
+    "Peranan contoh"
+  ],
+  "Demo user added": [
+    "已添加示例用户",
+    "Pengguna contoh ditambah"
+  ],
+  "Demo user updated": [
+    "已更新示例用户",
+    "Pengguna contoh dikemas kini"
+  ],
+  "Demo users and their workspace roles": [
+    "示例用户及其工作区角色",
+    "Pengguna contoh dan peranan ruang kerja"
+  ],
+  "Detail": [
+    "详情",
+    "Butiran"
+  ],
+  "Details": [
+    "详情",
+    "Butiran"
+  ],
+  "Development sample": [
+    "开发示例",
+    "Contoh pembangunan"
+  ],
+  "Development sample. Changes reset on reload.": [
+    "开发示例。重新加载后会重置修改。",
+    "Contoh pembangunan. Perubahan ditetapkan semula selepas dimuat semula."
+  ],
+  "disabled": [
+    "已停用",
+    "Dilumpuhkan"
+  ],
+  "Discount": [
+    "折扣",
+    "Diskaun"
+  ],
+  "Discount (RM)": [
+    "折扣（RM）",
+    "Diskaun (RM)"
+  ],
+  "Discount cannot exceed the order subtotal plus delivery.": [
+    "折扣不得超过订单小计与运费之和。",
+    "Diskaun tidak boleh melebihi subjumlah pesanan campur penghantaran."
+  ],
+  "Discounts": [
+    "折扣额",
+    "Diskaun"
+  ],
+  "Dismiss": [
+    "忽略",
+    "Ketepikan"
+  ],
+  "Dismiss notification": [
+    "关闭通知",
+    "Tutup pemberitahuan"
+  ],
+  "Dismiss replenishment suggestion?": [
+    "忽略补货建议？",
+    "Ketepikan cadangan pengisian semula?"
+  ],
+  "Dismiss suggestion": [
+    "忽略建议",
+    "Ketepikan cadangan"
+  ],
+  "Done": [
+    "完成",
+    "Selesai"
+  ],
+  "draft": [
+    "草稿",
+    "Draf"
+  ],
+  "Draft": [
+    "草稿",
+    "Draf"
+  ],
+  "Draft and confirm purchase orders": [
+    "起草并确认采购订单",
+    "Sediakan dan sahkan pesanan belian"
+  ],
+  "Draft copied.": [
+    "草稿已复制。",
+    "Draf telah disalin."
+  ],
+  "Draft created": [
+    "已创建草稿",
+    "Draf dicipta"
+  ],
+  "Draft negotiation": [
+    "拟定议价消息",
+    "Draf rundingan"
+  ],
+  "Draft prepared from demo data. Review and approve the wording before sharing it with a supplier.": [
+    "草稿基于示例数据生成。请审核措辞后再与供应商共享。",
+    "Draf disediakan daripada data contoh. Semak draf sebelum berkongsi dengan pembekal."
+  ],
+  "Draft request for quotation": [
+    "拟定询价请求",
+    "Sediakan permintaan sebut harga"
+  ],
+  "Draft RFQ": [
+    "拟定询价单",
+    "Draf permintaan sebut harga"
+  ],
+  "due": [
+    "待收",
+    "belum diterima"
+  ],
+  "Due": [
+    "期限",
+    "Tarikh akhir"
+  ],
+  "Duplicates": [
+    "重复记录",
+    "Rekod pendua"
+  ],
+  "e.g. All-purpose Flour…": [
+    "如通用面粉…",
+    "Cth. tepung gandum…"
+  ],
+  "e.g. Count corrected after shelf check…": [
+    "如盘点后更正数量…",
+    "Cth. kiraan dibetulkan selepas semakan rak…"
+  ],
+  "Each product may appear only once on the purchase order.": [
+    "同一商品在采购订单中只能出现一次。",
+    "Setiap produk hanya boleh muncul sekali dalam pesanan belian."
+  ],
+  "Each volume tier can be tested separately. Bundle comparisons use the same items at regular prices.": [
+    "可分别测算每个数量阶梯。组合比较以相同商品的原价为基准。",
+    "Setiap peringkat kuantiti boleh diuji secara berasingan. Perbandingan pakej menggunakan item yang sama pada harga biasa."
+  ],
+  "Edit": [
+    "编辑",
+    "Edit"
+  ],
+  "Edit {0}": [
+    "编辑 {0}",
+    "Edit {0}"
+  ],
+  "Edit demo user": [
+    "编辑示例用户",
+    "Edit pengguna contoh"
+  ],
+  "Edit draft": [
+    "编辑草稿",
+    "Edit draf"
+  ],
+  "Edit photo": [
+    "编辑图片",
+    "Edit foto"
+  ],
+  "Edit product": [
+    "编辑商品",
+    "Edit produk"
+  ],
+  "Edit purchase draft": [
+    "编辑采购草稿",
+    "Edit draf belian"
+  ],
+  "Edit quote": [
+    "编辑报价",
+    "Edit sebut harga"
+  ],
+  "Edit quote for {0}{1}": [
+    "编辑 {0}{1} 的报价",
+    "Edit sebut harga bagi {0}{1}"
+  ],
+  "Edit supplier": [
+    "编辑供应商",
+    "Edit pembekal"
+  ],
+  "Edit supplier quote": [
+    "编辑供应商报价",
+    "Edit sebut harga pembekal"
+  ],
+  "Edit team member": [
+    "编辑团队成员",
+    "Edit ahli pasukan"
+  ],
+  "Email": [
+    "电子邮件",
+    "E-mel"
+  ],
+  "Enter a received quantity for at least one item.": [
+    "请为至少一种商品填写实收数量。",
+    "Masukkan kuantiti diterima untuk sekurang-kurangnya satu item."
+  ],
+  "Enter a search term…": [
+    "输入搜索词…",
+    "Masukkan istilah carian…"
+  ],
+  "Enter a single receipt quantity for each product.": [
+    "请为每种商品填写一个实收数量。",
+    "Masukkan satu kuantiti penerimaan bagi setiap produk."
+  ],
+  "Enter a valid email address.": [
+    "请输入有效的电子邮件地址。",
+    "Masukkan alamat e-mel yang sah."
+  ],
+  "Enter a valid number.": [
+    "请输入有效数字。",
+    "Masukkan nombor yang sah."
+  ],
+  "Enter a valid quantity": [
+    "输入有效数量",
+    "Masukkan kuantiti yang sah"
+  ],
+  "Enter a valid value for this field.": [
+    "请输入有效值。",
+    "Masukkan nilai yang sah untuk medan ini."
+  ],
+  "Enter a value at or above the minimum.": [
+    "请输入不低于下限的值。",
+    "Masukkan nilai pada atau di atas had minimum."
+  ],
+  "Enter a value at or below the maximum.": [
+    "请输入不超过上限的值。",
+    "Masukkan nilai pada atau di bawah had maksimum."
+  ],
+  "Enter assumptions manually": [
+    "手动输入假设",
+    "Masukkan andaian secara manual"
+  ],
+  "Enter name or code…": [
+    "输入名称或编码…",
+    "Masukkan nama atau kod…"
+  ],
+  "Enter terms provided by the supplier for this demo. Purchasing uses them to calculate the total cost.": [
+    "录入示例中供应商提供的条款，采购模块会据此计算总成本。",
+    "Masukkan terma yang diberikan oleh pembekal contoh. Perolehan menggunakannya untuk mengira jumlah kos."
+  ],
+  "Enter terms received for {0}. These terms apply only to the current sample session.": [
+    "录入 {0} 的报价条件。仅用于当前示例会话。",
+    "Masukkan terma untuk {0}. Terma ini terpakai pada sesi contoh semasa sahaja."
+  ],
+  "Enter terms the supplier has provided.": [
+    "输入供应商提供的条款。",
+    "Masukkan terma yang diberikan oleh pembekal."
+  ],
+  "Enter the quantities that actually arrived. Leave a line blank if none of that product arrived.": [
+    "填写实际到货数量。未到货的商品明细可留空。",
+    "Masukkan kuantiti yang benar-benar tiba. Biarkan baris kosong jika produk belum sampai."
+  ],
+  "Entries reflect delivery and reply records from the connected provider.": [
+    "此处显示来自已连接服务的发送和回复记录。",
+    "Entri berpandukan rekod penghantaran dan balasan daripada penyedia yang disambungkan."
+  ],
+  "Estimate": [
+    "估算值",
+    "Anggaran"
+  ],
+  "Estimated arrival": [
+    "预计到货",
+    "Anggaran ketibaan"
+  ],
+  "Estimated net contribution": [
+    "预计净贡献",
+    "Anggaran sumbangan bersih"
+  ],
+  "Estimated net loss": [
+    "预计净损失",
+    "Anggaran kerugian bersih"
+  ],
+  "Estimated offers sold": [
+    "预计售出份数",
+    "Anggaran tawaran terjual"
+  ],
+  "Estimated range": [
+    "预计区间",
+    "Julat anggaran"
+  ],
+  "Estimated revenue": [
+    "预计销售额",
+    "Anggaran hasil"
+  ],
+  "Estimated saving of": [
+    "预计节省",
+    "Anggaran penjimatan"
+  ],
+  "Estimated savings": [
+    "预计节省金额",
+    "Anggaran penjimatan"
+  ],
+  "Estimated stockout": [
+    "预计缺货",
+    "Anggaran kehabisan stok"
+  ],
+  "Estimated total": [
+    "预计总额",
+    "Anggaran jumlah"
+  ],
+  "Event": [
+    "事件",
+    "Peristiwa"
+  ],
+  "Exclude expired or otherwise unsellable stock. Prioritize the soonest-expiring sellable units.": [
+    "排除过期和其他不可售库存，优先出售最早到期的可售商品。",
+    "Kecualikan stok yang luput atau tidak boleh dijual. Utamakan stok boleh jual yang paling hampir luput."
+  ],
+  "Execution unavailable in sample": [
+    "示例暂不支持执行",
+    "Pelaksanaan tidak tersedia dalam contoh"
+  ],
+  "Expected": [
+    "预计",
+    "Jangkaan"
+  ],
+  "Expected arrival": [
+    "预计到货",
+    "Anggaran ketibaan"
+  ],
+  "Expected delivery": [
+    "预计送达",
+    "Jangkaan penghantaran"
+  ],
+  "Expected delivery cannot be before the demo date.": [
+    "预计到货日期不得早于示例营业日期。",
+    "Jangkaan penghantaran tidak boleh sebelum tarikh contoh."
+  ],
+  "Expected offers sold at regular price": [
+    "预计按原价售出的份数",
+    "Bilangan tawaran dijangka terjual pada harga biasa"
+  ],
+  "Expected offers sold with promotion": [
+    "预计按促销价售出的份数",
+    "Bilangan tawaran dijangka terjual dengan promosi"
+  ],
+  "Expected stockout": [
+    "预计缺货日期",
+    "Jangkaan tarikh stok habis"
+  ],
+  "expired": [
+    "已过期",
+    "Luput"
+  ],
+  "Expired": [
+    "已过期",
+    "Luput"
+  ],
+  "Expired and damaged in this period": [
+    "所选时段内过期和损坏的商品",
+    "Barang luput dan rosak dalam tempoh ini"
+  ],
+  "Expired and damaged stock": [
+    "过期和损坏的库存",
+    "Stok luput dan rosak"
+  ],
+  "Expired stock": [
+    "过期库存",
+    "Stok luput"
+  ],
+  "expiring": [
+    "即将到期",
+    "hampir luput"
+  ],
+  "Expiring soon": [
+    "即将到期",
+    "Hampir luput"
+  ],
+  "Expiring units": [
+    "即将到期的数量",
+    "Unit hampir luput"
+  ],
+  "Expiring within 7 days": [
+    "7 天内到期",
+    "Luput dalam 7 hari"
+  ],
+  "Expiry": [
+    "到期",
+    "Luput"
+  ],
+  "Expiry checks": [
+    "到期检查",
+    "Semakan tarikh luput"
+  ],
+  "Expiry date": [
+    "到期日期",
+    "Tarikh luput"
+  ],
+  "Expiry date (optional)": [
+    "到期日期（选填）",
+    "Tarikh luput (pilihan)"
+  ],
+  "Expiry risk": [
+    "到期风险",
+    "Risiko luput"
+  ],
+  "Expiry-exposed units sold": [
+    "售出的临期数量",
+    "Kuantiti stok hampir luput yang terjual"
+  ],
+  "Export CSV": [
+    "导出 CSV",
+    "Eksport CSV"
+  ],
+  "Export report": [
+    "导出报表",
+    "Eksport laporan"
+  ],
+  "External code": [
+    "外部编码",
+    "Kod luar"
+  ],
+  "External connections": [
+    "外部连接",
+    "Sambungan luar"
+  ],
+  "External connections are unavailable in this sample. CSV imports stay in this session.": [
+    "示例环境无法连接外部服务。CSV 导入仅保留在当前会话。",
+    "Sambungan luar tidak tersedia dalam contoh. Import CSV kekal dalam sesi ini."
+  ],
+  "External item": [
+    "外部商品",
+    "Item luar"
+  ],
+  "External point of sale": [
+    "外部 POS",
+    "Sistem POS luar"
+  ],
+  "External POS": [
+    "外部 POS",
+    "POS luar"
+  ],
+  "failed": [
+    "失败",
+    "Gagal"
+  ],
+  "Fill in this field.": [
+    "请填写此项。",
+    "Isi medan ini."
+  ],
+  "Find": [
+    "查找",
+    "Cari"
+  ],
+  "Find marketing opportunities, compare economics and review offers before setting prices in your POS.": [
+    "寻找营销机会、比较成本效益，并在 POS 设置价格前审查方案。",
+    "Cari peluang pemasaran, bandingkan kesan kewangan dan semak tawaran sebelum menetapkan harga dalam POS."
+  ],
+  "Find packshots": [
+    "搜索包装图",
+    "Cari foto bungkusan"
+  ],
+  "for": [
+    "对应",
+    "untuk"
+  ],
+  "for the same quantity with on-time delivery.": [
+    "同等数量及准时送达条件。",
+    "untuk kuantiti yang sama dengan penghantaran tepat masa."
+  ],
+  "Forecast": [
+    "预测",
+    "Ramalan"
+  ],
+  "forecast · +": [
+    "预测 · +",
+    "diramal · +"
+  ],
+  "Forecast and observed volume": [
+    "预测与实际销量",
+    "Kuantiti diramal dan direkodkan"
+  ],
+  "Forecast days": [
+    "预测天数",
+    "Hari ramalan"
+  ],
+  "Forecast demand": [
+    "预测需求",
+    "Permintaan diramal"
+  ],
+  "Forecast demand and safety stock minus available and incoming stock. Supplier packaging is applied when comparing quotes.": [
+    "以需求预测和安全库存为基础，扣除可用及在途库存。比较报价时纳入供应商包装规格。",
+    "Tolak stok tersedia dan masuk daripada ramalan permintaan dan stok keselamatan. Saiz pek pembekal diambil kira semasa perbandingan."
+  ],
+  "Forecast period": [
+    "预测时段",
+    "Tempoh ramalan"
+  ],
+  "Forecast unavailable": [
+    "预测不可用",
+    "Ramalan tidak tersedia"
+  ],
+  "Forecast units": [
+    "预测销量",
+    "Unit diramal"
+  ],
+  "Forecasts & recommendations": [
+    "预测与建议",
+    "Ramalan dan cadangan"
+  ],
+  "Free": [
+    "免费",
+    "Percuma"
+  ],
+  "From date": [
+    "起始日期",
+    "Tarikh mula"
+  ],
+  "Fully received": [
+    "全部收货",
+    "Diterima sepenuhnya"
+  ],
+  "Generated on": [
+    "生成日期",
+    "Tarikh dijana"
+  ],
+  "Given these products": [
+    "购买这些商品后",
+    "Apabila produk ini dibeli"
+  ],
+  "Goods subtotal": [
+    "商品小计",
+    "Subjumlah barang"
+  ],
+  "Grid": [
+    "网格",
+    "Grid"
+  ],
+  "Gross margin": [
+    "毛利率",
+    "Margin kasar"
+  ],
+  "Gross margin unavailable": [
+    "毛利率不可用",
+    "Margin kasar tidak tersedia"
+  ],
+  "Gross profit": [
+    "毛利",
+    "Untung kasar"
+  ],
+  "Gross profit less potential write-off and campaign costs. Volumes use your assumptions. Set approved prices in your POS.": [
+    "毛利减去潜在报废和活动成本。销量取自你输入的假设。请在 POS 中设置已审批价格。",
+    "Untung kasar selepas potensi hapus kira dan kos kempen. Kuantiti berdasarkan andaian anda. Tetapkan harga yang diluluskan dalam POS."
+  ],
+  "high": [
+    "高",
+    "Tinggi"
+  ],
+  "High": [
+    "高",
+    "Tinggi"
+  ],
+  "Highest sales": [
+    "销售额最高",
+    "Jualan tertinggi"
+  ],
+  "How this workspace generates and stores results": [
+    "此工作区如何生成和保存结果",
+    "Cara ruang kerja menjana dan menyimpan hasil"
+  ],
+  "Illustrative savings": [
+    "示例节省额",
+    "Contoh penjimatan"
+  ],
+  "Import sales": [
+    "导入销售记录",
+    "Import rekod jualan"
+  ],
+  "Import sales CSV": [
+    "导入销售 CSV",
+    "Import CSV jualan"
+  ],
+  "Import transactions": [
+    "导入交易",
+    "Import transaksi"
+  ],
+  "Imported": [
+    "已导入",
+    "Diimport"
+  ],
+  "Imported receipts support analysis. The business database remains the stock source.": [
+    "导入的小票可用于分析。业务数据库仍是库存的数据源。",
+    "Resit diimport untuk analisis. Pangkalan data perniagaan kekal sebagai sumber stok."
+  ],
+  "In stock": [
+    "有库存",
+    "Dalam stok"
+  ],
+  "In Transit": [
+    "运输中",
+    "Dalam penghantaran"
+  ],
+  "Inactive": [
+    "未启用",
+    "Tidak aktif"
+  ],
+  "Inactive suppliers": [
+    "未启用供应商",
+    "Pembekal tidak aktif"
+  ],
+  "including delivery. Any savings require a supplier’s revised quote.": [
+    "含运费。节省金额以供应商的更新报价为准。",
+    "termasuk penghantaran. Penjimatan tertakluk pada sebut harga baharu pembekal."
+  ],
+  "incoming": [
+    "在途",
+    "dalam perjalanan"
+  ],
+  "Incoming": [
+    "在途",
+    "Dalam perjalanan"
+  ],
+  "Incoming deliveries": [
+    "待收货订单",
+    "Penghantaran masuk"
+  ],
+  "incoming orders": [
+    "笔待收货订单",
+    "pesanan masuk"
+  ],
+  "Incoming stock must have a current or future expiry date.": [
+    "入库商品的到期日期须为今天或未来日期。",
+    "Tarikh luput stok masuk mestilah hari ini atau kemudian."
+  ],
+  "Increase stock": [
+    "增加库存",
+    "Tambah stok"
+  ],
+  "Independent retail & wholesale": [
+    "独立零售与批发",
+    "Peruncitan dan pemborongan bebas"
+  ],
+  "Insufficient basket data": [
+    "购物篮数据不足",
+    "Data bakul tidak mencukupi"
+  ],
+  "Insufficient data": [
+    "数据不足",
+    "Data tidak mencukupi"
+  ],
+  "Insufficient sales history": [
+    "销售历史不足",
+    "Sejarah jualan tidak mencukupi"
+  ],
+  "Integrations": [
+    "集成",
+    "Integrasi"
+  ],
+  "Interface language": [
+    "界面语言",
+    "Bahasa antara muka"
+  ],
+  "Inventory": [
+    "库存",
+    "Inventori"
+  ],
+  "Inventory batches": [
+    "库存批次",
+    "Kelompok stok"
+  ],
+  "Inventory risk register": [
+    "库存风险登记册",
+    "Daftar risiko inventori"
+  ],
+  "Inventory risks": [
+    "库存风险",
+    "Risiko inventori"
+  ],
+  "Inventory risks by product": [
+    "按商品查看库存风险",
+    "Risiko stok mengikut produk"
+  ],
+  "Inventory signals": [
+    "库存风险信号",
+    "Petunjuk risiko stok"
+  ],
+  "Inventory synchronization": [
+    "库存同步",
+    "Penyegerakan inventori"
+  ],
+  "Inventory updates when a receipt is confirmed.": [
+    "确认收货后更新库存。",
+    "Stok dikemas kini selepas penerimaan disahkan."
+  ],
+  "Inventory value": [
+    "库存价值",
+    "Nilai stok"
+  ],
+  "Inventory views": [
+    "库存视图",
+    "Paparan inventori"
+  ],
+  "Inventory watchlist": [
+    "库存关注清单",
+    "Senarai pantau stok"
+  ],
+  "It also tends to contain": [
+    "往往也包含",
+    "Biasanya turut mengandungi"
+  ],
+  "Item": [
+    "商品项",
+    "Item"
+  ],
+  "Items": [
+    "商品项",
+    "Item"
+  ],
+  "Items that may need action": [
+    "可能需要处理的商品",
+    "Item yang mungkin memerlukan tindakan"
+  ],
+  "JPEG, PNG or WebP up to 8 MB.": [
+    "支持 JPEG、PNG 或 WebP，最大 8 MB。",
+    "JPEG, PNG atau WebP sehingga 8 MB."
+  ],
+  "Keep active": [
+    "保持在售",
+    "Kekalkan aktif"
+  ],
+  "Keep at least one active owner.": [
+    "请至少保留一个已启用的店主账户。",
+    "Kekalkan sekurang-kurangnya seorang pemilik aktif."
+  ],
+  "Keep changes": [
+    "保留更改",
+    "Kekalkan perubahan"
+  ],
+  "Keep order": [
+    "保留订单",
+    "Kekalkan pesanan"
+  ],
+  "Keep purchasing contacts together so you can quote and reorder faster.": [
+    "集中管理采购联系人，加快询价和补货。",
+    "Simpan maklumat hubungan pembelian di satu tempat untuk mempercepat sebut harga dan pesanan semula."
+  ],
+  "Keep track of who supplies each product, their prices, and their delivery terms.": [
+    "管理各商品的供应商、价格和交付条款。",
+    "Jejak pembekal setiap produk, harga dan terma penghantaran mereka."
+  ],
+  "Landed cost": [
+    "到岸成本",
+    "Kos sampai"
+  ],
+  "Landed total": [
+    "到岸总成本",
+    "Jumlah kos sampai"
+  ],
+  "Language and region": [
+    "语言和地区",
+    "Bahasa dan wilayah"
+  ],
+  "Language preferences": [
+    "语言偏好",
+    "Keutamaan bahasa"
+  ],
+  "Last 14 days": [
+    "过去 14 天",
+    "14 hari lalu"
+  ],
+  "Last 30 days": [
+    "过去 30 天",
+    "30 hari lalu"
+  ],
+  "Last 56 days": [
+    "过去 56 天",
+    "56 hari lalu"
+  ],
+  "Last 7 days": [
+    "过去 7 天",
+    "7 hari lalu"
+  ],
+  "Last successful sync": [
+    "最近一次成功同步",
+    "Penyegerakan terakhir yang berjaya"
+  ],
+  "Late": [
+    "延迟",
+    "Lewat"
+  ],
+  "Lead days": [
+    "交期天数",
+    "Hari tempoh bekalan"
+  ],
+  "Lead time": [
+    "交期",
+    "Tempoh bekalan"
+  ],
+  "Lead time (days)": [
+    "交期（天）",
+    "Tempoh bekalan (hari)"
+  ],
+  "Lead time must be a whole number from 0 to 365 days.": [
+    "交期须为 0 至 365 天的整数。",
+    "Tempoh bekalan mestilah nombor bulat dari 0 hingga 365 hari."
+  ],
+  "Lift": [
+    "提升度",
+    "Lif"
+  ],
+  "Lift compares the observed purchase frequency with the item’s usual purchase frequency. Test the proposed offer before changing prices.": [
+    "提升度将同购频率与商品平时的购买频率比较。调整价格前，请先测算促销方案。",
+    "Lif membandingkan kekerapan belian bersama dengan kadar belian biasa. Uji promosi yang dicadangkan sebelum mengubah harga."
+  ],
+  "line": [
+    "项",
+    "baris"
+  ],
+  "lines": [
+    "项",
+    "baris"
+  ],
+  "Lines": [
+    "明细",
+    "Baris"
+  ],
+  "List": [
+    "列表",
+    "Senarai"
+  ],
+  "Loading options…": [
+    "正在加载选项…",
+    "Memuatkan pilihan…"
+  ],
+  "Loading records…": [
+    "正在加载记录…",
+    "Memuatkan rekod…"
+  ],
+  "Loading workspace…": [
+    "正在加载工作区…",
+    "Memuatkan ruang kerja…"
+  ],
+  "Logistics": [
+    "物流",
+    "Logistik"
+  ],
+  "Loss exposure": [
+    "潜在损失",
+    "Pendedahan kerugian"
+  ],
+  "Lot quantities and shelf life": [
+    "批次数量和保质期",
+    "Kuantiti kelompok dan jangka hayat"
+  ],
+  "low": [
+    "低",
+    "Rendah"
+  ],
+  "Low": [
+    "低",
+    "Rendah"
+  ],
+  "low or out of stock": [
+    "库存不足或缺货",
+    "stok rendah atau kehabisan stok"
+  ],
+  "Low or out of stock": [
+    "库存偏低或缺货",
+    "Stok rendah atau habis"
+  ],
+  "Low stock": [
+    "库存偏低",
+    "Stok rendah"
+  ],
+  "low-stock alerts": [
+    "条低库存提醒",
+    "amaran stok rendah"
+  ],
+  "Low, out of stock or overstocked": [
+    "库存偏低、缺货或库存过多",
+    "Stok rendah, habis atau berlebihan"
+  ],
+  "Lowest landed total among offers meeting the stockout timing check.": [
+    "在能赶在预计缺货前到达的报价中，到岸总价最低。",
+    "Kos sampai terendah antara tawaran yang memenuhi tarikh sebelum stok habis."
+  ],
+  "Main navigation": [
+    "主导航",
+    "Navigasi utama"
+  ],
+  "Manage roles and demo accounts": [
+    "管理角色和示例账户",
+    "Urus peranan dan akaun contoh"
+  ],
+  "Manage supplier contacts and purchasing terms.": [
+    "管理供应商联系人和采购条款。",
+    "Urus maklumat perhubungan pembekal dan terma belian."
+  ],
+  "Manage the demo workspace and preview access for your team.": [
+    "管理示例工作区，并预览团队访问权限。",
+    "Urus ruang kerja contoh dan pratonton akses pasukan."
+  ],
+  "Manager": [
+    "经理",
+    "Pengurus"
+  ],
+  "Map {0}": [
+    "映射 {0}",
+    "Padankan {0}"
+  ],
+  "Mapping": [
+    "映射",
+    "Padanan"
+  ],
+  "Mark as ordered": [
+    "标记为已下单",
+    "Tandakan sebagai dipesan"
+  ],
+  "Mark in transit": [
+    "标记为运输中",
+    "Tandakan dalam penghantaran"
+  ],
+  "Market basket": [
+    "购物篮分析",
+    "Analisis bakul"
+  ],
+  "Market basket association rules": [
+    "购物篮关联规则",
+    "Peraturan perkaitan bakul"
+  ],
+  "Market basket associations": [
+    "购物篮关联",
+    "Perkaitan bakul pasaran"
+  ],
+  "Marketing opportunities": [
+    "营销机会",
+    "Peluang pemasaran"
+  ],
+  "Marketing opportunity": [
+    "营销机会",
+    "Peluang pemasaran"
+  ],
+  "Match deliveries to orders and record the quantities that arrived.": [
+    "匹配送货单与采购订单，并录入实际到货数量。",
+    "Padankan penghantaran dengan pesanan dan rekod kuantiti yang tiba."
+  ],
+  "Matching baskets": [
+    "匹配的购物篮",
+    "Bakul sepadan"
+  ],
+  "Maximum stock": [
+    "最高库存",
+    "Stok maksimum"
+  ],
+  "Maximum stock must be at least the minimum stock.": [
+    "最高库存不得低于最低库存。",
+    "Stok maksimum tidak boleh kurang daripada stok minimum."
+  ],
+  "May arrive after stockout": [
+    "可能在缺货后到货",
+    "Mungkin tiba selepas stok habis"
+  ],
+  "Measure": [
+    "指标",
+    "Ukuran"
+  ],
+  "medium": [
+    "中",
+    "Sederhana"
+  ],
+  "Medium": [
+    "中",
+    "Sederhana"
+  ],
+  "Message": [
+    "消息",
+    "Mesej"
+  ],
+  "Message draft": [
+    "消息草稿",
+    "Draf mesej"
+  ],
+  "Min": [
+    "最低量",
+    "Minimum"
+  ],
+  "Minimum": [
+    "最低量",
+    "Minimum"
+  ],
+  "Minimum / pack": [
+    "最低订购量 / 每包装量",
+    "Minimum / saiz pek"
+  ],
+  "Minimum / pack size": [
+    "最低订购量 / 每包装量",
+    "Minimum / saiz pek"
+  ],
+  "Minimum order": [
+    "最低订购量",
+    "Pesanan minimum"
+  ],
+  "Minimum order quantity": [
+    "最低订购量",
+    "Kuantiti pesanan minimum"
+  ],
+  "Minimum quantity": [
+    "最低订购量",
+    "Kuantiti minimum"
+  ],
+  "Minimum stock": [
+    "最低库存",
+    "Stok minimum"
+  ],
+  "monitor": [
+    "持续关注",
+    "Pantau"
+  ],
+  "Monitor": [
+    "持续关注",
+    "Pantau"
+  ],
+  "Monitor available stock, trace batches, and record every stock movement.": [
+    "查看可用库存，追溯批次，记录各项库存变动。",
+    "Pantau stok tersedia, jejak kelompok dan rekod setiap pergerakan stok."
+  ],
+  "Movement": [
+    "变动",
+    "Pergerakan"
+  ],
+  "Movement history": [
+    "变动历史",
+    "Sejarah pergerakan"
+  ],
+  "Movement type": [
+    "变动类型",
+    "Jenis pergerakan"
+  ],
+  "movements": [
+    "库存变动",
+    "pergerakan stok"
+  ],
+  "Multi-product bundle": [
+    "多商品组合",
+    "Pakej berbilang produk"
+  ],
+  "MYR · Malaysian ringgit": [
+    "MYR · 马来西亚令吉",
+    "MYR · Ringgit Malaysia"
+  ],
+  "Name": [
+    "名称",
+    "Nama"
+  ],
+  "Needs attention": [
+    "需要处理",
+    "Memerlukan perhatian"
+  ],
+  "Negotiate": [
+    "议价",
+    "Runding"
+  ],
+  "Negotiation draft": [
+    "议价草稿",
+    "Draf rundingan"
+  ],
+  "Net sales": [
+    "净销售额",
+    "Jualan bersih"
+  ],
+  "Next": [
+    "下一页",
+    "Seterusnya"
+  ],
+  "Next 14 days": [
+    "未来 14 天",
+    "14 hari akan datang"
+  ],
+  "Next 30 days": [
+    "未来 30 天",
+    "30 hari akan datang"
+  ],
+  "Next 7 days": [
+    "未来 7 天",
+    "7 hari akan datang"
+  ],
+  "Next expiry": [
+    "最近到期日",
+    "Tarikh luput terdekat"
+  ],
+  "No": [
+    "否",
+    "Tidak"
+  ],
+  "No access": [
+    "无权限",
+    "Tiada akses"
+  ],
+  "No active products": [
+    "没有在售商品",
+    "Tiada produk aktif"
+  ],
+  "No authorization settings available": [
+    "没有可用的授权设置",
+    "Tetapan kebenaran tidak tersedia"
+  ],
+  "No demo users": [
+    "没有示例用户",
+    "Tiada pengguna contoh"
+  ],
+  "No eligible offers reported": [
+    "没有符合条件的优惠记录",
+    "Tiada tawaran layak dilaporkan"
+  ],
+  "No execution events reported": [
+    "尚未报告执行事件",
+    "Tiada peristiwa pelaksanaan dilaporkan"
+  ],
+  "No inventory exceptions": [
+    "无库存异常",
+    "Tiada pengecualian stok"
+  ],
+  "No items on this receipt": [
+    "这张小票没有商品明细",
+    "Tiada item pada resit ini"
+  ],
+  "No items require replenishment.": [
+    "当前没有需要补货的商品。",
+    "Tiada item perlu ditambah stok."
+  ],
+  "No matching inventory": [
+    "没有匹配的库存",
+    "Tiada inventori sepadan"
+  ],
+  "No matching orders": [
+    "没有匹配的订单",
+    "Tiada pesanan sepadan"
+  ],
+  "No matching packshots": [
+    "找不到匹配的包装图",
+    "Tiada foto bungkusan sepadan"
+  ],
+  "No matching pages or products": [
+    "没有匹配的页面或商品",
+    "Tiada halaman atau produk sepadan"
+  ],
+  "No matching products": [
+    "没有匹配的商品",
+    "Tiada produk sepadan"
+  ],
+  "No matching sales": [
+    "没有匹配的销售记录",
+    "Tiada rekod jualan sepadan"
+  ],
+  "No matching stock movements": [
+    "没有匹配的库存变动",
+    "Tiada pergerakan stok sepadan"
+  ],
+  "No matching stock risks": [
+    "没有匹配的库存风险",
+    "Tiada risiko stok sepadan"
+  ],
+  "No permissions": [
+    "没有权限记录",
+    "Tiada kebenaran"
+  ],
+  "No previous prices": [
+    "没有历史价格",
+    "Tiada harga terdahulu"
+  ],
+  "No purchase orders": [
+    "没有采购订单",
+    "Tiada pesanan belian"
+  ],
+  "No quotes for this product": [
+    "该商品没有报价",
+    "Tiada sebut harga bagi produk ini"
+  ],
+  "No quotes match": [
+    "没有匹配的报价",
+    "Tiada sebut harga sepadan"
+  ],
+  "No recommendation decisions in this period": [
+    "该时段没有建议处理记录",
+    "Tiada keputusan cadangan dalam tempoh ini"
+  ],
+  "No recommendations are available.": [
+    "暂无可用建议。",
+    "Tiada cadangan tersedia."
+  ],
+  "No recorded category sales": [
+    "没有各类别的销售记录",
+    "Tiada rekod jualan kategori"
+  ],
+  "No recorded sales": [
+    "没有销售记录",
+    "Tiada rekod jualan"
+  ],
+  "No records found": [
+    "找不到记录",
+    "Tiada rekod ditemui"
+  ],
+  "No replenishment suggestions": [
+    "暂无补货建议",
+    "Tiada cadangan pengisian semula"
+  ],
+  "No sales in this period": [
+    "所选时段没有销售记录",
+    "Tiada jualan dalam tempoh ini"
+  ],
+  "No sellable stock with matching signals": [
+    "没有符合条件的可售库存",
+    "Tiada stok boleh jual yang memenuhi kriteria"
+  ],
+  "No stockout date estimated.": [
+    "暂无预计缺货日期。",
+    "Tiada tarikh kehabisan stok yang dianggarkan."
+  ],
+  "No supplier activity in this period": [
+    "该时段没有供应商活动",
+    "Tiada aktiviti pembekal dalam tempoh ini"
+  ],
+  "No supplier quotes": [
+    "暂无供应商报价",
+    "Tiada sebut harga pembekal"
+  ],
+  "No suppliers match": [
+    "没有匹配的供应商",
+    "Tiada pembekal sepadan"
+  ],
+  "no suppliers yet": [
+    "暂无供应商",
+    "Belum ada pembekal"
+  ],
+  "No write-offs recorded in this period": [
+    "该时段没有报废记录",
+    "Tiada rekod hapus kira dalam tempoh ini"
+  ],
+  "Non-cancelled orders": [
+    "未取消的订单",
+    "Pesanan yang masih sah"
+  ],
+  "None": [
+    "无",
+    "Tiada"
+  ],
+  "Not configured": [
+    "未配置",
+    "Belum dikonfigurasi"
+  ],
+  "Not connected": [
+    "未连接",
+    "Belum disambungkan"
+  ],
+  "Not reached within sellable stock": [
+    "在可售库存内无法达到",
+    "Tidak tercapai dalam had stok boleh jual"
+  ],
+  "Not recorded": [
+    "未记录",
+    "Belum direkodkan"
+  ],
+  "Not reported": [
+    "未报告",
+    "Belum dilaporkan"
+  ],
+  "Notes": [
+    "备注",
+    "Catatan"
+  ],
+  "Observed": [
+    "实际值",
+    "Direkodkan"
+  ],
+  "Observed demo sales feed a trend estimate and an uncertainty range for each SKU.": [
+    "以示例销售记录为依据，估算各 SKU 的需求趋势与区间。",
+    "Rekod jualan contoh digunakan untuk menganggar trend dan julat permintaan setiap SKU."
+  ],
+  "Observed sales and daily forecast": [
+    "实际销量与每日预测",
+    "Jualan direkodkan dan ramalan harian"
+  ],
+  "Observed sales by day": [
+    "逐日实际销量",
+    "Jualan harian direkodkan"
+  ],
+  "Observed units": [
+    "实际销量",
+    "Unit direkodkan"
+  ],
+  "of": [
+    "的",
+    "daripada"
+  ],
+  "Offer and stock": [
+    "优惠与库存",
+    "Tawaran dan stok"
+  ],
+  "Offer price": [
+    "优惠价",
+    "Harga tawaran"
+  ],
+  "Often bought with": [
+    "常搭配购买",
+    "Kerap dibeli bersama"
+  ],
+  "On time": [
+    "准时",
+    "Tepat masa"
+  ],
+  "Only draft purchase orders can be edited.": [
+    "仅可编辑草稿状态的采购订单。",
+    "Hanya pesanan belian draf boleh diedit."
+  ],
+  "Open": [
+    "未结",
+    "Terbuka"
+  ],
+  "Open and received deliveries": [
+    "待收与已收货记录",
+    "Penghantaran terbuka dan diterima"
+  ],
+  "Open and received order value MYR": [
+    "未结和已收货订单金额（MYR）",
+    "Nilai pesanan terbuka dan diterima (MYR)"
+  ],
+  "Open development sample": [
+    "打开开发示例",
+    "Buka contoh pembangunan"
+  ],
+  "Open navigation": [
+    "打开导航",
+    "Buka navigasi"
+  ],
+  "Open orders": [
+    "未结订单",
+    "Pesanan terbuka"
+  ],
+  "Open purchase orders": [
+    "未结采购单",
+    "Pesanan belian terbuka"
+  ],
+  "Open receiving": [
+    "前往收货",
+    "Buka penerimaan"
+  ],
+  "Operational records": [
+    "运营记录",
+    "Rekod operasi"
+  ],
+  "Opportunity": [
+    "机会",
+    "Peluang"
+  ],
+  "Optional…": [
+    "选填…",
+    "Pilihan…"
+  ],
+  "Or paste CSV text": [
+    "或粘贴 CSV 文本",
+    "Atau tampal teks CSV"
+  ],
+  "Order": [
+    "订单",
+    "Pesanan"
+  ],
+  "Order discount (RM)": [
+    "订单折扣（RM）",
+    "Diskaun pesanan (RM)"
+  ],
+  "Order ID or supplier…": [
+    "订单编号或供应商…",
+    "ID pesanan atau pembekal…"
+  ],
+  "Order line": [
+    "采购明细",
+    "Butiran pesanan"
+  ],
+  "Order line {0}": [
+    "第 {0} 项采购明细",
+    "Baris pesanan {0}"
+  ],
+  "Order note": [
+    "订单备注",
+    "Catatan pesanan"
+  ],
+  "Order progress": [
+    "订单进度",
+    "Kemajuan pesanan"
+  ],
+  "Order quantity": [
+    "订购数量",
+    "Kuantiti pesanan"
+  ],
+  "Order register": [
+    "订单登记册",
+    "Daftar pesanan"
+  ],
+  "Order status": [
+    "订单状态",
+    "Status pesanan"
+  ],
+  "Order total": [
+    "订单总额",
+    "Jumlah pesanan"
+  ],
+  "Order value": [
+    "订单金额",
+    "Nilai pesanan"
+  ],
+  "Ordered": [
+    "已下单",
+    "Dipesan"
+  ],
+  "Ordering, payment & shipping": [
+    "下单、付款与配送",
+    "Pesanan, bayaran dan penghantaran"
+  ],
+  "Orders": [
+    "订单",
+    "Pesanan"
+  ],
+  "Orders created": [
+    "已创建订单",
+    "Pesanan dicipta"
+  ],
+  "Orders created during the selected period": [
+    "在所选时段创建的订单",
+    "Pesanan yang dicipta dalam tempoh dipilih"
+  ],
+  "Original message": [
+    "原始消息",
+    "Mesej asal"
+  ],
+  "Out of stock": [
+    "缺货",
+    "Kehabisan stok"
+  ],
+  "Overstock": [
+    "库存过多",
+    "Stok berlebihan"
+  ],
+  "Overview": [
+    "概览",
+    "Gambaran keseluruhan"
+  ],
+  "Owner": [
+    "店主",
+    "Pemilik"
+  ],
+  "Owner access required": [
+    "需要店主权限",
+    "Akses pemilik diperlukan"
+  ],
+  "Owner approval": [
+    "店主审批",
+    "Kelulusan pemilik"
+  ],
+  "Owner decisions on simulated replenishment suggestions": [
+    "店主对示例补货建议的决定",
+    "Keputusan pemilik bagi cadangan pengisian semula contoh"
+  ],
+  "Owner view active": [
+    "已切换到店主视图",
+    "Paparan pemilik aktif"
+  ],
+  "Pack size": [
+    "每包装量",
+    "Saiz pek"
+  ],
+  "Packaging": [
+    "包装",
+    "Pembungkusan"
+  ],
+  "Packaging size": [
+    "包装规格",
+    "Saiz bungkusan"
+  ],
+  "Page unavailable": [
+    "页面不可用",
+    "Halaman tidak tersedia"
+  ],
+  "Pages": [
+    "页面",
+    "Halaman"
+  ],
+  "Pages, products or SKUs…": [
+    "页面、商品或 SKU…",
+    "Halaman, produk atau SKU…"
+  ],
+  "Partially Received": [
+    "部分收货",
+    "Diterima sebahagian"
+  ],
+  "Participant": [
+    "参与方",
+    "Peserta"
+  ],
+  "paused": [
+    "已暂停",
+    "Dijeda"
+  ],
+  "Payment arrangement": [
+    "付款安排",
+    "Pengaturan bayaran"
+  ],
+  "pending": [
+    "待处理",
+    "Menunggu"
+  ],
+  "Pending Confirmation": [
+    "待确认",
+    "Menunggu pengesahan"
+  ],
+  "Pending sync": [
+    "待同步",
+    "Menunggu penyegerakan"
+  ],
+  "per": [
+    "每",
+    "setiap"
+  ],
+  "Period cost of goods ÷ current stock value": [
+    "该时段销货成本 ÷ 当前库存价值",
+    "Kos barang dijual bagi tempoh ini ÷ nilai stok semasa"
+  ],
+  "Permission": [
+    "权限",
+    "Kebenaran"
+  ],
+  "Phone": [
+    "电话",
+    "Telefon"
+  ],
+  "Photo credits": [
+    "图片来源",
+    "Kredit foto"
+  ],
+  "Photo is ready. Save the product to apply it.": [
+    "图片已准备就绪。保存商品后生效。",
+    "Foto sedia. Simpan produk untuk menggunakannya."
+  ],
+  "Plan": [
+    "计划",
+    "Pelan"
+  ],
+  "Plan for changes in demand, find products sold together and catch stock risks early.": [
+    "应对需求变化，找出经常同购的商品，及早发现库存风险。",
+    "Rancang perubahan permintaan, kenal pasti produk yang kerap dibeli bersama dan kesan risiko stok lebih awal."
+  ],
+  "Plan lines": [
+    "计划明细",
+    "Baris pelan"
+  ],
+  "Plan replenishment": [
+    "制定补货计划",
+    "Rancang pengisian semula"
+  ],
+  "POS and business database unavailable in the sample": [
+    "示例环境没有 POS 或业务数据库连接",
+    "POS dan pangkalan data perniagaan tidak tersedia dalam contoh"
+  ],
+  "POS integration": [
+    "POS 集成",
+    "Integrasi POS"
+  ],
+  "POS product mapping": [
+    "POS 商品映射",
+    "Pemetaan produk POS"
+  ],
+  "Potential write-off": [
+    "预计报废损失",
+    "Anggaran kerugian hapus kira"
+  ],
+  "Prepare draft": [
+    "准备草稿",
+    "Sediakan draf"
+  ],
+  "Prepare, approve and track supplier orders through to delivery.": [
+    "准备、审批并追踪供应商订单直至到货。",
+    "Sediakan, luluskan dan jejak pesanan pembekal sehingga penghantaran."
+  ],
+  "Prepared messages remain drafts until someone sends them through an authorized channel.": [
+    "准备好的消息会保留为草稿，直到有人通过授权渠道发送。",
+    "Mesej yang disediakan kekal sebagai draf sehingga dihantar melalui saluran yang diberi kuasa."
+  ],
+  "Preparing draft…": [
+    "正在准备草稿…",
+    "Menyediakan draf…"
+  ],
+  "Preparing photo…": [
+    "正在处理图片…",
+    "Menyediakan foto…"
+  ],
+  "Previous": [
+    "上一页",
+    "Sebelumnya"
+  ],
+  "Previous recorded quote on": [
+    "上次报价日期",
+    "Sebut harga terdahulu pada"
+  ],
+  "Price history": [
+    "价格历史",
+    "Sejarah harga"
+  ],
+  "Primary SKU": [
+    "主要 SKU",
+    "SKU utama"
+  ],
+  "Priorities from your workspace": [
+    "工作区优先事项",
+    "Keutamaan ruang kerja"
+  ],
+  "Priorities reflect available stock, sales velocity, expiry dates and supplier lead times.": [
+    "依据可用库存、销售速度、到期日期和供应商交期确定优先级。",
+    "Keutamaan mengambil kira stok tersedia, kadar jualan, tarikh luput dan tempoh bekalan."
+  ],
+  "Priority": [
+    "优先级",
+    "Keutamaan"
+  ],
+  "Procurement review": [
+    "采购审查",
+    "Semakan perolehan"
+  ],
+  "Procurement workflow": [
+    "采购流程",
+    "Aliran kerja perolehan"
+  ],
+  "Product": [
+    "商品",
+    "Produk"
+  ],
+  "Product added. Add stock when it arrives.": [
+    "已添加商品。到货时请登记库存。",
+    "Produk ditambah. Rekodkan stok apabila tiba."
+  ],
+  "Product archived.": [
+    "已归档商品。",
+    "Produk diarkibkan."
+  ],
+  "Product catalog": [
+    "商品目录",
+    "Katalog produk"
+  ],
+  "Product category": [
+    "商品类别",
+    "Kategori produk"
+  ],
+  "Product details": [
+    "商品详情",
+    "Butiran produk"
+  ],
+  "Product details conflict": [
+    "商品资料不符",
+    "Butiran produk tidak sepadan"
+  ],
+  "Product mapping saved.": [
+    "已保存商品映射。",
+    "Pemetaan produk disimpan."
+  ],
+  "Product name": [
+    "商品名称",
+    "Nama produk"
+  ],
+  "Product or SKU…": [
+    "商品或 SKU…",
+    "Produk atau SKU…"
+  ],
+  "Product performance": [
+    "商品表现",
+    "Prestasi produk"
+  ],
+  "Product photo": [
+    "商品图片",
+    "Foto produk"
+  ],
+  "Product photo URL": [
+    "商品图片地址",
+    "URL foto produk"
+  ],
+  "Product saved.": [
+    "已保存商品。",
+    "Produk disimpan."
+  ],
+  "Product status": [
+    "商品状态",
+    "Status produk"
+  ],
+  "Product subtotal": [
+    "商品小计",
+    "Subjumlah produk"
+  ],
+  "Product updated.": [
+    "已更新商品。",
+    "Produk dikemas kini."
+  ],
+  "Product variants": [
+    "商品规格",
+    "Varian produk"
+  ],
+  "Production workspace connectors provide their own access, health and sync history.": [
+    "正式工作区的连接器会提供各自的权限、运行状态和同步历史。",
+    "Penyambung ruang kerja sebenar membekalkan maklumat akses, keadaan dan sejarah penyegerakan."
+  ],
+  "products": [
+    "商品",
+    "produk"
+  ],
+  "Products": [
+    "商品",
+    "Produk"
+  ],
+  "products have batches expiring within 7 days": [
+    "种商品有批次将在 7 天内到期",
+    "produk mempunyai kelompok yang luput dalam 7 hari"
+  ],
+  "Products tracked": [
+    "已跟踪商品",
+    "Produk dipantau"
+  ],
+  "products with expiry risk": [
+    "种商品有到期风险",
+    "produk berisiko luput"
+  ],
+  "Products with expiry risk": [
+    "有到期风险的商品",
+    "Produk berisiko luput"
+  ],
+  "products with low stock": [
+    "种商品库存偏低",
+    "produk dengan stok rendah"
+  ],
+  "Products with quotes": [
+    "有报价的商品",
+    "Produk yang mempunyai sebut harga"
+  ],
+  "Promotion profit simulator": [
+    "促销利润模拟器",
+    "Simulator keuntungan promosi"
+  ],
+  "Proposed offer": [
+    "拟议优惠",
+    "Tawaran dicadangkan"
+  ],
+  "Purchase draft saved.": [
+    "已保存采购草稿。",
+    "Draf belian disimpan."
+  ],
+  "Purchase history": [
+    "采购历史",
+    "Sejarah pembelian"
+  ],
+  "Purchase order details": [
+    "采购订单详情",
+    "Butiran pesanan belian"
+  ],
+  "Purchase order draft created. Open Purchase orders to review and confirm it.": [
+    "已创建采购草稿。请前往采购订单审查并确认。",
+    "Draf pesanan belian dicipta. Buka Pesanan Belian untuk menyemak dan mengesahkannya."
+  ],
+  "Purchase order line items": [
+    "采购订单明细",
+    "Butiran pesanan belian"
+  ],
+  "Purchase order lines": [
+    "采购订单明细",
+    "Baris pesanan belian"
+  ],
+  "Purchase order register": [
+    "采购订单登记册",
+    "Daftar pesanan belian"
+  ],
+  "Purchase order updated.": [
+    "已更新采购订单。",
+    "Pesanan belian dikemas kini."
+  ],
+  "Purchase orders": [
+    "采购订单",
+    "Pesanan belian"
+  ],
+  "Purchase orders for this supplier will appear here.": [
+    "该供应商的采购订单会显示在这里。",
+    "Pesanan belian untuk pembekal ini akan dipaparkan di sini."
+  ],
+  "Purchase plan {0}": [
+    "采购计划 {0}",
+    "Pelan pembelian {0}"
+  ],
+  "Purchase receipt": [
+    "采购收货",
+    "Penerimaan belian"
+  ],
+  "Purchase risks": [
+    "采购风险",
+    "Risiko pembelian"
+  ],
+  "Purchase-plan feed unavailable": [
+    "采购计划数据源不可用",
+    "Suapan pelan pembelian tidak tersedia"
+  ],
+  "Purchased items": [
+    "已购买商品",
+    "Item yang dibeli"
+  ],
+  "Purchasing": [
+    "采购计划",
+    "Perolehan"
+  ],
+  "Quantity": [
+    "数量",
+    "Kuantiti"
+  ],
+  "Quantity change (positive or negative)": [
+    "数量调整（正数或负数）",
+    "Perubahan kuantiti (positif atau negatif)"
+  ],
+  "Quantity sold": [
+    "售出数量",
+    "Kuantiti terjual"
+  ],
+  "queued": [
+    "已排队",
+    "Dalam giliran"
+  ],
+  "Quote": [
+    "报价",
+    "Sebut harga"
+  ],
+  "Quoted date": [
+    "报价日期",
+    "Tarikh sebut harga"
+  ],
+  "quotes": [
+    "报价",
+    "sebut harga"
+  ],
+  "Quotes": [
+    "报价",
+    "Sebut harga"
+  ],
+  "Quotes & catalog": [
+    "报价和目录",
+    "Sebut harga dan katalog"
+  ],
+  "Range": [
+    "区间",
+    "Julat"
+  ],
+  "Ranked by recorded quantity": [
+    "按已记录的销量排名",
+    "Kedudukan mengikut kuantiti direkodkan"
+  ],
+  "Rationale": [
+    "依据",
+    "Rasional"
+  ],
+  "Read access": [
+    "读取权限",
+    "Akses baca"
+  ],
+  "Read and write": [
+    "读取和写入",
+    "Baca dan tulis"
+  ],
+  "Reading CSV…": [
+    "正在读取 CSV…",
+    "Membaca CSV…"
+  ],
+  "Ready for review": [
+    "待审核",
+    "Sedia untuk semakan"
+  ],
+  "Reason": [
+    "原因",
+    "Sebab"
+  ],
+  "Reason or reference": [
+    "原因或参考信息",
+    "Sebab atau rujukan"
+  ],
+  "receipt": [
+    "收货",
+    "Penerimaan"
+  ],
+  "Receipt": [
+    "小票",
+    "Resit"
+  ],
+  "Receipt {0}": [
+    "小票 {0}",
+    "Resit {0}"
+  ],
+  "Receipt items": [
+    "小票明细",
+    "Butiran resit"
+  ],
+  "Receipt lines": [
+    "小票明细",
+    "Butiran resit"
+  ],
+  "Receipts, sales and adjustments": [
+    "收货、销售和调整",
+    "Penerimaan, jualan dan pelarasan"
+  ],
+  "Receive {0}": [
+    "收货 {0}",
+    "Terima {0}"
+  ],
+  "Receive deliveries": [
+    "货物入库",
+    "Terima penghantaran"
+  ],
+  "Receive goods": [
+    "收货",
+    "Terima barang"
+  ],
+  "received": [
+    "已收到",
+    "Diterima"
+  ],
+  "Received": [
+    "已收货",
+    "Diterima"
+  ],
+  "Received now": [
+    "本次实收",
+    "Diterima sekarang"
+  ],
+  "Received order cost": [
+    "已收货订单成本",
+    "Kos pesanan diterima"
+  ],
+  "Received quantity cannot exceed the outstanding quantity.": [
+    "实收数量不得超过待收数量。",
+    "Kuantiti diterima tidak boleh melebihi baki belum diterima."
+  ],
+  "Recent activity": [
+    "近期活动",
+    "Aktiviti terkini"
+  ],
+  "Recent pace, projected": [
+    "按近期销量推算",
+    "Unjuran berdasarkan jualan terkini"
+  ],
+  "Recent stock movements": [
+    "近期库存变动",
+    "Pergerakan stok terkini"
+  ],
+  "Recommendation dismissed.": [
+    "已忽略建议。",
+    "Cadangan diketepikan."
+  ],
+  "Recommendation history": [
+    "建议处理历史",
+    "Sejarah cadangan"
+  ],
+  "Recommendation restored.": [
+    "已恢复建议。",
+    "Cadangan dipulihkan."
+  ],
+  "Recommendations unavailable": [
+    "建议不可用",
+    "Cadangan tidak tersedia"
+  ],
+  "Recommended": [
+    "推荐",
+    "Disyorkan"
+  ],
+  "Recommended action": [
+    "建议操作",
+    "Tindakan disyorkan"
+  ],
+  "Recommended purchase plans": [
+    "建议采购计划",
+    "Pelan pembelian disyorkan"
+  ],
+  "Recommended quantities to replenish": [
+    "建议补货数量",
+    "Kuantiti penambahan stok yang dicadangkan"
+  ],
+  "Recommended quote": [
+    "推荐报价",
+    "Sebut harga disyorkan"
+  ],
+  "Record": [
+    "记录",
+    "Rekod"
+  ],
+  "Record a stock receipt, outgoing stock, or a count correction.": [
+    "登记入库、出库或盘点调整。",
+    "Rekod stok masuk, stok keluar atau pembetulan kiraan."
+  ],
+  "Record a supplier quote or prepare a request for quotation.": [
+    "登记供应商报价或拟定询价单。",
+    "Rekod sebut harga pembekal atau sediakan permintaan sebut harga."
+  ],
+  "Record actual purchase receipts": [
+    "登记实际采购收货",
+    "Rekod penerimaan barang belian"
+  ],
+  "Record expired stock write-off": [
+    "登记过期库存报废",
+    "Rekod hapus kira stok luput"
+  ],
+  "Record more multi-product sales to find associations with meaningful support.": [
+    "录入更多包含多种商品的交易，以找出有足够支持度的关联。",
+    "Rekod lebih banyak transaksi berbilang produk untuk mengenal pasti perkaitan dengan sokongan yang bermakna."
+  ],
+  "Record movement": [
+    "登记变动",
+    "Rekod pergerakan"
+  ],
+  "Record owner approval": [
+    "记录店主审批",
+    "Rekod kelulusan pemilik"
+  ],
+  "Record quote": [
+    "登记报价",
+    "Rekod sebut harga"
+  ],
+  "Record revised quote": [
+    "登记更新报价",
+    "Rekod sebut harga disemak"
+  ],
+  "Record stock movement": [
+    "登记库存变动",
+    "Rekod pergerakan stok"
+  ],
+  "Record supplier quotation": [
+    "登记供应商报价",
+    "Rekod sebut harga pembekal"
+  ],
+  "Record what actually arrived. Leave a line blank if none of that product arrived.": [
+    "请录入实际到货数量。未到货的商品可留空。",
+    "Rekod kuantiti yang benar-benar tiba. Biarkan baris kosong jika produk belum sampai."
+  ],
+  "Record write-off": [
+    "登记报废",
+    "Rekod hapus kira"
+  ],
+  "Recorded": [
+    "登记日期",
+    "Tarikh direkodkan"
+  ],
+  "Recorded actual": [
+    "已记录实际值",
+    "Nilai sebenar direkodkan"
+  ],
+  "Recorded analytics": [
+    "分析记录",
+    "Analitik direkodkan"
+  ],
+  "Recorded cost of goods": [
+    "已记录的销货成本",
+    "Kos barang dijual direkodkan"
+  ],
+  "Recorded daily revenue": [
+    "已记录的每日销售额",
+    "Hasil harian direkodkan"
+  ],
+  "Recorded POS revenue for this overview period.": [
+    "该时段已记录的 POS 销售额。",
+    "Hasil POS yang direkodkan bagi tempoh ini."
+  ],
+  "Recorded quotations": [
+    "已登记报价",
+    "Sebut harga direkodkan"
+  ],
+  "Recorded quotes, landed cost and lead time": [
+    "已登记报价、到岸成本和交期",
+    "Sebut harga direkodkan, kos sampai dan tempoh bekalan"
+  ],
+  "Recorded write-offs in the selected period": [
+    "所选时段内已登记的报废",
+    "Hapus kira direkodkan dalam tempoh dipilih"
+  ],
+  "Reference": [
+    "参考信息",
+    "Rujukan"
+  ],
+  "Regular price": [
+    "原价",
+    "Harga biasa"
+  ],
+  "Regular unit price": [
+    "原单价",
+    "Harga biasa seunit"
+  ],
+  "Related analysis": [
+    "相关分析",
+    "Analisis berkaitan"
+  ],
+  "Reload image": [
+    "重新加载图片",
+    "Muat semula imej"
+  ],
+  "Remaining primary units": [
+    "潜在报废",
+    "Potensi hapus kira"
+  ],
+  "Remove line": [
+    "移除明细",
+    "Buang baris"
+  ],
+  "Remove line {0}": [
+    "移除第 {0} 项",
+    "Buang baris {0}"
+  ],
+  "Replenish": [
+    "补货",
+    "Tambah stok"
+  ],
+  "Replenishment": [
+    "补货",
+    "Pengisian semula"
+  ],
+  "Replenishment queue": [
+    "补货队列",
+    "Senarai pengisian semula"
+  ],
+  "Report period": [
+    "报表时段",
+    "Tempoh laporan"
+  ],
+  "Reports": [
+    "报表",
+    "Laporan"
+  ],
+  "Reports are available in owner view": [
+    "报表可在店主视图查看",
+    "Laporan tersedia dalam paparan pemilik"
+  ],
+  "Request for quotation": [
+    "询价请求",
+    "Permintaan sebut harga"
+  ],
+  "Request sales sync": [
+    "请求同步销售记录",
+    "Minta penyegerakan jualan"
+  ],
+  "Requested quantity": [
+    "所需数量",
+    "Kuantiti diminta"
+  ],
+  "Requested quantity (": [
+    "所需数量（",
+    "Kuantiti diminta ("
+  ],
+  "Required": [
+    "必需",
+    "Diperlukan"
+  ],
+  "Reset demo": [
+    "重置示例",
+    "Tetapkan semula contoh"
+  ],
+  "Reset demo data": [
+    "重置示例数据",
+    "Tetapkan semula data contoh"
+  ],
+  "Reset demo data?": [
+    "重置示例数据？",
+    "Tetapkan semula data contoh?"
+  ],
+  "Reset removes the changes you made during this demonstration.": [
+    "重置将清除这次在示例中所做的更改。",
+    "Penetapan semula membuang perubahan yang dibuat dalam contoh ini."
+  ],
+  "Restock minimum": [
+    "补货下限",
+    "Paras minimum pengisian semula"
+  ],
+  "Restore suggestion": [
+    "恢复建议",
+    "Pulihkan cadangan"
+  ],
+  "Restore the original sample products, transactions and orders in this browser.": [
+    "恢复此浏览器中的初始示例商品、交易和订单。",
+    "Pulihkan produk, transaksi dan pesanan contoh asal dalam pelayar ini."
+  ],
+  "Restore to active catalog": [
+    "恢复在售",
+    "Pulihkan ke katalog aktif"
+  ],
+  "Restricted": [
+    "受限",
+    "Terhad"
+  ],
+  "Retail sales": [
+    "零售销售额",
+    "Jualan runcit"
+  ],
+  "Retail workspace unavailable": [
+    "零售工作区不可用",
+    "Ruang kerja runcit tidak tersedia"
+  ],
+  "Retry": [
+    "重试",
+    "Cuba lagi"
+  ],
+  "Retry connection": [
+    "重试连接",
+    "Cuba sambung semula"
+  ],
+  "Return to draft": [
+    "退回草稿",
+    "Kembalikan kepada draf"
+  ],
+  "Return to first page": [
+    "返回第一页",
+    "Kembali ke halaman pertama"
+  ],
+  "Revenue": [
+    "销售额",
+    "Hasil jualan"
+  ],
+  "Revenue by category": [
+    "各类别销售额",
+    "Hasil mengikut kategori"
+  ],
+  "Revenue MYR": [
+    "销售额（MYR）",
+    "Hasil (MYR)"
+  ],
+  "Revenue recorded by day": [
+    "按日记录的销售额",
+    "Hasil jualan yang direkodkan mengikut hari"
+  ],
+  "Review": [
+    "审核",
+    "Semak"
+  ],
+  "Review a versioned plan or order draft": [
+    "审查有版本记录的计划或订单草稿",
+    "Semak versi pelan atau draf pesanan"
+  ],
+  "Review any open stock or orders before archiving this item.": [
+    "归档前请核对该商品的库存和未结订单。",
+    "Semak baki stok dan pesanan terbuka sebelum mengarkibkan produk."
+  ],
+  "Review delivery risk": [
+    "核对配送风险",
+    "Semak risiko penghantaran"
+  ],
+  "Review draft": [
+    "审查草稿",
+    "Semak draf"
+  ],
+  "Review existing order": [
+    "查看已有订单",
+    "Semak pesanan sedia ada"
+  ],
+  "Review external POS transactions, product performance and synchronization.": [
+    "查看外部 POS 交易、商品表现和同步情况。",
+    "Semak transaksi POS luar, prestasi produk dan penyegerakan."
+  ],
+  "Review how external items resolve to catalog SKUs.": [
+    "核对外部商品和目录 SKU 的对应关系。",
+    "Semak padanan item luar dengan SKU katalog."
+  ],
+  "Review mapping": [
+    "审核映射",
+    "Semak padanan"
+  ],
+  "Review plan": [
+    "审查计划",
+    "Semak pelan"
+  ],
+  "Review purchase draft": [
+    "审查采购草稿",
+    "Semak draf pesanan belian"
+  ],
+  "Review purchasing": [
+    "查看采购",
+    "Semak pembelian"
+  ],
+  "Review quantities and costs before sending this order for owner confirmation.": [
+    "提交店主确认前，请核对采购数量和成本。",
+    "Semak kuantiti dan kos sebelum menghantar pesanan untuk pengesahan pemilik."
+  ],
+  "Review quotes": [
+    "审查报价",
+    "Semak sebut harga"
+  ],
+  "Review relationship": [
+    "查看商品关联",
+    "Semak perkaitan"
+  ],
+  "Review replenishment": [
+    "查看补货",
+    "Semak pengisian semula"
+  ],
+  "Review replenishment recommendations and compare recorded supplier quotations.": [
+    "查看补货建议并比较已登记的供应商报价。",
+    "Semak cadangan pengisian semula dan bandingkan sebut harga pembekal yang direkodkan."
+  ],
+  "Review sales records, product performance and external POS connections.": [
+    "查看销售记录、商品表现和外部 POS 连接。",
+    "Semak rekod jualan, prestasi produk dan sambungan POS luar."
+  ],
+  "Review sales, inventory and purchasing metrics supplied by the business data service.": [
+    "查看业务数据服务提供的销售、库存和采购指标。",
+    "Semak metrik jualan, inventori dan pembelian daripada perkhidmatan data perniagaan."
+  ],
+  "Review sales, inventory and purchasing performance from the demo records.": [
+    "根据示例记录查看销售、库存和采购表现。",
+    "Semak prestasi jualan, stok dan pembelian daripada rekod contoh."
+  ],
+  "Review stock": [
+    "核对库存",
+    "Semak stok"
+  ],
+  "Review stock and sales evidence before comparing an offer.": [
+    "比较方案前，请核对库存及销售依据。",
+    "Semak bukti stok dan jualan sebelum membandingkan tawaran."
+  ],
+  "Review the association with": [
+    "查看与以下商品的关联：",
+    "Semak perkaitan dengan"
+  ],
+  "Review the draft and the terms it references before using it.": [
+    "使用前，请审查草稿及其引用的条款。",
+    "Semak draf dan terma rujukannya sebelum digunakan."
+  ],
+  "Review vendor terms, quantities and evidence before approval.": [
+    "审批前，请审查供应商条款、数量和依据。",
+    "Semak terma pembekal, kuantiti dan bukti sebelum kelulusan."
+  ],
+  "Review what to replenish, compare supplier terms and draft orders for owner approval.": [
+    "查看补货需求、比较供应商条款并拟定采购单供店主审批。",
+    "Semak keperluan stok, bandingkan terma pembekal dan sediakan draf untuk kelulusan pemilik."
+  ],
+  "Review workspace details and manage team access.": [
+    "查看工作区资料并管理团队权限。",
+    "Semak butiran ruang kerja dan urus akses pasukan."
+  ],
+  "Review write-off batches": [
+    "查看待报废批次",
+    "Semak kelompok untuk hapus kira"
+  ],
+  "Revise quotation": [
+    "更新报价",
+    "Semak semula sebut harga"
+  ],
+  "Revise quote": [
+    "更新报价",
+    "Semak semula sebut harga"
+  ],
+  "Risk": [
+    "风险",
+    "Risiko"
+  ],
+  "Risk type": [
+    "风险类型",
+    "Jenis risiko"
+  ],
+  "risks": [
+    "项风险",
+    "risiko"
+  ],
+  "Role": [
+    "角色",
+    "Peranan"
+  ],
+  "Rule-based opportunities from the current sample stock.": [
+    "按规则分析当前示例库存，找出营销机会。",
+    "Peluang berdasarkan peraturan daripada stok contoh semasa."
+  ],
+  "running": [
+    "运行中",
+    "Sedang berjalan"
+  ],
+  "Safety stock": [
+    "安全库存",
+    "Stok keselamatan"
+  ],
+  "sale": [
+    "销售",
+    "Jualan"
+  ],
+  "Sale receipt": [
+    "销售小票",
+    "Resit jualan"
+  ],
+  "sales": [
+    "笔销售",
+    "jualan"
+  ],
+  "Sales": [
+    "销售",
+    "Jualan"
+  ],
+  "Sales & profit": [
+    "销售与利润",
+    "Jualan dan keuntungan"
+  ],
+  "Sales assumptions": [
+    "销售假设",
+    "Andaian jualan"
+  ],
+  "Sales breakdown": [
+    "销售明细",
+    "Pecahan jualan"
+  ],
+  "Sales by {0}": [
+    "按{0}查看销售",
+    "Jualan mengikut {0}"
+  ],
+  "Sales by category": [
+    "按类别查看销售",
+    "Jualan mengikut kategori"
+  ],
+  "Sales by product": [
+    "按商品查看销售",
+    "Jualan mengikut produk"
+  ],
+  "Sales chart period": [
+    "销售图表时段",
+    "Tempoh carta jualan"
+  ],
+  "Sales data sources": [
+    "销售数据来源",
+    "Sumber data jualan"
+  ],
+  "Sales from your existing POS": [
+    "来自现有 POS 的销售数据",
+    "Jualan daripada POS sedia ada"
+  ],
+  "Sales history, product lookup and stock operations": [
+    "销售历史、商品查询和库存操作",
+    "Sejarah jualan, carian produk dan operasi stok"
+  ],
+  "Sales overview": [
+    "销售概览",
+    "Gambaran jualan"
+  ],
+  "Sales overview period": [
+    "销售概览时段",
+    "Tempoh ringkasan jualan"
+  ],
+  "Sales performance": [
+    "销售表现",
+    "Prestasi jualan"
+  ],
+  "Sales period": [
+    "销售时段",
+    "Tempoh jualan"
+  ],
+  "Sales records imported.": [
+    "已导入销售记录。",
+    "Rekod jualan diimport."
+  ],
+  "Sales today": [
+    "今日销售额",
+    "Jualan hari ini"
+  ],
+  "Sales transactions": [
+    "销售交易",
+    "Transaksi jualan"
+  ],
+  "Sample analytics": [
+    "示例分析",
+    "Analitik contoh"
+  ],
+  "Sample business date:": [
+    "示例营业日期：",
+    "Tarikh perniagaan contoh:"
+  ],
+  "Sample data": [
+    "示例数据",
+    "Data contoh"
+  ],
+  "Sample draft ? unsent": [
+    "示例草稿 · 未发送",
+    "Draf contoh · Belum dihantar"
+  ],
+  "Sample drafts only": [
+    "仅示例草稿",
+    "Draf contoh sahaja"
+  ],
+  "Sample integrations": [
+    "示例集成",
+    "Integrasi contoh"
+  ],
+  "Sample inventory as of": [
+    "示例库存截至",
+    "Inventori contoh setakat"
+  ],
+  "Sample order progress": [
+    "示例订单进度",
+    "Kemajuan pesanan contoh"
+  ],
+  "Sample plan": [
+    "示例计划",
+    "Pelan contoh"
+  ],
+  "Sample purchasing supports local draft preparation and approval rehearsal.": [
+    "可在示例采购中准备本地草稿，并演练审批流程。",
+    "Perolehan contoh membolehkan anda menyediakan draf setempat dan mencuba proses kelulusan."
+  ],
+  "Sample records": [
+    "示例记录",
+    "Rekod contoh"
+  ],
+  "Sample runs in memory": [
+    "示例在内存中运行",
+    "Contoh berjalan dalam memori"
+  ],
+  "Sample sales records": [
+    "示例销售记录",
+    "Rekod jualan contoh"
+  ],
+  "Save draft": [
+    "保存草稿",
+    "Simpan draf"
+  ],
+  "Save mapping": [
+    "保存映射",
+    "Simpan padanan"
+  ],
+  "Save product": [
+    "保存商品",
+    "Simpan produk"
+  ],
+  "Save purchase draft": [
+    "保存采购草稿",
+    "Simpan draf pesanan belian"
+  ],
+  "Save quotation": [
+    "保存报价",
+    "Simpan sebut harga"
+  ],
+  "Save quote": [
+    "保存报价",
+    "Simpan sebut harga"
+  ],
+  "Save supplier": [
+    "保存供应商",
+    "Simpan pembekal"
+  ],
+  "Save team member": [
+    "保存团队成员",
+    "Simpan ahli pasukan"
+  ],
+  "Save user": [
+    "保存用户",
+    "Simpan pengguna"
+  ],
+  "Saving…": [
+    "正在保存…",
+    "Menyimpan…"
+  ],
+  "Scenario comparison": [
+    "情景比较",
+    "Perbandingan senario"
+  ],
+  "search": [
+    "搜索",
+    "carian"
+  ],
+  "Search": [
+    "搜索",
+    "Cari"
+  ],
+  "Search {0}…": [
+    "搜索{0}…",
+    "Cari {0}…"
+  ],
+  "Search again": [
+    "重新搜索",
+    "Cari semula"
+  ],
+  "Search by SKU or supplier. Compare quotes for the same SKU from Purchasing.": [
+    "按 SKU 或供应商搜索。可在采购页面比较同一 SKU 的报价。",
+    "Cari mengikut SKU atau pembekal. Bandingkan sebut harga SKU yang sama dalam Perolehan."
+  ],
+  "Search categories…": [
+    "搜索类别…",
+    "Cari kategori…"
+  ],
+  "Search orders": [
+    "搜索订单",
+    "Cari pesanan"
+  ],
+  "Search pages or products": [
+    "搜索页面或商品",
+    "Cari halaman atau produk"
+  ],
+  "Search pages, products or SKUs": [
+    "搜索页面、商品或 SKU",
+    "Cari halaman, produk atau SKU"
+  ],
+  "Search pages, products or SKUs…": [
+    "搜索页面、商品或 SKU…",
+    "Cari halaman, produk atau SKU…"
+  ],
+  "Search products": [
+    "搜索商品",
+    "Cari produk"
+  ],
+  "Search products or batch codes…": [
+    "搜索商品或批次编号…",
+    "Cari produk atau kod kelompok…"
+  ],
+  "Search products or SKUs…": [
+    "搜索商品或 SKU…",
+    "Cari produk atau SKU…"
+  ],
+  "Search products or suppliers…": [
+    "搜索商品或供应商…",
+    "Cari produk atau pembekal…"
+  ],
+  "Search products, SKUs, or barcodes…": [
+    "搜索商品、SKU 或条码…",
+    "Cari produk, SKU atau kod bar…"
+  ],
+  "Search products…": [
+    "搜索商品…",
+    "Cari produk…"
+  ],
+  "Search receipt numbers or products…": [
+    "搜索小票编号或商品…",
+    "Cari nombor resit atau produk…"
+  ],
+  "Search records": [
+    "搜索记录",
+    "Cari rekod"
+  ],
+  "Search sales by category…": [
+    "搜索销售类别…",
+    "Cari jualan mengikut kategori…"
+  ],
+  "Search sales by product…": [
+    "搜索销售商品…",
+    "Cari jualan mengikut produk…"
+  ],
+  "Search suppliers or contacts…": [
+    "搜索供应商或联系人…",
+    "Cari pembekal atau orang hubungan…"
+  ],
+  "Search workspace": [
+    "搜索工作区",
+    "Cari dalam ruang kerja"
+  ],
+  "Searching products…": [
+    "正在搜索商品…",
+    "Mencari produk…"
+  ],
+  "Second SKU in the bundle": [
+    "组合中的第二个 SKU",
+    "SKU kedua dalam pakej"
+  ],
+  "Second SKU sellable stock": [
+    "第二个 SKU 的可售库存",
+    "Stok boleh jual SKU kedua"
+  ],
+  "Second SKU unit cost": [
+    "第二个 SKU 的单位成本",
+    "Kos seunit SKU kedua"
+  ],
+  "Second SKU unit price": [
+    "第二个 SKU 的单价",
+    "Harga seunit SKU kedua"
+  ],
+  "Second SKU units per bundle": [
+    "每个组合包含的第二个 SKU 件数",
+    "Unit SKU kedua bagi setiap pakej"
+  ],
+  "See service policy": [
+    "查看服务策略",
+    "Rujuk dasar perkhidmatan"
+  ],
+  "See variants": [
+    "查看各规格",
+    "Lihat varian"
+  ],
+  "Select a product": [
+    "选择商品",
+    "Pilih produk"
+  ],
+  "Select a record": [
+    "选择一条记录",
+    "Pilih rekod"
+  ],
+  "Select a supplier": [
+    "选择供应商",
+    "Pilih pembekal"
+  ],
+  "Select an active supplier and product.": [
+    "请选择已启用的供应商和在售商品。",
+    "Pilih pembekal dan produk yang aktif."
+  ],
+  "Select an active supplier.": [
+    "请选择已启用的供应商。",
+    "Pilih pembekal aktif."
+  ],
+  "Select an expired batch": [
+    "选择过期批次",
+    "Pilih kelompok yang telah luput"
+  ],
+  "Select supplier": [
+    "选择供应商",
+    "Pilih pembekal"
+  ],
+  "Sellable units during offer": [
+    "优惠期间可售件数",
+    "Unit boleh jual sepanjang tawaran"
+  ],
+  "Selling price": [
+    "售价",
+    "Harga jualan"
+  ],
+  "Selling price (RM)": [
+    "售价（RM）",
+    "Harga jualan (RM)"
+  ],
+  "sent": [
+    "已发送",
+    "Dihantar"
+  ],
+  "Set the catalog details used for stock, sales, and purchasing.": [
+    "设置库存、销售和采购使用的目录资料。",
+    "Tetapkan butiran katalog yang digunakan untuk stok, jualan dan pembelian."
+  ],
+  "Settings": [
+    "设置",
+    "Tetapan"
+  ],
+  "Settings are available in owner view": [
+    "设置可在店主视图管理",
+    "Tetapan tersedia dalam paparan pemilik"
+  ],
+  "Severity": [
+    "严重程度",
+    "Keterukan"
+  ],
+  "Shipment": [
+    "运输",
+    "Penghantaran"
+  ],
+  "Shipping": [
+    "运费",
+    "Penghantaran"
+  ],
+  "Shop assortment": [
+    "门店商品",
+    "Rangkaian produk kedai"
+  ],
+  "Shorten this value.": [
+    "请缩短输入内容。",
+    "Pendekkan nilai ini."
+  ],
+  "Show dismissed suggestions": [
+    "显示已忽略的建议",
+    "Papar cadangan yang diketepikan"
+  ],
+  "Show opportunity": [
+    "查看机会",
+    "Lihat peluang"
+  ],
+  "shown": [
+    "条已显示",
+    "dipaparkan"
+  ],
+  "Sign in": [
+    "登录",
+    "Log masuk"
+  ],
+  "Sign in to Stockvia": [
+    "登录 Stockvia",
+    "Log masuk ke Stockvia"
+  ],
+  "Sign out": [
+    "退出登录",
+    "Log keluar"
+  ],
+  "Signal": [
+    "信号",
+    "Petunjuk"
+  ],
+  "Simulate offer": [
+    "模拟优惠",
+    "Simulasikan tawaran"
+  ],
+  "Simulate promotion": [
+    "模拟促销",
+    "Simulasikan promosi"
+  ],
+  "Skip to content": [
+    "跳到主要内容",
+    "Langkau ke kandungan"
+  ],
+  "SKU": [
+    "SKU",
+    "SKU"
+  ],
+  "SKU / barcode": [
+    "SKU / 条码",
+    "SKU / kod bar"
+  ],
+  "SKU / variants": [
+    "SKU / 规格",
+    "SKU / varian"
+  ],
+  "Slow moving": [
+    "动销缓慢",
+    "Jualan perlahan"
+  ],
+  "Slow-moving": [
+    "动销缓慢",
+    "Jualan perlahan"
+  ],
+  "Smart promotions": [
+    "智能促销",
+    "Promosi pintar"
+  ],
+  "soon": [
+    "近期",
+    "Tidak lama lagi"
+  ],
+  "Soon": [
+    "近期",
+    "Tidak lama lagi"
+  ],
+  "Sort sales": [
+    "销售排序",
+    "Susun jualan"
+  ],
+  "Source": [
+    "来源",
+    "Sumber"
+  ],
+  "Source quote references": [
+    "引用的报价",
+    "Rujukan sebut harga"
+  ],
+  "Spending cap": [
+    "支出上限",
+    "Had perbelanjaan"
+  ],
+  "Staff": [
+    "店员",
+    "Kakitangan"
+  ],
+  "Staff view active": [
+    "已切换到店员视图",
+    "Paparan kakitangan aktif"
+  ],
+  "Started": [
+    "开始时间",
+    "Masa mula"
+  ],
+  "State": [
+    "状态",
+    "Status"
+  ],
+  "Status": [
+    "状态",
+    "Status"
+  ],
+  "Status unavailable": [
+    "状态不可用",
+    "Status tidak tersedia"
+  ],
+  "Stock / inbound": [
+    "库存 / 在途",
+    "Stok / masuk"
+  ],
+  "Stock and expiry exceptions": [
+    "库存及到期异常",
+    "Pengecualian stok dan tarikh luput"
+  ],
+  "Stock cover": [
+    "预计库存可用天数",
+    "Hari tampungan stok"
+  ],
+  "Stock health": [
+    "库存状况",
+    "Keadaan stok"
+  ],
+  "Stock in": [
+    "入库",
+    "Stok masuk"
+  ],
+  "Stock levels": [
+    "库存数量",
+    "Paras stok"
+  ],
+  "Stock movement history": [
+    "库存变动历史",
+    "Sejarah pergerakan stok"
+  ],
+  "Stock movement recorded.": [
+    "已登记库存变动。",
+    "Pergerakan stok direkodkan."
+  ],
+  "Stock movements": [
+    "库存变动",
+    "Pergerakan stok"
+  ],
+  "Stock movements will appear here": [
+    "库存变动将显示在这里",
+    "Pergerakan stok akan dipaparkan di sini"
+  ],
+  "Stock out": [
+    "出库",
+    "Stok keluar"
+  ],
+  "Stock risks": [
+    "库存风险",
+    "Risiko stok"
+  ],
+  "Stock source has not been reported": [
+    "尚未提供库存来源",
+    "Sumber stok belum dilaporkan"
+  ],
+  "Stock source: business database": [
+    "库存来源：业务数据库",
+    "Sumber stok: pangkalan data perniagaan"
+  ],
+  "Stock source: Stockvia ledger": [
+    "库存来源：Stockvia 台账",
+    "Sumber stok: lejar Stockvia"
+  ],
+  "Stock status": [
+    "库存状态",
+    "Status stok"
+  ],
+  "Stock target": [
+    "目标库存",
+    "Sasaran stok"
+  ],
+  "Stock unit": [
+    "库存计量单位",
+    "Unit stok"
+  ],
+  "stock-in": [
+    "入库",
+    "Stok masuk"
+  ],
+  "stock-out": [
+    "出库",
+    "Stok keluar"
+  ],
+  "Stock, demand and inbound quantities": [
+    "库存、需求和在途数量",
+    "Stok, permintaan dan kuantiti masuk"
+  ],
+  "Stockout": [
+    "缺货",
+    "Stok habis"
+  ],
+  "Stockout forecast": [
+    "预计缺货",
+    "Ramalan kehabisan stok"
+  ],
+  "Stockroom": [
+    "商品与库存",
+    "Stor"
+  ],
+  "Stockvia · Desktop demo": [
+    "Stockvia · 桌面示例",
+    "Stockvia · Contoh desktop"
+  ],
+  "Stockvia | Retail operations": [
+    "Stockvia · 零售运营",
+    "Stockvia · Operasi runcit"
+  ],
+  "Stockvia home": [
+    "Stockvia 首页",
+    "Laman utama Stockvia"
+  ],
+  "Stockvia needs a connected messaging provider to show verified sends, replies and quote changes.": [
+    "Stockvia 需要连接消息服务，才能显示已核实的发送、回复和报价变更记录。",
+    "Stockvia memerlukan penyedia mesej untuk memaparkan penghantaran, balasan dan perubahan sebut harga yang disahkan."
+  ],
+  "Stockvia Overview": [
+    "Stockvia 概览",
+    "Gambaran Stockvia"
+  ],
+  "Storage": [
+    "存储",
+    "Penyimpanan"
+  ],
+  "Strategy": [
+    "策略",
+    "Strategi"
+  ],
+  "Submit for confirmation": [
+    "提交确认",
+    "Hantar untuk pengesahan"
+  ],
+  "Subtotal": [
+    "小计",
+    "Subjumlah"
+  ],
+  "Suggested": [
+    "建议数量",
+    "Cadangan"
+  ],
+  "Suggested action": [
+    "建议操作",
+    "Tindakan dicadangkan"
+  ],
+  "Supplied by": [
+    "供货方",
+    "Dibekalkan oleh"
+  ],
+  "Supplier": [
+    "供应商",
+    "Pembekal"
+  ],
+  "Supplier activity": [
+    "供应商活动",
+    "Aktiviti pembekal"
+  ],
+  "Supplier added.": [
+    "已添加供应商。",
+    "Pembekal ditambah."
+  ],
+  "Supplier catalog": [
+    "供应商目录",
+    "Katalog pembekal"
+  ],
+  "Supplier communication": [
+    "供应商沟通",
+    "Komunikasi pembekal"
+  ],
+  "Supplier comparison": [
+    "供应商比较",
+    "Perbandingan pembekal"
+  ],
+  "Supplier conversation": [
+    "供应商对话",
+    "Perbualan pembekal"
+  ],
+  "Supplier conversation unavailable in the sample": [
+    "示例环境没有供应商对话",
+    "Perbualan pembekal tidak tersedia dalam contoh"
+  ],
+  "Supplier deliveries": [
+    "供应商送货",
+    "Penghantaran pembekal"
+  ],
+  "Supplier details are restricted": [
+    "供应商详情受限",
+    "Butiran pembekal dihadkan"
+  ],
+  "Supplier directory": [
+    "供应商名录",
+    "Direktori pembekal"
+  ],
+  "Supplier name": [
+    "供应商名称",
+    "Nama pembekal"
+  ],
+  "Supplier payment": [
+    "供应商付款",
+    "Bayaran pembekal"
+  ],
+  "Supplier payments": [
+    "供应商付款",
+    "Bayaran pembekal"
+  ],
+  "Supplier price history": [
+    "供应商价格历史",
+    "Sejarah harga pembekal"
+  ],
+  "Supplier profile": [
+    "供应商资料",
+    "Profil pembekal"
+  ],
+  "Supplier profile and activity": [
+    "供应商资料与活动",
+    "Profil dan aktiviti pembekal"
+  ],
+  "Supplier purchase history": [
+    "供应商采购历史",
+    "Sejarah pembelian pembekal"
+  ],
+  "Supplier quotations": [
+    "供应商报价",
+    "Sebut harga pembekal"
+  ],
+  "Supplier quote comparison": [
+    "供应商报价比较",
+    "Perbandingan sebut harga pembekal"
+  ],
+  "Supplier quotes": [
+    "供应商报价",
+    "Sebut harga pembekal"
+  ],
+  "Supplier quotes and purchasing decisions are available in the owner workspace.": [
+    "供应商报价和采购决策可在店主工作区查看。",
+    "Sebut harga pembekal dan keputusan pembelian tersedia dalam ruang kerja pemilik."
+  ],
+  "Supplier recommendation": [
+    "供应商建议",
+    "Cadangan pembekal"
+  ],
+  "Supplier saved.": [
+    "已保存供应商。",
+    "Pembekal disimpan."
+  ],
+  "Supplier status": [
+    "供应商状态",
+    "Status pembekal"
+  ],
+  "Supplier updated.": [
+    "已更新供应商。",
+    "Pembekal dikemas kini."
+  ],
+  "Supplier, payment and delivery records": [
+    "供应商、付款和配送记录",
+    "Rekod pembekal, bayaran dan penghantaran"
+  ],
+  "suppliers": [
+    "供应商",
+    "pembekal"
+  ],
+  "Suppliers": [
+    "供应商",
+    "Pembekal"
+  ],
+  "Support": [
+    "支持度",
+    "Sokongan"
+  ],
+  "Support and confidence are shares of recorded transactions. Lift compares the likelihood of buying items together with the usual purchase rate.": [
+    "支持度和置信度是基于已记录交易的比例。提升度将同购概率与商品平时的购买率比较。",
+    "Sokongan dan keyakinan ialah perkadaran daripada transaksi direkodkan. Lif membandingkan kebarangkalian pembelian bersama dengan kadar biasa."
+  ],
+  "Support is the share of all transactions containing the full combination. Confidence measures how often the consequent appears given the first item or group. Lift compares that likelihood with the consequent’s usual purchase rate.": [
+    "支持度是完整组合占所有交易的比例。置信度是出现前件商品时也买到后件的比例。提升度把这一比例与后件平时的购买率比较。",
+    "Sokongan ialah bahagian semua transaksi yang mengandungi kombinasi penuh. Keyakinan ialah kadar item susulan dibeli apabila item awal muncul. Lif membandingkannya dengan kadar belian biasa bagi item susulan."
+  ],
+  "Sync conflict": [
+    "同步冲突",
+    "Konflik penyegerakan"
+  ],
+  "Sync request accepted. Check the run history for the result.": [
+    "已接收同步请求。可在同步记录中查看结果。",
+    "Permintaan penyegerakan diterima. Semak sejarah untuk hasilnya."
+  ],
+  "Synced": [
+    "已同步",
+    "Disegerakkan"
+  ],
+  "Synchronization and import history": [
+    "同步和导入记录",
+    "Sejarah penyegerakan dan import"
+  ],
+  "Syncing": [
+    "正在同步",
+    "Menyegerakkan"
+  ],
+  "Team member saved.": [
+    "已保存团队成员。",
+    "Ahli pasukan disimpan."
+  ],
+  "Team members": [
+    "团队成员",
+    "Ahli pasukan"
+  ],
+  "Telephone": [
+    "电话号码",
+    "Nombor telefon"
+  ],
+  "The cancelled order will no longer count as incoming stock.": [
+    "取消后，此订单的数量将从在途库存中移除。",
+    "Kuantiti pesanan yang dibatalkan dikeluarkan daripada stok masuk."
+  ],
+  "The change could not be saved. Try again.": [
+    "未能保存修改。请重试。",
+    "Perubahan tidak dapat disimpan. Cuba lagi."
+  ],
+  "The comparison uses recorded supplier offers.": [
+    "根据已登记的供应商报价进行比较。",
+    "Perbandingan menggunakan tawaran pembekal yang direkodkan."
+  ],
+  "The connected sales service must provide product and category totals for the selected period.": [
+    "连接的销售服务须提供所选时段按商品和类别汇总的数据。",
+    "Perkhidmatan jualan yang disambungkan mesti membekalkan jumlah produk dan kategori untuk tempoh dipilih."
+  ],
+  "The data is unavailable.": [
+    "数据不可用。",
+    "Data tidak tersedia."
+  ],
+  "The file could not be read. Choose it again or paste its contents.": [
+    "无法读取文件。请重新选择或粘贴内容。",
+    "Fail tidak dapat dibaca. Pilih semula atau tampal kandungannya."
+  ],
+  "The header selector previews these permissions for the hackathon demo.": [
+    "可在顶部切换角色，预览示例工作区的权限。",
+    "Tukar peranan di bahagian atas untuk melihat kebenaran dalam ruang kerja contoh."
+  ],
+  "The latest inventory movements": [
+    "最新库存变动",
+    "Pergerakan stok terkini"
+  ],
+  "The number of fields does not match the header.": [
+    "字段数与表头不符。",
+    "Bilangan medan tidak sepadan dengan pengepala."
+  ],
+  "The operation could not be completed.": [
+    "无法完成此操作。",
+    "Operasi tidak dapat diselesaikan."
+  ],
+  "The order’s current status is shown above. Carrier, payment and synchronization events require their own records.": [
+    "上方显示订单的当前状态。承运、付款和同步事件需各自的记录佐证。",
+    "Status pesanan semasa ditunjukkan di atas. Peristiwa pembawa, bayaran dan penyegerakan memerlukan rekod sendiri."
+  ],
+  "The photo could not be uploaded.": [
+    "图片上传失败。",
+    "Foto tidak dapat dimuat naik."
+  ],
+  "The product will be hidden from checkout. Its sales and inventory history remain available.": [
+    "商品将从收银列表隐藏，仍可查询其销售和库存历史。",
+    "Produk akan disembunyikan daripada senarai jualan. Sejarah jualan dan stok masih tersedia."
+  ],
+  "The product will leave active sale and purchase lists. Historical records remain available.": [
+    "该商品将移出在售和采购清单，历史记录仍可查询。",
+    "Produk akan dikeluarkan daripada senarai jualan dan belian aktif. Rekod sejarah masih tersedia."
+  ],
+  "The record changed or this request conflicts with a previous operation. Refresh and review it.": [
+    "记录已更改，或此请求与之前的操作冲突。请刷新后核对。",
+    "Rekod telah berubah atau permintaan bercanggah dengan operasi terdahulu. Muat semula dan semak."
+  ],
+  "The record has changed. Refresh it before trying again.": [
+    "记录已更改。请刷新后重试。",
+    "Rekod telah berubah. Muat semula sebelum mencuba lagi."
+  ],
+  "The retail service could not complete this request.": [
+    "零售服务无法完成此请求。",
+    "Perkhidmatan runcit tidak dapat menyelesaikan permintaan ini."
+  ],
+  "The retail service is unavailable right now.": [
+    "零售服务暂时不可用。",
+    "Perkhidmatan runcit tidak tersedia buat masa ini."
+  ],
+  "The retail service returned an unsupported response. Contact your administrator if this continues.": [
+    "零售服务返回了不受支持的响应。若问题持续，请联系管理员。",
+    "Perkhidmatan runcit mengembalikan respons yang tidak disokong. Hubungi pentadbir jika berterusan."
+  ],
+  "The server will revalidate the selected offer and create a draft for an authorized buyer to approve.": [
+    "服务会重新核对所选报价，并创建由授权采购人员审批的草稿。",
+    "Pelayan akan mengesahkan semula tawaran yang dipilih dan menyediakan draf untuk kelulusan pembeli yang diberi kuasa."
+  ],
+  "The start date must be on or before the end date.": [
+    "开始日期不得晚于结束日期。",
+    "Tarikh mula mestilah pada atau sebelum tarikh akhir."
+  ],
+  "The upload is kept for this sample session.": [
+    "上传的图片只保存在当前示例会话中。",
+    "Muat naik disimpan untuk sesi contoh ini sahaja."
+  ],
+  "There are no sales in this period": [
+    "该时段没有销售记录",
+    "Tiada jualan dalam tempoh ini"
+  ],
+  "This creates a local draft for the owner to review and confirm in Purchase orders.": [
+    "创建本地草稿，供店主在采购订单页面审查和确认。",
+    "Cipta draf setempat untuk semakan dan pengesahan pemilik di Pesanan Belian."
+  ],
+  "This email is already assigned to a user.": [
+    "此电子邮件已分配给其他用户。",
+    "E-mel ini sudah diberikan kepada pengguna."
+  ],
+  "This image could not be loaded.": [
+    "这张图片加载失败。",
+    "Imej ini tidak dapat dimuatkan."
+  ],
+  "This operation is not available on the connected service yet.": [
+    "所连接的服务暂不支持此操作。",
+    "Operasi ini belum tersedia pada perkhidmatan yang disambungkan."
+  ],
+  "This product is not on the purchase order.": [
+    "采购订单没有这款商品。",
+    "Produk ini tiada pada pesanan belian."
+  ],
+  "This records approval of the quoted plan version. Your integration must separately authorize and execute supplier communications, payment and transport.": [
+    "此操作将记录对当前报价版本的审批。供应商沟通、付款和运输须由相关服务独立授权和执行。",
+    "Tindakan ini merekodkan kelulusan versi pelan yang disebut harga. Integrasi anda mesti memberi kuasa dan melaksanakan komunikasi, bayaran dan pengangkutan secara berasingan."
+  ],
+  "This records your decision on this recommendation.": [
+    "记录你对此建议的决定。",
+    "Keputusan anda untuk cadangan ini akan direkodkan."
+  ],
+  "This resource is unavailable. It may have been removed or its API is not connected.": [
+    "这项资源不可用，可能已移除或 API 尚未连接。",
+    "Sumber ini tidak tersedia. Ia mungkin telah dibuang atau APInya belum disambungkan."
+  ],
+  "This will clear your local edits and restore the sample records.": [
+    "此操作会清除本地修改，并恢复示例记录。",
+    "Tindakan ini memadam perubahan setempat dan memulihkan rekod contoh."
+  ],
+  "This workspace has no marketing feed. Compare offers using your own assumptions.": [
+    "当前工作区没有营销数据源。可以输入自己的假设来比较方案。",
+    "Ruang kerja ini tiada suapan pemasaran. Bandingkan tawaran dengan andaian anda sendiri."
+  ],
+  "Time": [
+    "时间",
+    "Masa"
+  ],
+  "Time zone": [
+    "时区",
+    "Zon waktu"
+  ],
+  "Time-limited clearance": [
+    "限时清仓",
+    "Jualan penghabisan stok terhad"
+  ],
+  "To date": [
+    "结束日期",
+    "Tarikh akhir"
+  ],
+  "Today": [
+    "今天",
+    "Hari ini"
+  ],
+  "Today’s tasks": [
+    "今日任务",
+    "Tugas hari ini"
+  ],
+  "Too many requests. Wait a moment and try again.": [
+    "请求过多。请稍后重试。",
+    "Terlalu banyak permintaan. Tunggu sebentar dan cuba lagi."
+  ],
+  "Total": [
+    "合计",
+    "Jumlah"
+  ],
+  "Total includes delivery and recorded discounts.": [
+    "总额包括运费和已登记折扣。",
+    "Jumlah merangkumi penghantaran dan diskaun yang direkodkan."
+  ],
+  "Track approval, supplier confirmation, shipping and inventory synchronization as records arrive.": [
+    "按记录到达情况追踪审批、供应商确认、运输和库存同步。",
+    "Jejak kelulusan, pengesahan pembekal, penghantaran dan penyegerakan inventori apabila rekod baharu diterima."
+  ],
+  "Track execution": [
+    "追踪执行",
+    "Jejak pelaksanaan"
+  ],
+  "Track supplier orders and reconcile actual quantities on receipt.": [
+    "追踪供应商订单，并在收货时核对实收数量。",
+    "Jejak pesanan pembekal dan padankan kuantiti sebenar semasa penerimaan."
+  ],
+  "Trading": [
+    "经营",
+    "Dagangan"
+  ],
+  "Trading insights": [
+    "经营洞察",
+    "Cerapan dagangan"
+  ],
+  "Transaction date is after the demo date.": [
+    "交易日期晚于示例营业日期。",
+    "Tarikh transaksi selepas tarikh contoh."
+  ],
+  "Transaction import accepted.": [
+    "已接收交易导入请求。",
+    "Permintaan import transaksi diterima."
+  ],
+  "transactions": [
+    "交易",
+    "urus niaga"
+  ],
+  "Transactions": [
+    "交易记录",
+    "Transaksi"
+  ],
+  "Translated message": [
+    "消息译文",
+    "Mesej terjemahan"
+  ],
+  "Transport": [
+    "运输",
+    "Pengangkutan"
+  ],
+  "Try a different search or add a supplier profile.": [
+    "尝试其他搜索词，或添加供应商资料。",
+    "Cuba carian lain atau tambah profil pembekal."
+  ],
+  "Try a different supplier, order ID or status.": [
+    "尝试其他供应商、订单编号或状态。",
+    "Cuba pembekal, ID pesanan atau status lain."
+  ],
+  "Try a shorter search or a product SKU.": [
+    "请尝试输入更短的搜索词或商品 SKU。",
+    "Cuba istilah carian yang lebih pendek atau SKU produk."
+  ],
+  "Try a wider date range or a different search.": [
+    "尝试扩大日期范围或使用其他搜索词。",
+    "Cuba julat tarikh lebih luas atau istilah carian lain."
+  ],
+  "Try another risk category to see other inventory signals.": [
+    "选择其他风险类别以查看库存信号。",
+    "Pilih kategori risiko yang lain untuk melihat petunjuk stok."
+  ],
+  "Try another search or filter. New stock movements appear after you record them.": [
+    "请尝试其他搜索或筛选条件。新登记的库存变动会显示在这里。",
+    "Cuba carian atau penapis lain. Pergerakan stok baharu dipaparkan di sini selepas direkodkan."
+  ],
+  "Try changing the filters or search terms.": [
+    "尝试更改筛选条件或搜索内容。",
+    "Cuba ubah penapis atau istilah carian."
+  ],
+  "Try searching for a product name or SKU.": [
+    "尝试搜索商品名称或 SKU。",
+    "Cuba cari nama produk atau SKU."
+  ],
+  "Turnover estimate": [
+    "库存周转率估计",
+    "Anggaran pusing ganti stok"
+  ],
+  "Type": [
+    "类型",
+    "Jenis"
+  ],
+  "Unavailable": [
+    "不可用",
+    "Tidak tersedia"
+  ],
+  "Unit": [
+    "单位",
+    "Unit"
+  ],
+  "Unit cost": [
+    "单位成本",
+    "Kos seunit"
+  ],
+  "Unit cost (RM)": [
+    "单位成本（RM）",
+    "Kos seunit (RM)"
+  ],
+  "Unit costs, supplier quotes and profit": [
+    "单位成本、供应商报价与利润",
+    "Kos seunit, sebut harga pembekal dan untung"
+  ],
+  "Unit of measure": [
+    "计量单位",
+    "Unit ukuran"
+  ],
+  "Unit price": [
+    "单价",
+    "Harga seunit"
+  ],
+  "units": [
+    "件",
+    "unit"
+  ],
+  "Units": [
+    "单位数",
+    "Unit"
+  ],
+  "Units at risk of expiry": [
+    "有到期风险的件数",
+    "Unit berisiko luput"
+  ],
+  "Units per offer": [
+    "每份优惠包含件数",
+    "Unit setiap tawaran"
+  ],
+  "Units per pack": [
+    "每包件数",
+    "Unit setiap pek"
+  ],
+  "Units per supplier pack": [
+    "供应商每包件数",
+    "Unit setiap pek pembekal"
+  ],
+  "Unknown supplier": [
+    "未知供应商",
+    "Pembekal tidak diketahui"
+  ],
+  "Unmapped": [
+    "未映射",
+    "Belum dipadankan"
+  ],
+  "Upload product photo": [
+    "上传商品图片",
+    "Muat naik foto produk"
+  ],
+  "Uploading photo…": [
+    "正在上传图片…",
+    "Memuat naik foto…"
+  ],
+  "urgent": [
+    "紧急",
+    "Segera"
+  ],
+  "Urgent": [
+    "紧急",
+    "Segera"
+  ],
+  "Usage rights unverified": [
+    "使用权限尚未核实",
+    "Hak penggunaan belum disahkan"
+  ],
+  "Use a quantity greater than zero to compare supplier quotes.": [
+    "请输入大于零的数量以比较供应商报价。",
+    "Gunakan kuantiti melebihi sifar untuk membandingkan sebut harga."
+  ],
+  "Use an HTTPS photo of the exact brand, pack size and variant.": [
+    "使用与品牌、包装规格和商品型号相符的 HTTPS 图片。",
+    "Gunakan foto HTTPS yang sepadan dengan jenama, saiz pek dan varian."
+  ],
+  "Use batches with the closest expiry first": [
+    "优先使用最早到期的批次",
+    "Guna dahulu kelompok yang paling hampir luput"
+  ],
+  "Use packshot": [
+    "使用此包装图",
+    "Guna foto bungkusan"
+  ],
+  "Use the column names shown below. Repeat a transaction ID for every line in the same receipt. Discount is optional.": [
+    "使用下方的列名。同一张小票的每一项都用相同交易编号。折扣可以留空。",
+    "Gunakan nama lajur di bawah. Ulang ID transaksi pada setiap baris resit yang sama. Diskaun adalah pilihan."
+  ],
+  "Use the replenishment queue and recorded quotes below to prepare a purchase draft.": [
+    "使用下方的补货队列和已登记报价准备采购草稿。",
+    "Gunakan senarai pengisian semula dan sebut harga di bawah untuk menyediakan draf pembelian."
+  ],
+  "Use the required format for this field.": [
+    "请按要求的格式填写。",
+    "Gunakan format yang diperlukan untuk medan ini."
+  ],
+  "Use the shop's mapped CSV format. Receipts are imported for sales history without changing stock.": [
+    "使用门店已配置映射的 CSV 格式。导入只会新增销售历史记录。",
+    "Gunakan format CSV kedai yang telah dipadankan. Import hanya menambah rekod sejarah jualan."
+  ],
+  "Use transaction associations to choose which products to promote together.": [
+    "根据交易中的商品关联选择一起推广的商品。",
+    "Gunakan perkaitan dalam transaksi untuk memilih produk yang boleh dipromosikan bersama."
+  ],
+  "Use unique CSV headers including transaction_id, date, sku, quantity and unit_price.": [
+    "请使用不重复的 CSV 表头，并包含 transaction_id、date、sku、quantity 和 unit_price。",
+    "Gunakan pengepala CSV unik yang merangkumi transaction_id, date, sku, quantity dan unit_price."
+  ],
+  "Use your existing POS for checkout. The business database remains the source for stock.": [
+    "请继续用现有 POS 收银。业务数据库仍是库存的数据源。",
+    "Gunakan POS sedia ada untuk pembayaran pelanggan. Pangkalan data perniagaan kekal sebagai sumber stok."
+  ],
+  "Users & permissions": [
+    "用户与权限",
+    "Pengguna dan kebenaran"
+  ],
+  "Variant": [
+    "规格",
+    "Varian"
+  ],
+  "versus": [
+    "相比",
+    "berbanding"
+  ],
+  "View": [
+    "查看",
+    "Lihat"
+  ],
+  "View {0} profile": [
+    "查看 {0} 的资料",
+    "Lihat profil {0}"
+  ],
+  "View daily figures": [
+    "查看每日数据",
+    "Lihat angka harian"
+  ],
+  "View details": [
+    "查看详情",
+    "Lihat butiran"
+  ],
+  "View inventory": [
+    "查看库存",
+    "Lihat inventori"
+  ],
+  "View options": [
+    "视图选项",
+    "Pilihan paparan"
+  ],
+  "View order": [
+    "查看订单",
+    "Lihat pesanan"
+  ],
+  "View order {0}": [
+    "查看订单 {0}",
+    "Lihat pesanan {0}"
+  ],
+  "View profile": [
+    "查看资料",
+    "Lihat profil"
+  ],
+  "View receipt": [
+    "查看小票",
+    "Lihat resit"
+  ],
+  "View receipt {0}": [
+    "查看小票 {0}",
+    "Lihat resit {0}"
+  ],
+  "View reports": [
+    "查看报表",
+    "Lihat laporan"
+  ],
+  "View sales": [
+    "查看销售",
+    "Lihat jualan"
+  ],
+  "View stock": [
+    "查看库存",
+    "Lihat stok"
+  ],
+  "View variant prices": [
+    "查看各规格价格",
+    "Lihat harga varian"
+  ],
+  "Volume discount": [
+    "量购折扣",
+    "Diskaun kuantiti"
+  ],
+  "Volume tier / buy more, save more": [
+    "阶梯优惠 / 买得多更划算",
+    "Diskaun berperingkat / beli lebih, jimat lebih"
+  ],
+  "vs prior week": [
+    "较上一周",
+    "berbanding minggu sebelumnya"
+  ],
+  "vs yesterday": [
+    "较昨日",
+    "berbanding semalam"
+  ],
+  "was": [
+    "为",
+    "ialah"
+  ],
+  "What-if only": [
+    "仅供情景分析",
+    "Simulasi sahaja"
+  ],
+  "When a basket contains": [
+    "购物篮包含",
+    "Apabila bakul mengandungi"
+  ],
+  "When you edit a quote, the previous terms appear here.": [
+    "更新报价后，原条款会显示在这里。",
+    "Apabila anda mengemas kini sebut harga, terma terdahulu akan dipaparkan di sini."
+  ],
+  "Workspace": [
+    "工作区",
+    "Ruang kerja"
+  ],
+  "Workspace API connected": [
+    "工作区 API 已连接",
+    "API ruang kerja disambungkan"
+  ],
+  "Workspace details": [
+    "工作区详情",
+    "Butiran ruang kerja"
+  ],
+  "Workspace information": [
+    "工作区信息",
+    "Maklumat ruang kerja"
+  ],
+  "Write-off records": [
+    "报废记录",
+    "Rekod hapus kira"
+  ],
+  "Yes": [
+    "是",
+    "Ya"
+  ],
+  "You can compare supplier quotes for any active product below.": [
+    "可在下方比较任一在售商品的供应商报价。",
+    "Bandingkan sebut harga pembekal untuk mana-mana produk aktif di bawah."
+  ],
+  "You do not have access to this page": [
+    "你没有访问此页面的权限",
+    "Anda tiada akses ke halaman ini"
+  ],
+  "Your account": [
+    "你的账户",
+    "Akaun anda"
+  ],
+  "Your account does not have access to this operation.": [
+    "你的账户无权执行此操作。",
+    "Akaun anda tiada akses kepada operasi ini."
+  ],
+  "Your account has no assigned workspace access": [
+    "你的账户尚未分配工作区权限",
+    "Akaun anda belum diberi akses ruang kerja"
+  ],
+  "Your session does not include integration access.": [
+    "当前会话没有查看集成的权限。",
+    "Sesi ini tiada akses kepada integrasi."
+  ],
+  "Your session has expired. Sign in to continue.": [
+    "会话已过期。请重新登录。",
+    "Sesi anda telah tamat. Log masuk untuk meneruskan."
+  ],
+  "Your shop at a glance · {0}": [
+    "门店概览 · {0}",
+    "Ringkasan kedai · {0}"
+  ],
+  "{0} risks": [
+    "{0}风险",
+    "Risiko {0}"
+  ],
+  "All risks ({0})": [
+    "全部风险（{0}）",
+    "Semua risiko ({0})"
+  ],
+  "{0} ({1})": [
+    "{0}（{1}）",
+    "{0} ({1})"
+  ],
+  "pack": [
+    "包",
+    "pek"
+  ],
+  "piece": [
+    "件",
+    "unit"
+  ],
+  "bottle": [
+    "瓶",
+    "botol"
+  ],
+  "box": [
+    "盒",
+    "kotak"
+  ],
+  "carton": [
+    "箱",
+    "karton"
+  ],
+  "bag": [
+    "袋",
+    "beg"
+  ],
+  "unit": [
+    "件",
+    "unit"
+  ],
+  "Needs at least 14 calendar days of history, sales on 4 of the past 28 days, and sales in the past week.": [
+    "至少需要 14 天的销售记录，过去 28 天内至少有 4 天成交，且最近一周有销售。",
+    "Memerlukan rekod sekurang-kurangnya 14 hari, jualan pada 4 daripada 28 hari lalu dan jualan dalam minggu lalu."
+  ],
+  "Recent week sold {0} {1}; the week before sold {2}. The estimate gives recent sales more weight. The range reflects day-to-day variation.": [
+    "最近一周售出 {0} {1}，前一周售出 {2}。预测更重视近期销量，范围体现每日销量的变化。",
+    "Jualan minggu lalu ialah {0} {1}, berbanding {2} pada minggu sebelumnya. Anggaran memberi lebih pemberat kepada jualan terkini. Julat menunjukkan perubahan jualan harian."
+  ],
+  "No usable stock on hand.": [
+    "目前没有可用库存。",
+    "Tiada stok tersedia untuk dijual."
+  ],
+  "{0} {1} left, with an estimated {2}-day supply.": [
+    "剩余 {0} {1}，预计可供销售 {2} 天。",
+    "Baki {0} {1} dianggarkan mencukupi untuk {2} hari."
+  ],
+  "{0} {1} left, with an estimated {2}-day supply before the next delivery.": [
+    "剩余 {0} {1}，预计在下一次到货前可供销售 {2} 天。",
+    "Baki {0} {1} dianggarkan mencukupi untuk {2} hari sebelum penghantaran seterusnya."
+  ],
+  "Review replenishment and supplier delivery dates.": [
+    "检查补货计划和供应商交货日期。",
+    "Semak rancangan penambahan stok dan tarikh penghantaran pembekal."
+  ],
+  "{0} on hand against a minimum of {1}.": [
+    "现有库存为 {0}，低于最低库存 {1}。",
+    "Stok di tangan ialah {0}, di bawah paras minimum {1}."
+  ],
+  "Check incoming stock and plan the next order.": [
+    "检查在途库存并计划下一笔订单。",
+    "Semak stok yang bakal diterima dan rancang pesanan seterusnya."
+  ],
+  "{0} on hand against a maximum of {1}.": [
+    "现有库存为 {0}，高于最高库存 {1}。",
+    "Stok di tangan ialah {0}, melebihi paras maksimum {1}."
+  ],
+  "Pause replenishment and review sales velocity.": [
+    "暂停补货并检查销售速度。",
+    "Tangguhkan penambahan stok dan semak kadar jualan."
+  ],
+  "{0} expired units are excluded from sellable stock.": [
+    "{0} 件过期商品已从可售库存中扣除。",
+    "{0} unit luput dikecualikan daripada stok boleh jual."
+  ],
+  "Record a write-off for the expired batch.": [
+    "登记该过期批次的报损。",
+    "Rekod hapus kira bagi kelompok yang luput."
+  ],
+  "{0} sellable units expire within 7 days.": [
+    "{0} 件可售商品将在 7 天内过期。",
+    "{0} unit stok boleh jual akan luput dalam masa 7 hari."
+  ],
+  "Check the earliest expiry date and compare a time-limited offer.": [
+    "检查最早到期日，并评估限时促销。",
+    "Semak tarikh luput terawal dan bandingkan tawaran masa terhad."
+  ],
+  "{0} sold in the past 30 days with {1} on hand.": [
+    "过去 30 天售出 {0} 件，现有库存 {1} 件。",
+    "Sebanyak {0} unit terjual dalam 30 hari lalu dengan baki stok {1}."
+  ],
+  "Check whether to promote, return, or stop stocking this item.": [
+    "评估该商品是否适合促销、退货或停止补货。",
+    "Pertimbangkan sama ada untuk mempromosikan, memulangkan atau berhenti menyimpan item ini."
+  ],
+  "Fallback uses the item’s minimum stock. No demand estimate is available.": [
+    "需求预测暂缺，补货按该商品的最低库存计算。",
+    "Anggaran permintaan belum tersedia. Cadangan ini menggunakan paras stok minimum item."
+  ],
+  "{0}-day demand of {1} plus {2} safety stock, less {3} on hand and {4} due in.": [
+    "按 {0} 天预计需求 {1} 加上安全库存 {2}，再减去现有库存 {3} 和在途库存 {4}。",
+    "Permintaan {0} hari sebanyak {1} ditambah stok keselamatan {2}, ditolak stok di tangan {3} dan stok bakal diterima {4}."
+  ],
+  "{0} Rounded to the available supplier pack and minimum order.": [
+    "{0} 已按供应商包装规格及最低订购量调整。",
+    "{0} Kuantiti dibundarkan mengikut saiz pek dan pesanan minimum pembekal."
+  ],
+  "{0} units of {1}, same delivery window": [
+    "{1}共 {0} 件，交付时效相同",
+    "{0} unit {1} dalam tempoh penghantaran yang sama"
+  ],
+  "{0} awaiting review": [
+    "{0} 笔待审核",
+    "{0} menunggu semakan"
+  ],
+  "{0} low or out of stock": [
+    "{0} 项库存不足或缺货",
+    "{0} produk berstok rendah atau kehabisan stok"
+  ],
+  "{0} categories": [
+    "{0} 个类别",
+    "{0} kategori"
+  ],
+  "{0} demand": [
+    "{0}需求",
+    "Permintaan {0}"
+  ],
+  "Estimated {0} {1} · +{2} vs prior week": [
+    "预计 {0} {1} · 较前一周增加 {2}",
+    "Anggaran {0} {1} · +{2} berbanding minggu sebelumnya"
+  ],
+  "{0} low-stock alerts": [
+    "{0} 条低库存预警",
+    "{0} amaran stok rendah"
+  ],
+  "{0} products have batches expiring within 7 days": [
+    "{0} 种商品有批次将在 7 天内到期",
+    "{0} produk mempunyai kelompok yang luput dalam masa 7 hari"
+  ],
+  "Review the association with {0}": [
+    "查看与 {0} 的购买关联",
+    "Semak kaitan pembelian dengan {0}"
+  ],
+  "{0} incoming orders": [
+    "{0} 笔待收货订单",
+    "{0} pesanan bakal diterima"
+  ],
+  "Requested quantity ({0})": [
+    "采购数量（{0}）",
+    "Kuantiti diminta ({0})"
+  ],
+  "{0}-day outlook · {1}": [
+    "{0} 天预测 · {1}",
+    "Ramalan {0} hari · {1}"
+  ],
+  "kg": [
+    "公斤",
+    "kg"
+  ],
+  "L": [
+    "升",
+    "L"
+  ],
+  "Available stock at cost": [
+    "按成本计算的可用库存",
+    "Stok tersedia pada kos"
+  ],
+  "Products expiring within 7 days": [
+    "7 天内到期的商品",
+    "Produk yang luput dalam masa 7 hari"
+  ],
+  "Available for receiving": [
+    "可登记收货",
+    "Sedia untuk penerimaan"
+  ],
+  "CSV row {0}: {1}": [
+    "CSV 第 {0} 行：{1}",
+    "Baris CSV {0}: {1}"
+  ],
+  "SKU {0} does not exist.": [
+    "SKU {0} 不存在。",
+    "SKU {0} tidak wujud."
+  ],
+  "SKU {0} is archived.": [
+    "SKU {0} 已归档。",
+    "SKU {0} telah diarkibkan."
+  ],
+  "Transaction {0} was already imported with different details.": [
+    "交易 {0} 已存在，且内容不同。",
+    "Urus niaga {0} sudah diimport dengan butiran yang berbeza."
+  ],
+  "{0} is required.": [
+    "请输入{0}。",
+    "{0} diperlukan."
+  ],
+  "{0} could not be found.": [
+    "找不到{0}。",
+    "{0} tidak ditemui."
+  ],
+  "{0} must be a valid non-negative amount.": [
+    "{0}必须为有效的非负金额。",
+    "{0} mesti amaun bukan negatif yang sah."
+  ],
+  "{0} must be a valid date in YYYY-MM-DD format.": [
+    "{0}必须为有效日期，格式为 YYYY-MM-DD。",
+    "{0} mesti tarikh yang sah dalam format YYYY-MM-DD."
+  ],
+  "Not enough expired stock for {0}.": [
+    "{0}的过期库存数量不足。",
+    "Stok luput untuk {0} tidak mencukupi."
+  ],
+  "Not enough available stock for {0}.": [
+    "{0}的可用库存数量不足。",
+    "Stok tersedia untuk {0} tidak mencukupi."
+  ],
+  "{0} is archived.": [
+    "{0}已归档。",
+    "{0} telah diarkibkan."
+  ],
+  "Cannot move an order from {0} to {1}.": [
+    "无法将订单从「{0}」改为「{1}」。",
+    "Pesanan tidak boleh beralih daripada {0} kepada {1}."
+  ],
+  "{0} must be non-negative with up to three decimal places.": [
+    "{0}必须为非负数，最多三位小数。",
+    "{0} mesti kuantiti bukan negatif dengan maksimum tiga tempat perpuluhan."
+  ],
+  "{0} must be positive with up to three decimal places.": [
+    "{0}必须大于零，最多三位小数。",
+    "{0} mesti kuantiti positif dengan maksimum tiga tempat perpuluhan."
+  ],
+  "Choose file": [
+    "选择文件",
+    "Pilih fail"
+  ],
+  "{0} day": [
+    "{0} 天",
+    "{0} hari"
+  ],
+  "A connected notification service and account permission are required.": [
+    "需要已接通的通知服务和账户权限。",
+    "Perkhidmatan notifikasi yang bersambung dan kebenaran akaun diperlukan."
+  ],
+  "Access to purchase orders is required to track execution.": [
+    "需要采购订单访问权限才能追踪执行进度。",
+    "Akses kepada pesanan belian diperlukan untuk menjejak pelaksanaan."
+  ],
+  "Action required": [
+    "待处理",
+    "Tindakan diperlukan"
+  ],
+  "All sellable batches": [
+    "所有可售批次",
+    "Semua kelompok boleh jual"
+  ],
+  "Basis unreported": [
+    "统计依据未提供",
+    "Asas tidak dilaporkan"
+  ],
+  "Batch condition unavailable": [
+    "无法确认批次状态",
+    "Keadaan kelompok tidak tersedia"
+  ],
+  "Batch {0}": [
+    "批次 {0}",
+    "Kelompok {0}"
+  ],
+  "Batch {0} expires on {1}.": [
+    "批次 {0} 的到期日为 {1}。",
+    "Kelompok {0} luput pada {1}."
+  ],
+  "Calculated from the current sample session.": [
+    "根据本次示例会话中的数据计算。",
+    "Dikira daripada data dalam sesi contoh semasa."
+  ],
+  "Can you confirm whether you would accept a {0} for {1} units of {2} ({3})? Please confirm eligible quantities, charges and handling instructions.": [
+    "我们希望就 {1} 件 {2}（{3}）咨询「{0}」方案。请确认可处理数量、费用及操作要求。",
+    "Bolehkah pihak tuan mengesahkan permohonan {0} untuk {1} unit {2} ({3})? Sila nyatakan kuantiti yang layak, caj dan arahan pengendalian."
+  ],
+  "Close notification preview": [
+    "关闭通知预览",
+    "Tutup pratonton notifikasi"
+  ],
+  "Compare a stock decision against leaving the current plan in place.": [
+    "比较拟采用的库存方案与维持现状的结果。",
+    "Bandingkan keputusan stok dengan meneruskan rancangan semasa."
+  ],
+  "Compare recorded quotes to prepare a draft for approval.": [
+    "比较已记录的报价，准备待审批的采购草稿。",
+    "Bandingkan sebut harga direkodkan untuk menyediakan draf kelulusan."
+  ],
+  "Compare stock recovery options": [
+    "比较库存处理方案",
+    "Bandingkan pilihan pemulihan stok"
+  ],
+  "Compare ways to sell, redistribute or recover stock value using the evidence available.": [
+    "根据现有资料比较销售、调拨和回收库存价值的方案。",
+    "Gunakan data yang tersedia untuk membandingkan pilihan jualan, pemindahan dan pemulihan nilai stok."
+  ],
+  "Critical": [
+    "紧急",
+    "Kritikal"
+  ],
+  "Critical only": [
+    "仅紧急通知",
+    "Kritikal sahaja"
+  ],
+  "Current stock and baseline": [
+    "当前库存与基准方案",
+    "Stok semasa dan asas perbandingan"
+  ],
+  "Dismissed": [
+    "已忽略",
+    "Diketepikan"
+  ],
+  "Editable draft. Review it before using an authorized supplier channel.": [
+    "草稿可编辑。请核对后通过获授权的渠道联系供应商。",
+    "Draf boleh disunting. Semak sebelum menggunakan saluran pembekal yang dibenarkan."
+  ],
+  "Enter valid quantities and costs. Sales, exposure and handled units must fit the evaluated stock.": [
+    "请输入有效数量和成本。销量、风险库存和处理数量均不能超过评估库存。",
+    "Masukkan kuantiti dan kos yang sah. Jualan, stok berisiko dan kuantiti yang dikendalikan mesti dalam had stok dinilai."
+  ],
+  "Estimated loss exposure": [
+    "预计损失风险",
+    "Anggaran potensi kerugian"
+  ],
+  "Estimated sales before expiry": [
+    "到期前预计销量",
+    "Anggaran jualan sebelum luput"
+  ],
+  "Evaluated quantity": [
+    "评估数量",
+    "Kuantiti dinilai"
+  ],
+  "Evidence and conditions": [
+    "依据与条件",
+    "Bukti dan syarat"
+  ],
+  "Feasibility": [
+    "可行性",
+    "Kebolehlaksanaan"
+  ],
+  "Financial impact simulator": [
+    "财务影响模拟器",
+    "Simulator impak kewangan"
+  ],
+  "Important and critical": [
+    "重要及紧急通知",
+    "Penting dan kritikal"
+  ],
+  "Inquiry type": [
+    "询问类型",
+    "Jenis pertanyaan"
+  ],
+  "Load older notifications": [
+    "加载较早的通知",
+    "Muatkan notifikasi terdahulu"
+  ],
+  "Loading notifications…": [
+    "正在加载通知…",
+    "Memuatkan notifikasi…"
+  ],
+  "Loading stock condition…": [
+    "正在读取库存状态…",
+    "Memuatkan keadaan stok…"
+  ],
+  "Mark as read": [
+    "标记为已读",
+    "Tandakan sudah dibaca"
+  ],
+  "Model impact": [
+    "模拟财务影响",
+    "Simulasi impak"
+  ],
+  "No intervention": [
+    "维持现状",
+    "Tanpa tindakan"
+  ],
+  "No notifications in this view": [
+    "此视图暂无通知",
+    "Tiada notifikasi dalam paparan ini"
+  ],
+  "Notification preferences": [
+    "通知偏好",
+    "Keutamaan notifikasi"
+  ],
+  "Notification preferences unavailable": [
+    "通知偏好暂不可用",
+    "Keutamaan notifikasi tidak tersedia"
+  ],
+  "Notifications": [
+    "通知",
+    "Notifikasi"
+  ],
+  "Notifications, {0} unread": [
+    "通知，{0} 条未读",
+    "Notifikasi, {0} belum dibaca"
+  ],
+  "Off": [
+    "关闭",
+    "Dimatikan"
+  ],
+  "Open related record": [
+    "查看关联记录",
+    "Buka rekod berkaitan"
+  ],
+  "Open the inventory batch to verify quantity and condition before comparing options.": [
+    "请打开库存批次，确认数量及商品状态后再比较方案。",
+    "Buka kelompok inventori untuk mengesahkan kuantiti dan keadaan sebelum membandingkan pilihan."
+  ],
+  "Order execution": [
+    "订单执行",
+    "Pelaksanaan pesanan"
+  ],
+  "Order tracking unavailable": [
+    "订单追踪暂不可用",
+    "Penjejakan pesanan tidak tersedia"
+  ],
+  "Orders awaiting approval": [
+    "待审批的订单",
+    "Pesanan menunggu kelulusan"
+  ],
+  "Pop-up alerts": [
+    "弹出提醒",
+    "Makluman timbul"
+  ],
+  "Prepare an inquiry and review recorded supplier messages before committing to a recovery plan.": [
+    "拟定询问草稿，并查看已记录的供应商沟通，再确认处理方案。",
+    "Sediakan pertanyaan dan semak mesej pembekal yang direkodkan sebelum memilih pelan pemulihan."
+  ],
+  "Prepare assisted draft": [
+    "生成辅助草稿",
+    "Sediakan draf berbantu"
+  ],
+  "Proposed stock decision": [
+    "拟采用的库存方案",
+    "Cadangan tindakan stok"
+  ],
+  "Read": [
+    "已读",
+    "Sudah dibaca"
+  ],
+  "Recorded stock outcomes": [
+    "已记录的库存处理结果",
+    "Hasil stok yang direkodkan"
+  ],
+  "Review the conditions and risks for each option before taking action.": [
+    "执行前，请核对各个方案所需的条件及风险。",
+    "Semak syarat dan risiko setiap pilihan sebelum mengambil tindakan."
+  ],
+  "Sample order records": [
+    "示例订单记录",
+    "Rekod pesanan contoh"
+  ],
+  "Stock optimization": [
+    "库存优化",
+    "Pengoptimuman stok"
+  ],
+  "Stock recovery evidence requires a connected service. What-if scenarios use your inputs.": [
+    "库存回收依据需要接入服务。假设情景使用您输入的数据。",
+    "Bukti pemulihan stok memerlukan perkhidmatan yang bersambung. Senario andaian menggunakan input anda."
+  ],
+  "Stock recovery options": [
+    "库存处理方案",
+    "Pilihan pemulihan stok"
+  ],
+  "Stock under review": [
+    "待评估库存",
+    "Stok dalam semakan"
+  ],
+  "Supplier recovery": [
+    "供应商退换与价值回收",
+    "Pemulihan melalui pembekal"
+  ],
+  "This sample report uses recorded stock movements. Financial impact scenarios stay in the simulator.": [
+    "此示例报表采用已登记的库存变动。财务假设情景保留在模拟器中。",
+    "Laporan contoh ini menggunakan pergerakan stok yang direkodkan. Senario kewangan kekal dalam simulator."
+  ],
+  "Unread": [
+    "未读",
+    "Belum dibaca"
+  ],
+  "Updates while this workspace is open.": [
+    "工作区打开时更新通知。",
+    "Dikemas kini semasa ruang kerja dibuka."
+  ],
+  "Values are assumptions. Supplier credit and retained stock value are tracked separately from cash.": [
+    "数值为假设。供应商抵扣和保留的库存价值与现金分开计量。",
+    "Nilai ini ialah andaian. Kredit pembekal dan nilai stok yang dikekalkan direkod berasingan daripada tunai."
+  ],
+  "View notifications": [
+    "查看通知",
+    "Papar notifikasi"
+  ],
+  "View supplier": [
+    "查看供应商",
+    "Lihat pembekal"
+  ],
+  "Warning": [
+    "警告",
+    "Amaran"
+  ],
+  "All notifications": [
+    "全部通知",
+    "Semua notifikasi"
+  ],
+  "Needs action": [
+    "待处理",
+    "Perlu tindakan"
+  ],
+  "History": [
+    "历史记录",
+    "Sejarah"
+  ],
+  "In progress": [
+    "处理中",
+    "Dalam tindakan"
+  ],
+  "Resolved": [
+    "已解决",
+    "Selesai"
+  ],
+  "Information": [
+    "一般信息",
+    "Maklumat"
+  ],
+  "Could not load older notifications.": [
+    "无法加载较早的通知。",
+    "Notifikasi terdahulu tidak dapat dimuatkan."
+  ],
+  "Notification preferences saved.": [
+    "通知偏好已保存。",
+    "Keutamaan notifikasi telah disimpan."
+  ],
+  "Could not save notification preferences.": [
+    "无法保存通知偏好。",
+    "Keutamaan notifikasi tidak dapat disimpan."
+  ],
+  "Purchase order {0} is waiting for review.": [
+    "采购订单 {0} 正等待审核。",
+    "Pesanan belian {0} sedang menunggu semakan."
+  ],
+  "Maintain current price": [
+    "维持现有售价",
+    "Kekalkan harga semasa"
+  ],
+  "Prioritize earliest expiry (FEFO)": [
+    "优先处理最早到期批次（FEFO）",
+    "Utamakan kelompok yang luput dahulu (FEFO)"
+  ],
+  "B2B bulk sale": [
+    "面向企业客户批量销售",
+    "Jualan pukal B2B"
+  ],
+  "Supplier return": [
+    "退回供应商",
+    "Pemulangan kepada pembekal"
+  ],
+  "Supplier exchange": [
+    "向供应商换货",
+    "Pertukaran dengan pembekal"
+  ],
+  "Supplier refund": [
+    "供应商退款",
+    "Bayaran balik pembekal"
+  ],
+  "Supplier credit": [
+    "供应商抵扣额度",
+    "Kredit pembekal"
+  ],
+  "Stock transfer": [
+    "库存调拨",
+    "Pemindahan stok"
+  ],
+  "Adjust replenishment": [
+    "调整补货",
+    "Laraskan penambahan stok"
+  ],
+  "Eligible donation": [
+    "符合条件的捐赠",
+    "Sumbangan yang layak"
+  ],
+  "Stock write-off": [
+    "库存报废",
+    "Hapus kira stok"
+  ],
+  "This workspace has one stock location.": [
+    "此工作区只有一个库存地点。",
+    "Ruang kerja ini mempunyai satu lokasi stok."
+  ],
+  "Confirm sellable condition and expected sales before the expiry date.": [
+    "确认商品可售，并估算到期前的销量。",
+    "Sahkan keadaan boleh jual dan anggaran jualan sebelum tarikh luput."
+  ],
+  "Supplier policy or a recorded response is required.": [
+    "需要供应商条款或已记录的回复。",
+    "Polisi pembekal atau jawapan yang direkodkan diperlukan."
+  ],
+  "Verify destination demand, transfer timing and handling cost.": [
+    "核对目的地需求、调拨时限和处理费用。",
+    "Sahkan permintaan di destinasi, tempoh pemindahan dan kos pengendalian."
+  ],
+  "Confirm a buyer, sale quantity and safe delivery timing.": [
+    "确认买家、销售数量及可安全交付的时间。",
+    "Sahkan pembeli, kuantiti jualan dan tempoh penghantaran yang selamat."
+  ],
+  "Review inbound stock, demand and adjustable orders before changing the plan.": [
+    "调整前核对在途库存、需求及可修改的订单。",
+    "Semak stok dalam perjalanan, permintaan dan pesanan yang boleh dilaraskan sebelum mengubah rancangan."
+  ],
+  "Confirm safe condition, storage and recipient eligibility.": [
+    "确认食品安全状况、储存条件和接收方资格。",
+    "Sahkan keadaan selamat, penyimpanan dan kelayakan penerima."
+  ],
+  "Confirm the affected batch, quantity and authorized disposal procedure.": [
+    "确认受影响批次、数量和获准的处置流程。",
+    "Sahkan kelompok terjejas, kuantiti dan prosedur pelupusan yang dibenarkan."
+  ],
+  "Verified conditions": [
+    "条件已核实",
+    "Syarat disahkan"
+  ],
+  "Owner review required": [
+    "待店主审核",
+    "Semakan pemilik diperlukan"
+  ],
+  "Awaiting supplier": [
+    "等待供应商回复",
+    "Menunggu pembekal"
+  ],
+  "External condition required": [
+    "需满足外部条件",
+    "Syarat luar diperlukan"
+  ],
+  "Sellable": [
+    "可售",
+    "Boleh dijual"
+  ],
+  "Unsafe": [
+    "不安全",
+    "Tidak selamat"
+  ],
+  "Condition unverified": [
+    "商品状态未核实",
+    "Keadaan belum disahkan"
+  ],
+  "Marketing strategies": [
+    "营销策略",
+    "Strategi pemasaran"
+  ],
+  "Stock recovery": [
+    "库存价值回收",
+    "Pemulihan stok"
+  ],
+  "Draft return inquiry": [
+    "起草退货询问",
+    "Sediakan draf pertanyaan pemulangan"
+  ],
+  "Draft exchange inquiry": [
+    "起草换货询问",
+    "Sediakan draf pertanyaan pertukaran"
+  ],
+  "Draft refund inquiry": [
+    "起草退款询问",
+    "Sediakan draf pertanyaan bayaran balik"
+  ],
+  "Draft credit inquiry": [
+    "起草抵扣询问",
+    "Sediakan draf pertanyaan kredit"
+  ],
+  "Estimated sales quantity": [
+    "预计销售数量",
+    "Anggaran kuantiti jualan"
+  ],
+  "Assumed cash refund": [
+    "假设现金退款",
+    "Andaian bayaran balik tunai"
+  ],
+  "Assumed supplier credit": [
+    "假设供应商抵扣",
+    "Andaian kredit pembekal"
+  ],
+  "Assumed retained value": [
+    "假设保留的库存价值",
+    "Andaian nilai stok yang dikekalkan"
+  ],
+  "Execution cost": [
+    "执行成本",
+    "Kos pelaksanaan"
+  ],
+  "Inventory cost recovery": [
+    "库存成本回收",
+    "Pemulihan kos inventori"
+  ],
+  "Inventory recovery rate": [
+    "库存成本回收率",
+    "Kadar pemulihan kos inventori"
+  ],
+  "Remaining inventory": [
+    "剩余库存",
+    "Baki stok"
+  ],
+  "Units potentially saved from disposal": [
+    "预计可避免报废的数量",
+    "Anggaran unit yang boleh dielakkan daripada pelupusan"
+  ],
+  "Expected sales at regular price": [
+    "按原价预计售出的数量",
+    "Anggaran jualan pada harga biasa"
+  ],
+  "Units to handle": [
+    "拟处理数量",
+    "Kuantiti untuk dikendalikan"
+  ],
+  "Proposed unit price": [
+    "拟采用的单价",
+    "Cadangan harga seunit"
+  ],
+  "Transportation cost": [
+    "运输成本",
+    "Kos pengangkutan"
+  ],
+  "Additional execution cost": [
+    "额外执行成本",
+    "Kos pelaksanaan tambahan"
+  ],
+  "Draft updated.": [
+    "草稿已更新。",
+    "Draf telah dikemas kini."
+  ],
+  "Could not generate a supplier draft.": [
+    "无法生成供应商消息草稿。",
+    "Draf mesej pembekal tidak dapat dijana."
+  ],
+  "Copy the message directly from the text field.": [
+    "请从文本框中直接复制消息。",
+    "Salin mesej terus daripada ruangan teks."
+  ],
+  "Basis": [
+    "依据",
+    "Asas"
+  ],
+  "Break-even quantity": [
+    "盈亏平衡数量",
+    "Kuantiti pulang modal"
+  ],
+  "No orders awaiting approval": [
+    "暂无待审批订单",
+    "Tiada pesanan menunggu kelulusan"
+  ],
+  "No orders to track": [
+    "暂无可追踪订单",
+    "Tiada pesanan untuk dijejak"
+  ],
+  "Compare supplier quotes for any active product in Compare & review.": [
+    "可在「比较与审查」中比较任意在售商品的供应商报价。",
+    "Bandingkan sebut harga untuk sebarang produk aktif dalam Banding dan semak."
+  ],
+  "withdrawn": [
+    "已撤回",
+    "Ditarik balik"
+  ],
+  "View marketing opportunities": [
+    "查看营销机会",
+    "Lihat peluang pemasaran"
+  ],
+  "This item is ineligible for food donation.": [
+    "此商品不适用于食品捐赠。",
+    "Item ini tidak layak untuk sumbangan makanan."
+  ],
+  "The current sales estimate covers exposed stock at regular price. Prioritize the earliest expiring units.": [
+    "按当前销量估计，可按原价售完临期库存。优先处理最早到期的批次。",
+    "Anggaran jualan semasa meliputi stok berisiko pada harga biasa. Utamakan unit yang luput dahulu."
+  ],
+  "Pending": [
+    "待处理",
+    "Belum selesai"
+  ],
+  "Payment": [
+    "付款",
+    "Bayaran"
+  ],
+  "Could not load notification preferences.": [
+    "无法加载通知偏好。",
+    "Keutamaan notifikasi tidak dapat dimuatkan."
+  ],
+  "Latest sample records show that this issue is resolved.": [
+    "最新示例记录显示，此问题已解决。",
+    "Rekod contoh terkini menunjukkan isu ini telah selesai."
+  ],
+  "Recommended stock action": [
+    "推荐库存处理方案",
+    "Cadangan tindakan stok"
+  ],
+  "Calculated recommendation": [
+    "数据计算建议",
+    "Cadangan berdasarkan data"
+  ],
+  "No recommendation ready": [
+    "暂无可供审查的建议",
+    "Belum ada cadangan untuk disemak"
+  ],
+  "A recommendation requires reliable stock, forecast or supplier evidence.": [
+    "生成建议需要可靠的库存、预测或供应商资料。",
+    "Cadangan memerlukan rekod stok, ramalan atau bukti pembekal yang boleh dipercayai."
+  ],
+  "Advanced analysis and simulator": [
+    "高级分析与模拟器",
+    "Analisis lanjutan dan simulator"
+  ],
+  "Recommendation details": [
+    "建议详情",
+    "Butiran cadangan"
+  ],
+  "Stock cases to review": [
+    "待评估的库存问题",
+    "Kes stok untuk disemak"
+  ],
+  "Review recommendation": [
+    "查看推荐方案",
+    "Semak cadangan"
+  ],
+  "View recommended purchase plan": [
+    "查看推荐采购方案",
+    "Lihat cadangan pelan pembelian"
+  ],
+  "Orders are grouped by supplier. Delivery fees use each recorded offer.": [
+    "订单按供应商分组。运费以各项已记录的报价为准。",
+    "Pesanan dikumpulkan mengikut pembekal. Caj penghantaran mengikut setiap sebut harga yang direkodkan."
+  ],
+  "Pack-adjusted quantity {0}": [
+    "按包装规格调整为 {0}",
+    "Kuantiti selepas pelarasan pek {0}"
+  ],
+  "Approve sample plan": [
+    "批准示例采购方案",
+    "Luluskan pelan pembelian contoh"
+  ],
+  "Include in purchase plan": [
+    "纳入采购方案",
+    "Masukkan dalam pelan pembelian"
+  ],
+  "Procurement tools and history": [
+    "采购工具与历史",
+    "Alat dan sejarah perolehan"
+  ],
+  "Adjust quantities": [
+    "调整数量",
+    "Laraskan kuantiti"
+  ],
+  "Enter valid quantities": [
+    "请输入有效数量",
+    "Masukkan kuantiti yang sah"
+  ],
+  "Checking updated terms…": [
+    "正在核对调整后的采购条件…",
+    "Menyemak terma yang dikemas kini…"
+  ],
+  "Updated terms unavailable": [
+    "暂时无法确认调整后的采购条件",
+    "Terma yang dikemas kini tidak tersedia"
+  ],
+  "Manual order actions": [
+    "人工订单操作",
+    "Tindakan pesanan manual"
+  ],
+  "Supplier confirmation": [
+    "供应商确认",
+    "Pengesahan pembekal"
+  ],
+  "Status source": [
+    "状态来源",
+    "Sumber status"
+  ],
+  "Last updated": [
+    "最后更新",
+    "Kemas kini terakhir"
+  ],
+  "Use the inventory record to confirm disposal for this batch.": [
+    "请在库存记录中确认这一批次的处置。",
+    "Sahkan pelupusan kelompok ini dalam rekod inventori."
+  ],
+  "Sales forecast does not support a sale plan": [
+    "销量预测暂不支持销售方案",
+    "Ramalan jualan belum menyokong pelan jualan"
+  ],
+  "Use existing demand at the regular price first. The discount comparison assumes the same sales volume.": [
+    "优先按原价满足现有需求。折扣方案以相同销量进行比较。",
+    "Utamakan permintaan sedia ada pada harga biasa. Perbandingan diskaun menggunakan kuantiti jualan yang sama."
+  ],
+  "Check verified supplier terms or other confirmed recovery options before choosing a plan.": [
+    "选定方案前，请核对已验证的供应商条款或其他已确认的回收选择。",
+    "Semak terma pembekal yang disahkan atau pilihan pemulihan yang tersedia sebelum memilih pelan."
+  ],
+  "Same estimated sales at the regular price.": [
+    "按原价计算相同的预计销量。",
+    "Anggaran jualan yang sama pada harga biasa."
+  ],
+  "Illustrative 10% discount with unchanged estimated sales.": [
+    "按相同预计销量模拟九折售价。",
+    "Contoh diskaun 10% dengan anggaran jualan yang sama."
+  ],
+  "analyzing": [
+    "分析中",
+    "Sedang menganalisis"
+  ],
+  "insufficient": [
+    "资料不足",
+    "Data tidak mencukupi"
+  ],
+  "awaiting-supplier": [
+    "等待供应商回复",
+    "Menunggu maklum balas pembekal"
+  ],
+  "Stock actions": ["库存待办", "Tindakan stok"],
+  "Pending items": ["待处理事项", "Perkara belum selesai"],
+  "Urgent stock issues": ["紧急库存问题", "Isu stok mendesak"],
+  "Replenishment suggestions": ["补货建议", "Cadangan penambahan stok"],
+  "Other stock opportunities": ["其他库存优化机会", "Peluang pengoptimuman stok lain"],
+  "Review stock actions": ["查看库存待办", "Semak tindakan stok"],
+  "Loading stock actions…": ["正在加载库存待办…", "Memuatkan tindakan stok…"],
+  "Stock action summary unavailable": ["暂时无法加载库存待办摘要", "Ringkasan tindakan stok tidak tersedia"],
+  "No stock actions pending": ["当前没有待处理的库存事项", "Tiada tindakan stok yang belum selesai"],
+  "Counts from the first page": ["以下数量仅统计待办首页", "Kiraan daripada halaman pertama sahaja"],
+  "All stock actions": ["全部库存待办", "Semua tindakan stok"],
+  "Inventory decisions": ["待处理的库存问题", "Isu stok untuk tindakan"],
+  "Review inventory problems, recommended actions and estimated financial impact.": ["查看库存问题、建议措施及预估财务影响。", "Semak isu stok, tindakan yang disyorkan dan anggaran kesan kewangan."],
+  "Review the prepared action and its evidence before deciding.": ["决定前，请核对建议措施和相关依据。", "Semak tindakan dan bukti yang disediakan sebelum membuat keputusan."],
+  "Open what-if simulator": ["打开情景模拟器", "Buka simulator senario"],
+  "Financial estimate unavailable": ["暂无财务估算", "Anggaran kewangan belum tersedia"],
+  "Estimated purchase cost": ["预计采购成本", "Anggaran kos belian"],
+  "No stock decisions reported": ["当前没有待处理的库存事项", "Tiada tindakan stok dilaporkan"],
+  "Open inventory to check stock or batch history.": ["可前往库存查看存量和批次记录。", "Buka inventori untuk menyemak baki stok atau sejarah kelompok."],
+  "Review stock and open orders": ["核对库存与未结采购单", "Semak stok dan pesanan terbuka"],
+  "No prepared purchase for this SKU": ["此 SKU 暂无预填采购方案", "Tiada pelan belian disediakan untuk SKU ini"],
+  "Review incoming orders and current demand before committing to more stock.": ["追加采购前，请先核对在途订单和当前需求。", "Semak pesanan yang belum tiba dan permintaan semasa sebelum menambah stok."],
+  "Verify recovery options": ["核实可行的库存处理方式", "Sahkan pilihan pengurusan stok"],
+  "Demand evidence is insufficient to estimate a sale before expiry. Check applicable supplier terms before choosing a plan.": ["销售数据不足，暂时无法估算到期前的销量。选择处理方式前，先核对适用的供应商条款。", "Data permintaan belum cukup untuk menganggar jualan sebelum luput. Semak terma pembekal yang berkenaan sebelum memilih tindakan."],
+  "Review supplier inquiry": ["审核供应商询问", "Semak pertanyaan kepada pembekal"],
+  "Review batch for priority sale": ["查看优先销售批次", "Semak kelompok untuk jualan dahulu"],
+  "Use this batch first at its current price. Sample sales already allocate stock by earliest expiry.": ["优先按原价销售此批次。示例销售已按最早到期顺序扣减库存。", "Utamakan kelompok ini pada harga semasa. Jualan contoh sudah menggunakan stok yang paling awal luput dahulu."],
+  "Units at risk of write-off": ["可能报废的数量", "Kuantiti berisiko dihapus kira"],
+  "Simulate an offer for this SKU": ["模拟此 SKU 的促销", "Simulasikan tawaran untuk SKU ini"],
+  "Trading signals": ["销售趋势信号", "Isyarat jualan"],
+  "Observed sell-out": ["已观察到售罄", "Kehabisan stok diperhatikan"],
+  "Possible substitution": ["可能存在替代购买", "Kemungkinan pembelian pengganti"],
+  "Sustained sales decline": ["销量持续下滑", "Penurunan jualan berterusan"],
+  "executing": [
+    "执行中",
+    "Sedang dilaksanakan"
+  ],
+  "Available stock is above its configured maximum. Review open orders before committing to more stock.": [
+    "可售库存已超过设定上限。新增采购前请核对未完成订单。",
+    "Stok tersedia melebihi had yang ditetapkan. Semak pesanan terbuka sebelum membuat pembelian tambahan."
+  ]
+}
