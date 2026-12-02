@@ -18,6 +18,7 @@ import { roundQuantity, wholePacks } from "./lib/rounding.js";
 import { lineTotal, orderTotal } from "./lib/totals.js";
 
 export { shortBeforeDelivery } from "./lib/usable.js";
+export { compareQuotes, type Quote, type QuoteComparison, type QuoteOption } from "./lib/quotes.js";
 
 /** Everything the purchase suggestion is computed from. Quantities of an ingredient are all in its own `unit`. */
 export interface PurchaseInput {

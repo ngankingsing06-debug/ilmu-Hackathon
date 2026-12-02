@@ -41,7 +41,18 @@ export interface Orders {
    * confirmed production and before `from` are still to bake: they take stock first.
    * `unassigned` = ingredients to buy that have no default Supplier.
    */
-  suggest(input: { from: string; to: string; deliverOn: string }): Promise<{
+  suggest(input: {
+    from: string;
+    to: string;
+    deliverOn: string;
+    /**
+     * Retail (Q37): expected sales per product and day, in place of the Bake Plan. Each product is
+     * its own stock item (one to one), and no earlier planned days take stock first.
+     */
+    demand?: { date: string; product: string; quantity: number }[];
+    /** When each Supplier would deliver (its own lead time); `deliverOn` for any other. */
+    deliverOnFor?: (supplierId: number) => string | undefined;
+  }): Promise<{
     orders: OrderView[];
     unassigned: PurchaseLine[];
     /** Bakes up to and including `deliverOn` happen before the goods arrive: what stock alone cannot cover. */
@@ -90,14 +101,14 @@ export function ordersFor(session: Session): Orders {
   }
 
   return {
-    async suggest({ from, to, deliverOn }) {
+    async suggest({ from, to, deliverOn, demand, deliverOnFor }) {
       ownerOnly();
       return session.transaction(async (tx) => {
         // Two suggestions at once (a double tap, two tabs, two servers) would each delete the drafts
         // and write their own: one at a time keeps one set of drafts (review round 5, I-3).
         await tx.query(`select pg_advisory_xact_lock(${SUGGEST_LOCK})`);
         // Confirmed days have already consumed their ingredients; only what is still to bake needs buying.
-        const daily = await tx.query<{ date: string; product: string; quantity: number }>(
+        const daily = demand ?? await tx.query<{ date: string; product: string; quantity: number }>(
           `select b.bake_date as date, p.name as product, b.planned_quantity as quantity
            from bake_plans b join products p on p.id = b.product_id
            where b.bake_date between $1 and $2 and b.confirmed_at is null`,
@@ -110,6 +121,14 @@ export function ordersFor(session: Session): Orders {
           `select p.name as product, i.name as ingredient, r.quantity_per_unit as "quantityPerUnit"
            from recipes r join products p on p.id = r.product_id join ingredients i on i.id = r.ingredient_id`,
         );
+        // Retail: a product sells itself, one for one.
+        if (demand) {
+          recipes.push(
+            ...(await tx.query<{ product: string; ingredient: string; quantityPerUnit: number }>(
+              `select p.name as product, i.name as ingredient, 1 as "quantityPerUnit" from products p join ingredients i on i.id = p.ingredient_id`,
+            )),
+          );
+        }
         // Stock counts only for the days it is still good on (review finding 7).
         const needsOf = (days: typeof daily) =>
           days.flatMap((d) =>
@@ -117,7 +136,7 @@ export function ordersFor(session: Session): Orders {
           );
         const needs = needsOf(daily);
         // Days planned but not baked yet, before the window: stock goes to them first (review round 2, R4).
-        const earlier = needsOf(
+        const earlier = demand ? [] : needsOf(
           await tx.query<{ date: string; product: string; quantity: number }>(
             `select b.bake_date as date, p.name as product, b.planned_quantity as quantity
              from bake_plans b join products p on p.id = b.product_id
@@ -165,7 +184,7 @@ export function ordersFor(session: Session): Orders {
           const supplierId = ingredients.find((i) => i.supplier === order.supplier)!.supplierId;
           const [row] = await tx.query<{ id: number }>(
             `insert into purchase_orders (supplier_id, needed_from, deliver_on, total) values ($1, $2, $3, $4) returning id`,
-            [supplierId, from, deliverOn, order.total],
+            [supplierId, from, (supplierId != null && deliverOnFor?.(supplierId)) || deliverOn, order.total],
           );
           ids.push(row!.id);
           for (const line of order.lines) {

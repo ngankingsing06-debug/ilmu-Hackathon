@@ -73,3 +73,20 @@ review round 3 (`result/reviews/2026-11-29-backend-r3.md`). The backend session 
       in `skipped`. Show both.
     - `readInvoice` puts a line with an unbelievable quantity in `skipped` and leaves its quantity empty: ask Staff to
       count it.
+14. **PIVOT (2026-12-01, grilling-log Q37): the user is a small general retailer (a mini market), not a bakery.**
+    Read `.scratch/retail-pivot/spec.md` and `tickets.md`. The backend is changing to match:
+    - Recipes, Bake Plan and production go away: the Staff "Bake plan" screen and confirm flow will lose their backend.
+    - The Owner's "Plan" screen becomes a "Reorder" list (what will run out before the next delivery, how many to order).
+    - A product is the stock item; POS sales reduce stock; "Sell-out" becomes "Stock-out".
+    - Receiving, Returns, Waste, the use-first list, orders, messages and sign-in stay.
+    - New: the AI agent negotiates within the Owner's limits over WhatsApp (ADR-0007); after the Owner taps "Order",
+      payment is a DuitNow hand-off and transport is "the Supplier delivers" or a booked Lalamove van (ADR-0008).
+    Hold off on new bakery-specific UI work. Each ticket lists the API changes it makes when it lands.
+15. **Retail APIs now available (expand phase, 2026-12-01).** The bakery APIs still work alongside them.
+    - `bakery.catalog(OWNER).addProduct({ name, unit, packSize, sellingPrice, supplierId, safetyStock })` returns
+      `{ productId, stockItemId }`. `catalog(actor).list()` lists the products.
+    - The POS import now moves stock for retail products; the result has `oversold: string[]` (the till sold more than
+      the shelf held). `dayCounts` and `daySummary` return `produced` = the day's stock (opening + received) and
+      `soldOutAt` = the stock-out time.
+    - `planning(OWNER).reorder({ date })` builds the Reorder list as draft orders per Supplier. Each order delivers after
+      its Supplier's `lead_days`, and the lines carry their explanation. This is the retail "Plan" screen.

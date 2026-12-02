@@ -24,6 +24,8 @@ export interface ImportResult {
    * are not overwritten: the Owner decides (review round 6, I-9).
    */
   changedReceipts: string[];
+  /** Retail products whose stock went below zero with this import: the till sold more than the shelf held (Q37). */
+  oversold: string[];
   /** Product names in the file that the bakery does not have; their lines were not imported (import again once added). */
   unknownProducts: string[];
   /** Rows not imported (a refund, a weighed sale, a date the bakery cannot place), by line in the file. */
@@ -260,6 +262,28 @@ export function salesFor(session: Session): Sales {
         d.producedIsEstimate = true;
       }
     }
+    // Retail (Q37): a product with a stock item had, on a day, what was on the shelf at opening plus
+    // what came in that day. It plays the part production played, so running out is found the way a
+    // Sell-out was (a stock-out). The ledger is the Owner's, so only the Owner's history carries it.
+    if (session.actor.role === "owner") {
+      const moves = await session.query<{ product: string; date: string; kind: string; quantity: number }>(
+        `select p.name as product, (m.occurred_at at time zone '${BAKERY_TIME_ZONE}')::date as date, m.kind, m.quantity
+         from stock_movements m join products p on p.ingredient_id = m.ingredient_id
+         where (m.occurred_at at time zone '${BAKERY_TIME_ZONE}')::date <= $1
+         order by m.occurred_at, m.id`,
+        [to],
+      );
+      const byProduct = new Map<string, typeof moves>();
+      for (const m of moves) byProduct.set(m.product, [...(byProduct.get(m.product) ?? []), m]);
+      for (const d of days.values()) {
+        const ms = byProduct.get(d.product);
+        if (!ms || !ms.some((m) => m.date <= d.date)) continue;
+        const opening = ms.filter((m) => m.date < d.date).reduce((n, m) => n + Number(m.quantity), 0);
+        const received = ms.filter((m) => m.date === d.date && m.kind === "received").reduce((n, m) => n + Number(m.quantity), 0);
+        d.produced = Math.round((opening + received) * 1000) / 1000;
+        d.producedIsEstimate = false;
+      }
+    }
     return [...days.values()].sort((a, b) => a.date.localeCompare(b.date) || a.product.localeCompare(b.product));
   }
 
@@ -412,17 +436,36 @@ export function salesFor(session: Session): Sales {
         );
         const receiptId = new Map(inserted.map((r) => [receiptKey(r.posId, r.day), r.id]));
         const lines = [...fresh.flatMap((r) => r.lines.map((l) => ({ ...l, receiptId: receiptId.get(receiptKey(r.posId, r.day))! }))), ...completed];
-        await tx.query(
+        const insertedLines = await tx.query<{ id: number }>(
           `insert into sales_lines (receipt_id, product_id, quantity, unit_price)
-           select * from unnest($1::bigint[], $2::bigint[], $3::int[], $4::numeric[])`,
+           select * from unnest($1::bigint[], $2::bigint[], $3::int[], $4::numeric[]) returning id`,
           [lines.map((l) => l.receiptId), lines.map((l) => l.productId), lines.map((l) => l.quantity), lines.map((l) => l.unitPrice)],
         );
+        // Retail (Q37): what the till sold left the shelf. One movement per line, written once.
+        await tx.query(
+          `insert into stock_movements (ingredient_id, quantity, kind, occurred_at, sales_line_id)
+           select p.ingredient_id, -l.quantity, 'sold', r.sold_at, l.id
+           from sales_lines l join sales_receipts r on r.id = l.receipt_id join products p on p.id = l.product_id
+           where l.id = any($1::bigint[]) and p.ingredient_id is not null
+           on conflict (sales_line_id) do nothing`,
+          [insertedLines.map((l) => l.id)],
+        );
+        const oversold = (
+          await tx.query<{ name: string }>(
+            `select p.name from products p
+             where p.id = any($1::bigint[]) and p.ingredient_id is not null
+               and (select coalesce(sum(m.quantity), 0) from stock_movements m where m.ingredient_id = p.ingredient_id) < 0
+             order by p.name`,
+            [[...new Set(lines.map((l) => l.productId))]],
+          )
+        ).map((r) => r.name);
         for (const name of notOurs) unknown.add(name);
         return {
           receipts: fresh.length,
           lines: lines.length,
           duplicates,
           changedReceipts: [...changed].sort(),
+          oversold,
           unknownProducts: [...unknown].sort(),
           skipped: skipped.sort((a, b) => a.line - b.line),
         };

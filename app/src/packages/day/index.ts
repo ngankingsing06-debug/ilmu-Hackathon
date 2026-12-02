@@ -13,6 +13,7 @@
  */
 import { authFor, type Auth } from "../auth/index.js";
 import { bakePlanFor, type BakePlan } from "../bake-plan/index.js";
+import { catalogFor, type Catalog } from "../catalog/index.js";
 import { OWNER, type Actor, type Db } from "../db/index.js";
 import { ordersFor, type Orders } from "../purchasing/orders.js";
 import { receivingFor, type Receiving } from "../receiving/index.js";
@@ -30,6 +31,8 @@ export { addDays } from "./lib/planning.js";
 export interface Bakery {
   /** Signing in: the Owner with phone and password, Staff with a PIN (no Actor needed yet). */
   auth: Auth;
+  /** Retail (Q37): the products the shop sells, each its own stock item. */
+  catalog(actor: Actor): Catalog;
   receiving(actor: Actor): Receiving;
   stock(actor: Actor): Stock;
   returns(actor: Actor): Returns;
@@ -53,6 +56,7 @@ export interface BakeryOptions {
 export function openBakery({ db, vision, name = "Our bakery", closeMinute = 20 * 60 }: BakeryOptions): Bakery {
   return {
     auth: authFor(db),
+    catalog: (actor) => catalogFor(db.as(actor)),
     receiving: (actor) => receivingFor(db.as(actor), vision),
     // The use-first list reads the ledger as the Owner and hands Staff dates only (Q27).
     stock: (actor) => stockFor(db.as(actor), db.as(OWNER)),

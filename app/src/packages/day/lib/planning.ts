@@ -2,6 +2,7 @@ import { bakePlanFor } from "../../bake-plan/index.js";
 import type { Session } from "../../db/index.js";
 import { forecastProduct, lostSales, soldOutAt, type ProductForecast } from "../../forecast/index.js";
 import { findBundles, findDeclines, findSubstitutions, type Bundle, type Decline, type Substitution } from "../../insights/index.js";
+import { ordersFor, type Orders } from "../../purchasing/orders.js";
 import { salesFor } from "../../sales/index.js";
 
 export function addDays(date: string, days: number): string {
@@ -30,7 +31,17 @@ export interface PlannedProduct {
 export interface Planning {
   /** Forecast every product for `date` and save the result as that day's Bake Plan (the Owner can still change it). */
   planBakeDay(date: string): Promise<PlannedProduct[]>;
+  /**
+   * Retail (Q37): the Reorder list for `date`. For each product with a stock item: expected sales
+   * from `date` until the next order after its Supplier's delivery (lead time + 1 day), plus safety
+   * stock, less stock usable by then and stock on the way, rounded up to packs; saved as draft orders
+   * per Supplier, each delivering after its own lead time.
+   */
+  reorder(input: { date: string }): ReturnType<Orders["suggest"]>;
 }
+
+/** The days between one order and the next: the Reorder list is made daily. */
+const REVIEW_DAYS = 1;
 
 export interface InsightsReport {
   substitutions: Substitution[];
@@ -63,6 +74,44 @@ const clock = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2,
 
 export function planningFor(session: Session, { closeMinute }: { closeMinute: number }): Planning {
   return {
+    async reorder({ date }) {
+      if (session.actor.role !== "owner") throw new Error("Only the Owner can make the Reorder list");
+      const range = { from: addDays(date, -70), to: addDays(date, -1) };
+      const history = await salesFor(session).history(range);
+      const missingDates = await daysWithoutSales(session, range);
+      const items = await session.query<{ product: string; supplierId: number | null; lead: number | null }>(
+        `select p.name as product, s.id as "supplierId", s.lead_days as lead
+         from products p join ingredients i on i.id = p.ingredient_id left join suppliers s on s.id = i.default_supplier_id
+         order by p.name`,
+      );
+      const festive = new Map(
+        (await session.query<{ day: string; factor: number }>(`select day, factor from festive_days where day between $1 and $2`, [date, addDays(date, 70)])).map(
+          (f) => [f.day, f.factor],
+        ),
+      );
+      const demand: { date: string; product: string; quantity: number }[] = [];
+      const deliverOn = new Map<number, string>();
+      let to = date;
+      let firstDelivery: string | null = null;
+      for (const item of items) {
+        const lead = item.lead ?? 1;
+        const days = history
+          .filter((d) => d.product === item.product)
+          .map(({ date, produced, producedIsEstimate, sales }) => ({ date, produced, producedIsEstimate, sales }));
+        for (let k = 0; k < lead + REVIEW_DAYS; k++) {
+          const day = addDays(date, k);
+          const factor = festive.get(day) ?? 1;
+          const forecast = forecastProduct({ history: days, targetDate: day, missingDates, festiveFactor: factor, options: { closeMinute } });
+          demand.push({ date: day, product: item.product, quantity: forecast.demand * factor });
+          if (day > to) to = day;
+        }
+        const arrives = addDays(date, lead);
+        if (item.supplierId !== null) deliverOn.set(item.supplierId, arrives);
+        if (firstDelivery === null || arrives < firstDelivery) firstDelivery = arrives;
+      }
+      return ordersFor(session).suggest({ from: date, to, deliverOn: firstDelivery ?? addDays(date, 1), demand, deliverOnFor: (id) => deliverOn.get(id) });
+    },
+
     async planBakeDay(date) {
       if (session.actor.role !== "owner") throw new Error("Only the Owner can plan a bake day");
       // 10 weeks back: 8 same weekdays for the base, 4 weeks for the trend, with room to spare.
