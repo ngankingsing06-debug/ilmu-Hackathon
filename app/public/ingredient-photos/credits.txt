@@ -1,0 +1,32 @@
+Stockvia demo ingredient photography
+
+These photos illustrate ingredient categories for fictional demo SKUs.
+Photographer and brand names do not imply endorsement or participation.
+Every local file has been resized and encoded as WebP.
+
+flour.webp · Both cake flour SKUs
+Mjøl.jpg · Ranveig (attributed uploader) · Public domain dedication
+https://commons.wikimedia.org/wiki/File:Mj%C3%B8l.jpg
+
+sugar.webp · Sweet Mill Caster Sugar 1 kg
+Sugar White.jpg · Donovan Govan · CC BY-SA 3.0 Unported
+https://commons.wikimedia.org/wiki/File:Sugar_White.jpg
+https://creativecommons.org/licenses/by-sa/3.0/
+The local WebP derivative retains CC BY-SA 3.0.
+
+chocolate.webp · Cocoa House Dark Chocolate 500 g
+Righteously Raw chocolate.jpg · Mx. Granger · CC0 1.0
+https://commons.wikimedia.org/wiki/File:Righteously_Raw_chocolate.jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+
+butter.webp · Dairy Segar Unsalted Butter 250 g
+Block of butter in butter dish.jpg · Qwertyxp2000 · CC BY 4.0
+https://commons.wikimedia.org/wiki/File:Block_of_butter_in_butter_dish.jpg
+https://creativecommons.org/licenses/by/4.0/
+Cropped to show the butter.
+
+cream.webp · Dairy Segar Whipping Cream 1 L
+Whipping Cream.jpg · Bradley Gordon · CC BY 2.0
+https://commons.wikimedia.org/wiki/File:Whipping_Cream.jpg
+https://creativecommons.org/licenses/by/2.0/
+Cropped to exclude the source carton and show the cream.

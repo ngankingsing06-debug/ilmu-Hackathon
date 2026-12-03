@@ -15,6 +15,7 @@ import {
   type OwnerPosColumn,
   type OwnerPosFormat,
   type OwnerPosImport,
+  type OwnerReturnToSend,
   type OwnerScreens,
   type OwnerSellOutRow,
   type OwnerStaffChange,
@@ -33,6 +34,8 @@ export interface OwnerMemory {
   planEdited: boolean;
   /** Goes up whenever tomorrow's plan changes, so What to buy is suggested again. */
   planVersion: number;
+  retailPlan: { productId: number; product: string; planned: number; reason: string }[];
+  buyStockVersion: string | null;
   buyVersion: number | null;
   buySuggested: Map<number, number>;
   buyExtras: Pick<OwnerBuy, "unassigned" | "short">;
@@ -48,6 +51,7 @@ export interface OwnerMemory {
   prices: Map<string, Omit<OwnerMessage, "on" | "skipped"> & { orderId: number }>;
   /** The last POS import's answer (handoff 10): Owner Today keeps showing it after the page refreshes. */
   lastPosImport: OwnerPosImport | null;
+  posAttempts: { at: string; source: "csv" | "sample"; result?: OwnerPosImport; error?: string }[];
   /** This shop's POS export format, once the Owner picked its columns (handoff 11: set once per shop). */
   posFormat: OwnerPosFormat | null;
 }
@@ -56,6 +60,8 @@ export const newOwnerMemory = (): OwnerMemory => ({
   planSuggested: new Map(),
   planEdited: false,
   planVersion: 0,
+  retailPlan: [],
+  buyStockVersion: null,
   buyVersion: null,
   buySuggested: new Map(),
   buyExtras: { unassigned: [], short: [] },
@@ -66,6 +72,7 @@ export const newOwnerMemory = (): OwnerMemory => ({
   replies: new Map(),
   prices: new Map(),
   lastPosImport: null,
+  posAttempts: [],
   posFormat: null,
 });
 
@@ -75,6 +82,7 @@ export interface OwnerContext {
   now: () => string;
   bakeryName: string;
   demo: boolean;
+  retailStockVersion?: () => Promise<string>;
   units: Record<string, string>;
   packSizes: Record<string, number>;
   products: string[];
@@ -164,9 +172,10 @@ const sellOutRow = (l: LostSale): OwnerSellOutRow => ({
 /** The WhatsApp number a prepared link goes to. */
 const numberOf = (link: string) => /^https:\/\/wa\.me\/(\d+)/.exec(link)?.[1] ?? "";
 
-export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens {
+export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & { actionableReturns: () => Promise<OwnerReturnToSend[]> } {
   const { today, memory } = ctx;
   const tomorrow = addDays(today, 1);
+  const retail = Boolean(ctx.retailStockVersion);
   const sales = () => bakery.sales(OWNER);
   const orders = () => bakery.orders(OWNER);
   const returns = () => bakery.returns(OWNER);
@@ -208,6 +217,10 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens {
 
   /** Tomorrow's Bake Plan, planned by the system the first time anyone asks. */
   async function ensurePlan() {
+    if (retail) {
+      if (!memory.retailPlan.length) await replan();
+      return memory.retailPlan;
+    }
     let items = await bakery.bakePlan(OWNER).get(tomorrow);
     if (!items.length) {
       await replan();
@@ -218,7 +231,11 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens {
   }
 
   async function replan() {
-    const planned = await bakery.planning(OWNER).planBakeDay(tomorrow);
+    const planner = bakery.planning(OWNER);
+    const planned = retail ? await planner.forecastDay(tomorrow) : await planner.planBakeDay(tomorrow);
+    if (retail) memory.retailPlan = planned.map(({ productId, product, planned, forecast }) => ({
+      productId, product, planned, reason: forecast.reasons.join(" "),
+    }));
     memory.planSuggested = new Map(planned.map((p) => [p.product, p.planned]));
     memory.planEdited = false;
     memory.planVersion++;
@@ -234,7 +251,7 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens {
       result = await sales().importPosCsv(csv);
     }
     // Today's sales change tomorrow's forecast; the Owner's own edits are kept.
-    if (!memory.planEdited && result.receipts > 0) await replan();
+    if (!memory.planEdited && (retail ? result.lines : result.receipts) > 0) await replan();
     memory.lastPosImport = result;
     return result;
   }
@@ -278,7 +295,9 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens {
         product: i.product,
         planned: i.planned,
         suggested: memory.planSuggested.get(i.product) ?? i.planned,
-        lastWeek: lastWeek.find((d) => d.product === i.product)?.produced ?? null,
+        lastWeek: retail
+          ? (lastWeek.find((d) => d.product === i.product)?.sales.reduce((sum, sale) => sum + sale.quantity, 0) ?? null)
+          : lastWeek.find((d) => d.product === i.product)?.produced ?? null,
         reason: i.reason ?? "",
         costPerUnit: ctx.productCost[i.product] ?? null,
       })),
@@ -286,15 +305,32 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens {
   }
 
   async function whatToBuy(): Promise<OwnerBuy> {
-    await ensurePlan();
-    if (memory.buyVersion !== memory.planVersion) {
-      const s = await orders().suggest({ from: tomorrow, to: tomorrow, deliverOn: tomorrow });
+    const items = await ensurePlan();
+    const stockVersion = (await ctx.retailStockVersion?.()) ?? null;
+    if (memory.buyVersion !== memory.planVersion || memory.buyStockVersion !== stockVersion) {
+      const edits = new Map<string, number>();
+      if (retail && memory.buyVersion === memory.planVersion) {
+        for (const order of await orders().list({ status: "draft" })) {
+          for (const line of order.lines) {
+            if (memory.buySuggested.get(line.id) !== line.quantity) edits.set(`${order.supplier}|${line.ingredient}`, line.quantity);
+          }
+        }
+      }
+      const retailDemand = retail ? items.map((i) => ({ date: tomorrow, productId: i.productId, quantity: i.planned })) : undefined;
+      const s = await orders().suggest({ from: tomorrow, to: tomorrow, deliverOn: tomorrow, retailDemand });
       memory.buySuggested = new Map(s.orders.flatMap((o) => o.lines.map((l) => [l.id, l.quantity] as const)));
       memory.buyExtras = {
         unassigned: s.unassigned.map((l) => ({ ingredient: l.ingredient, unit: l.unit, quantity: l.orderQuantity, explanation: l.explanation })),
         short: s.shortBeforeDelivery,
       };
+      for (const order of s.orders) {
+        for (const line of order.lines) {
+          const edited = edits.get(`${order.supplier}|${line.ingredient}`);
+          if (edited !== undefined) await orders().editLine(line.id, edited);
+        }
+      }
       memory.buyVersion = memory.planVersion;
+      memory.buyStockVersion = stockVersion;
     }
     const drafts = (await orders().list({ status: "draft" })).filter((o) => o.deliverOn === tomorrow);
     const totals = drafts.map((o) => o.total);
@@ -414,6 +450,7 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens {
           reply: memory.replies.get(o.id) ?? null,
           paid: o.paymentStatus === "paid",
           monthly: o.paymentStatus === "monthly_terms",
+          paymentDueOn: o.paymentDueOn,
         })),
       returns: (await returns().list()).map((r) => {
         const price = ctx.supplierPrice(r.supplier, r.ingredient);
@@ -439,7 +476,23 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens {
     return order;
   }
 
+  async function recordAttempt(source: OwnerMemory["posAttempts"][number]["source"], at: string | undefined, run: () => Promise<OwnerPosImport>) {
+    const timestamp = at ?? new Date().toISOString();
+    const add = (entry: { result?: OwnerPosImport; error?: string }) => {
+      memory.posAttempts = [{ at: timestamp, source, ...entry }, ...memory.posAttempts].slice(0, 20);
+    };
+    try {
+      const result = await run();
+      add({ result });
+      return result;
+    } catch (error) {
+      add({ error: error instanceof Error ? error.message : "CSV import failed" });
+      throw error;
+    }
+  }
+
   return {
+    actionableReturns: returnsToSend,
     async home() {
       return { bakeryName: ctx.bakeryName, today };
     },
@@ -448,7 +501,7 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens {
       const day = await sales().daySummary(today);
       const posSynced = day.units > 0;
       const produced = day.products.map((p) => p.produced);
-      const allBaked = posSynced && day.products.length > 0 && produced.every((p) => p !== null);
+      const allBaked = !retail && posSynced && day.products.length > 0 && produced.every((p) => p !== null);
 
       // Sell-outs: today's; when none, the last week's (the Owner still sees what drives tomorrow's plan).
       let scope: OwnerToday["sellOuts"]["scope"] = "today";
@@ -499,17 +552,17 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens {
       };
     },
 
-    async importPos(csv, format) {
+    importPos: (csv, format, at) => recordAttempt("csv", at, async () => {
       if (typeof csv !== "string" || !csv.trim()) throw new Error("That file is empty. Export today's sales from the POS as CSV.");
       if (csv.length > MAX_CSV_LENGTH) throw new Error("That file is too big for one day of sales");
       if (format === undefined) return importPos(csv, memory.posFormat);
       const picked = posFormat(format);
       const result = await importPos(csv, picked);
-      memory.posFormat = picked; // it read the file: keep it for the next upload
+      memory.posFormat = picked;
       return result;
-    },
+    }),
 
-    importSamplePos: () => importPos(ctx.samplePosCsv(), null),
+    importSamplePos: (at) => recordAttempt("sample", at, () => importPos(ctx.samplePosCsv(), null)),
 
     async sellOut(product, date) {
       const day = realDate(date);
@@ -549,10 +602,13 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens {
       }
       const items = await ensurePlan();
       if (typeof product !== "string" || !items.some((i) => i.product === product)) throw new Error("That product is not on tomorrow's plan");
-      await bakery.bakePlan(OWNER).set(
-        tomorrow,
-        items.map((i) => ({ productId: i.productId, planned: i.product === product ? planned : i.planned, reason: i.reason })),
-      );
+      if (retail) {
+        memory.retailPlan = memory.retailPlan.map((i) => i.product === product ? { ...i, planned } : i);
+      } else {
+        await bakery.bakePlan(OWNER).set(tomorrow,
+          items.map((i) => ({ productId: i.productId, planned: i.product === product ? planned : i.planned, reason: i.reason })),
+        );
+      }
       memory.planEdited = true;
       memory.planVersion++;
       return tomorrowPlan();
@@ -567,6 +623,10 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens {
       }
       const buy = await whatToBuy();
       if (!buy.orders.some((o) => o.lines.some((l) => l.id === id))) throw new Error("That line is no longer in tonight's orders");
+      const line = buy.orders.flatMap((o) => o.lines).find((l) => l.id === id)!;
+      if (retail && (!Number.isInteger(quantity) || quantity % line.packSize !== 0)) {
+        throw new Error(`Order a whole number of supplier cases (${line.packSize} selling packs each)`);
+      }
       await orders().editLine(id, quantity);
       return whatToBuy();
     },
@@ -617,7 +677,10 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens {
       if (reply === "changed" && order.supplierIsContract) throw new Error("A contract supplier's price is fixed: no new price to record");
       // Paid and Declined cannot both be true of one order (r6 nit 1): ask the Supplier for the money back first.
       if (reply === "declined" && order.paymentStatus === "paid") throw new Error("This order is paid already, so it cannot be Declined. Ask the supplier for the money back first.");
-      if (reply === "declined") await orders().cancel(order.id);
+      if (reply === "declined") {
+        await orders().cancel(order.id);
+        if (retail) memory.buyStockVersion = null; // Inbound changed without a ledger movement.
+      }
       memory.replies.set(order.id, reply);
       return tracking();
     },
@@ -625,7 +688,16 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens {
     async markPaid(orderId) {
       const order = await trackedOrder(orderId);
       if (order.status === "cancelled") throw new Error("A declined order is not paid");
-      await orders().recordPayment(order.id, { status: "paid" });
+      await orders().recordPayment(order.id, { status: "paid", dueOn: order.paymentDueOn });
+      return tracking();
+    },
+
+    async setMonthlyTerms(orderId, dueOn) {
+      const order = await trackedOrder(orderId);
+      if (order.status === "cancelled" || order.paymentStatus === "paid") throw new Error("Payment terms cannot change for a paid or cancelled order");
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(dueOn) ? new Date(dueOn + "T00:00:00Z") : null;
+      if (!date || Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== dueOn) throw new Error("Enter a real date");
+      await orders().recordPayment(order.id, { status: "monthly_terms", dueOn, unsettledOnly: true });
       return tracking();
     },
 

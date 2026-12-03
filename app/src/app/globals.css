@@ -7,8 +7,8 @@ body { font-family: var(--font-inter), system-ui, sans-serif; -webkit-font-smoot
 .num { font-variant-numeric: tabular-nums; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-/* Phone frame: 375 design width, centred at max 480 on desktop (DESIGN.md §8). */
-.shell { max-width: 480px; min-height: 100dvh; margin: 0 auto; background: var(--white); display: flex; flex-direction: column; }
+/* Shared workspace shell. */
+.shell { min-height: 100dvh; margin: 0 auto; background: var(--gray-50); display: flex; flex-direction: column; }
 .shell > main { flex: 1; display: flex; flex-direction: column; }
 .demo-banner { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 8px;
   background: var(--black); color: var(--white); font-size: 12px; font-weight: 600; padding-left: 16px; min-height: var(--touch-min); }

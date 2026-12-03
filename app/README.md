@@ -1,6 +1,6 @@
-# RotiPilot backend
+# Stockvia app and original RotiPilot backend
 
-The backend of the bakery system in `../result/proposal.md` (Chinese: `../result/企划书.md`): receiving with AI photo inspection, a stock ledger, POS sales, the Bake Plan and forecast, insights, purchase orders, and the messages the AI agent prepares for the Owner. The web app (Next.js, `src/app`, `src/ui`, `src/packages/screens`) is built by another session on top of these packages.
+The Next.js website runs the Stockvia retail demo on top of the original RotiPilot packages. For the current website and environment limits, see the [final delivery report](../result/stockvia-final-delivery-report.md). The original bakery workflows described in the [proposal](../result/proposal.md) remain available in the backend simulation and tests.
 
 ## Run it
 
@@ -12,7 +12,7 @@ npm run simulate   # one full demo day, printed step by step
 
 Tests: `npm test`, never bare `npx vitest` (see `scripts/vitest.mjs`).
 
-The database is an in-memory Postgres (PGlite) for development and tests. `openPostgres({ url })` runs the same SQL migrations and Sessions on a Postgres server (Supabase in production); `DATABASE_URL` belongs in `.env` only. Tests against a real server run when `TEST_POSTGRES_URL` is set: see `../result/research/2026-11-29-supabase-adapter.md`. Photos are read by the mock Vision with scripted demo replies: `npm run simulate` and the demo screens always use it, because their photos are file names, not images. The real ILMU adapter is ready and tested (`ilmuVision`; `visionFromEnv` in `src/packages/vision/ilmu.ts` picks it when `ILMU_API_KEY` is set, `ILMU_VISION_MODEL` optional, default `ilmu-mini-v3.3`), but no entry point calls it yet: the API layer that takes real photos will.
+The Stockvia website uses in-memory PGlite with demo role selection and manual receiving. The original `openPostgres({ url })` adapter can apply the same migrations to a PostgreSQL server. PostgreSQL parity tests require an approved disposable `TEST_POSTGRES_URL`. The original backend simulation uses scripted vision responses. The ILMU adapter remains available for authorized integration testing, and the retail website uses manual inspection.
 
 ## Where things are
 

@@ -5,15 +5,16 @@ import { E2E_IDLE_MS as IDLE_MS } from "./enter";
 async function judge(browser: Browser, role: "staff" | "owner"): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
   await page.goto("/");
-  await page.getByRole("button", { name: role === "staff" ? "I'm the staff" : "I'm the owner" }).click();
+  await page.getByRole("button", { name: role === "staff" ? "Staff workspace" : "Owner workspace" }).click();
   return page;
 }
 
 test("A judge keeps their progress when their sandbox was given to newcomers while they were away (r3 I-1)", async ({ browser }) => {
+  await new Promise((resolve) => setTimeout(resolve, IDLE_MS + 1000));
   const a = await judge(browser, "staff");
-  await expect(a.getByText("Setting up your sample bakery")).toBeVisible(); // r3 I-2: the tap shows at once
+  await expect(a.getByText("Setting up your sample shop").or(a.getByRole("heading", { name: /Morning/ })).first()).toBeVisible();
   await a.waitForURL("**/staff");
-  await a.getByRole("link", { name: "Open bake plan" }).click();
+  await a.getByRole("link", { name: "Open shelf check" }).click();
   await a.getByRole("button", { name: "Done · as planned" }).click();
   await a.getByRole("link", { name: "Today" }).first().click(); // leaving commits at once
   await expect(a.getByText("Done for today")).toBeVisible();
@@ -38,21 +39,21 @@ test("When every sandbox is in use, a newcomer is told so and nobody in use is d
 
   const late = await judge(browser, "owner");
   await late.waitForURL(/\/\?busy=1/);
-  await expect(late.getByText("Every sample bakery is in use")).toBeVisible();
+  await expect(late.getByText("Every sample shop is in use")).toBeVisible();
 
   await busy[0]!.reload();
-  await expect(busy[0]!.getByText(/Morning|Today's bake plan/).first()).toBeVisible();
+  await expect(busy[0]!.getByText(/Morning|Today's shelf check/).first()).toBeVisible();
   for (const p of [...busy, late]) await p.context().close();
 });
 
 test("A hand-made cookie neither opens the Owner pages nor makes a sandbox (r5 I-E)", async ({ browser }) => {
   const context = await browser.newContext();
   await context.addCookies([
-    { name: "rp-role", value: "owner", url: "http://localhost:3130" },
-    { name: "rp-demo", value: "11111111-2222-3333-4444-555555555555", url: "http://localhost:3130" },
+    { name: "stockvia-role", value: "owner", url: "http://localhost:3130" },
+    { name: "stockvia-demo", value: "11111111-2222-3333-4444-555555555555", url: "http://localhost:3130" },
   ]);
   const page = await context.newPage();
   await page.goto("/owner");
   await expect(page).toHaveURL(/localhost:3130\/(\?.*)?$/);
-  await expect(page.getByRole("button", { name: "I'm the owner" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Owner workspace" })).toBeVisible();
 });

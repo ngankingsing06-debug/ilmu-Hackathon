@@ -42,7 +42,7 @@ const READS = new Set([
 /**
  * Calls that set one thing to a value (the first argument names the thing): a run of them on the
  * same thing keeps only the last, as replaying the earlier ones changes nothing. Any other call is
- * logged every time it happens, even twice in a row: two Waste records are two Waste records.
+ * logged every time it happens, except for a retry of the same identified Waste operation.
  */
 const SETTERS = new Set(["owner.setPlanned", "owner.setBuyQuantity", "owner.editMessage", "owner.switchMessage"]);
 /** A visitor's log stops growing here; a demo walk-through is well under 100 changes. */
@@ -57,8 +57,15 @@ const keepable = (v: unknown) => (typeof v === "string" && v.startsWith("data:")
 /** Add a successful call to a visitor's log (see READS and SETTERS). */
 export function logCall(log: Call[], call: Call): void {
   const key = [call.role, ...call.path].join(".");
-  if (READS.has(key)) return;
+  if (READS.has(key) || key.startsWith("owner.workspace.")) return;
   const entry: Call = { ...call, args: call.args.map(keepable) };
+  if (key === "staff.throwAway") {
+    const operationId = (entry.args[0] as { operationId?: string } | undefined)?.operationId;
+    if (operationId && log.some((prior) =>
+      prior.role === "staff" && prior.path.length === 1 && prior.path[0] === "throwAway" &&
+      (prior.args[0] as { operationId?: string } | undefined)?.operationId === operationId
+    )) return;
+  }
   const last = log.at(-1);
   if (last && SETTERS.has(key) && [last.role, ...last.path].join(".") === key && JSON.stringify(last.args[0]) === JSON.stringify(entry.args[0])) {
     log[log.length - 1] = entry;
@@ -95,7 +102,7 @@ type Sandbox = { store: Promise<DemoStore>; usedAt: number; inflight: number; dr
 /** Every sandbox is in use: try again in a minute. */
 export class SandboxesBusy extends Error {
   constructor(readonly inUse: number) {
-    super(`All ${inUse} sample bakeries are in use. Try again in a minute.`);
+    super(`All ${inUse} sample shops are in use. Try again in a minute.`);
   }
 }
 /** A visitor this server has never made a sandbox for. */

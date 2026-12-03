@@ -1,23 +1,31 @@
+import { Text } from "../../../../ui/language";
 import Link from "next/link";
 import { Icon } from "../../../../ui/icons";
 import { clock12, decision, percent, rm } from "../../../../ui/owner/format";
 import { SellOutChart } from "../../../../ui/owner/sell-out-chart";
 import { PageHeader } from "../../../../ui/page-header";
 import { TabBar } from "../../../../ui/tabbar";
-import { dayLabel, thumb } from "../../../../ui/thumbs";
+import { dayLabel } from "../../../../ui/thumbs";
+import { ProductPhoto } from "../../../../ui/product-photo";
 import { demoStore } from "../../../demo-store";
 import { requireRole } from "../../../session";
 import { OWNER_READY } from "../../tabs";
+import { currentLanguage } from "../../../language";
+import { explain, localeTags, translate } from "../../../../ui/locale";
 
 export const dynamic = "force-dynamic";
 
-const plural = (n: number, product: string) => `${n} ${product.toLowerCase()}${n === 1 || /s$/.test(product) ? "" : "s"}`;
+function productName(segment: string) {
+  try { return decodeURIComponent(segment); }
+  catch { return segment; }
+}
 
 // Sell-out card (pic/04 screen 2): when it sold out, the real demand with its formula, what it cost.
 export default async function SellOutPage({ params, searchParams }: { params: Promise<{ product: string }>; searchParams: Promise<{ date?: string | string[] }> }) {
   await requireRole("owner");
-  const owner = (await demoStore()).owner();
-  const product = decodeURIComponent((await params).product);
+  const [store, locale, route] = await Promise.all([demoStore(), currentLanguage(), params]);
+  const owner = store.owner();
+  const product = productName(route.product);
   const { date } = await searchParams;
   const day = typeof date === "string" ? date : (await owner.home()).today;
   const card = await owner.sellOut(product, day).catch(() => null);
@@ -27,9 +35,9 @@ export default async function SellOutPage({ params, searchParams }: { params: Pr
       <main>
         <PageHeader title="No Sell-out" subtitle={day} back="/owner" />
         <div className="page">
-          <p className="body-text">{product} did not sell out early that day.</p>
+          <p className="body-text"><Text values={{ product }}>{"{product} did not sell out early that day."}</Text></p>
           <Link href="/owner" className="btn sm">
-            Back to Today
+            <Text>{"Back to Today"}</Text>
           </Link>
         </div>
         <TabBar role="owner" active="/owner" ready={OWNER_READY} />
@@ -39,61 +47,64 @@ export default async function SellOutPage({ params, searchParams }: { params: Pr
 
   return (
     <main>
-      <PageHeader title={`${card.product} sold out`} subtitle={`${dayLabel(card.date)} · ${clock12(card.soldOutAt)} · baked ${card.sold}`} back="/owner" />
-      <div className="page">
+      <PageHeader title={translate(locale, "{product} sold out", { product: card.product })} subtitle={`${dayLabel(card.date)} · ${clock12(card.soldOutAt)} · ${translate(locale, "{count} selling packs sold", { count: card.sold })}`} back="/owner" />
+      <div className="page analysis-grid">
         <section className="card">
-          <h2 className="heading">Share of the day&apos;s sales</h2>
+          <h2 className="heading"><Text>{"Share of the day's sales"}</Text></h2>
           <SellOutChart curve={card.curve} openMinute={card.openMinute} closeMinute={card.closeMinute} soldOutAt={card.soldOutAt} usualShare={card.usualShare} />
         </section>
 
-        <section className="card black" aria-label="Estimated real demand">
-          <p className="on-black-muted">Estimated real demand</p>
-          <p style={{ marginTop: 6 }}>
-            <span className="big" style={{ fontSize: 40 }}>
-              ≈ {Math.round(card.demand)}
-            </span>{" "}
-            <span className="on-black-muted num">
-              = {card.sold} ÷ {percent(card.usualShare)}
-            </span>
-          </p>
-          <p className="heading" style={{ marginTop: 10 }}>
-            ~{plural(card.missed, card.product)} missed ≈ {rm(card.missedValue)}
-          </p>
-          <p className="on-black-muted" style={{ marginTop: 6 }}>
-            By {clock12(card.soldOutAt)} a usual {dayLabel(card.date).slice(0, 3)} has sold {percent(card.usualShare)} of its day. {card.sold} sold by then, so the whole day would
-            have been about {Math.round(card.demand)}.
-          </p>
-        </section>
-
-        {card.switchedTo && (
-          <section className="card">
-            <h2 className="heading with-icon">
-              <Icon name="ret" size={18} />
-              Customers switched to
-            </h2>
-            <div className="row-main">
-              <span className="thumb sm" aria-hidden="true">
-                {thumb(card.switchedTo.product)}
+        <div className="workspace-stack">
+          <section className="card black" aria-label="Estimated real demand">
+            <p className="on-black-muted"><Text>{"Estimated real demand"}</Text></p>
+            <p style={{ marginTop: 6 }}>
+              <span className="big" style={{ fontSize: 40 }}>
+                ≈ {Math.round(card.demand)}
+              </span>{" "}
+              <span className="on-black-muted num">
+                = {card.sold} ÷ {percent(card.usualShare)}
               </span>
-              <span className="row-name">{card.switchedTo.product} after the Sell-out</span>
-              <b className="num">{card.switchedTo.ratio}× usual</b>
-            </div>
-            <p className="caption">
-              Seen on {card.switchedTo.days} of the last {card.switchedTo.sellOutDays} Sell-out days → likely substitution, so not all of the {plural(card.missed, card.product)} were lost.
+            </p>
+            <p className="heading" style={{ marginTop: 10 }}>
+              <Text values={{ missed: card.missed, value: rm(card.missedValue) }}>{"About {missed} selling packs missed · {value} in potential sales"}</Text>
+            </p>
+            <p className="on-black-muted" style={{ marginTop: 6 }}>
+              <Text values={{ time: clock12(card.soldOutAt), weekday: new Intl.DateTimeFormat(localeTags[locale], { weekday: "long", timeZone: "UTC" }).format(new Date(card.date + "T00:00:00Z")), share: percent(card.usualShare), sold: card.sold, demand: Math.round(card.demand) }}>
+                {"By {time} a usual {weekday} has sold {share} of its day. {sold} sold by then, so the whole day would have been about {demand}."}
+              </Text>
             </p>
           </section>
-        )}
 
-        {card.tomorrow && (
-          <section className="card white">
-            <p className="body-text">
-              Tomorrow ({dayLabel(card.tomorrow.date)}) the plan suggests <b>{card.tomorrow.planned}</b>. {decision(card.tomorrow.reason)}
-            </p>
-            <Link href="/owner/bake-plan" className="btn sm" style={{ marginTop: 12 }}>
-              Tomorrow&apos;s bake plan <Icon name="right" />
-            </Link>
-          </section>
-        )}
+          {card.switchedTo && (
+            <section className="card">
+              <h2 className="heading with-icon">
+                <Icon name="ret" size={18} />
+                <Text>{"Customers switched to"}</Text>
+              </h2>
+              <div className="row-main">
+                <span className="thumb sm" aria-hidden="true">
+                  <ProductPhoto name={card.switchedTo.product} />
+                </span>
+                <span className="row-name"><Text values={{ product: card.switchedTo.product }}>{"{product} after the Sell-out"}</Text></span>
+                <b className="num"><Text values={{ ratio: card.switchedTo.ratio }}>{"{ratio}× usual"}</Text></b>
+              </div>
+              <p className="caption">
+                <Text values={{ days: card.switchedTo.days, total: card.switchedTo.sellOutDays }}>{"Seen on {days} of the last {total} Sell-out days → likely substitution, so some customers may have bought a substitute."}</Text>
+              </p>
+            </section>
+          )}
+
+          {card.tomorrow && (
+            <section className="card white">
+              <p className="body-text">
+                <Text values={{ date: dayLabel(card.tomorrow.date), planned: card.tomorrow.planned }}>{"Tomorrow ({date}) the plan suggests {planned}."}</Text> {explain(locale, decision(card.tomorrow.reason))}
+              </p>
+              <Link href="/owner/replenishment" className="btn sm" style={{ marginTop: 12 }}>
+                <Text>{"Tomorrow's replenishment plan"}</Text> <Icon name="right" />
+              </Link>
+            </section>
+          )}
+        </div>
       </div>
       <TabBar role="owner" active="/owner" ready={OWNER_READY} />
     </main>

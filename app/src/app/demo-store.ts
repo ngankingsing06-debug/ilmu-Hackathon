@@ -11,18 +11,18 @@ import { unsign } from "./signed";
  * one left alone for 60 s makes room for a newcomer and is rebuilt from its change log when its
  * visitor comes back. When all are in use, the newcomer is told so on the entry screen.
  */
-export const DEMO_COOKIE = "rp-demo";
+export const DEMO_COOKIE = "stockvia-demo";
 const MAX_SANDBOXES = Math.max(1, Number(process.env.DEMO_SANDBOXES) || 3);
 /** How long a sandbox must be left alone before a newcomer may take its place (default 60 s: open pages send heartbeats every 30 s, r7 I-1). */
 export const IDLE_MS = Math.max(1, Number(process.env.DEMO_IDLE_SECONDS) || 60) * 1000;
 
-const holder = globalThis as typeof globalThis & { rotipilotPool?: ReturnType<typeof sandboxPool> };
-const pool = (holder.rotipilotPool ??= (() => {
+const holder = globalThis as typeof globalThis & { stockviaPool?: ReturnType<typeof sandboxPool> };
+const pool = (holder.stockviaPool ??= (() => {
   // Warm up: the first visitor would otherwise wait for the sample bakery's one-time seed (r6 I-2).
-  void openDemoStore()
+  void openDemoStore({ retail: true })
     .then((s) => s.close())
     .catch(() => {});
-  return sandboxPool({ max: MAX_SANDBOXES, idleMs: IDLE_MS, open: () => openDemoStore({ env: process.env }) });
+  return sandboxPool({ max: MAX_SANDBOXES, idleMs: IDLE_MS, open: () => openDemoStore({ retail: true }) });
 })());
 
 /** This visitor's page is open and in use (src/app/api/heartbeat): keep their sandbox. */

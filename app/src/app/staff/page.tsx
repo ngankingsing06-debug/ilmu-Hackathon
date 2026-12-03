@@ -1,10 +1,13 @@
+import { Text } from "../../ui/language";
 import Link from "next/link";
 import { wasteReasonsFor } from "../../packages/screens/index";
 import { Icon } from "../../ui/icons";
 import { TabBar } from "../../ui/tabbar";
 import { ThrowAway } from "../../ui/throw-away";
-import { dayLabel, shortDay, thumb } from "../../ui/thumbs";
+import { dayLabel, shortDay } from "../../ui/thumbs";
+import { ProductPhoto } from "../../ui/product-photo";
 import { demoStore } from "../demo-store";
+import { currentLanguage } from "../language";
 import { currentStaffName, requireRole } from "../session";
 import { throwAway } from "./actions";
 import { STAFF_READY } from "./tabs";
@@ -15,37 +18,37 @@ export const dynamic = "force-dynamic";
 export default async function StaffHomePage() {
   await requireRole("staff");
   const staff = (await demoStore()).staff(await currentStaffName());
-  const [home, deliveries] = await Promise.all([staff.home(), staff.receiving.today()]);
+  const [home, deliveries, locale] = await Promise.all([staff.home(), staff.receiving.today(), currentLanguage()]);
   const toCheck = deliveries.filter((d) => d.state !== "done");
 
   return (
     <main>
       <header className="header">
         <div>
-          <h1 className="title">Morning, {home.staffName}</h1>
-          <p className="caption">{dayLabel(home.today)} · Staff</p>
+          <h1 className="title"><Text values={{ name: home.staffName }}>{"Morning, {name}"}</Text></h1>
+          <p className="caption">{dayLabel(home.today, locale)} · <Text>Staff</Text></p>
         </div>
         <Link href="/staff/switch" className="chip-select line right">
-          Switch
+          <Text>{"Switch"}</Text>
         </Link>
       </header>
-      <div className="page">
+      <div className="page staff-overview">
         <section className="card black">
           <div className="card-head">
             <h2 className="heading with-icon">
-              <Icon name="bread" size={18} />
-              Today&apos;s bake plan
+              <Icon name="check" size={18} />
+              <Text>{"Today's shelf check"}</Text>
             </h2>
-            <span className="chip">{home.bakePlan.products} products</span>
+            <span className="chip"><Text values={{ count: home.bakePlan.products }}>{"{count} products"}</Text></span>
           </div>
           <p className="big" style={{ fontSize: 40, marginTop: 12 }}>
-            {home.bakePlan.total} <span className="big-unit">pieces</span>
+            {home.bakePlan.total} <span className="big-unit"><Text>{home.bakePlan.confirmed ? "selling packs counted" : "target selling packs"}</Text></span>
           </p>
           <p className="on-black-muted" style={{ marginTop: 6 }}>
-            {home.bakePlan.confirmed ? "Done for today. Thank you!" : "Bake as planned, then tap once. Change only what was different."}
+            <Text>{home.bakePlan.confirmed ? "Done for today. Thank you!" : "Count the selling packs on display and record any differences from the shelf targets."}</Text>
           </p>
-          <Link href="/staff/bake-plan" className="btn inverse sm" style={{ marginTop: 14 }}>
-            {home.bakePlan.confirmed ? "See what was baked" : "Open bake plan"} <Icon name="right" />
+          <Link href="/staff/shelf-check" className="btn inverse sm" style={{ marginTop: 14 }}>
+            <Text>{home.bakePlan.confirmed ? "See recorded counts" : "Open shelf check"}</Text> <Icon name="right" />
           </Link>
         </section>
 
@@ -53,15 +56,15 @@ export default async function StaffHomePage() {
           <div className="card-head">
             <h2 className="heading with-icon">
               <Icon name="truck" size={18} />
-              Deliveries today
+              <Text>{"Deliveries today"}</Text>
             </h2>
-            <span className="chip">{toCheck.length === 0 ? "all checked" : `${toCheck.length} to check`}</span>
+            <span className="chip"><Text values={{ count: toCheck.length }}>{toCheck.length === 0 ? "all checked" : "{count} to check"}</Text></span>
           </div>
           <ul className="list deliveries">
             {deliveries.map((d) => (
               <li key={d.key} className="row-item">
                 <Link href={`/staff/receive/${d.key}`} className="row-main">
-                  <span className="thumb" aria-hidden="true">{thumb(d.items[0]?.ingredient ?? "")}</span>
+                  <span className="thumb" aria-hidden="true"><ProductPhoto name={d.items[0]?.ingredient ?? ""} /></span>
                   <span className="row-name">
                     {d.supplier}
                     <span className="caption" style={{ display: "block" }}>
@@ -69,7 +72,7 @@ export default async function StaffHomePage() {
                     </span>
                   </span>
                   <span className={d.state === "in_progress" ? "chip solid" : "chip"}>
-                    {d.state === "done" ? "Checked" : d.state === "in_progress" ? "Continue" : "Check"}
+                    <Text>{d.state === "done" ? "Checked" : d.state === "in_progress" ? "Continue" : "Check"}</Text>
                   </span>
                 </Link>
               </li>
@@ -80,10 +83,10 @@ export default async function StaffHomePage() {
         <section className="card">
           <h2 className="heading with-icon">
             <Icon name="clock" size={18} />
-            Use first
+            <Text>{"Stock rotation"}</Text>
           </h2>
           {home.useFirst.length === 0 ? (
-            <p className="caption" style={{ marginTop: 8 }}>Nothing expires in the next 3 days.</p>
+            <p className="caption" style={{ marginTop: 8 }}><Text>{"Nothing expires in the next 3 days."}</Text></p>
           ) : (
             <ul className="list">
               {home.useFirst.map((l) => {
@@ -102,7 +105,7 @@ export default async function StaffHomePage() {
                       thrownReason={thrown?.reason ?? null}
                       throwAway={throwAway}
                     >
-                      <span className="thumb" aria-hidden="true">{thumb(l.ingredient)}</span>
+                      <span className="thumb" aria-hidden="true"><ProductPhoto name={l.ingredient} /></span>
                       <span className="row-name">
                         {l.ingredient}
                         <span className="caption" style={{ display: "block" }}>

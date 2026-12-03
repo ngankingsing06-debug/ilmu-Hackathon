@@ -1,0 +1,111 @@
+.shell:has(> .merchant-sign-in) {
+  background: var(--landing-paper);
+  color: var(--landing-ink);
+}
+.shell:has(> .merchant-sign-in) > .demo-banner {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  padding-inline: clamp(18px, 4vw, 64px);
+  min-height: calc(64px + env(safe-area-inset-top));
+  color: var(--landing-ink);
+  background: var(--landing-paper);
+}
+.shell:has(> .merchant-sign-in) > .demo-banner > :is(.demo-status, #owner-notifications, form:last-child) { display: none; }
+.shell:has(> .merchant-sign-in) > .demo-banner :focus-visible { outline-color: var(--focus); }
+.shell:has(> .merchant-sign-in) > .demo-banner select { color: var(--landing-ink); background: var(--white); border-color: var(--gray-100); }
+.shell > main.merchant-sign-in {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  min-height: calc(100dvh - 64px);
+}
+.merchant-sign-in-art {
+  display: grid;
+  place-items: center;
+  background: var(--landing-ink) url("/stockvia-inventory-signal.svg") 68% bottom / auto 55% no-repeat;
+}
+.merchant-sign-in-art .brand-mark { transform: scale(2); }
+.merchant-sign-in-content {
+  width: min(100%, 536px);
+  margin: auto;
+  display: grid;
+  gap: 14px;
+  padding: 32px clamp(20px, 5vw, 52px) calc(30px + env(safe-area-inset-bottom));
+}
+.merchant-sign-in-content h1 {
+  font-size: clamp(32px, 5vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+.merchant-sign-in-content h1:lang(zh) { letter-spacing: normal; }
+.merchant-intro { color: var(--gray-600); line-height: 1.5; }
+.merchant-role-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  background: var(--gray-100);
+  border-radius: 10px;
+}
+.merchant-role-nav a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding-inline: 8px;
+  border-radius: 7px;
+  color: var(--landing-ink);
+  text-align: center;
+  text-decoration: none;
+  font-weight: 650;
+}
+.merchant-role-nav a[aria-current] { color: var(--white); background: var(--landing-ink); }
+.merchant-role-nav a:not([aria-current]):hover { background: var(--white); }
+.merchant-return, .merchant-demo {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  color: var(--landing-ink);
+  text-underline-offset: 4px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.merchant-access-status {
+  padding: 10px 12px;
+  border-inline-start: 3px solid var(--gold-pressed);
+  background: var(--amber-bg);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.merchant-credentials, .merchant-credentials label, .merchant-password { display: grid; gap: 7px; }
+.merchant-credentials { gap: 14px; }
+.merchant-credentials label { font-size: 14px; font-weight: 650; }
+.merchant-credentials .field { width: 100%; min-height: 48px; background: var(--white); }
+.merchant-pin { letter-spacing: .25em; }
+.merchant-password { grid-template-columns: minmax(0, 1fr) auto; }
+.merchant-password label { grid-column: 1 / -1; }
+.merchant-password button {
+  min-height: 44px;
+  padding-inline: 10px;
+  border: 1px solid var(--gray-500);
+  border-radius: 8px;
+  background: var(--landing-paper);
+  color: var(--landing-ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.merchant-password button:hover { background: var(--gray-100); }
+.merchant-form-error { color: var(--red-ink); line-height: 1.45; font-size: 14px; }
+@media (max-width: 740px) {
+  .shell > main.merchant-sign-in { display: block; }
+  .merchant-sign-in-art {
+    height: 92px;
+    background-image: url("/stockvia-inventory-signal-mobile.svg");
+    background-position: center bottom;
+    background-size: 100% 100%;
+  }
+  .merchant-sign-in-art .brand-mark { display: none; }
+  .merchant-sign-in-content { padding-top: 12px; }
+}

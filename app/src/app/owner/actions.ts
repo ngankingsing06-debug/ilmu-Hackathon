@@ -24,11 +24,13 @@ const isNumber = (v: unknown): v is number => typeof v === "number" && Number.is
 export async function importPos(csv: unknown, format?: unknown): Promise<Result<OwnerPosImport>> {
   if (!isText(csv)) return bad("Choose the CSV file the POS exported");
   if (format !== undefined && (typeof format !== "object" || format === null)) return bad("Could not read those columns");
-  return run((o) => (format === undefined ? o.importPos(csv) : o.importPos(csv, format as OwnerPosFormat)));
+  const at = new Date().toISOString();
+  return run((o) => o.importPos(csv, format as OwnerPosFormat | undefined, at));
 }
 
 export async function importSamplePos(): Promise<Result<OwnerPosImport>> {
-  return run((o) => o.importSamplePos());
+  const at = new Date().toISOString();
+  return run((o) => o.importSamplePos(at));
 }
 
 export async function setPlanned(product: unknown, planned: unknown): Promise<Result<OwnerPlan>> {
@@ -72,6 +74,13 @@ export async function markPaid(orderId: unknown): Promise<Result<OwnerTracking>>
   return run((o) => o.markPaid(orderId));
 }
 
+export async function setMonthlyTerms(orderId: unknown, dueOn: unknown): Promise<Result<OwnerTracking>> {
+  return run((o) => {
+    if (!isNumber(orderId) || !isText(dueOn)) throw new Error("Enter a real date");
+    return o.setMonthlyTerms(orderId, dueOn);
+  });
+}
+
 export async function returnOutcome(returnId: unknown, outcome: unknown): Promise<Result<OwnerTracking>> {
   const known = RETURN_OUTCOMES.find((r) => r === outcome);
   if (!isNumber(returnId) || !known) return bad("Pick what the Supplier did");
@@ -81,8 +90,7 @@ export async function returnOutcome(returnId: unknown, outcome: unknown): Promis
 /**
  * Demo only (review r4 I-D): a judge who opens the Owner first has an empty morning, so the
  * receiving → return → buying loop is invisible. This plays the staff's morning for them through
- * the same Staff screens a person would use: the Bake Plan as planned, eggs with 6 cracked
- * rejected (claim later), cream with the invoice's 6 l and its label read. A step already done
+ * the same Staff screens a person would use for shelf counts and manual receiving. A step already done
  * (the judge did part of it as staff) is skipped.
  */
 export async function playMorning(): Promise<Result<null>> {
@@ -100,28 +108,18 @@ export async function playMorning(): Promise<Result<null>> {
     await step(() => staff.confirmBakePlan({}));
     const states = Object.fromEntries((await r.today()).map((d) => [d.key, d.state]));
 
-    if (states["ladang-telur"] !== "done") {
-      await step(() => r.readInvoice("ladang-telur", "eggs-invoice.jpg"));
-      await step(() => r.photographGoods("ladang-telur", "eggs-goods.jpg"));
-      for (const l of (await r.open("ladang-telur")).lines) {
-        if (!l.decided) await step(() => r.decide("ladang-telur", l.id, l.ai?.defective ?? 0));
+    for (const key of ["tepung-maju", "dairy-segar"]) {
+      if (states[key] === "done") continue;
+      await step(() => r.skipInvoice(key));
+      const delivery = await r.open(key);
+      for (const line of delivery.lines) {
+        if (line.arrived === null && line.ordered !== null) await r.chooseArrived(key, line.id, line.ordered);
+        if (!line.decided) await r.decide(key, line.id, key === "tepung-maju" ? 2 : 0);
+        if (line.expiryDate === null) await r.setExpiry(key, line.id, key === "tepung-maju" ? "2027-04-30" : "2026-12-06");
       }
-      const eggs = await r.open("ladang-telur");
-      const methods = Object.fromEntries(eggs.lines.filter((l) => (l.decided?.rejected ?? 0) > 0).map((l) => [l.id, "later" as const]));
-      await step(() => r.close("ladang-telur", methods));
-    }
-
-    if (states["dairy-segar"] !== "done") {
-      await step(() => r.readInvoice("dairy-segar", "cream-invoice.jpg"));
-      for (const l of (await r.open("dairy-segar")).lines) {
-        if (l.arrived === null && l.choices.length) await step(() => r.chooseArrived("dairy-segar", l.id, l.invoiceQuantity ?? l.choices[0]!));
-      }
-      await step(() => r.photographGoods("dairy-segar", "cream-goods.jpg"));
-      for (const l of (await r.open("dairy-segar")).lines) {
-        if (!l.decided) await step(() => r.decide("dairy-segar", l.id, l.ai?.defective ?? 0));
-        if (l.expiryDate === null) await step(() => r.readLabel("dairy-segar", l.id, "cream-label.jpg"));
-      }
-      await step(() => r.close("dairy-segar", {}));
+      const checked = await r.open(key);
+      const methods = Object.fromEntries(checked.lines.filter((line) => (line.decided?.rejected ?? 0) > 0).map((line) => [line.id, "later" as const]));
+      await r.close(key, methods);
     }
     return null;
   });

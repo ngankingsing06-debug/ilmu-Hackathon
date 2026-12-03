@@ -14,11 +14,16 @@ describe("Returns (S1)", () => {
   test("inside the return window the Owner can request the Return", async () => {
     const { bakery, returnId } = await bakeryWithRejectedEggs();
     const returns = bakery.returns(OWNER);
+    const stock = bakery.stock(OWNER);
+    expect(await stock.onHand()).toEqual({ Eggs: 116 });
     expect((await returns.suggested({ at: "2026-12-02T15:00:00+08:00" })).map((r) => r.id)).toEqual([returnId]);
 
     await returns.request(returnId, { at: "2026-12-02T15:00:00+08:00", remedy: "credit" });
     const [r] = await returns.list();
     expect([r!.status, r!.remedy]).toEqual(["requested", "credit"]);
+    await expect(returns.request(returnId, { at: "2026-12-02T15:00:00+08:00" })).rejects.toThrow(/already requested/);
+    await returns.updateStatus(returnId, "credited");
+    expect(await stock.onHand()).toEqual({ Eggs: 116 });
   });
 
   test("after the return window a Return is no longer suggested and cannot be requested", async () => {

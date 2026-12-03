@@ -23,7 +23,7 @@ docker run -d --name rotipilot-pg -e POSTGRES_PASSWORD=localtest -p 127.0.0.1:54
 # Simulate Supabase: one non-superuser, plus Supabase's API roles
 docker exec -i rotipilot-pg psql -U postgres -c "create role app login password 'localtest' createrole createdb bypassrls; create role anon nologin; create role authenticated nologin; grant anon, authenticated to app;"
 # Run the tests (in the app directory)
-TEST_POSTGRES_URL="postgres://app:localtest@127.0.0.1:54329/postgres" npm test -- src/packages/day/tests/postgres.test.ts
+TEST_POSTGRES_URL="postgres://127.0.0.1:54329/postgres" npm test -- src/packages/day/tests/postgres.test.ts
 ```
 - The port is bound only to 127.0.0.1, and the password is used only for local testing.
 - Result (2026-11-29): 4/4 passed.

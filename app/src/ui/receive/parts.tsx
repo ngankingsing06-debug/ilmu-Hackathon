@@ -1,12 +1,14 @@
 "use client";
 
+import { Text, useLanguage } from "../language";
 import Link from "next/link";
 import { useEffect, type ReactNode } from "react";
+import { explain } from "../locale";
 import { Icon } from "../icons";
 import { PhotoView } from "./sample-photo";
 import type { Step } from "./types";
 
-const STEP_NAMES = ["Invoice", "Goods", "Labels", "Confirm"] as const;
+const STEP_NAMES = ["Count", "Inspect", "Expiry", "Confirm"] as const;
 const STEP_INDEX: Record<Step, number> = { invoice: 0, goods: 1, check: 1, labels: 2, confirm: 3, done: 4 };
 
 /** Receiving header (pic/02): close (the Delivery stays a Draft), title, caption, the 4 steps. */
@@ -19,8 +21,8 @@ export function ReceiveHeader({ title, subtitle, step, right }: { title: string;
           <Icon name="x" />
         </Link>
         <div>
-          <h1 className="title">{title}</h1>
-          <p className="caption">{subtitle}</p>
+          <h1 className="title"><Text>{title}</Text></h1>
+          <p className="caption"><Text>{subtitle}</Text></p>
         </div>
         {right && <div className="right">{right}</div>}
       </header>
@@ -28,7 +30,7 @@ export function ReceiveHeader({ title, subtitle, step, right }: { title: string;
         <ol className="steps" aria-label="Receiving steps">
           {STEP_NAMES.map((name, i) => (
             <li key={name} aria-current={i === at ? "step" : undefined} className={i < at ? "done" : undefined}>
-              {i + 1} · {name}
+              {i + 1} · <Text>{name}</Text>
             </li>
           ))}
         </ol>
@@ -54,7 +56,7 @@ export function Lightbox({ photoRef, caption, onClose }: { photoRef: string; cap
         </div>
         <p className="caption" style={{ padding: "10px 16px" }}>{caption}</p>
         <button type="button" className="btn" onClick={onClose} autoFocus>
-          Close photo
+          <Text>{"Close photo"}</Text>
         </button>
       </div>
     </div>
@@ -62,10 +64,11 @@ export function Lightbox({ photoRef, caption, onClose }: { photoRef: string; cap
 }
 
 export function ErrorLine({ error }: { error: string | null }) {
+  const locale = useLanguage();
   if (!error) return null;
   return (
     <p className="caption" role="alert" style={{ color: "var(--red-ink)", textAlign: "center" }}>
-      {error}
+      {explain(locale, error)}
     </p>
   );
 }

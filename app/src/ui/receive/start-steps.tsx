@@ -1,8 +1,9 @@
 "use client";
 
+import { Text } from "../language";
 import { useState } from "react";
 import { Icon } from "../icons";
-import { thumb } from "../thumbs";
+import { ProductPhoto } from "../product-photo";
 import type { Run } from "./flow";
 import { ErrorLine, ReceiveHeader } from "./parts";
 import { PhotoPicker } from "./photo-picker";
@@ -23,6 +24,22 @@ export function InvoiceStep({ d, run, busy, error, next }: StepProps) {
   const [other, setOther] = useState<Record<number, string>>({});
   const expected = `${d.lines.length || "No"} line${d.lines.length === 1 ? "" : "s"}`;
 
+  if (d.manual && !d.invoice.skipped) {
+    return (
+      <>
+        <ReceiveHeader title={d.supplier} subtitle="Delivery note · manual count" step="invoice" />
+        <div className="page">
+          <p className="body-text"><Text>{"Compare the delivery note with the purchase order, then count the selling packs that arrived."}</Text></p>
+          <ErrorLine error={error} />
+          <div className="footer">
+            <button type="button" className="btn primary receiving" disabled={busy} onClick={() => run({ kind: "skipInvoice" })}>
+              <Text>{"Start manual count"}</Text> <Icon name="right" />
+            </button>
+          </div>
+        </div>
+      </>
+    );
+  }
   if ((d.lines.length === 0 && !d.invoice.skipped) || retake) {
     return (
       <>
@@ -69,11 +86,11 @@ export function InvoiceStep({ d, run, busy, error, next }: StepProps) {
   return (
     <>
       <ReceiveHeader
-        title={d.invoice.skipped ? "No invoice" : "Invoice read"}
+        title={d.manual ? "Count the delivery" : d.invoice.skipped ? "No invoice" : "Invoice read"}
         subtitle={`${d.supplier} · ${expected}`}
         step="invoice"
         right={
-          <button type="button" className="chip-select line" onClick={() => setRetake(true)}>
+          d.manual ? null : <button type="button" className="chip-select line" onClick={() => setRetake(true)}>
             {d.invoice.skipped ? "Add photo" : "Retake"}
           </button>
         }
@@ -83,11 +100,11 @@ export function InvoiceStep({ d, run, busy, error, next }: StepProps) {
           <table className="table">
             <thead>
               <tr>
-                <th scope="col">Item</th>
-                <th scope="col">Invoice</th>
-                <th scope="col">Ordered</th>
+                <th scope="col"><Text>{"Item"}</Text></th>
+                <th scope="col">{d.manual ? "Arrived" : "Invoice"}</th>
+                <th scope="col"><Text>{"Ordered"}</Text></th>
                 <th scope="col">
-                  <span className="visually-hidden">Remove</span>
+                  <span className="visually-hidden"><Text>{"Remove"}</Text></span>
                 </th>
               </tr>
             </thead>
@@ -97,12 +114,12 @@ export function InvoiceStep({ d, run, busy, error, next }: StepProps) {
                 return (
                   <tr key={l.id}>
                     <td>
-                      <span aria-hidden="true">{thumb(l.ingredient)} </span>
+                      <span aria-hidden="true"><ProductPhoto name={l.ingredient} /> </span>
                       {l.ingredient}
                     </td>
                     <td className={differs && l.arrived === null ? "warn num" : "num"}>
-                      {l.invoiceQuantity === null ? "—" : qty(l.invoiceQuantity, l.unit)}
-                      {differs && l.arrived === null && <span aria-label="differs from the order"> !</span>}
+                      {d.manual ? qty(l.arrived, l.unit) : l.invoiceQuantity === null ? "—" : qty(l.invoiceQuantity, l.unit)}
+                      {!d.manual && differs && l.arrived === null && <span aria-label="differs from the order"> !</span>}
                     </td>
                     <td className="num" style={{ color: "var(--gray-600)" }}>{l.ordered === null ? "—" : qty(l.ordered, l.unit)}</td>
                     <td className="remove-cell">
@@ -126,7 +143,7 @@ export function InvoiceStep({ d, run, busy, error, next }: StepProps) {
           </table>
           {!adding ? (
             <button type="button" className="btn quiet text-btn" style={{ marginTop: 4 }} onClick={() => setAdding(true)}>
-              <Icon name="plus" /> Add item not on the invoice
+              <Icon name="plus" /> <Text>{d.manual ? "Add another item" : "Add item not on the invoice"}</Text>
             </button>
           ) : (
             <form
@@ -140,23 +157,23 @@ export function InvoiceStep({ d, run, busy, error, next }: StepProps) {
                 }
               }}
             >
-              <label className="caption" htmlFor="add-item">Item</label>
+              <label className="caption" htmlFor="add-item"><Text>{"Item"}</Text></label>
               <select id="add-item" className="field" value={newItem} onChange={(e) => setNewItem(e.target.value)} required>
                 <option value="" disabled>
-                  Pick an item
+                  <Text>{"Pick an item"}</Text>
                 </option>
                 {d.addable.map((n) => (
                   <option key={n}>{n}</option>
                 ))}
               </select>
-              <label className="caption" htmlFor="add-qty">How many arrived?</label>
+              <label className="caption" htmlFor="add-qty"><Text>{"How many arrived?"}</Text></label>
               <input id="add-qty" className="field" inputMode="decimal" value={newQty} onChange={(e) => setNewQty(e.target.value)} required />
               <div className="pair">
                 <button type="button" className="btn sm" onClick={() => setAdding(false)}>
-                  Cancel
+                  <Text>{"Cancel"}</Text>
                 </button>
                 <button type="submit" className="btn primary sm" disabled={busy || !newItem || !(Number(newQty) > 0)}>
-                  Add
+                  <Text>{"Add"}</Text>
                 </button>
               </div>
             </form>
@@ -170,10 +187,10 @@ export function InvoiceStep({ d, run, busy, error, next }: StepProps) {
             <section key={l.id} className="card amber" aria-label={`${l.ingredient} differs`}>
               <h2 className="heading with-icon">
                 <Icon name="excl" size={18} />
-                {l.ingredient}: invoice {l.invoiceQuantity === null ? "unclear" : qty(l.invoiceQuantity, l.unit)} · ordered {qty(l.ordered, l.unit)}
+                {l.ingredient}: {d.manual ? "" : `invoice ${l.invoiceQuantity === null ? "unclear" : qty(l.invoiceQuantity, l.unit)} · `} ordered {qty(l.ordered, l.unit)}
               </h2>
               <p className="body-text" style={{ margin: "4px 0 10px" }}>
-                Count them, then pick what really arrived.
+                <Text>{"Count them, then pick what really arrived."}</Text>
               </p>
               <div className="card-btns">
                 {l.choices.map((c) => (
@@ -188,7 +205,7 @@ export function InvoiceStep({ d, run, busy, error, next }: StepProps) {
                       void run({ kind: "chooseArrived", lineId: l.id, arrived: c });
                     }}
                   >
-                    {qty(c, l.unit)} arrived
+                    <Text values={{ quantity: qty(c, l.unit) }}>{"{quantity} arrived"}</Text>
                   </button>
                 ))}
               </div>
@@ -202,7 +219,7 @@ export function InvoiceStep({ d, run, busy, error, next }: StepProps) {
                   disabled={busy}
                   onClick={() => setOther((o) => ({ ...o, [l.id]: typedIn ? String(l.arrived) : "" }))}
                 >
-                  {typedIn ? `${qty(l.arrived, l.unit)} arrived · change` : "Other… neither is right"}
+                  <Text values={{ quantity: qty(l.arrived, l.unit) }}>{typedIn ? "{quantity} arrived · change" : d.manual ? "Other quantity" : "Other… neither is right"}</Text>
                 </button>
               ) : (
                 <form
@@ -214,7 +231,7 @@ export function InvoiceStep({ d, run, busy, error, next }: StepProps) {
                   }}
                 >
                   <label className="visually-hidden" htmlFor={`other-${l.id}`}>
-                    How much {l.ingredient} really arrived{l.unit && l.unit !== "pcs" ? ` (${l.unit})` : ""}
+                    <Text values={{ product: l.ingredient }}>{"How much {product} really arrived"}</Text>{l.unit && l.unit !== "pcs" ? ` (${l.unit})` : ""}
                   </label>
                   <input
                     id={`other-${l.id}`}
@@ -226,7 +243,7 @@ export function InvoiceStep({ d, run, busy, error, next }: StepProps) {
                     onChange={(e) => setOther((o) => ({ ...o, [l.id]: e.target.value }))}
                   />
                   <button type="submit" className="btn primary sm" style={{ flex: "0 0 96px" }} disabled={busy || !(Number(typing) > 0)}>
-                    Set
+                    <Text>{"Set"}</Text>
                   </button>
                 </form>
               )}
@@ -242,17 +259,17 @@ export function InvoiceStep({ d, run, busy, error, next }: StepProps) {
         )}
         <p className="note">
           <Icon name="lock" size={14} />
-          Unit prices and the total were read too. Only the owner sees them.
+          {d.manual ? "Check the pack size and remove any item that did not arrive." : "Unit prices and the total were read too. Only the owner sees them."}
         </p>
         <ErrorLine error={error} />
         <div className="footer">
           {missing.length > 0 && (
             <p className="caption" style={{ textAlign: "center" }}>
-              Pick what arrived for {missing.map((m) => m.ingredient).join(", ")} to continue
+              <Text values={{ products: missing.map((m) => m.ingredient).join(", ") }}>{"Pick what arrived for {products} to continue"}</Text>
             </p>
           )}
           <button type="button" className="btn primary receiving" disabled={busy || missing.length > 0 || d.lines.length === 0} onClick={next}>
-            Next · photograph goods <Icon name="right" />
+            <Text>{d.manual ? "Next · inspect packaging" : "Next · photograph goods"}</Text> <Icon name="right" />
           </button>
         </div>
       </div>
@@ -266,6 +283,10 @@ export function GoodsStep({ d, run, error, next }: StepProps) {
   const [timedOut, setTimedOut] = useState(false);
 
   async function photograph(ref: string, dataUri?: string) {
+    if (d.manual) {
+      await run({ kind: "photographGoods", photoRef: ref });
+      return;
+    }
     setChecking(true);
     setTimedOut(false);
     const late = new Promise<"late">((resolve) => setTimeout(() => resolve("late"), AI_TIMEOUT_MS));
@@ -276,20 +297,20 @@ export function GoodsStep({ d, run, error, next }: StepProps) {
 
   const badge = (l: StaffDelivery["lines"][number]) => {
     if (checking && l.aiState === "waiting") return <span className="state"><Icon name="clock" size={14} /> Checking…</span>;
-    if (l.aiState === "ready") return <span className="state"><Icon name="check" size={14} /> Ready</span>;
-    if (l.aiState === "failed" || timedOut) return <span className="state" style={{ color: "var(--amber)" }}><Icon name="excl" size={14} /> Check by hand</span>;
-    return <span className="caption">Up next</span>;
+    if (l.aiState === "ready") return <span className="state"><Icon name="check" size={14} /><Text>{"Ready"}</Text></span>;
+    if (l.aiState === "failed" || timedOut) return <span className="state" style={{ color: "var(--amber)" }}><Icon name="excl" size={14} /><Text>{"Check by hand"}</Text></span>;
+    return <span className="caption"><Text>{"Up next"}</Text></span>;
   };
   const sub = (l: StaffDelivery["lines"][number]) =>
     l.aiState === "ready" ? "result ready" : l.aiState === "failed" ? "the AI could not tell from the photo" : timedOut ? "the AI took too long" : "no photo yet";
 
   return (
     <>
-      <ReceiveHeader title="Photograph goods" subtitle="One photo for this delivery · retake if blurry" step="goods" />
+      <ReceiveHeader title={d.manual ? "Inspect packaging" : "Photograph goods"} subtitle={d.manual ? "Check seals, damage and product condition" : "One photo for this delivery · retake if blurry"} step="goods" />
       <div className="page">
         {checking && (
           <div className="checking" role="status">
-            <b>AI is checking the photo</b>
+            <b><Text>{"AI is checking the photo"}</Text></b>
             Keep going: count or weigh the goods while you wait.
           </div>
         )}
@@ -297,14 +318,14 @@ export function GoodsStep({ d, run, error, next }: StepProps) {
           {d.lines.map((l) => (
             <li key={l.id} className="row-item">
               <div className="row-main">
-                <span className="thumb sm" aria-hidden="true">{thumb(l.ingredient)}</span>
+                <span className="thumb sm" aria-hidden="true"><ProductPhoto name={l.ingredient} /></span>
                 <span className="row-name">
                   <b>
                     {l.ingredient} · {qty(l.arrived, l.unit)}
                   </b>
-                  <span className="caption" style={{ display: "block" }}>{sub(l)}</span>
+                  <span className="caption" style={{ display: "block" }}>{d.manual ? "Check each selling pack" : sub(l)}</span>
                 </span>
-                {badge(l)}
+                {!d.manual && badge(l)}
               </div>
             </li>
           ))}
@@ -312,17 +333,17 @@ export function GoodsStep({ d, run, error, next }: StepProps) {
         <PhotoPicker what="goods" samples={d.samples.goods} selected={d.goodsPhotos.at(-1) ?? null} busy={checking} cameraAi={d.cameraAi} onPhoto={photograph} />
         <p className="note">
           <Icon name="info" size={14} />
-          The AI only sees what is in the photo. You decide.
+          {d.manual ? "Photos are optional. Set aside damaged packs and check the expiry labels." : "The AI only sees what is in the photo. You decide."}
         </p>
         <ErrorLine error={error} />
         <div className="footer">
-          {d.goodsPhotos.length === 0 && !timedOut && (
+          {!d.manual && d.goodsPhotos.length === 0 && !timedOut && (
             <button type="button" className="btn quiet" onClick={next}>
               No photo · check by hand
             </button>
           )}
-          <button type="button" className="btn primary receiving" disabled={checking || (d.goodsPhotos.length === 0 && !timedOut)} onClick={next}>
-            Next · check each item <Icon name="right" />
+          <button type="button" className="btn primary receiving" disabled={!d.manual && (checking || (d.goodsPhotos.length === 0 && !timedOut))} onClick={next}>
+            <Text>{"Next · check each item"}</Text> <Icon name="right" />
           </button>
         </div>
       </div>

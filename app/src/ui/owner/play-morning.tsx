@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Text } from "../language";
 import { Icon } from "../icons";
 
 /**
@@ -16,15 +17,15 @@ export function PlayMorning({ play, staffEntry }: { play: () => Promise<{ ok: tr
     <section className="card black" aria-labelledby="morning-title">
       <h2 className="heading with-icon" id="morning-title">
         <Icon name="truck" size={18} />
-        The morning hasn&apos;t happened yet
+        <Text>{"The morning hasn't happened yet"}</Text>
       </h2>
       <p className="on-black-muted" style={{ margin: "6px 0 12px" }}>
-        Tonight&apos;s page fills from what staff did this morning: the deliveries checked, the 6 cracked eggs sent back, what was baked.
+        <Text>{"Tonight's page fills from what staff did this morning: the shelf counts, deliveries inspected and damaged packs set aside for return."}</Text>
       </p>
       <div style={{ display: "grid", gap: 8 }}>
         <button
           type="button"
-          className="btn inverse"
+          className="btn inverse demo-action"
           disabled={busy}
           aria-busy={busy}
           onClick={async () => {
@@ -37,17 +38,17 @@ export function PlayMorning({ play, staffEntry }: { play: () => Promise<{ ok: tr
             if (result.ok) router.refresh();
           }}
         >
-          {busy ? "Playing the morning… a few seconds" : "Play the staff's morning for me"}
+          <Text>{busy ? "Playing the morning… a few seconds" : "Play the staff's morning for me"}</Text>
         </button>
         <form onSubmit={() => setBusy(true)} action={staffEntry}>
           <button type="submit" className="btn quiet on-black" disabled={busy} style={{ width: "100%" }}>
-            Do it myself as staff · about 2 min
+            <Text>Do it myself as staff · about 2 min</Text>
           </button>
         </form>
       </div>
       {error && (
         <p className="caption" role="alert" style={{ marginTop: 8 }}>
-          {error}
+          <Text>{error}</Text>
         </p>
       )}
     </section>

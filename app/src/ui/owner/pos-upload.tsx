@@ -1,5 +1,8 @@
 "use client";
 
+import { Text, useLanguage } from "../language";
+import { explain, translate } from "../locale";
+import { inventoryChanged } from "../alert-copy";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "../icons";
@@ -9,17 +12,20 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /** What the last import did, in words: imported, already in, changed since, skipped rows, products not on the list. */
 function ImportResult({ last }: { last: PosImport }) {
+  const locale = useLanguage();
+  const t = (key: string, values?: Record<string, number | string>) => translate(locale, key, values);
   const { receipts, lines, duplicates, changedReceipts, skipped, unknownProducts } = last;
   const changed = changedReceipts ?? [];
   return (
-    <div className="pos-result" role="status" aria-label="Last POS upload">
+    <div className="pos-result" role="status" aria-label={t("Last POS upload")}>
       <p className="body-text">
         {receipts === 0 ? (
-          <>Nothing new in the last file{duplicates > 0 ? `: ${plural(duplicates, "receipt")} were already in` : ""}.</>
+          duplicates === 0 ? t("Nothing new in the last file.") :
+            t(duplicates === 1 ? "Nothing new in the last file: {count} receipt was already in." : "Nothing new in the last file: {count} receipts were already in.", { count: duplicates })
         ) : (
           <>
-            <b className="ink">{plural(receipts, "receipt")}</b> imported ({plural(lines, "line")})
-            {duplicates > 0 ? ` · ${duplicates} already in` : ""}
+            <b className="ink">{t(receipts === 1 ? "{count} receipt imported ({lines})" : "{count} receipts imported ({lines})", { count: receipts, lines: t(lines === 1 ? "{count} line" : "{count} lines", { count: lines }) })}</b>
+            {duplicates > 0 ? " · " + t("{count} already in", { count: duplicates }) : ""}
           </>
         )}
       </p>
@@ -43,7 +49,7 @@ function ImportResult({ last }: { last: PosImport }) {
         </p>
       )}
       {unknownProducts.length > 0 && <p className="caption">Not on the product list, so not counted: {unknownProducts.join(", ")}.</p>}
-      {skipped.length === 0 && unknownProducts.length === 0 && changed.length === 0 && receipts > 0 && <p className="caption">Every row was read.</p>}
+      {skipped.length === 0 && unknownProducts.length === 0 && changed.length === 0 && receipts > 0 && <p className="caption"><Text>{"Every row was read."}</Text></p>}
     </div>
   );
 }
@@ -144,17 +150,17 @@ function ColumnPicker({
       }}
     >
       <p className="body-text">
-        <b className="ink">Which column is which?</b> Pick them once: the next upload uses the same.
+        <b className="ink"><Text>{"Which column is which?"}</Text></b><Text>{"Pick them once: the next upload uses the same."}</Text>
       </p>
       {FIELDS.map((f) => (
         <label key={f.key}>
           <span className="caption">
-            <b className="ink">{f.label}</b>
-            {f.required ? "" : " · if the date column has no time"}
+            <b className="ink"><Text>{f.label}</Text></b>
+            {!f.required && <> · <Text>if the date column has no time</Text></>}
             {picks[f.key] && example(picks[f.key]) ? ` · ${example(picks[f.key])}` : ""}
           </span>
           <select className="field" value={picks[f.key]} onChange={(e) => setPicks((p) => ({ ...p, [f.key]: e.target.value }))} required={f.required}>
-            <option value="">{f.required ? "Pick a column" : "None: the time is in the date column"}</option>
+            <option value=""><Text>{f.required ? "Pick a column" : "None: the time is in the date column"}</Text></option>
             {headers.map((h) => (
               <option key={h} value={h}>
                 {h}
@@ -165,7 +171,7 @@ function ColumnPicker({
       ))}
       <fieldset className="reasons">
         <legend className="caption">
-          <b className="ink">The amount is</b>
+          <b className="ink"><Text>{"The amount is"}</Text></b>
         </legend>
         <div className="chips">
           {(
@@ -175,14 +181,14 @@ function ColumnPicker({
             ] as const
           ).map(([value, label]) => (
             <button key={value} type="button" className="chip-select" aria-pressed={amountIs === value} onClick={() => setAmountIs(value)}>
-              {label}
+              <Text>{label}</Text>
             </button>
           ))}
         </div>
       </fieldset>
       <fieldset className="reasons">
         <legend className="caption">
-          <b className="ink">Dates look like</b>
+          <b className="ink"><Text>{"Dates look like"}</Text></b>
         </legend>
         <div className="chips">
           {(
@@ -192,17 +198,17 @@ function ColumnPicker({
             ] as const
           ).map(([value, label]) => (
             <button key={value} type="button" className="chip-select" aria-pressed={dates === value} onClick={() => setDates(value)}>
-              {label}
+              <Text>{label}</Text>
             </button>
           ))}
         </div>
       </fieldset>
       <div className="pair">
         <button type="button" className="btn sm" onClick={onCancel}>
-          Cancel
+          <Text>{"Cancel"}</Text>
         </button>
         <button type="submit" className="btn primary sm" disabled={busy || !ready}>
-          {busy ? "Importing…" : "Import with these columns"}
+          <Text>{busy ? "Importing…" : "Import with these columns"}</Text>
         </button>
       </div>
     </form>
@@ -234,6 +240,7 @@ export function PosUpload({
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const locale = useLanguage();
   const [error, setError] = useState<string | null>(null);
   /** The file last picked: kept so its columns can be set without picking it again. */
   const [csv, setCsv] = useState<string | null>(null);
@@ -253,6 +260,7 @@ export function PosUpload({
     setPicking(false);
     // Every row skipped usually means the dates or columns were read wrongly: offer the picker.
     if (file && result.value.receipts === 0 && result.value.skipped.length > 0) setPicking(true);
+    window.dispatchEvent(new Event(inventoryChanged));
     router.refresh();
   }
 
@@ -263,13 +271,13 @@ export function PosUpload({
     <div className="throw-away">
       {forDay && (
         <p className="caption ink" role="status">
-          <b>Uploading {forDay}:</b> export that day&apos;s receipts from the POS and pick the file.
+          <b><Text>{"Uploading"}</Text> {forDay}:</b> export that day&apos;s receipts from the POS and pick the file.
         </p>
       )}
       {last && <ImportResult last={last} />}
       {error && (
         <p className="caption red-ink" role="alert">
-          {error}
+          {explain(locale, error)}
           {picking ? ". Tell the app which column is which below." : ""}
         </p>
       )}
@@ -279,7 +287,7 @@ export function PosUpload({
         <>
           <label className={`btn ${synced ? "" : "primary "}sm`} aria-disabled={busy}>
             <Icon name="plus" stroke={2.4} />
-            {busy ? "Importing…" : synced || last ? "Upload again" : "Upload POS export (CSV)"}
+            <Text>{busy ? "Importing…" : synced || last ? "Upload again" : "Upload POS export (CSV)"}</Text>
             <input
               type="file"
               accept=".csv,text/csv"
@@ -300,15 +308,15 @@ export function PosUpload({
           </label>
           {csv && (
             <button type="button" className="btn quiet text-btn" disabled={busy} onClick={() => setPicking(true)}>
-              Set which column is which
+              <Text>{"Set which column is which"}</Text>
             </button>
           )}
           {!synced && (
             <button type="button" className="btn sm" disabled={busy} onClick={() => run(importSample, null)}>
-              Use the sample bakery&apos;s export
+              <Text>{"Use the sample shop's export"}</Text>
             </button>
           )}
-          {savedColumns.length > 0 && <p className="caption">This shop&apos;s columns: {savedColumns.join(", ")}.</p>}
+          {savedColumns.length > 0 && <p className="caption"><Text values={{ columns: savedColumns.join(", ") }}>{"This shop's columns: {columns}."}</Text></p>}
         </>
       )}
     </div>

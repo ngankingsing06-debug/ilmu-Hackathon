@@ -1,4 +1,8 @@
-# RotiPilot
+# Stockvia
+
+Stockvia adapts the original RotiPilot application for baking ingredient retailers and wholesalers. The current website runs a local retail demo with manual receiving, stock tracking, POS CSV import, sales analysis, replenishment and purchasing. Start with the [final delivery report](result/stockvia-final-delivery-report.md) for setup, verification and environment limits.
+
+## Original RotiPilot project
 
 Our entry for the [ILMUcode: Jom Bina Hackathon](https://hackathon.ilmu.ai/competitions/2) (team Chill chill).
 

@@ -47,7 +47,8 @@ export function remainingLots(rows: LedgerRow[], localDate: (at: Date) => string
     const waste = row.kind === "waste";
     const named = (lot: Lot) => Number(waste && row.expiryDate !== null && lot.expiryDate === row.expiryDate);
     const candidates = lots
-      .filter((lot) => lot.ingredient === row.ingredient && lot.remaining > 0)
+      .filter((lot) => lot.ingredient === row.ingredient && lot.remaining > 0 &&
+        (row.kind !== "sold" || (lot.expiryDate ?? NO_EXPIRY) >= day))
       .sort((a, b) => {
         const aGood = (a.expiryDate ?? NO_EXPIRY) >= day;
         const bGood = (b.expiryDate ?? NO_EXPIRY) >= day;

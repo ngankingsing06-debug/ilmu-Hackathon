@@ -1,8 +1,9 @@
+import { Text } from "../../../ui/language";
 import Link from "next/link";
 import { Icon } from "../../../ui/icons";
 import { PageHeader } from "../../../ui/page-header";
 import { TabBar } from "../../../ui/tabbar";
-import { thumb } from "../../../ui/thumbs";
+import { ProductPhoto } from "../../../ui/product-photo";
 import { demoStore } from "../../demo-store";
 import { currentStaffName, requireRole } from "../../session";
 import { STAFF_READY } from "../tabs";
@@ -24,7 +25,7 @@ export default async function ReceiveListPage() {
           {deliveries.map((d) => (
             <li key={d.key} className="row-item">
               <Link href={`/staff/receive/${d.key}`} className="row-main" style={{ minHeight: 64 }}>
-                <span className="thumb" aria-hidden="true">{thumb(d.items[0]?.ingredient ?? "")}</span>
+                <span className="thumb" aria-hidden="true"><ProductPhoto name={d.items[0]?.ingredient ?? ""} /></span>
                 <span className="row-name">
                   <b>{d.supplier}</b>
                   <span className="caption" style={{ display: "block" }}>
@@ -33,7 +34,7 @@ export default async function ReceiveListPage() {
                 </span>
                 <span className={d.state === "done" ? "state" : d.state === "in_progress" ? "chip solid" : "chip"}>
                   {d.state === "done" && <Icon name="check" size={14} />}
-                  {STATE[d.state]}
+                  <Text>{STATE[d.state]}</Text>
                 </span>
                 <Icon name="right" />
               </Link>
@@ -42,7 +43,7 @@ export default async function ReceiveListPage() {
         </ul>
         <p className="note">
           <Icon name="info" size={14} />
-          Leave any time: a Delivery you started stays here as a draft.
+          <Text>{"Leave any time: a Delivery you started stays here as a draft."}</Text>
         </p>
       </div>
       <TabBar role="staff" active="/staff/receive" ready={STAFF_READY} />

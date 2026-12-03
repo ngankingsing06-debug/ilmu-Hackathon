@@ -9,7 +9,7 @@ import type { Act, ReceiveOp, ReceiveResult, StaffDelivery, Step } from "./types
 function firstStep(d: StaffDelivery): Step {
   if (d.closed) return "done";
   if (d.lines.length === 0 || d.lines.some((l) => l.arrived === null)) return "invoice";
-  if (d.goodsPhotos.length === 0 && d.lines.some((l) => !l.decided)) return "goods";
+  if (!d.manual && d.goodsPhotos.length === 0 && d.lines.some((l) => !l.decided)) return "goods";
   if (d.lines.some((l) => !l.decided)) return "check";
   return "labels";
 }

@@ -26,6 +26,21 @@ describe("Staff: throw away from the use-first list", () => {
     expect((await cream())!.remaining).toBe(3);
   });
 
+  it("deduplicates concurrent and later retries while preserving separate waste actions", async () => {
+    const staff = store.staff("Aina");
+    const input = { ingredient: "Cream", quantity: 1, reason: "Spoiled in shop", operationId: "a".repeat(32) };
+    await Promise.all([staff.throwAway(input), staff.throwAway(input)]);
+    await staff.throwAway(input);
+    expect((await cream()).remaining).toBe(2);
+    await expect(staff.throwAway({ ...input, quantity: 0.5 })).rejects.toThrow(/different details/);
+
+    const second = { ...input, operationId: "b".repeat(32) };
+    await expect(staff.throwAway({ ...second, quantity: 3 })).rejects.toThrow();
+    await staff.throwAway(second);
+    expect((await cream()).remaining).toBe(1);
+    expect(await store.owner().wasteToday()).toContainEqual(expect.objectContaining({ ingredient: "Cream", quantity: 2 }));
+  });
+
   it("refuses more than what is left", async () => {
     await expect(store.staff("Aina").throwAway({ ingredient: "Cream", quantity: 4, reason: "Expired" })).rejects.toThrow();
     expect((await cream())!.remaining).toBe(3);

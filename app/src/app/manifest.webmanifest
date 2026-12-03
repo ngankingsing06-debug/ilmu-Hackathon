@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "Stockvia",
+  "short_name": "Stockvia",
+  "description": "Sales, inventory and purchasing for baking ingredients retailers and wholesalers.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F4F5F7",
+  "theme_color": "#172A43",
+  "icons": [
+    { "src": "/stockvia-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/stockvia-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/stockvia-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

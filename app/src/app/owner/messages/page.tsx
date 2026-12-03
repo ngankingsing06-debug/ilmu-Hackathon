@@ -3,7 +3,9 @@ import { EveningSteps } from "../../../ui/owner/evening-steps";
 import { MessagesFlow } from "../../../ui/owner/messages-flow";
 import { PageHeader } from "../../../ui/page-header";
 import { TabBar } from "../../../ui/tabbar";
+import { translate } from "../../../ui/locale";
 import { demoStore } from "../../demo-store";
+import { currentLanguage } from "../../language";
 import { requireRole } from "../../session";
 import { editMessage, markSent, skipMessage, switchMessage } from "../actions";
 import { OWNER_READY } from "../tabs";
@@ -14,19 +16,20 @@ export const dynamic = "force-dynamic";
 export default async function OwnerMessagesPage() {
   await requireRole("owner");
   const owner = (await demoStore()).owner();
-  const [messages, tracking] = await Promise.all([owner.messages(), owner.tracking()]);
+  const [locale, messages, tracking] = await Promise.all([currentLanguage(), owner.messages(), owner.tracking()]);
   const sent = tracking.sentTonight;
   const waiting = messages.messages.length;
-  const subtitle = sent === 0 ? "Drafted by RotiPilot · nothing sent yet" : `${sent} sent tonight · ${waiting === 0 ? "nothing left" : `${waiting} still to send`}`;
+  const subtitle = sent === 0 ? translate(locale, "Prepared by Stockvia · nothing sent yet")
+    : translate(locale, waiting === 0 ? "{sent} sent tonight · nothing left" : "{sent} sent tonight · {waiting} still to send", { sent, waiting });
 
   return (
-    <main>
+    <main className="owner-planning">
       <PageHeader title="Messages to send" subtitle={subtitle} back="/owner/buy" />
       <EveningSteps at={3} />
-      <div className="page">
+      <div className="page detail-grid detail-messages">
         <MessagesFlow initial={messages} maxLength={MAX_MESSAGE_LENGTH} edit={editMessage} toggle={switchMessage} markSent={markSent} skip={skipMessage} />
       </div>
-      <TabBar role="owner" active="/owner/bake-plan" ready={OWNER_READY} />
+      <TabBar role="owner" active="/owner/replenishment" ready={OWNER_READY} />
     </main>
   );
 }

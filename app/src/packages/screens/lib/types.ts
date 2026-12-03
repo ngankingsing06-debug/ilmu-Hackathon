@@ -1,6 +1,8 @@
 // Screen data types. Staff types have no price fields: a price cannot reach a Staff screen by type.
 
 /** Why a baked number differed from the plan (pic/01 screen 3). */
+export const SHELF_CHANGE_REASONS = ["Shelf gap", "Misplaced stock", "Damaged pack", "Other"] as const;
+
 export const BAKE_CHANGE_REASONS = ["Ran out", "Machine", "Sold out", "Other"] as const;
 export type BakeChangeReason = (typeof BAKE_CHANGE_REASONS)[number];
 
@@ -40,6 +42,14 @@ export interface StaffBakePlan {
   shortOf: string[];
 }
 
+export type WasteInput = {
+  ingredient: string;
+  quantity: number;
+  reason: string;
+  expiryDate?: string;
+  operationId?: string;
+};
+
 export interface StaffScreens {
   home(): Promise<StaffHome>;
   bakePlan(): Promise<StaffBakePlan>;
@@ -52,7 +62,7 @@ export interface StaffScreens {
    * Record Waste from the use-first list. Never more than what is left; a reason is required.
    * `expiryDate` names the lot (the use-first row's date); the Throw away button always sends it.
    */
-  throwAway(input: { ingredient: string; quantity: number; reason: string; expiryDate?: string }): Promise<void>;
+  throwAway(input: WasteInput): Promise<void>;
   /** Receiving today's Deliveries (pic/02–03). */
   receiving: StaffReceiving;
 }
@@ -119,6 +129,7 @@ export interface StaffDelivery {
   returnMethods: Record<number, ReturnMethod>;
   /** True when the person's own camera photos are read by the real model (ILMU_API_KEY is set). */
   cameraAi: boolean;
+  manual?: boolean;
   /** Staff's own operating time on this Delivery, in seconds (null until closed). */
   operatingSeconds: number | null;
   /** Other Deliveries expected today that are not checked yet: none means there is no "Next delivery" (r6 nit 9). */
@@ -343,6 +354,7 @@ export interface OwnerTracking {
     reply: SupplierReply | null;
     paid: boolean;
     monthly: boolean;
+    paymentDueOn: string | null;
   }[];
   returns: {
     id: number;
@@ -367,9 +379,9 @@ export interface OwnerScreens {
    * `format`: the shop's own column names and date order, picked by the Owner; kept for the next
    * upload. Without one, the saved format is tried, then the app's own columns.
    */
-  importPos(csv: string, format?: OwnerPosFormat): Promise<OwnerPosImport>;
+  importPos(csv: string, format?: OwnerPosFormat, attemptedAt?: string): Promise<OwnerPosImport>;
   /** Demo store: the sample bakery's own export for today. */
-  importSamplePos(): Promise<OwnerPosImport>;
+  importSamplePos(attemptedAt?: string): Promise<OwnerPosImport>;
   /** The Sell-out card; null when that product did not sell out early that day. */
   sellOut(product: string, date: string): Promise<OwnerSellOut | null>;
   /** Tomorrow's Bake Plan; planned by the system the first time it is asked for. */
@@ -389,6 +401,7 @@ export interface OwnerScreens {
   tracking(): Promise<OwnerTracking>;
   recordReply(orderId: number, reply: SupplierReply): Promise<OwnerTracking>;
   markPaid(orderId: number): Promise<OwnerTracking>;
+  setMonthlyTerms(orderId: number, dueOn: string): Promise<OwnerTracking>;
   returnOutcome(returnId: number, outcome: ReturnOutcome): Promise<OwnerTracking>;
   /** Today's Waste, with its value at the latest known price (null when no price is known). */
   wasteToday(): Promise<{ ingredient: string; quantity: number; unit: string; value: number | null; reasons: string[] }[]>;
