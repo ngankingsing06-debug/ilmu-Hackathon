@@ -72,7 +72,7 @@ Actual LLM capability is limited to the existing ILMU vision adapter in `app/src
 
 **Existing modules and paths.** `app/src/packages/screens/lib/workspace.ts`, `app/src/packages/screens/lib/retail-demo.ts`, `app/src/ui/catalog.tsx`, `app/src/packages/photos/index.ts`, `app/src/packages/db/migrations/0016_retail_stock.sql`.
 
-**Missing requirement and inputs.** Define Owner-authorized reads and writes on the existing product identity for brand, packaging, variant, SKU, barcode and product image reference. Agree on uniqueness, stable stock-item links and image access, validation and replacement. Review reusing the existing photo storage implementation with a product-media reference policy.
+**Missing requirement and inputs.** Define Owner-authorized reads and writes on the existing product identity for brand, packaging, variant, SKU, barcode and product image reference. Agree on uniqueness, stable stock-item links and image access, size limits, MIME validation and replacement. Review reusing the existing photo storage implementation with a product-media reference policy.
 
 **Expected behavior and acceptance.** Updating a product on one device appears on a second authenticated device. Two brands or pack sizes remain distinct and keep their stock and sales links. Invalid or conflicting identifiers receive a clear error. Replacing an image preserves the product ID and stock history.
 
@@ -82,7 +82,7 @@ Actual LLM capability is limited to the existing ILMU vision adapter in `app/src
 
 **Existing modules and paths.** `app/src/packages/sales/index.ts`, `app/src/packages/screens/lib/owner.ts`, `app/src/packages/screens/lib/workspace.ts`, `app/src/app/owner/workspace/panels.tsx`, `app/src/packages/db/migrations/0011_review_round4.sql`, `app/src/packages/db/migrations/0016_retail_stock.sql`.
 
-**Missing requirement and inputs.** Obtain the approved provider contract and test account or a documented merchant DB schema and least-privilege staging connection. Agree on fields for source and branch, stable receipt and line IDs, timestamps/time zone, product IDs, quantity, price, tax/discount semantics, corrections, refunds and inventory start boundary. Persist source-to-product mappings, cursors and sync attempts with redacted errors. Keep the manual CSV path and reuse the existing normalized import transaction.
+**Missing requirement and inputs.** Obtain the approved provider contract and test account or a documented merchant DB schema and least-privilege staging connection. Agree on fields for source and branch, stable receipt and line IDs, timestamps/time zone, product IDs, quantity, price, tax/discount semantics, corrections, refunds and inventory start boundary. Persist source-to-product mappings, retry checkpoints and sync attempts with redacted errors and server timestamps for staleness. Keep the manual CSV path and reuse the existing normalized import transaction.
 
 **Expected behavior and acceptance.** The integration panel shows actual connection state, last successful sync and a durable error history. The same fixture from CSV and provider, including a concurrent retry, yields one receipt and one eligible sale movement. Different sources or branches cannot collide silently. Unknown products and corrections are reviewable and cause no silent inventory rewrite.
 
@@ -92,7 +92,7 @@ Actual LLM capability is limited to the existing ILMU vision adapter in `app/src
 
 **Existing modules and paths.** `app/src/packages/screens/lib/workspace.ts`, `app/src/app/owner/workspace/panels.tsx`, `app/src/packages/sales/index.ts`, `app/src/packages/forecast/`, `app/src/packages/insights/`, `app/src/packages/db/migrations/0016_retail_stock.sql`.
 
-**Missing requirement and inputs.** Confirm the real source of dated availability snapshots and retained stock history, the sales and purchase reporting cutoffs, and the transaction-cost source before offering historical valuation or margin. Reconcile all views against the same ledger, POS totals and payment status.
+**Missing requirement and inputs.** Confirm the real source of dated availability snapshots and retained stock history, the sales and purchase reporting cutoffs, and the transaction-cost source before offering historical valuation or margin. Agree on cost of goods sold, adjustments, refunds and currency handling with the business. Reconcile all views against the same ledger, POS totals and payment status.
 
 **Expected behavior and acceptance.** A closed staging period reconciles to approved POS and ledger totals by shop-local date. Out-of-window orders are treated according to the documented report contract. Missing availability or costs are surfaced rather than estimated as facts. Use an approved staging fixture to compare the screen and exported CSV.
 
@@ -112,7 +112,7 @@ Actual LLM capability is limited to the existing ILMU vision adapter in `app/src
 
 **Existing modules and paths.** `app/src/packages/screens/lib/workspace.ts`, `app/src/app/api/owner/alerts/route.ts`, `app/src/ui/owner/notifications.tsx`, `app/src/ui/alert-copy.ts`.
 
-**Missing requirement and inputs.** If background delivery is approved, provide a job runner, approved channel configuration, shop and role recipients, local scheduling policy and a durable dedupe key. Use the existing rules and their product or order route targets.
+**Missing requirement and inputs.** If background delivery is approved, provide a job runner, approved channel configuration, shop and role recipients, local scheduling policy and a durable dedupe key. Confirm the existing alert thresholds with pilot stores and keep the product or order links. Confirm recipient preferences and consent for any external channel.
 
 **Expected behavior and acceptance.** Repeated job execution never delivers the same alert twice to the same recipient. Recipients receive only authorized details and a usable link, and failed deliveries can be retried without changing the underlying ledger.
 

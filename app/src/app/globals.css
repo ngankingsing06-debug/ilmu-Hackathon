@@ -51,12 +51,10 @@ body { font-family: var(--font-inter), system-ui, sans-serif; -webkit-font-smoot
 .role-card { display: flex; gap: 12px; align-items: center; padding: 16px; border-radius: var(--radius-card); background: var(--gray-50);
   border: 0; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; min-height: 88px; }
 .role-card .heading { font-size: 17px; line-height: 22px; }
-.entry-login { margin-top: auto; }
 /* Entry page (pic/07 screen 1): 11.5px on the 312px mockup ≈ 14px real. */
 .entry { padding-top: 8px; }
 .entry .caption { font-size: 14px; line-height: 20px; }
 .entry .card .heading { font-size: 17px; line-height: 22px; }
-.entry-login .btn:disabled { opacity: 1; cursor: default; }
 .role-card .icon { width: 52px; height: 52px; border-radius: 50%; background: var(--black); color: var(--white); display: grid; place-items: center; flex: none; }
 
 /* Lists, stepper, chips, undo bar, footer (DESIGN.md §4). */
@@ -156,7 +154,6 @@ body { font-family: var(--font-inter), system-ui, sans-serif; -webkit-font-smoot
 .checking { background: var(--black); color: var(--white); border-radius: 14px; padding: 12px 16px; font-size: 14px; line-height: 20px; }
 .checking b { display: block; font-size: 15px; }
 .state { font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: var(--gray-50); white-space: nowrap; }
-.big-date { font-size: 34px; line-height: 40px; font-weight: 700; letter-spacing: -0.5px; }
 .lightbox { position: fixed; inset: 0; z-index: 30; background: var(--scrim); display: grid; place-items: center; padding: 24px; }
 .lightbox .frame { width: min(440px, 100%); background: var(--white); border-radius: var(--radius-card); overflow: hidden; }
 .lightbox .frame .pic { aspect-ratio: 4 / 3; }
@@ -170,7 +167,6 @@ body { font-family: var(--font-inter), system-ui, sans-serif; -webkit-font-smoot
 
 /* Owner evening (tickets 08–09, pic/04–06). */
 .ink { color: var(--black); }
-.white-ink { color: var(--white); }
 .red-ink { color: var(--red-ink); }
 .muted { color: var(--gray-600); }
 .money { font-size: 20px; }

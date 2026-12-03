@@ -1,6 +1,6 @@
 # Stockvia feature traceability
 
-The audit uses the original English and Chinese proposals, the interaction design, the visual specification, ADRs 0001–0006, the retail model, the Phase 4 requirements, and the Phase 6 delivery and handover. The demo state below refers to the current seeded retail runtime. Sources include [Proposal](proposal.md), [企划书](企划书.md), [Interaction design](interaction-design.md), [Design](DESIGN.md), [architecture decisions](docs/adr/), and [Retail model](../app/docs/stockvia-retail-model.md).
+The audit uses the original English and Chinese proposals, the interaction design, the visual specification, ADRs 0001–0006, the retail model, the [final delivery report](stockvia-final-delivery-report.md), and the consolidated [backend handover](stockvia-backend-integration-handover.md). The demo state below refers to the current seeded retail runtime. Sources include [Proposal](proposal.md), [企划书](企划书.md), [Interaction design](interaction-design.md), [Design](DESIGN.md), [architecture decisions](docs/adr/), and [Retail model](../app/docs/stockvia-retail-model.md).
 
 | Original requirement | Stockvia surface and original source | Status and boundary |
 | --- | --- | --- |

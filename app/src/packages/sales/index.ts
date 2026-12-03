@@ -31,8 +31,6 @@ export interface ImportResult {
   skipped: { line: number; reason: string }[];
 }
 
-const POS_COLUMNS = ["receipt_id", "sold_at", "product", "quantity", "unit_price"];
-
 /** One of the columns the import reads. `line_total` may stand in for `unit_price` (it is divided by the quantity). */
 export type PosColumn = "receipt_id" | "sold_at" | "time" | "product" | "quantity" | "unit_price" | "line_total";
 

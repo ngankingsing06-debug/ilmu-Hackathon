@@ -8,8 +8,10 @@
 .manage-nav a[aria-current] { background: var(--white); color: var(--navy); box-shadow: inset 0 -3px var(--gold); }
 .manage-nav a:hover { color: var(--navy); background: var(--white); }
 .manage-page > .card .heading, .catalog-heading .heading { color: var(--navy); font-size: 17px; }
-.manage-filters, .catalog-grid { display: grid; gap: var(--workspace-gap); }
-.manage-filters label, .catalog-form label { display: grid; gap: 4px; font-size: 14px; }
+.manage-filters, .catalog-grid { display: grid; }
+.catalog-grid { gap: var(--workspace-gap); }
+.manage-filters label, .catalog-form label { display: grid; gap: 4px; }
+.catalog-form label { font-size: 14px; }
 .manage-filters { gap: 12px; padding: 12px; background: var(--white); border: 1px solid var(--gray-100); border-radius: 12px; }
 .manage-filters label { min-width: 0; color: var(--gray-600); font-size: 13px; font-weight: 600; }
 .manage-filters .field { border-radius: 8px; box-shadow: inset 0 0 0 1px var(--gray-100); font-weight: 450; }

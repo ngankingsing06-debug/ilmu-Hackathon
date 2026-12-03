@@ -24,9 +24,6 @@ function what(m: Message) {
 /** How long the Owner stops typing before an edited message is saved. */
 const TYPING_PAUSE_MS = 1000;
 
-/** Rows a message needs at phone width (about 36 characters a line), so nothing is hidden. */
-const rowsFor = (text: string) => text.split("\n").reduce((n, line) => n + Math.max(1, Math.ceil(line.length / 36)), 0);
-
 /** A bottom sheet (DESIGN.md §4): tapping the backdrop or pressing Escape is "Not now"; no default button. */
 function Sheet({ label, onDismiss, children }: { label: string; onDismiss: () => void; children: React.ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);

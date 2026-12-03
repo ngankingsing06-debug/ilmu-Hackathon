@@ -5,7 +5,8 @@ The Next.js website runs the Stockvia retail demo on top of the original RotiPil
 ## Run it
 
 ```bash
-npm install
+npm ci
+npm run dev        # Stockvia web app
 npm run check      # typecheck + module boundary lint + all tests
 npm run simulate   # one full demo day, printed step by step
 ```
@@ -37,7 +38,7 @@ Every folder in `src/packages/` is one module, imported only through its root fi
 | `demo-bakery` | Roti Kita Bakery: invented data with planted patterns |
 | `day` | Wires everything into one bakery day: the API and `simulate` call this |
 
-Work is tracked in `.scratch/bake-day-mvp/` (spec + 12 tickets). Decisions: `../result/docs/adr/`.
+See the [original architecture decisions](../result/docs/adr/) and the [current backend handover](../result/stockvia-backend-integration-handover.md).
 
 ## Credits
 
