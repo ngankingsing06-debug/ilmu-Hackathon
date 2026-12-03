@@ -42,10 +42,16 @@ describe("design tokens", () => {
     ).toEqual([]);
   });
 
-  it("the token file defines the two functional colours and no green", () => {
-    const css = readFileSync(TOKEN_FILE, "utf8");
+  it("the legacy palette defines the two functional colours and no green", () => {
+    const css = readFileSync(TOKEN_FILE, "utf8").split(".rp {")[0] ?? "";
     expect(css).toContain("--red-ink: #B42318");
     expect(css).toContain("--amber: #B54708");
     expect(css).not.toMatch(/--green/);
+  });
+
+  it("scopes the retail palette to the retail workspace", () => {
+    const css = readFileSync(TOKEN_FILE, "utf8");
+    expect(css).toMatch(/\.rp\s*\{[^}]*--rp-accent:/s);
+    expect(css.split(".rp {")[0]).not.toContain("--rp-accent:");
   });
 });

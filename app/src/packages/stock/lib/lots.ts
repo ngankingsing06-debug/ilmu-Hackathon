@@ -1,5 +1,7 @@
 /** One stock movement of one ingredient: positive comes in (a lot), negative goes out. */
 export interface LedgerRow {
+  /** The movement's id: carried onto the lot it starts (a received movement), when given. */
+  id?: number;
   ingredient: string;
   quantity: number;
   /** On a lot: when it expires. On Waste: the expiry date of the lot it came out of, when known. */
@@ -10,6 +12,8 @@ export interface LedgerRow {
 
 /** A quantity that came in, with what is left of it now. */
 export interface Lot {
+  /** The received movement that started this lot, when the ledger rows carried ids. */
+  id?: number;
   ingredient: string;
   quantity: number;
   expiryDate: string | null;
@@ -40,7 +44,7 @@ export function remainingLots(rows: LedgerRow[], localDate: (at: Date) => string
       const debt = owed.get(row.ingredient) ?? 0;
       const paid = Math.min(debt, row.quantity);
       owed.set(row.ingredient, round3(debt - paid));
-      lots.push({ ingredient: row.ingredient, quantity: row.quantity, expiryDate: row.expiryDate, occurredAt: row.occurredAt, remaining: round3(row.quantity - paid) });
+      lots.push({ ...(row.id === undefined ? {} : { id: row.id }), ingredient: row.ingredient, quantity: row.quantity, expiryDate: row.expiryDate, occurredAt: row.occurredAt, remaining: round3(row.quantity - paid) });
       continue;
     }
     const day = localDate(row.occurredAt);

@@ -38,6 +38,26 @@ export interface Planning {
    * per Supplier, each delivering after its own lead time.
    */
   reorder(input: { date: string }): ReturnType<Orders["suggest"]>;
+  /** The same Reorder list without saving anything: no draft order is written or replaced. */
+  previewReorder(input: { date: string }): ReturnType<Orders["suggest"]>;
+  /**
+   * Retail: each product's expected sales for each of `days` days from `date` (same forecast as the
+   * Reorder list), with the day-by-day sales of the 8 weeks before, for charts and the stock-out date.
+   */
+  demandOutlook(input: { date: string; days: number }): Promise<DemandOutlook[]>;
+}
+
+export interface DemandOutlook {
+  product: string;
+  days: { date: string; demand: number; reasons: string[] }[];
+  history: { date: string; sold: number }[];
+  /** Days of the window with a POS import: fewer than 14 is too little to forecast from. */
+  knownDays: number;
+}
+
+/** Thrown to roll a preview back: carries what the preview computed. */
+class Preview<T> {
+  constructor(readonly value: T) {}
 }
 
 /** The days between one order and the next: the Reorder list is made daily. */
@@ -67,13 +87,59 @@ export interface Insights {
   report(input: { asOf: string }): Promise<InsightsReport>;
   /** Products that sold out early on `date`, with the units and RM they could still have sold. */
   lostSales(input: { date: string }): Promise<LostSale[]>;
+  /** The same for every day from `from` to `to` (inclusive), oldest first. */
+  lostSalesBetween(input: { from: string; to: string }): Promise<LostSale[]>;
 }
 
 const daysApart = (a: string, b: string) => Math.round((Date.parse(`${a}T00:00:00Z`) - Date.parse(`${b}T00:00:00Z`)) / 86_400_000);
 const clock = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
 
 export function planningFor(session: Session, { closeMinute }: { closeMinute: number }): Planning {
-  return {
+  const planning: Planning = {
+    async previewReorder({ date }) {
+      try {
+        await session.transaction(async (tx) => {
+          throw new Preview(await planningFor(tx, { closeMinute }).reorder({ date }));
+        });
+      } catch (e) {
+        if (e instanceof Preview) return e.value as Awaited<ReturnType<Orders["suggest"]>>;
+        throw e;
+      }
+      throw new Error("unreachable");
+    },
+
+    async demandOutlook({ date, days }) {
+      if (session.actor.role !== "owner") throw new Error("Only the Owner sees the demand forecast");
+      const range = { from: addDays(date, -70), to: addDays(date, -1) };
+      const history = await salesFor(session).history(range);
+      const missingDates = await daysWithoutSales(session, range);
+      const known = new Set(await salesFor(session).datesWithSales(range));
+      const products = await session.query<{ name: string }>(`select p.name from products p where p.ingredient_id is not null order by p.name`);
+      const festive = new Map(
+        (await session.query<{ day: string; factor: number }>(`select day, factor from festive_days where day between $1 and $2`, [date, addDays(date, days)])).map(
+          (f) => [f.day, f.factor],
+        ),
+      );
+      return products.map(({ name }) => {
+        const own = history
+          .filter((d) => d.product === name)
+          .map(({ date, produced, producedIsEstimate, sales }) => ({ date, produced, producedIsEstimate, sales }));
+        const out: DemandOutlook = { product: name, days: [], history: [], knownDays: known.size };
+        for (let k = 0; k < days; k++) {
+          const day = addDays(date, k);
+          const factor = festive.get(day) ?? 1;
+          const forecast = forecastProduct({ history: own, targetDate: day, missingDates, festiveFactor: factor, options: { closeMinute } });
+          out.days.push({ date: day, demand: Math.round(forecast.demand * factor * 100) / 100, reasons: forecast.reasons });
+        }
+        for (let d = addDays(date, -56); d < date; d = addDays(d, 1)) {
+          if (!known.has(d)) continue;
+          const sold = own.find((h) => h.date === d)?.sales.reduce((n, s) => n + s.quantity, 0) ?? 0;
+          out.history.push({ date: d, sold });
+        }
+        return out;
+      });
+    },
+
     async reorder({ date }) {
       if (session.actor.role !== "owner") throw new Error("Only the Owner can make the Reorder list");
       const range = { from: addDays(date, -70), to: addDays(date, -1) };
@@ -139,9 +205,30 @@ export function planningFor(session: Session, { closeMinute }: { closeMinute: nu
       return planned;
     },
   };
+  return planning;
 }
 
 export function insightsFor(session: Session, { closeMinute }: { closeMinute: number }): Insights {
+  /** Every early Sell-out from `from` to `to`, reading the 8 weeks of history once (not once a day). */
+  async function lostBetween({ from, to }: { from: string; to: string }): Promise<LostSale[]> {
+    // RM lost is money: Staff see units sold, never money (grilling-log Q28, review round 4, I5).
+    if (session.actor.role !== "owner") throw new Error("Only the Owner sees what was lost in RM");
+    const history = await salesFor(session).history({ from: addDays(from, -56), to });
+    const prices = new Map(
+      (await session.query<{ name: string; price: number }>(`select name, price from products`)).map((p) => [p.name, p.price]),
+    );
+    return history
+      .filter((d) => d.date >= from && d.date <= to)
+      .flatMap((d): LostSale[] => {
+        // The usual shape of a day comes from the same weekday in the weeks before.
+        const sameWeekdays = history.filter((o) => o.product === d.product && o.date < d.date && daysApart(d.date, o.date) % 7 === 0);
+        const lost = lostSales(d, sameWeekdays, { closeMinute });
+        if (!lost || lost.units === 0) return [];
+        const value = Math.round(lost.units * (prices.get(d.product) ?? 0) * 100) / 100;
+        return [{ product: d.product, date: d.date, soldOutAt: clock(lost.soldOutAt), sold: lost.sold, demand: lost.demand, units: lost.units, value }];
+      });
+  }
+
   return {
     async report({ asOf }) {
       const range = { from: addDays(asOf, -56), to: addDays(asOf, -1) };
@@ -165,23 +252,8 @@ export function insightsFor(session: Session, { closeMinute }: { closeMinute: nu
       };
     },
 
-    async lostSales({ date }) {
-      // RM lost is money: Staff see units sold, never money (grilling-log Q28, review round 4, I5).
-      if (session.actor.role !== "owner") throw new Error("Only the Owner sees what was lost in RM");
-      const history = await salesFor(session).history({ from: addDays(date, -56), to: date });
-      const prices = new Map(
-        (await session.query<{ name: string; price: number }>(`select name, price from products`)).map((p) => [p.name, p.price]),
-      );
-      return history
-        .filter((d) => d.date === date)
-        .flatMap((d): LostSale[] => {
-          // The usual shape of a day comes from the same weekday in the weeks before.
-          const sameWeekdays = history.filter((o) => o.product === d.product && o.date < date && daysApart(date, o.date) % 7 === 0);
-          const lost = lostSales(d, sameWeekdays, { closeMinute });
-          if (!lost || lost.units === 0) return [];
-          const value = Math.round(lost.units * (prices.get(d.product) ?? 0) * 100) / 100;
-          return [{ product: d.product, date, soldOutAt: clock(lost.soldOutAt), sold: lost.sold, demand: lost.demand, units: lost.units, value }];
-        });
-    },
+    lostSales: ({ date }) => lostBetween({ from: date, to: date }),
+
+    lostSalesBetween: (range) => lostBetween(range),
   };
 }

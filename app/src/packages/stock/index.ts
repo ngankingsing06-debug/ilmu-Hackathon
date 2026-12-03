@@ -56,6 +56,8 @@ export interface Stock {
   useFirst(input: { today: string; withinDays: number }): Promise<UseFirstLot[]>;
   /** Every lot that came in, with what is left of it now (used stock taken from lots in time order). */
   lots(): Promise<Lot[]>;
+  /** The same lots, each with `id`: the received movement that started it (a stable batch id). */
+  batches(): Promise<Lot[]>;
   /**
    * Record Waste: ingredients that went bad in the shop. Never more than what is on hand.
    * `expiryDate` names the lot thrown away (a use-first row knows it); without it, Waste comes out
@@ -79,9 +81,9 @@ export interface WasteLine {
  * cannot read the ledger themselves; the answer carries no quantities.
  */
 export function stockFor(session: Session, ledger: Session = session): Stock {
-  async function lots(s: Session = session): Promise<Lot[]> {
+  async function lots(s: Session = session, withIds = false): Promise<Lot[]> {
     const rows = await s.query<LedgerRow>(
-      `select i.name as ingredient, m.quantity, m.expiry_date as "expiryDate", m.occurred_at as "occurredAt", m.kind
+      `select ${withIds ? "m.id," : ""} i.name as ingredient, m.quantity, m.expiry_date as "expiryDate", m.occurred_at as "occurredAt", m.kind
        from stock_movements m join ingredients i on i.id = m.ingredient_id order by m.id`,
     );
     return remainingLots(rows, bakeryDate);
@@ -111,6 +113,8 @@ export function stockFor(session: Session, ledger: Session = session): Stock {
     },
 
     lots: () => lots(),
+
+    batches: () => lots(session, true),
 
     async wasteReport({ from, to }) {
       const rows = await session.query<{ ingredient: string; quantity: number; unitPrice: number | null; reasons: string[] | null }>(

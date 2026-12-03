@@ -10,7 +10,7 @@ export const E2E_IDLE_MS = 8_000;
  */
 export async function enterAs(page: Page, role: "staff" | "owner"): Promise<void> {
   for (let attempt = 0; attempt < 3; attempt++) {
-    await page.goto("/");
+    await page.goto("/legacy");
     await page.getByRole("button", { name: role === "staff" ? "I'm the staff" : "I'm the owner" }).click();
     await page.waitForURL((url) => url.pathname === `/${role}` || url.searchParams.has("busy"));
     if (new URL(page.url()).pathname === `/${role}`) return;

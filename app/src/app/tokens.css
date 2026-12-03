@@ -1,6 +1,5 @@
-/* The only place colours are defined. Values and rules: ../../../result/DESIGN.md §2.
-   Red only for spoiled / reject (border --red, text --red-ink). Amber only for Needs Inspection.
-   No green. src/app/tokens.test.ts fails on any hex colour outside this file. */
+/* Legacy bakery colors from result/DESIGN.md. Red marks rejection. Amber marks inspection.
+   The retail palette below only applies to the desktop retail workspace. */
 :root {
   --black: #000000;
   --white: #FFFFFF;
@@ -34,4 +33,59 @@
   --h-primary: 56px;
   --h-card-button: 56px;
   --touch-min: 48px;
+}
+
+
+/* Desktop retail workspace colors. See result/retail-desktop.md. */
+.rp {
+  --rp-ink: #172033;
+  --rp-muted: #48576A;
+  --rp-faint: #58677B;
+  --rp-line: #DDE3E9;
+  --rp-paper: #F4F5F7;
+  --rp-card: var(--white);
+  --rp-hover: #EEF2F5;
+  --rp-accent: #243B64;
+  --rp-accent-dark: #1C3154;
+  --rp-accent-soft: #E9EFF6;
+  --rp-accent-tint: #DEE7F2;
+  --rp-accent-border: #A6B3C2;
+  --rp-accent-focus: #3E6893;
+  --rp-accent-chart: #48678B;
+  --rp-green: #186852;
+  --rp-green-light: #e7f6ef;
+  --rp-green-border: #b8e3d3;
+  --rp-green-signal: #23916f;
+  --rp-red: #a63d43;
+  --rp-red-light: #ffedef;
+  --rp-red-border: #f1c6ca;
+  --rp-amber: #8c4a12;
+  --rp-amber-light: #fff2de;
+  --rp-violet: #624A15;
+  --rp-violet-light: #FFF1CA;
+  --rp-brief-start: #172A43;
+  --rp-brief-mid: #203755;
+  --rp-brief-end: #2A4669;
+  --rp-brief-pattern: #FFD95A25;
+  --rp-brief-light: #DCE6F1;
+  --rp-brief-focus: #FFD95A;
+  --rp-brief-icon: #334D70;
+  --rp-brief-badge: #3C5474;
+  --rp-brief-amber: #54472D;
+  --rp-brief-amber-ink: #FFD95A;
+  --rp-brief-mint: #3c6268;
+  --rp-brief-mint-ink: #c1f8dd;
+  --rp-brief-wash: #ffffff0d;
+  --rp-brief-hover: #ffffff25;
+  --rp-brief-border: #ffffff26;
+  --rp-shadow-soft: #1d2f5105;
+  --rp-shadow-medium: #1e31541c;
+  --rp-shadow-dialog: #1723404d;
+  --rp-shadow-accent: #20375538;
+  --rp-gold: #FFD95A;
+  --rp-gold-pale: #FFF5CF;
+  --rp-gold-border: #D6BC67;
+  --rp-rail-ink: #DFE7F2;
+  --rp-rail-muted: #AEBED2;
+  --rp-overlay: #14263D99;
 }
