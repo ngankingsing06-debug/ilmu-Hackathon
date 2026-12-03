@@ -12,7 +12,9 @@ describe("demo sandboxes (review r3 I-1)", () => {
 
       const a = await pool.get("judge-a", { create: true });
       await a.staff("Aina").confirmBakePlan({});
-      await a.staff("Aina").throwAway({ ingredient: "Cream", quantity: 0.5, reason: "Expired" });
+      const waste = { ingredient: "Cream", quantity: 0.5, reason: "Expired", operationId: "a".repeat(32) };
+      await a.staff("Aina").throwAway(waste);
+      await a.staff("Aina").throwAway(waste);
       const r = a.staff("Hafiz").receiving;
       await r.readInvoice("ladang-telur", "eggs-invoice.jpg");
       await r.photographGoods("ladang-telur", "eggs-goods.jpg");
@@ -25,6 +27,7 @@ describe("demo sandboxes (review r3 I-1)", () => {
 
       const back = await pool.get("judge-a");
       expect((await back.staff("Aina").bakePlan()).confirmed).toBe(true);
+      await back.staff("Aina").throwAway(waste);
       expect(await back.owner().wasteToday()).toEqual([expect.objectContaining({ ingredient: "Cream", quantity: 0.5 })]);
       const draft = await back.staff("Aina").receiving.open("ladang-telur");
       expect(draft.lines[0]!.decided).toEqual({ accepted: 294, rejected: 6 });

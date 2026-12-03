@@ -1,7 +1,9 @@
 "use client";
 
+import { Text, useLanguage } from "../language";
+import { explain, translate } from "../locale";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "../icons";
 import { rm } from "./format";
 import type { Message, Messages, Result } from "./types";
@@ -22,24 +24,30 @@ function what(m: Message) {
 /** How long the Owner stops typing before an edited message is saved. */
 const TYPING_PAUSE_MS = 1000;
 
-/** Rows a message needs at phone width (about 36 characters a line), so nothing is hidden. */
-const rowsFor = (text: string) => text.split("\n").reduce((n, line) => n + Math.max(1, Math.ceil(line.length / 36)), 0);
-
 /** A bottom sheet (DESIGN.md §4): tapping the backdrop or pressing Escape is "Not now"; no default button. */
 function Sheet({ label, onDismiss, children }: { label: string; onDismiss: () => void; children: React.ReactNode }) {
+  const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onDismiss();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onDismiss]);
+    const element = dialog.current!;
+    const opener = document.activeElement;
+    element.showModal();
+    element.querySelector<HTMLElement>(".sheet")?.focus();
+    return () => {
+      element.close();
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, []);
   return (
-    <div className="sheet-layer">
+    <dialog ref={dialog} className="sheet-layer" aria-label={label} onCancel={(event) => {
+      event.preventDefault();
+      onDismiss();
+    }}>
       <div className="sheet-backdrop" data-testid="sheet-backdrop" onClick={onDismiss} aria-hidden="true" />
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={label}>
+      <div className="sheet" tabIndex={-1}>
         <span className="sheet-handle" aria-hidden="true" />
         {children}
       </div>
-    </div>
+    </dialog>
   );
 }
 
@@ -68,6 +76,8 @@ export function MessagesFlow({
   skip: (id: string) => Promise<Result<void>>;
 }) {
   const router = useRouter();
+  const locale = useLanguage();
+  const t = (key: string, values?: Record<string, number | string>) => translate(locale, key, values);
   const { value, setValue, error, saving, save } = useSaves(initial);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [step, setStep] = useState<Step>(null);
@@ -135,7 +145,7 @@ export function MessagesFlow({
     <>
       {value.messages.length === 0 && (
         <section className="card">
-          <p className="body-text">Nothing waiting to be sent tonight.</p>
+          <p className="body-text"><Text>{"Nothing waiting to be sent tonight."}</Text></p>
         </section>
       )}
       {value.messages.map((m) => (
@@ -145,7 +155,7 @@ export function MessagesFlow({
               <Icon name={KIND[m.kind].icon} size={18} />
               {KIND[m.kind].title} · {m.supplier}
             </span>
-            {m.skipped && <span className="chip">Not sent</span>}
+            {m.skipped && <span className="chip"><Text>{"Not sent"}</Text></span>}
             <input type="checkbox" role="switch" className="switch" checked={m.on} onChange={(e) => setOn(m, e.target.checked)} aria-label={`Send the ${KIND[m.kind].title.toLowerCase()} to ${m.supplier}`} />
           </label>
           <p className="caption">{m.note}</p>
@@ -179,23 +189,23 @@ export function MessagesFlow({
           }}
         >
           <Icon name="right" />
-          {saving || pendingEdits ? "Saving…" : `Send ${toSend.length} message${toSend.length === 1 ? "" : "s"}`}
+          {saving || pendingEdits ? t("Saving…") : t(toSend.length === 1 ? "Send {count} message" : "Send {count} messages", { count: toSend.length })}
         </button>
       </div>
 
       {step?.at === "confirm" && (
-        <Sheet label={`Send ${queue.length} messages?`} onDismiss={() => setStep(null)}>
+        <Sheet label={t(queue.length === 1 ? "Send {count} message?" : "Send {count} messages?", { count: queue.length })} onDismiss={() => setStep(null)}>
           <h2 className="title">
-            Send {queue.length} message{queue.length === 1 ? "" : "s"}?
+            {t(queue.length === 1 ? "Send {count} message?" : "Send {count} messages?", { count: queue.length })}
           </h2>
           <p className="body-text muted">
             {value.demo ? (
               <>
-                Demo store: the WhatsApp numbers are made up, so nothing opens. You see each message in full and mark it as sent.
+                <Text>Demo store: the WhatsApp numbers are made up, so nothing opens. You see each message in full and mark it as sent.</Text>
               </>
             ) : (
               <>
-                WhatsApp opens with each message filled in. <b className="ink">You press send</b> in WhatsApp, from your own number.
+                <Text>WhatsApp opens with each message filled in. You press send in WhatsApp, from your own number.</Text>
               </>
             )}
           </p>
@@ -218,68 +228,67 @@ export function MessagesFlow({
             ))}
           </ol>
           <p className="note">
-            <Icon name="lock" size={14} /> Nothing is paid here. Payment is only recorded.
+            <Icon name="lock" size={14} /> <Text>{"Nothing is paid here. Payment is only recorded."}</Text>
           </p>
           <button type="button" className="btn" onClick={() => setStep({ at: "message", index: 0 })}>
-            {value.demo ? `Show message 1 of ${queue.length}` : `Open WhatsApp · 1 of ${queue.length}`}
+            {t(value.demo ? "Show message {index} of {total}" : "Open WhatsApp · {index} of {total}", { index: 1, total: queue.length })}
           </button>
           <button type="button" className="btn quiet" onClick={() => setStep(null)}>
-            Not now
+            <Text>{"Not now"}</Text>
           </button>
         </Sheet>
       )}
 
       {current && step && step.at !== "confirm" && (
-        <Sheet label={`Message ${step.index + 1} of ${queue.length}`} onDismiss={() => setStep(null)}>
+        <Sheet label={t("Message {index} of {total}", { index: step.index + 1, total: queue.length })} onDismiss={() => setStep(null)}>
           <p className="caption">
-            Message {step.index + 1} of {queue.length} · {current.supplier}
+            {t("Message {index} of {total}", { index: step.index + 1, total: queue.length })} · {current.supplier}
           </p>
-          <h2 className="title">{step.at === "ask" ? "Did that message go out?" : value.demo ? "Mark it as sent?" : "Open it in WhatsApp"}</h2>
+          <h2 className="title"><Text>{step.at === "ask" ? "Did that message go out?" : value.demo ? "Mark it as sent?" : "Open it in WhatsApp"}</Text></h2>
           <p className="msg-full">{current.text}</p>
           {flowError && (
             <p className="caption red-ink" role="alert">
-              {flowError}
+              {explain(locale, flowError)}
             </p>
           )}
           {step.at === "message" && value.demo && (
             <>
               <button type="button" className="btn" disabled={busy} onClick={() => answer("sent")}>
-                <Icon name="check" stroke={2.4} /> Mark as sent
+                <Icon name="check" stroke={2.4} /> <Text>{"Mark as sent"}</Text>
               </button>
               <button type="button" className="btn quiet" disabled={busy} onClick={() => answer("skip")}>
-                Skip this one
+                <Text>{"Skip this one"}</Text>
               </button>
               <details className="caption">
-                <summary>The WhatsApp link (not opened in the demo)</summary>
+                <summary><Text>{"The WhatsApp link (not opened in the demo)"}</Text></summary>
                 <code className="link-text">{current.link}</code>
               </details>
             </>
           )}
           {step.at === "message" && !value.demo && (
             <a className="btn" href={current.link} target="_blank" rel="noopener noreferrer">
-              Open WhatsApp · {step.index + 1} of {queue.length}
+              {t("Open WhatsApp · {index} of {total}", { index: step.index + 1, total: queue.length })}
             </a>
           )}
           {step.at === "ask" && (
             <>
               <button type="button" className="btn" disabled={busy} onClick={() => answer("sent")}>
-                <Icon name="check" stroke={2.4} /> Sent · open the next one
+                <Icon name="check" stroke={2.4} /> <Text>Sent · open the next one</Text>
               </button>
               <button type="button" className="btn" disabled={busy} onClick={() => setStep({ at: "message", index: step.index })}>
-                Not sent — try again
+                <Text>Not sent — try again</Text>
               </button>
               <div className="pair">
                 <button type="button" className="btn quiet" disabled={busy} onClick={() => answer("skip")}>
-                  Skip this one
+                  <Text>{"Skip this one"}</Text>
                 </button>
-                <button type="button" className="btn quiet" disabled={busy} onClick={() => setFlowError("Fixing a number needs Settings, which is not built yet. Skip this one for now.")}>
-                  Wrong number
+                <button type="button" className="btn quiet" disabled={busy} onClick={() => setFlowError("Fixing a number needs Settings, which is not built yet. Skip this one for now.")}><Text>{"Wrong number"}</Text>
                 </button>
               </div>
             </>
           )}
           <p className="caption" style={{ textAlign: "center" }}>
-            Skipped messages stay here as &ldquo;Not sent&rdquo;. {done.sent > 0 && `${done.sent} sent so far.`}
+            <Text>Skipped messages stay here as “Not sent”.</Text> {done.sent > 0 && t("{count} sent so far.", { count: done.sent })}
           </p>
         </Sheet>
       )}

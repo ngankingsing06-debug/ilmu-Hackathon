@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { Text } from "./language";
 import { Icon } from "./icons";
 
 type Role = "staff" | "owner";
 
-const CARDS: { role: Role; icon: "user" | "lock"; title: string; text: string }[] = [
-  { role: "staff", icon: "user", title: "I'm the staff", text: "A delivery just arrived. Check it with the phone camera." },
-  { role: "owner", icon: "lock", title: "I'm the owner", text: "See today, plan tomorrow's bake and orders." },
+const CARDS: { role: Role; icon: "user" | "chart"; title: string; text: string }[] = [
+  { role: "owner", icon: "chart", title: "Owner workspace", text: "Review sales, plan replenishment and approve orders." },
+  { role: "staff", icon: "user", title: "Staff workspace", text: "Count deliveries, inspect packaging and check expiry dates." },
 ];
 
 /**
@@ -18,10 +19,11 @@ const CARDS: { role: Role; icon: "user" | "lock"; title: string; text: string }[
 export function RoleChoice({ choose }: { choose: (role: Role) => Promise<void> }) {
   const [chosen, setChosen] = useState<Role | null>(null);
   return (
-    <>
+    <div className="role-options">
       {CARDS.map((c) => (
         <form
           key={c.role}
+          data-role={c.role}
           // Set outside the action: state set inside a form action only shows once the action ends.
           onSubmit={() => setChosen(c.role)}
           action={async () => {
@@ -37,18 +39,18 @@ export function RoleChoice({ choose }: { choose: (role: Role) => Promise<void> }
             <span className="icon">
               <Icon name={c.icon} />
             </span>
-            <span style={{ flex: 1 }}>
-              <span className="heading" style={{ display: "block" }}>
-                {c.title}
+            <span className="role-copy">
+              <span className="heading">
+                <Text>{c.title}</Text>
               </span>
               <span className="caption" role={chosen === c.role ? "status" : undefined}>
-                {chosen === c.role ? "Setting up your sample bakery… a few seconds" : c.text}
+                <Text>{chosen === c.role ? "Setting up your sample shop… a few seconds" : c.text}</Text>
               </span>
             </span>
             <Icon name="right" />
           </button>
         </form>
       ))}
-    </>
+    </div>
   );
 }

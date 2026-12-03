@@ -35,6 +35,7 @@ export interface ReceivingContext {
   vision: VisionMemory;
   /** Own camera photos go to the real model (vision-route.ts). */
   cameraAi: boolean;
+  manual?: boolean;
   today: string;
   now: () => string;
   supplierId: (name: string) => number | undefined;
@@ -153,11 +154,14 @@ export function staffReceiving(bakery: Bakery, actor: Actor, ctx: ReceivingConte
         if (invoiceQuantity === null) choices = order === null ? [] : [order];
         else if (order !== null && order !== invoiceQuantity) choices = [invoiceQuantity, order];
         arrived = m.arrived.get(l.id) ?? (choices.length ? null : invoiceQuantity);
+      } else if (ctx.manual && origin.from === "order" && order !== null) {
+        choices = [order];
+        arrived = m.arrived.get(l.id) ?? null;
       } else {
         arrived = m.arrived.get(l.id) ?? l.deliveredQuantity;
       }
       const ai = aiOf(m, l);
-      const aiState: StaffDeliveryLine["aiState"] = ai ? "ready" : m.goodsPhotos.length > 0 ? "failed" : "waiting";
+      const aiState: StaffDeliveryLine["aiState"] = ctx.manual ? "waiting" : ai ? "ready" : m.goodsPhotos.length > 0 ? "failed" : "waiting";
       return {
         id: l.id,
         ingredient: l.ingredient,
@@ -194,6 +198,7 @@ export function staffReceiving(bakery: Bakery, actor: Actor, ctx: ReceivingConte
       addable: Object.keys(ctx.units).filter((n) => !lines.some((l) => l.ingredient === n)),
       returnMethods: m.returnMethods,
       cameraAi: ctx.cameraAi,
+      manual: ctx.manual,
       operatingSeconds: closed ? Math.round(m.activeMs / 1000) : null,
       remaining: ctx.deliveries.filter((x) => x.key !== key && (ctx.memory.get(x.key)?.closedAt ?? null) === null).length,
     };
@@ -222,6 +227,7 @@ export function staffReceiving(bakery: Bakery, actor: Actor, ctx: ReceivingConte
     open: view,
 
     async readInvoice(key, photoRef, dataUri) {
+      if (ctx.manual) throw new Error("Use the delivery note and confirm quantities by hand");
       const m = await openMemory(key);
       const before = new Set((await receiving().get(m.deliveryId)).lines.map((l) => l.id));
       const outcome = await receiving().readInvoice(m.deliveryId, photo(key, photoRef, dataUri));
@@ -292,7 +298,8 @@ export function staffReceiving(bakery: Bakery, actor: Actor, ctx: ReceivingConte
 
     async photographGoods(key, photoRef, dataUri) {
       const m = await openMemory(key);
-      await receiving().inspectGoods(m.deliveryId, photo(key, photoRef, dataUri));
+      const evidence = photo(key, photoRef, dataUri);
+      if (!ctx.manual) await receiving().inspectGoods(m.deliveryId, evidence);
       m.goodsPhotos = [...m.goodsPhotos.filter((r) => r !== photoRef), photoRef].slice(-MAX_GOODS_PHOTOS);
       return view(key);
     },
@@ -304,11 +311,13 @@ export function staffReceiving(bakery: Bakery, actor: Actor, ctx: ReceivingConte
       if (!(Number.isFinite(rejected) && rejected >= 0 && rejected <= l.arrived)) {
         throw new Error(`${l.ingredient}: reject between 0 and ${l.arrived}`);
       }
+      if (ctx.manual && !Number.isInteger(rejected)) throw new Error("Enter a whole number of selling packs");
       await receiving().confirmLine(lineId, { rejectedQuantity: rejected, deliveredQuantity: l.arrived });
       return view(key);
     },
 
     async readLabel(key, lineId, photoRef, dataUri) {
+      if (ctx.manual) throw new Error("Read the expiry label and enter the date by hand");
       const m = await openMemory(key);
       await lineOf(key, lineId);
       const p = photo(key, photoRef, dataUri);
@@ -335,10 +344,12 @@ export function staffReceiving(bakery: Bakery, actor: Actor, ctx: ReceivingConte
       const m = await openMemory(key);
       const v = await view(key);
       if (v.lines.length === 0) throw new Error("Nothing on this Delivery yet");
+      const expired = v.lines.filter((l) => l.expiredOnArrival && (l.decided?.accepted ?? l.arrived ?? 0) > 0);
+      if (expired.length) throw new Error(`${expired.map((l) => l.ingredient).join(", ")}: expired before today. Reject it, or fix the date`);
       const open = v.lines.filter((l) => !l.decided);
       if (open.length) throw new Error(`Decide ${open.map((l) => l.ingredient).join(", ")} first`);
-      const expired = v.lines.filter((l) => l.expiredOnArrival && l.decided!.accepted > 0);
-      if (expired.length) throw new Error(`${expired.map((l) => l.ingredient).join(", ")}: expired before today. Reject it, or fix the date`);
+      const undated = ctx.manual ? v.lines.filter((l) => l.decided!.accepted > 0 && !l.expiryDate) : [];
+      if (undated.length) throw new Error(`Enter the expiry date for ${undated.map((l) => l.ingredient).join(", ")} before adding it to stock`);
       const methods: Record<number, ReturnMethod> = {};
       for (const l of v.lines.filter((x) => x.decided!.rejected > 0)) {
         const method = returnMethods[l.id];

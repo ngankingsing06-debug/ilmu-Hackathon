@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import type { WasteInput } from "../../packages/screens/index";
 import { demoStore } from "../demo-store";
 import { asResult, COOKIE_OPTIONS, currentStaffName, DEMO_STAFF, requireRole, STAFF_COOKIE, staffPath } from "../session";
 
@@ -14,8 +15,9 @@ export async function confirmBakePlan(changes: Record<string, { actual: number; 
   return result.ok ? null : result.error;
 }
 
-export async function throwAway(input: { ingredient: string; quantity: number; reason: string; expiryDate?: string }): Promise<string | null> {
+export async function throwAway(input: WasteInput): Promise<string | null> {
   await requireRole("staff");
+  if (typeof input?.operationId !== "string") return "Reload the page before recording waste.";
   const result = await asResult(async () => (await demoStore()).staff(await currentStaffName()).throwAway(input));
   revalidatePath("/staff", "layout");
   return result.ok ? null : result.error;

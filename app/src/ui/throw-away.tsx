@@ -1,12 +1,13 @@
 "use client";
 
+import { Text } from "./language";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Stepper } from "./stepper";
 import { UndoBar } from "./undo-bar";
 import { useUndoable, type CommitResult } from "./use-undoable";
 
-type Input = { ingredient: string; quantity: number; reason: string; expiryDate: string };
+type Input = { ingredient: string; quantity: number; reason: string; expiryDate: string; operationId: string };
 
 type Props = {
   ingredient: string;
@@ -42,6 +43,7 @@ export function ThrowAway({ ingredient, expiryDate, lot, unit, reasons, thrownRe
   const [justSaved, setSaved] = useState<string | null>(null);
   /** Opened again since: the earlier "Thrown away" line steps aside. */
   const [reopened, setReopened] = useState(false);
+  const lastAttempt = useRef<Input | null>(null);
   const saved = justSaved ?? (reopened ? null : thrownReason);
   const router = useRouter();
   const { pending, saving, error, start, undo } = useUndoable(
@@ -65,6 +67,19 @@ export function ThrowAway({ ingredient, expiryDate, lot, unit, reasons, thrownRe
   );
   const locked = pending !== null;
 
+  const submit = () => {
+    if (!reason) return;
+    const previous = lastAttempt.current;
+    if (previous && previous.quantity === quantity && previous.reason === reason) {
+      start(previous);
+      return;
+    }
+    const operationId = Array.from(crypto.getRandomValues(new Uint32Array(4)), (word) => word.toString(16).padStart(8, "0")).join("");
+    const input = { ingredient, quantity, reason, expiryDate, operationId };
+    lastAttempt.current = input;
+    start(input);
+  };
+
   const row = (
     <div className="row-main">
       {children}
@@ -76,12 +91,13 @@ export function ThrowAway({ ingredient, expiryDate, lot, unit, reasons, thrownRe
           onClick={() => {
             setQuantity(step);
             setReason(null);
+            lastAttempt.current = null;
             setSaved(null);
             setReopened(true);
             setOpen(true);
           }}
         >
-          Throw away
+          <Text>{"Throw away"}</Text>
         </button>
       )}
     </div>
@@ -92,7 +108,7 @@ export function ThrowAway({ ingredient, expiryDate, lot, unit, reasons, thrownRe
         {row}
         {saved && (
           <p className="caption thrown" role="status">
-            Thrown away · {saved}
+            <Text>{"Thrown away"}</Text> · <Text>{saved}</Text>
           </p>
         )}
       </>
@@ -109,12 +125,12 @@ export function ThrowAway({ ingredient, expiryDate, lot, unit, reasons, thrownRe
         </div>
         <fieldset className="reasons" disabled={locked}>
           <legend className="caption">
-            <b style={{ color: "var(--black)" }}>Why?</b> · required
+            <b style={{ color: "var(--black)" }}><Text>{"Why?"}</Text></b> · required
           </legend>
           <div className="chips">
             {reasons.map((r) => (
               <button key={r} type="button" className="chip-select" aria-pressed={reason === r} onClick={() => setReason(r)}>
-                {r}
+                <Text>{r}</Text>
               </button>
             ))}
           </div>
@@ -136,10 +152,10 @@ export function ThrowAway({ ingredient, expiryDate, lot, unit, reasons, thrownRe
                 setReopened(false);
               }}
             >
-              Cancel
+              <Text>{"Cancel"}</Text>
             </button>
-            <button type="button" className="btn primary" disabled={!reason || quantity <= 0} onClick={() => reason && start({ ingredient, quantity, reason, expiryDate })}>
-              Throw away {amount(quantity, unit)}
+            <button type="button" className="btn primary" disabled={!reason || quantity <= 0} onClick={submit}>
+              <Text>{"Throw away"}</Text> {amount(quantity, unit)}
             </button>
           </div>
         )}

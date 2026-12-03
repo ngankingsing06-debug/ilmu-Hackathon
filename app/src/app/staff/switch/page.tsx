@@ -1,3 +1,4 @@
+import { Text } from "../../../ui/language";
 import Link from "next/link";
 import { currentStaffName, DEMO_STAFF, requireRole, staffPath } from "../../session";
 import { switchStaff } from "../actions";
@@ -13,10 +14,9 @@ export default async function SwitchStaffPage({ searchParams }: { searchParams: 
   const idle = asked !== undefined;
   return (
     <main className="page">
-      <h1 className="title" style={{ textAlign: "center", marginTop: 24 }}>Who&apos;s working?</h1>
+      <h1 className="title" style={{ textAlign: "center", marginTop: 24 }}><Text>{"Who's working?"}</Text></h1>
       {idle && (
-        <p className="caption" role="status" style={{ textAlign: "center" }}>
-          The phone was left for 10 minutes. Pick your name to carry on where you were.
+        <p className="caption" role="status" style={{ textAlign: "center" }}><Text>{"The phone was left for 10 minutes. Pick your name to carry on where you were."}</Text>
         </p>
       )}
       <div className="chips" style={{ justifyContent: "center" }}>
@@ -28,9 +28,9 @@ export default async function SwitchStaffPage({ searchParams }: { searchParams: 
           </form>
         ))}
       </div>
-      <p className="caption" style={{ textAlign: "center" }}>In a real shop each person also types their PIN.</p>
+      <p className="caption" style={{ textAlign: "center" }}><Text>{"In a real shop each person also types their PIN."}</Text></p>
       <Link href={back} className="btn quiet">
-        Cancel · keep {current}
+        <Text values={{ name: current }}>{"Cancel · keep {name}"}</Text>
       </Link>
     </main>
   );

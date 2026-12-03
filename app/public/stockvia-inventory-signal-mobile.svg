@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="signal" x1="0" y1="0" x2="400" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7395b3" stop-opacity=".5"/>
+      <stop offset=".58" stop-color="#dab66e"/>
+      <stop offset="1" stop-color="#ffda78"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="352" y1="40" x2="352" y2="100" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffda78" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#a07947" stop-opacity=".25"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 25h400M0 50h400M0 75h400M20 25v75m45-75v75m45-75v75m45-75v75m45-75v75m45-75v75m45-75v75m45-75v75m45-75v75" stroke="#7092b3" opacity=".16"/>
+  <path d="M20 86h19v14H20zM65 74h19v26H65zM110 83h19v17h-19zM155 84h19v16h-19zM200 76h19v24h-19zM245 62h19v38h-19zM290 55h19v45h-19zM380 47h19v53h-19z" fill="#496d91" fill-opacity=".34"/>
+  <path d="M335 39h19v61h-19z" fill="url(#bar)"/>
+  <path d="M-5 82c37 1 44-17 79-17s50 19 91 15c43-5 58-20 89-20 42 0 47-8 70-23 22-14 43-8 80-12" stroke="url(#signal)" stroke-width="1.8"/>
+  <path d="M-5 94c40 1 61-12 82-12 32 0 50 11 88 10 52-2 68-19 91-18 32 1 52-12 70-20 29-13 58-6 78-14" stroke="#789ab9" stroke-dasharray="3 4" opacity=".56"/>
+  <circle cx="254" cy="60" r="3.5" fill="#142740" stroke="#dab66e"/>
+  <circle cx="344" cy="29" r="7" stroke="#ffda78" opacity=".48"/>
+  <circle cx="344" cy="29" r="3.5" fill="#ffda78" stroke="#142740"/>
+</svg>

@@ -1,0 +1,117 @@
+/* Owner extensions use the existing Stockvia theme and breakpoints. */
+.manage-nav { display: flex; gap: 6px; border-bottom: 1px solid var(--gray-100); }
+.manage-nav a {
+  display: grid; place-items: center; min-height: 48px; padding: 7px 16px;
+  color: var(--gray-600); text-align: center; text-decoration: none; font-weight: 630;
+  border-radius: 8px 8px 0 0;
+}
+.manage-nav a[aria-current] { background: var(--white); color: var(--navy); box-shadow: inset 0 -3px var(--gold); }
+.manage-nav a:hover { color: var(--navy); background: var(--white); }
+.manage-page > .card .heading, .catalog-heading .heading { color: var(--navy); font-size: 17px; }
+.manage-filters, .catalog-grid { display: grid; }
+.catalog-grid { gap: var(--workspace-gap); }
+.manage-filters label, .catalog-form label { display: grid; gap: 4px; }
+.catalog-form label { font-size: 14px; }
+.manage-filters { gap: 12px; padding: 12px; background: var(--white); border: 1px solid var(--gray-100); border-radius: 12px; }
+.manage-filters label { min-width: 0; color: var(--gray-600); font-size: 13px; font-weight: 600; }
+.manage-filters .field { border-radius: 8px; box-shadow: inset 0 0 0 1px var(--gray-100); font-weight: 450; }
+.catalog-form label:has([type=checkbox]) { display: flex; align-items: center; min-height: 44px; }
+.catalog-heading { display: flex; align-items: flex-start; gap: 12px; }
+.catalog-image { display: grid; place-items: center; flex: none; width: 72px; height: 72px; color: var(--gray-600); }
+.product-photo { width: 29px; height: 29px; flex: none; display: inline-grid; place-items: center; vertical-align: middle; border-radius: 6px; overflow: hidden; background: var(--gray-50); color: var(--gray-600); }
+.product-photo img { width: 100%; height: 100%; display: block; object-fit: contain; }
+.catalog-image .product-photo { width: 72px; height: 72px; border-radius: 9px; }
+.catalog-pack, .catalog-photo-credits { white-space: nowrap; }
+.catalog-photo-credits { color: var(--navy); text-underline-offset: 3px; }
+.product-label { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; }
+.product-label > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.bundle-photos { display: flex; gap: 7px; }
+.alert-product-photos { display: inline-flex; gap: 4px; margin-inline-end: 7px; vertical-align: middle; }
+.alert-product-photos:empty { display: none; }
+.catalog-item, .manage-stack, .catalog-form { display: grid; align-content: start; gap: 12px; }
+.catalog-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(85px, 1fr)); gap: 8px 12px; overflow-wrap: anywhere; }
+.catalog-facts dt { font-size: 13px; color: var(--gray-600); }
+.catalog-facts dd { font-weight: 600; }
+.tab-short, .report-scroll-hint { display: none; }
+.report-controls { display: flex; align-items: center; flex-wrap: wrap; column-gap: 16px; row-gap: 8px; }
+.report-controls > p { font-variant-numeric: tabular-nums; }
+.report-periods {
+  display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px;
+  border: 1px solid var(--gray-100); border-radius: 8px; background: var(--gray-50);
+}
+.report-periods a {
+  display: grid; place-items: center; min-height: var(--touch-min); padding: 4px 10px;
+  color: var(--gray-600); font-size: 13px; font-weight: 550; text-decoration: none; border-radius: 5px;
+}
+.report-periods a[aria-current] {
+  background: var(--white); color: var(--navy); box-shadow: inset 0 0 0 1px var(--gray-100); font-weight: 700;
+}
+.report-periods a:hover { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+.report-metric { display: grid; align-content: start; gap: 7px; min-width: 0; border-top: 3px solid var(--gray-100); }
+.report-metric:first-child { border-top-color: var(--gold); }
+.report-metric .caption { color: var(--gray-600); }
+.report-metrics .stat { color: var(--navy); font-size: clamp(18px, 4.8vw, 34px); white-space: normal; overflow-wrap: anywhere; }
+.catalog-item summary::after { content: ""; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); margin: 0 0 3px 8px; }
+.catalog-item details[open] summary::after { transform: rotate(225deg); }
+.manage-link { width: fit-content; }
+.report-block { min-width: 0; padding: 0; }
+.report-head { padding: 9px 16px; min-height: 60px; }
+.report-head .heading { color: var(--navy); font-size: clamp(16px, 1.6vw, 19px); letter-spacing: -.015em; }
+.report-head .report-export {
+  width: auto; min-height: 44px; padding-inline: 9px; color: var(--gray-600);
+  font-size: 13px; box-shadow: none; border-radius: 7px;
+}
+.report-export:hover { background: var(--gray-50); color: var(--navy); }
+.report-scroll-hint, .report-empty { padding: 0 16px 12px; }
+.report-empty { border-top: 1px solid var(--gray-100); padding-top: 12px; }
+.report-insights { min-width: 0; display: grid; gap: var(--workspace-gap); }
+.report-intro { padding: 16px; border-inline-start: 3px solid var(--gold); }
+.report-intro .heading { font-size: clamp(19px, 2vw, 24px); color: var(--navy); letter-spacing: -.027em; }
+.report-intro .caption { max-width: 75ch; }
+.report-insights .report-head { background: var(--gray-50); border-radius: 15px 15px 0 0; }
+#baskets { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.report-scroll { max-width: 100%; overflow: auto; border-top: 1px solid var(--gray-100); border-radius: 0 0 15px 15px; }
+.report-scroll:focus-visible { outline-offset: -3px; }
+.report-currency { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.report-scroll .table th, .report-scroll .table td { text-align: start; padding: 11px 12px; min-width: 72px; vertical-align: top; }
+.report-scroll .table th { background: var(--gray-50); color: var(--navy); font-weight: 650; overflow-wrap: normal; }
+.report-scroll .table td { font-size: 14px; }
+.report-scroll .table :is(th, td)[data-numeric] { text-align: end; font-variant-numeric: tabular-nums; }
+.report-scroll .table td[data-numeric] { font-weight: 570; }
+.report-scroll .table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--gray-50) 48%, var(--white)); }
+.report-scroll .table td:first-child { min-width: 110px; }
+.owner-planning > .header .title, main:has(> .manage-page) > .header .title { color: var(--navy); }
+.owner-planning .steps li[aria-current] { border-color: var(--gold); color: var(--navy); }
+.owner-planning .steps li.done { border-color: var(--gray-500); }
+.owner-planning .card:not(.black) .heading { color: var(--navy); }
+.owner-planning .total-bar { border-inline-start: 3px solid var(--gold); }
+.manage-alert { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.manage-alert > div { flex: 1 1 260px; }
+.manage-alert .btn { width: auto; }
+.language-picker { flex: none; }
+.language-picker select { max-width: 138px; min-height: 44px; color: var(--white); background: var(--navy); border: 1px solid var(--gray-500); border-radius: 8px; font: inherit; padding: 0 8px; }
+.demo-banner > form:last-child button { white-space: nowrap; }
+@media (max-width: 639px) {
+  .demo-banner { display: grid; grid-template-columns: 1fr auto auto; padding: env(safe-area-inset-top) 10px 0; }
+  .demo-banner:has(.notify-trigger) { grid-template-columns: minmax(0, 1fr) auto 44px auto; }
+  .demo-banner:has(.notify-trigger) .language-picker select { max-width: clamp(82px, 28vw, 138px); }
+  .demo-banner .demo-status { grid-row: 2; grid-column: 1 / -1; margin: 0; padding-bottom: 6px; }
+  .demo-detail { display: inline; margin-left: 4px; }
+  .demo-banner button { padding-inline: 8px; }
+  :root { --top-offset: calc(74px + env(safe-area-inset-top)); }
+  .tab { font-size: 11px; overflow-wrap: anywhere; }
+  .tab-full { display: none; }
+  .tab-short, .report-scroll-hint { display: block; }
+  .manage-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
+  .manage-nav a { padding-inline: 3px; font-size: 12px; }
+  .report-block .heading { overflow-wrap: anywhere; }
+  .report-scroll .table :is(th, td) { min-width: 60px; padding-inline: 8px; }
+  .report-scroll .table td:first-child { min-width: 92px; }
+}
+@media (min-width: 640px) {
+  .manage-filters { grid-template-columns: minmax(160px, 2fr) 1fr 1fr; }
+  .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1480px) {
+  .catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

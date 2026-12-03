@@ -79,6 +79,7 @@ export function forecastProduct(input: {
   history: ProductDay[];
   targetDate: string;
   festiveFactor?: number;
+  retail?: boolean;
   options?: ForecastOptions;
   /**
    * YYYY-MM-DD days whose POS sales were never imported. They are unknown, not days that sold
@@ -160,7 +161,9 @@ export function forecastProduct(input: {
   let toBake = demand;
   let raisedBy = 0;
   if (producedLately.length === 0) {
-    reasons.push(`No production recorded on the last ${earlySellOuts.of} ${weekday}s: plan follows demand.`);
+    reasons.push(input.retail
+      ? `No stock availability recorded on the last ${earlySellOuts.of} ${weekday}s: plan follows recorded sales.`
+      : `No production recorded on the last ${earlySellOuts.of} ${weekday}s: plan follows demand.`);
   } else {
     const usual = median(producedLately);
     const above = demand > usual + 1e-9;

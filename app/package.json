@@ -2,7 +2,7 @@
   "name": "rotipilot",
   "version": "0.1.0",
   "private": true,
-  "description": "Bakery receiving inspection, stock, bake planning and purchasing (ILMUcode: Jom Bina)",
+  "description": "Stockvia retail and wholesale management for baking ingredient shops",
   "type": "module",
   "engines": {
     "node": ">=22"

@@ -22,3 +22,10 @@ app/.data/
 # Local editor and agent settings
 .claude/settings.local.json
 .vscode/
+
+# Local recovery, agent tools and completed work notes
+.phase1-tools/
+/app/.scratch/
+.codex/
+.agents/
+*.zip

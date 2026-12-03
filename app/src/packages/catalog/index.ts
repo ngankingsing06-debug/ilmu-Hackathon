@@ -3,7 +3,7 @@
  * holds it. One call creates both: what the POS sells (name, selling price) and what the shelf holds
  * (unit, pack size, default Supplier, safety stock). Owner only: the database refuses Staff.
  */
-import type { Session } from "../db/index.js";
+import { BAKERY_TIME_ZONE, type Session } from "../db/index.js";
 
 export interface NewProduct {
   name: string;
@@ -17,6 +17,11 @@ export interface NewProduct {
   /** Other names on invoices and POS exports. */
   aliases?: string[];
   category?: string | null;
+  /**
+   * The day the shelf count starts (YYYY-MM-DD, default today): POS sales from this day on take
+   * the product off the shelf; earlier sales are history only.
+   */
+  stockStartedOn?: string;
 }
 
 export interface CatalogProduct {
@@ -48,8 +53,9 @@ export function catalogFor(session: Session): Catalog {
           [p.name.trim(), p.unit, p.packSize, p.supplierId ?? null, p.safetyStock ?? 0, p.aliases ?? []],
         );
         const [product] = await tx.query<{ id: number }>(
-          `insert into products (name, category, price, ingredient_id) values ($1, $2, $3, $4) returning id`,
-          [p.name.trim(), p.category ?? null, p.sellingPrice, item!.id],
+          `insert into products (name, category, price, stock_item_id, stock_started_on)
+           values ($1, $2, $3, $4, coalesce($5::date, (now() at time zone '${BAKERY_TIME_ZONE}')::date)) returning id`,
+          [p.name.trim(), p.category ?? null, p.sellingPrice, item!.id, p.stockStartedOn ?? null],
         );
         return { productId: product!.id, stockItemId: item!.id };
       });
@@ -59,7 +65,7 @@ export function catalogFor(session: Session): Catalog {
       session.query<CatalogProduct>(
         `select p.id as "productId", i.id as "stockItemId", p.name, i.unit, i.pack_size as "packSize", p.price as "sellingPrice",
                 s.name as supplier, i.buffer_quantity as "safetyStock"
-         from products p join ingredients i on i.id = p.ingredient_id left join suppliers s on s.id = i.default_supplier_id
+         from products p join ingredients i on i.id = p.stock_item_id left join suppliers s on s.id = i.default_supplier_id
          order by p.name`,
       ),
   };

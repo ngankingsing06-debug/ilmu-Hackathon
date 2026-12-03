@@ -80,12 +80,15 @@ export function receiptsOn(date: string): DemoReceipt[] {
 const two = (n: number) => String(n).padStart(2, "0");
 
 /** The day's sales as the POS would export them. */
-export function posCsv(dates: string[]): string {
+export function posCsv(dates: string[], mapLine: (line: DemoReceipt["lines"][number]) => { product: string; unitPrice: number } = (line) => line): string {
   const rows = ["receipt_id,sold_at,product,quantity,unit_price"];
   for (const date of dates) {
     for (const r of receiptsOn(date)) {
       const soldAt = `${date}T${two(Math.floor(r.minute / 60))}:${two(r.minute % 60)}:00+08:00`;
-      for (const l of r.lines) rows.push(`${r.id},${soldAt},${l.product},${l.quantity},${l.unitPrice.toFixed(2)}`);
+      for (const l of r.lines) {
+        const { product, unitPrice } = mapLine(l);
+        rows.push(`${r.id},${soldAt},${product},${l.quantity},${unitPrice.toFixed(2)}`);
+      }
     }
   }
   return rows.join("\n") + "\n";

@@ -1,4 +1,8 @@
-# RotiPilot
+# Stockvia
+
+Stockvia adapts the original RotiPilot application for baking ingredient retailers and wholesalers. The current website runs a local retail demo with manual receiving, stock tracking, POS CSV import, sales analysis, replenishment and purchasing. Start with the [final delivery report](result/stockvia-final-delivery-report.md) for setup, verification and environment limits.
+
+## Original RotiPilot project
 
 Our entry for the [ILMUcode: Jom Bina Hackathon](https://hackathon.ilmu.ai/competitions/2) (team Chill chill).
 
@@ -13,15 +17,15 @@ RotiPilot helps a small bakery run its three daily decisions with evidence inste
 | Folder | What is in it |
 |---|---|
 | [`app/`](app/) | The system: TypeScript packages for the backend (PGlite locally, Postgres/Supabase in production) and the Next.js web app. Start with [`app/README.md`](app/README.md). |
-| [`result/`](result/) | The plan and its decisions: the proposal ([English](result/proposal.md), [Chinese](result/企划书.md)), [`GLOSSARY.md`](result/GLOSSARY.md), [`grilling-log.md`](result/grilling-log.md), [`interaction-design.md`](result/interaction-design.md), [`DESIGN.md`](result/DESIGN.md), the ADRs in [`docs/adr/`](result/docs/adr/), research notes, prototypes and review reports. |
+| [`result/`](result/) | The plan and its decisions: the proposal ([English](result/proposal.md), [Chinese](result/企划书.md)), [`GLOSSARY.md`](result/GLOSSARY.md), [`grilling-log.md`](result/grilling-log.md), [`interaction-design.md`](result/interaction-design.md), [`DESIGN.md`](result/DESIGN.md), the ADRs in [`docs/adr/`](result/docs/adr/), research notes, CV evaluation material and review reports. |
 | [`pic/`](pic/) | UI designs and the screenshots kept from each review round. |
 | [`CLAUDE.md`](CLAUDE.md) | The working rules for the coding agents on this project. |
 
-The review reports in `result/reviews/` are internal working records and stay in Chinese.
+The review reports in `result/reviews/` are original team records and stay in Chinese. References in these records to retired HTML prototypes or completed scratch tickets describe the original project. Those files are available in the local recovery archive listed in the [final cleanup report](result/stockvia-final-cleanup-report.md).
 
 ## Running it
 
-See [`app/README.md`](app/README.md). In short, inside `app/`: `npm install`, then `npm run check` (typecheck, module boundaries and tests), `npm run simulate` (one full day at the demo bakery) and `npm run dev` (the web app).
+See [`app/README.md`](app/README.md). In short, inside `app/`: use Node 22 or newer, then run `npm ci` and `npm run dev`. Use `npm run check` for code and tests. `npm run simulate` runs the original bakery simulation.
 
 ## Skill libraries (not in this repository)
 

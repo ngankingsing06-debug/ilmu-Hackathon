@@ -1,5 +1,7 @@
 "use client";
 
+import { Text, useLanguage } from "../language";
+import { explain, localeTags } from "../locale";
 import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "../icons";
@@ -18,9 +20,9 @@ function Track({ stops, label }: { stops: Stop[]; label: string }) {
             {s.state === "done" ? <Icon name="check" size={14} stroke={3} /> : s.state === "now" ? "?" : ""}
           </span>
           <span className="stop">
-            {s.label}
-            {s.auto ? " (auto)" : ""}
-            <span className="visually-hidden">: {s.state === "done" ? "done" : s.state === "now" ? "waiting" : "not yet"}</span>
+            <Text>{s.label}</Text>
+            {s.auto && <> <Text>(auto)</Text></>}
+            <span className="visually-hidden">: <Text>{s.state === "done" ? "done" : s.state === "now" ? "waiting" : "not yet"}</Text></span>
           </span>
         </li>
       ))}
@@ -35,20 +37,23 @@ export function TrackingList({
   initial,
   reply,
   paid,
+  terms,
   outcome,
 }: {
   initial: Tracking;
   reply: (orderId: number, reply: Reply) => Promise<Result<Tracking>>;
   paid: (orderId: number) => Promise<Result<Tracking>>;
+  terms: (orderId: number, dueOn: string) => Promise<Result<Tracking>>;
   outcome: (returnId: number, outcome: Outcome) => Promise<Result<Tracking>>;
 }) {
+  const locale = useLanguage();
   const [t, setT] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function run(work: () => Promise<Result<Tracking>>) {
     setBusy(true);
-    const result = await work();
+    const result = await work().catch(() => ({ ok: false as const, error: "Could not save. Try again." }));
     setBusy(false);
     if (!result.ok) return setError(result.error);
     setError(null);
@@ -62,14 +67,14 @@ export function TrackingList({
     <>
       {error && (
         <p className="caption red-ink" role="alert">
-          {error}
+          {explain(locale, error)}
         </p>
       )}
       {t.orders.length === 0 && t.returns.length === 0 && (
         <section className="card">
-          <p className="body-text">No orders or returns yet.</p>
-          <Link href="/owner/bake-plan" className="btn sm" style={{ marginTop: 12 }}>
-            Plan tomorrow <Icon name="right" />
+          <p className="body-text"><Text>{"No orders or returns yet."}</Text></p>
+          <Link href="/owner/replenishment" className="btn sm" style={{ marginTop: 12 }}>
+            <Text>{"Plan tomorrow"}</Text> <Icon name="right" />
           </Link>
         </section>
       )}
@@ -91,34 +96,48 @@ export function TrackingList({
               <h2 className="heading">
                 {orderCode(o.id)} · {o.supplier}
               </h2>
-              <span className="chip line-chip num">{o.monthly ? "monthly bill" : o.total === null ? "price unknown" : rm(o.total)}</span>
+              <span className="chip line-chip num">{o.monthly ? <Text>Monthly terms</Text> : o.total === null ? <Text>price unknown</Text> : rm(o.total)}</span>
             </div>
             {declined ? (
               <p className="caption" style={{ marginTop: 6 }}>
-                Declined by the supplier · not on the way any more.
+                <Text>Declined by the supplier · not on the way any more.</Text>
               </p>
             ) : (
               <Track stops={stops} label={`${orderCode(o.id)} progress`} />
             )}
-            {o.reply && !declined && <p className="caption">Supplier said: {REPLY_WORDS[o.reply]}. Delivered and Inspected update when staff receive it.</p>}
+            {o.reply && !declined && <p className="caption"><Text>{"Supplier said:"}</Text> <Text>{REPLY_WORDS[o.reply]}</Text>. <Text>Delivered and Inspected update when staff receive it.</Text></p>}
             {o.status === "sent" && !o.reply && (
               <>
                 <p className="heading" style={{ fontSize: 14 }}>
-                  What did they say?
+                  <Text>{"What did they say?"}</Text>
                 </p>
                 <div className={o.contract || o.paid ? "pair" : "pair three-up"}>
                   {/* A contract Supplier's price is fixed: no "New price" (r5 nit 8). A paid order cannot be Declined (r6 nit 1). */}
                   {(["agreed", "changed", "declined"] as const).filter((r) => !(r === "changed" && o.contract) && !(r === "declined" && o.paid)).map((r) => (
                     <button key={r} type="button" className="btn sm" disabled={busy} onClick={() => run(() => reply(o.id, r))}>
-                      {REPLY_WORDS[r]}
+                      <Text>{REPLY_WORDS[r]}</Text>
                     </button>
                   ))}
                 </div>
               </>
             )}
-            {received && !o.paid && !o.monthly && (
+            {o.paymentDueOn && <p className="caption"><Text>Payment due</Text> · {new Intl.DateTimeFormat(localeTags[locale], { dateStyle: "medium", timeZone: "UTC" }).format(new Date(o.paymentDueOn + "T00:00:00Z"))}</p>}
+            {!declined && !o.paid && (
+              <details className="payment-terms">
+                <summary className="caption"><Text>Record monthly terms</Text></summary>
+                <form className="payment-form" onSubmit={(event) => {
+                  event.preventDefault();
+                  const date = String(new FormData(event.currentTarget).get("dueOn") ?? "");
+                  void run(() => terms(o.id, date));
+                }}>
+                  <label className="caption"><Text>Payment due date</Text><input className="field" name="dueOn" type="date" defaultValue={o.paymentDueOn ?? ""} required disabled={busy} /></label>
+                  <button type="submit" className="btn sm" disabled={busy}><Text>Save monthly terms</Text></button>
+                </form>
+              </details>
+            )}
+            {received && !o.paid && (
               <button type="button" className="btn sm" disabled={busy} onClick={() => run(() => paid(o.id))}>
-                Mark paid
+                <Text>{"Mark paid"}</Text>
               </button>
             )}
           </section>
@@ -148,28 +167,27 @@ export function TrackingList({
             {r.status === "draft" && (
               <p className="caption">
                 Not sent yet · window ends {r.windowEnds} ·{" "}
-                <Link href="/owner/messages" className="ink">
-                  send it
+                <Link href="/owner/messages" className="ink"><Text>{"send it"}</Text>
                 </Link>
               </p>
             )}
             {r.status === "requested" && (
               <div className="pair">
                 <button type="button" className="btn sm" disabled={busy} onClick={() => run(() => outcome(r.id, "ok"))}>
-                  Supplier OK
+                  <Text>{"Supplier OK"}</Text>
                 </button>
                 <button type="button" className="btn sm" disabled={busy} onClick={() => run(() => outcome(r.id, "declined"))}>
-                  Declined
+                  <Text>{"Declined"}</Text>
                 </button>
               </div>
             )}
             {r.status === "replied" && (
               <div className="pair">
                 <button type="button" className="btn sm" disabled={busy} onClick={() => run(() => outcome(r.id, "credited"))}>
-                  Credited
+                  <Text>{"Credited"}</Text>
                 </button>
                 <button type="button" className="btn sm" disabled={busy} onClick={() => run(() => outcome(r.id, "replaced"))}>
-                  Replaced
+                  <Text>{"Replaced"}</Text>
                 </button>
               </div>
             )}
@@ -186,7 +204,7 @@ export function TrackingList({
                 {r.ingredient} × {amount(r.quantity, r.unit)}
               </span>
             </span>
-            <span className="chip line-chip">Returned on delivery</span>
+            <span className="chip line-chip"><Text>{"Returned on delivery"}</Text></span>
           </div>
         </section>
       ))}

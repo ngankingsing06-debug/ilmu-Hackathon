@@ -36,6 +36,14 @@ When writing the frontend, colours, font sizes, corner radii and spacing all fol
 | `--amber-line` | `#F79009` | The 2px border of Needs Inspection cards |
 | `--focus` | `#276EF1` | Only for the keyboard focus ring (accessibility), not used anywhere else |
 
+Stockvia landing page palette. The original rules above describe RotiPilot’s operational screens.
+
+| Token | Value | Landing usage |
+|---|---|---|
+| `--landing-paper` | `#F7F7F3` | Header and demo entry surface, display copy on navy |
+| `--landing-ink` | `#142740` | Sales-signal background and text on the light surface |
+| `--landing-gold` | `#FFDA78` | Owner entry and signal highlight |
+
 Rules:
 - Colour never expresses a state on its own. Every state has **text + icon + shape** together: suspected spoiled is `×` + "Looks spoiled" + red border; Needs Inspection is `!` + "Please check" + thick border; fresh is `✓` + "Looks fresh" + a normal card (WCAG 1.4.1).
 - Contrast (calculated with the WCAG formula; check again with a tool once the frontend is written):

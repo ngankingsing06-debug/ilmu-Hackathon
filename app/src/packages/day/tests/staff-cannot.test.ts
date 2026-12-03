@@ -25,6 +25,20 @@ describe("what Staff cannot do (review findings 1–5)", () => {
     await expect(bakery.stock(STAFF).onHand()).rejects.toThrow(/permission denied/);
   });
 
+  test("Staff cannot read purchase or revenue data or approve a valid draft order", async () => {
+    const { db, bakery, supplierId } = await smallBakery();
+    const owner = db.as(OWNER);
+    const staff = db.as(STAFF);
+    const [draft] = await owner.query<{ id: number }>(
+      "insert into purchase_orders (supplier_id, needed_from, deliver_on) values ($1, '2026-12-03', '2026-12-03') returning id",
+      [supplierId],
+    );
+    await expect(staff.query("select total from purchase_orders")).rejects.toThrow(/permission denied/);
+    await expect(staff.query("select sum(quantity * unit_price) from sales_lines")).rejects.toThrow(/permission denied/);
+    await expect(bakery.orders(STAFF).confirm(draft!.id, { at: "2026-12-02T20:00:00+08:00" })).rejects.toThrow(/Only the Owner/i);
+    expect(await owner.query("select status from purchase_orders where id = $1", [draft!.id])).toEqual([{ status: "draft" }]);
+  });
+
   test("Staff cannot write production or run consumption directly", async () => {
     const { db } = await bakeryWithConfirmedDay();
     const staff = db.as(STAFF);

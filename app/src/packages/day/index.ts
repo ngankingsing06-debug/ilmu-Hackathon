@@ -49,11 +49,12 @@ export interface BakeryOptions {
   vision: Vision;
   /** How the bakery signs its messages to Suppliers. */
   name?: string;
+  retail?: boolean;
   /** Closing time in minutes after midnight (default 20:00). */
   closeMinute?: number;
 }
 
-export function openBakery({ db, vision, name = "Our bakery", closeMinute = 20 * 60 }: BakeryOptions): Bakery {
+export function openBakery({ db, vision, name = "Our bakery", retail = false, closeMinute = 20 * 60 }: BakeryOptions): Bakery {
   return {
     auth: authFor(db),
     catalog: (actor) => catalogFor(db.as(actor)),
@@ -61,10 +62,13 @@ export function openBakery({ db, vision, name = "Our bakery", closeMinute = 20 *
     // The use-first list reads the ledger as the Owner and hands Staff dates only (Q27).
     stock: (actor) => stockFor(db.as(actor), db.as(OWNER)),
     returns: (actor) => returnsFor(db.as(actor)),
-    sales: (actor) => salesFor(db.as(actor)),
-    bakePlan: (actor) => bakePlanFor(db.as(actor)),
-    planning: (actor) => planningFor(db.as(actor), { closeMinute }),
-    insights: (actor) => insightsFor(db.as(actor), { closeMinute }),
+    sales: (actor) => salesFor(db.as(actor), { retail }),
+    bakePlan: (actor) => {
+      if (retail) throw new Error("Production is unavailable for retail stock");
+      return bakePlanFor(db.as(actor));
+    },
+    planning: (actor) => planningFor(db.as(actor), { closeMinute, retail }),
+    insights: (actor) => insightsFor(db.as(actor), { closeMinute, retail }),
     orders: (actor) => ordersFor(db.as(actor)),
     agent: (actor) => agentFor(db.as(actor), { bakeryName: name }),
   };

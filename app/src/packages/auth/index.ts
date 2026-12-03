@@ -101,7 +101,9 @@ const clock = (at: Date) =>
   new Intl.DateTimeFormat("en-GB", { timeZone: BAKERY_TIME_ZONE, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(at);
 
 /** "+60 12-345 6789" or "012-345 6789" → "60123456789": the number however the Owner types it (a leading 0 is Malaysia, 60). */
-const digits = (phone: string) => phone.replace(/[\s+()-]/g, "").replace(/^0/, "60");
+export const normalizeOwnerPhone = (phone: string) => phone.replace(/[\s+()-]/g, "").replace(/^0/, "60");
+export const isOwnerPhone = (phone: string) => /^[0-9]{8,15}$/.test(normalizeOwnerPhone(phone));
+export const isStaffPin = (pin: string) => /^[0-9]{4}$/.test(pin);
 
 interface UserRow {
   version: number;
@@ -157,12 +159,12 @@ export function authFor(db: Db): Auth {
     async setOwnerLogin(by, { userId, phone, password }) {
       ownerOnly(by);
       if (password.length < 8) throw new Error("The password must be at least 8 characters");
-      if (!/^[0-9]{8,15}$/.test(digits(phone))) throw new Error("The phone number is 8 to 15 digits, like 60123456789");
+      if (!isOwnerPhone(phone)) throw new Error("The phone number is 8 to 15 digits, like 60123456789");
       const updated = await desk.query(
         `update users set phone = $2, secret_hash = $3, session_version = session_version + 1 where id = $1 and role = 'owner' returning id`,
         [
         userId,
-        digits(phone),
+          normalizeOwnerPhone(phone),
         await hashSecret(password),
       ]);
       if (!updated.length) throw new Error(`User ${userId} is not an Owner`);
@@ -170,7 +172,7 @@ export function authFor(db: Db): Auth {
 
     async setStaffPin(by, { userId, pin }) {
       ownerOnly(by);
-      if (!/^[0-9]{4}$/.test(pin)) throw new Error("A PIN is 4 digits");
+      if (!isStaffPin(pin)) throw new Error("A PIN is 4 digits");
       const updated = await desk.query(
         `update users set secret_hash = $2, failed_attempts = 0, locked_until = null, session_version = session_version + 1
          where id = $1 and role = 'staff' returning id`,
@@ -180,7 +182,7 @@ export function authFor(db: Db): Auth {
     },
 
     async signInOwner({ phone, password, at }) {
-      return attempt(await user(`phone = $1 and role = 'owner'`, digits(phone)), password, at, "Wrong phone number or password");
+      return attempt(await user(`phone = $1 and role = 'owner'`, normalizeOwnerPhone(phone)), password, at, "Wrong phone number or password");
     },
 
     async currentActor(token, { secret, at }) {

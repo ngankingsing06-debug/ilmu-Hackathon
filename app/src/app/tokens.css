@@ -2,14 +2,17 @@
    Red only for spoiled / reject (border --red, text --red-ink). Amber only for Needs Inspection.
    No green. src/app/tokens.test.ts fails on any hex colour outside this file. */
 :root {
-  --black: #000000;
+  --navy: #172A43;
+  --gold: #FFD95A;
+  --gold-pressed: #F2C946;
+  --black: #172033;
   --white: #FFFFFF;
-  --gray-50: #F3F3F3;
-  --gray-100: #E2E2E2;
-  --gray-400: #AFAFAF;
-  --gray-500: #757575;
-  --gray-600: #5E5E5E;
-  --gray-800: #282828;
+  --gray-50: #F4F5F7;
+  --gray-100: #DDE3EB;
+  --gray-400: #C5D2E3;
+  --gray-500: #66758A;
+  --gray-600: #536176;
+  --gray-800: #293F5B;
   --red: #D92D20;
   --red-ink: #B42318;
   --red-bg: #FEE4E2;
@@ -20,6 +23,11 @@
   --scrim: rgb(0 0 0 / 0.5);
   --shadow-sheet: 0 -8px 24px rgb(0 0 0 / 0.12);
   --shadow-undo: 0 4px 16px rgb(0 0 0 / 0.24);
+
+  /* Stockvia landing page only. */
+  --landing-paper: #F7F7F3;
+  --landing-ink: #142740;
+  --landing-gold: #FFDA78;
 
   /* Sample photo drawings only (demo store, pic/07 screen 2): the "photos" judges pick. Never UI chrome. */
   --sample-egg: #E9D3B0;

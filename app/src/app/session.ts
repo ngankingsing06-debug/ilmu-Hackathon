@@ -4,8 +4,8 @@ import type { Role } from "../packages/screens/index";
 import { wordsFor } from "./errors";
 import { unsign } from "./signed";
 
-export const ROLE_COOKIE = "rp-role";
-export const STAFF_COOKIE = "rp-staff";
+export const ROLE_COOKIE = "stockvia-role";
+export const STAFF_COOKIE = "stockvia-staff";
 /** The sample bakery's staff (made up). Real shops get names from the Owner (later ticket). */
 export const DEMO_STAFF = ["Aina", "Hafiz", "Mei Ling"] as const;
 /** The demo's cookies last a working day. */

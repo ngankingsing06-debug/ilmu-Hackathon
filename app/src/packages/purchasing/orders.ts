@@ -5,8 +5,8 @@
  */
 import type { Session } from "../db/index.js";
 import { stockFor } from "../stock/index.js";
-import { planPurchases, repriceOrder, type PurchaseLine } from "./index.js";
-import { afterBakes, shortBeforeDelivery, usableAcross } from "./lib/usable.js";
+import { planStockNeeds, repriceOrder, type PurchaseLine } from "./index.js";
+import { afterBakes, shortBeforeDelivery, usableAcross, type DayNeed } from "./lib/usable.js";
 
 export type OrderStatus = "draft" | "confirmed" | "sent" | "received" | "cancelled";
 export type PaymentStatus = "unpaid" | "paid" | "monthly_terms";
@@ -49,7 +49,7 @@ export interface Orders {
      * Retail (Q37): expected sales per product and day, in place of the Bake Plan. Each product is
      * its own stock item (one to one), and no earlier planned days take stock first.
      */
-    demand?: { date: string; product: string; quantity: number }[];
+    retailDemand?: RetailDemand[];
     /** When each Supplier would deliver (its own lead time); `deliverOn` for any other. */
     deliverOnFor?: (supplierId: number) => string | undefined;
   }): Promise<{
@@ -75,8 +75,10 @@ export interface Orders {
   markSent(orderId: number, input: { at: string }): Promise<void>;
   /** The Supplier will not deliver it, or the Owner changed their mind: no longer on the way. */
   cancel(orderId: number): Promise<void>;
-  recordPayment(orderId: number, input: { status: PaymentStatus; dueOn?: string | null }): Promise<void>;
+  recordPayment(orderId: number, input: { status: PaymentStatus; dueOn?: string | null; unsettledOnly?: boolean }): Promise<void>;
 }
+
+type RetailDemand = { date: string; productId: number; quantity: number };
 
 const SUGGEST_LOCK = 72_640_002;
 
@@ -101,50 +103,53 @@ export function ordersFor(session: Session): Orders {
   }
 
   return {
-    async suggest({ from, to, deliverOn, demand, deliverOnFor }) {
+    async suggest({ from, to, deliverOn, retailDemand, deliverOnFor }) {
       ownerOnly();
       return session.transaction(async (tx) => {
         // Two suggestions at once (a double tap, two tabs, two servers) would each delete the drafts
         // and write their own: one at a time keeps one set of drafts (review round 5, I-3).
         await tx.query(`select pg_advisory_xact_lock(${SUGGEST_LOCK})`);
-        // Confirmed days have already consumed their ingredients; only what is still to bake needs buying.
-        const daily = demand ?? await tx.query<{ date: string; product: string; quantity: number }>(
-          `select b.bake_date as date, p.name as product, b.planned_quantity as quantity
-           from bake_plans b join products p on p.id = b.product_id
-           where b.bake_date between $1 and $2 and b.confirmed_at is null`,
-          [from, to],
-        );
-        const production = [...daily.reduce((sum, d) => sum.set(d.product, (sum.get(d.product) ?? 0) + d.quantity), new Map<string, number>())].map(
-          ([product, quantity]) => ({ product, quantity }),
-        );
-        const recipes = await tx.query<{ product: string; ingredient: string; quantityPerUnit: number }>(
-          `select p.name as product, i.name as ingredient, r.quantity_per_unit as "quantityPerUnit"
-           from recipes r join products p on p.id = r.product_id join ingredients i on i.id = r.ingredient_id`,
-        );
-        // Retail: a product sells itself, one for one.
-        if (demand) {
-          recipes.push(
-            ...(await tx.query<{ product: string; ingredient: string; quantityPerUnit: number }>(
-              `select p.name as product, i.name as ingredient, 1 as "quantityPerUnit" from products p join ingredients i on i.id = p.ingredient_id`,
-            )),
+        let needs: DayNeed[];
+        let earlier: DayNeed[] = [];
+        if (retailDemand) {
+          const linked = await tx.query<{ id: number; item: string }>(
+            `select p.id, i.name as item from products p join ingredients i on i.id = p.stock_item_id`,
           );
-        }
-        // Stock counts only for the days it is still good on (review finding 7).
-        const needsOf = (days: typeof daily) =>
-          days.flatMap((d) =>
-            recipes.filter((r) => r.product === d.product).map((r) => ({ date: d.date, ingredient: r.ingredient, quantity: d.quantity * r.quantityPerUnit })),
-          );
-        const needs = needsOf(daily);
-        // Days planned but not baked yet, before the window: stock goes to them first (review round 2, R4).
-        const earlier = demand ? [] : needsOf(
-          await tx.query<{ date: string; product: string; quantity: number }>(
+          const itemOf = new Map(linked.map((row) => [row.id, row.item]));
+          needs = retailDemand.filter(({ date }) => date >= from && date <= to).map(({ date, productId, quantity }) => {
+            const ingredient = itemOf.get(productId);
+            if (!ingredient) throw new Error(`Retail product ${productId} needs a stock item before it can be replenished`);
+            return { date, ingredient, quantity };
+          });
+        } else {
+          // Confirmed days have already consumed their ingredients; only what is still to bake needs buying.
+          const daily = await tx.query<{ date: string; product: string; quantity: number }>(
             `select b.bake_date as date, p.name as product, b.planned_quantity as quantity
              from bake_plans b join products p on p.id = b.product_id
-             where b.confirmed_at is null and b.bake_date < $1
-               and b.bake_date > (select coalesce(max(bake_date), '-infinity'::date) from bake_plans where confirmed_at is not null)`,
-            [from],
-          ),
-        );
+             where b.bake_date between $1 and $2 and b.confirmed_at is null`,
+            [from, to],
+          );
+          const recipes = await tx.query<{ product: string; ingredient: string; quantityPerUnit: number }>(
+            `select p.name as product, i.name as ingredient, r.quantity_per_unit as "quantityPerUnit"
+             from recipes r join products p on p.id = r.product_id join ingredients i on i.id = r.ingredient_id`,
+          );
+          // Stock counts only for the days it is still good on (review finding 7).
+          const needsOf = (days: typeof daily) =>
+            days.flatMap((d) =>
+              recipes.filter((r) => r.product === d.product).map((r) => ({ date: d.date, ingredient: r.ingredient, quantity: d.quantity * r.quantityPerUnit })),
+            );
+          needs = needsOf(daily);
+          // Days planned but not baked yet, before the window: stock goes to them first (review round 2, R4).
+          earlier = needsOf(
+            await tx.query<{ date: string; product: string; quantity: number }>(
+              `select b.bake_date as date, p.name as product, b.planned_quantity as quantity
+               from bake_plans b join products p on p.id = b.product_id
+               where b.confirmed_at is null and b.bake_date < $1
+                 and b.bake_date > (select coalesce(max(bake_date), '-infinity'::date) from bake_plans where confirmed_at is not null)`,
+              [from],
+            ),
+          );
+        }
         const lots = await stockFor(tx).lots();
         const usable = usableAcross(afterBakes(lots, earlier), needs, { from, to });
         // On the way = confirmed orders arriving within the range. One due earlier has arrived (review finding 6).
@@ -168,14 +173,12 @@ export function ordersFor(session: Session): Orders {
            from ingredients i left join suppliers s on s.id = i.default_supplier_id`,
         );
 
-        const plan = planPurchases({
-          production,
-          recipes,
-          ingredients: ingredients.map((i) => ({
+        const demand = new Map<string, number>();
+        for (const line of needs) demand.set(line.ingredient, (demand.get(line.ingredient) ?? 0) + line.quantity);
+        const plan = planStockNeeds(demand, ingredients.map((i) => ({
             name: i.name, unit: i.unit, packSize: i.packSize, buffer: i.buffer,
             usable: usable[i.name] ?? 0, incoming: incoming[i.name] ?? 0, supplier: i.supplier, unitPrice: i.unitPrice,
-          })),
-        });
+          })));
 
         await tx.query(`delete from purchase_orders where status = 'draft'`);
         const ids: number[] = [];
@@ -263,14 +266,16 @@ export function ordersFor(session: Session): Orders {
       if (!updated.length) throw new Error(`Order ${orderId} does not exist or is already received or cancelled`);
     },
 
-    async recordPayment(orderId, { status, dueOn = null }) {
+    async recordPayment(orderId, { status, dueOn = null, unsettledOnly = false }) {
       ownerOnly();
-      const updated = await session.query(`update purchase_orders set payment_status = $2, payment_due_on = $3 where id = $1 returning id`, [
+      const updated = await session.query(`update purchase_orders set payment_status = $2, payment_due_on = $3
+        where id = $1 and (not $4::boolean or (status <> 'cancelled' and payment_status <> 'paid')) returning id`, [
         orderId,
         status,
         dueOn,
+        unsettledOnly,
       ]);
-      if (!updated.length) throw new Error(`Order ${orderId} does not exist`);
+      if (!updated.length) throw new Error(unsettledOnly ? "Payment terms cannot change for a paid or cancelled order" : `Order ${orderId} does not exist`);
     },
   };
 }

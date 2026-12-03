@@ -72,7 +72,7 @@ export type Outcome = "ok" | "declined" | "credited" | "replaced";
 export interface Tracking {
   sentTonight: number;
   skippedTonight: number;
-  orders: { id: number; supplier: string; deliverOn: string; total: number | null; status: "confirmed" | "sent" | "received" | "cancelled"; contract: boolean; reply: Reply | null; paid: boolean; monthly: boolean }[];
+  orders: { id: number; supplier: string; deliverOn: string; total: number | null; status: "confirmed" | "sent" | "received" | "cancelled"; contract: boolean; reply: Reply | null; paid: boolean; monthly: boolean; paymentDueOn: string | null }[];
   returns: {
     id: number;
     supplier: string;

@@ -1,9 +1,11 @@
 "use client";
 
+import { Text, useLanguage } from "../language";
 import Link from "next/link";
+import { explain, translate } from "../locale";
 import { Icon } from "../icons";
 import { Stepper } from "../stepper";
-import { thumb } from "../thumbs";
+import { ProductPhoto } from "../product-photo";
 import { amount, rm } from "./format";
 import type { Buy, BuyLine, Result } from "./types";
 import { useSaves } from "./use-saves";
@@ -17,6 +19,7 @@ const sum = (values: (number | null)[]) => (values.some((v) => v === null) ? nul
  */
 export function BuyForm({ buy, setQuantity }: { buy: Buy; setQuantity: (lineId: number, quantity: number) => Promise<Result<Buy>> }) {
   const { value, setValue, error, saving, save } = useSaves(buy);
+  const locale = useLanguage();
   const orders = value.orders.map((o) => ({ ...o, total: sum(o.lines.map(lineTotal)) }));
   const total = sum(orders.map((o) => o.total));
   // Rejected at receiving today: never in stock. Said on the line that buys it, or at the top when nothing does.
@@ -35,15 +38,15 @@ export function BuyForm({ buy, setQuantity }: { buy: Buy; setQuantity: (lineId: 
   return (
     <>
       <div className="total-bar" aria-live="polite">
-        <span className="caption">Total tonight</span>
-        <b className="chip solid num">{total === null ? "price unknown" : rm(total)}</b>
+        <span className="caption"><Text>{"Total tonight"}</Text></span>
+        <b className="chip solid num">{total === null ? translate(locale, "price unknown") : rm(total)}</b>
       </div>
 
       {notBought.length > 0 && (
         <section className="card spoiled" aria-label="Rejected at receiving today">
           <h2 className="heading with-icon red-ink">
             <Icon name="ret" size={18} />
-            Rejected at receiving today
+            <Text>{"Rejected at receiving today"}</Text>
           </h2>
           <p className="body-text" style={{ marginTop: 6 }}>
             {notBought.map(([ingredient, q], i) => (
@@ -63,28 +66,26 @@ export function BuyForm({ buy, setQuantity }: { buy: Buy; setQuantity: (lineId: 
         <section className="card black" aria-label="Short before the delivery">
           <h2 className="heading with-icon">
             <Icon name="info" size={18} />
-            Short before this order arrives
+            <Text>{"Short before this order arrives"}</Text>
           </h2>
-          <p className="on-black-muted" style={{ marginTop: 6 }}>
-            Tomorrow&apos;s bake starts before the delivery. With what is in stock now, it is short of{" "}
-            {value.short.map((s, i) => (
-              <span key={s.ingredient}>
-                {i > 0 && (i === value.short.length - 1 ? " and " : ", ")}
-                <b className="white-ink">
-                  {s.ingredient} {amount(s.short, s.unit)}
-                </b>
-              </span>
+          <p className="on-black-muted"><Text>{"Expected sales could use up available stock before delivery."}</Text></p>
+          <ul className="list shortage-list" aria-label="Projected shortages by product">
+            {value.short.map((item) => (
+              <li key={item.ingredient}>
+                <span>{item.ingredient}</span>
+                <b className="num">{amount(item.short, item.unit)}</b>
+              </li>
             ))}
-            . Buy some tonight, or bake a little less.
-          </p>
+          </ul>
+          <p className="on-black-muted"><Text>{"Review delivery timing with the supplier."}</Text></p>
         </section>
       )}
 
       {orders.length === 0 && (
         <section className="card">
-          <p className="body-text">{value.sentTonight > 0 ? "Tomorrow's orders are sent." : "Nothing to buy for tomorrow: stock and orders on the way cover the plan."}</p>
+          <p className="body-text"><Text>{value.sentTonight > 0 ? "Tomorrow's orders are sent." : "Nothing to buy for tomorrow: stock and orders on the way cover the plan."}</Text></p>
           <Link href="/owner/orders" className="btn sm" style={{ marginTop: 12 }}>
-            Orders &amp; returns <Icon name="right" />
+            <Text>{"Orders & returns"}</Text> <Icon name="right" />
           </Link>
         </section>
       )}
@@ -95,7 +96,7 @@ export function BuyForm({ buy, setQuantity }: { buy: Buy; setQuantity: (lineId: 
             <h2 className="heading">{o.supplier}</h2>
             {o.contract ? (
               <span className="chip line-chip">
-                <Icon name="lock" size={14} /> contract price
+                <Icon name="lock" size={14} /><Text>{"contract price"}</Text>
               </span>
             ) : (
               <span className="num caption">{o.total === null ? "" : rm(o.total)}</span>
@@ -110,7 +111,7 @@ export function BuyForm({ buy, setQuantity }: { buy: Buy; setQuantity: (lineId: 
                 <li key={l.id} className="row-item">
                   <div className="row-main">
                     <span className="thumb sm" aria-hidden="true">
-                      {thumb(l.ingredient)}
+                      <ProductPhoto name={l.ingredient} />
                     </span>
                     <span className="row-name">
                       {l.ingredient} <b className="num">{amount(l.quantity, l.unit)}</b>
@@ -118,22 +119,22 @@ export function BuyForm({ buy, setQuantity }: { buy: Buy; setQuantity: (lineId: 
                     <b className="num line-total">{lt === null ? "—" : rm(lt)}</b>
                   </div>
                   <div className="row-main">
-                    <Stepper label={`${l.ingredient} packs`} value={packs} changed={changed} onChange={(v) => set(l, v)} max={999} />
+                    <Stepper label={`${l.ingredient} cases`} value={packs} changed={changed} onChange={(v) => set(l, v)} max={999} />
                     <span className="caption">
-                      pack{packs === 1 ? "" : "s"} of {amount(l.packSize, l.unit)}
+                      <Text values={{ size: amount(l.packSize, l.unit) }}>{packs === 1 ? "case of {size}" : "cases of {size}"}</Text> <Text>selling packs</Text>
                     </span>
                   </div>
                   {rejected.has(l.ingredient) && (
                     <p className="caption rejected-note">
-                      {amount(rejected.get(l.ingredient)!, l.unit)} rejected at receiving today · not counted in stock
+                      <Text values={{ count: amount(rejected.get(l.ingredient)!, l.unit) }}>{"{count} rejected at receiving today · not counted in stock"}</Text>
                     </p>
                   )}
                   <p className="caption">
-                    {l.explanation}
+                    {explain(locale, l.explanation)}
                     {changed && (
                       <b className="ink">
                         {" "}
-                        · you changed {amount(l.suggested, l.unit)} → {amount(l.quantity, l.unit)}
+                        <Text values={{ from: amount(l.suggested, l.unit), to: amount(l.quantity, l.unit) }}>{"· you changed {from} → {to}"}</Text>
                       </b>
                     )}
                   </p>
@@ -146,7 +147,7 @@ export function BuyForm({ buy, setQuantity }: { buy: Buy; setQuantity: (lineId: 
 
       {value.unassigned.length > 0 && (
         <section className="card white">
-          <h2 className="heading">No supplier set</h2>
+          <h2 className="heading"><Text>{"No supplier set"}</Text></h2>
           <ul className="list">
             {value.unassigned.map((l) => (
               <li key={l.ingredient} className="row-item">
@@ -156,25 +157,25 @@ export function BuyForm({ buy, setQuantity }: { buy: Buy; setQuantity: (lineId: 
                 </div>
                 {rejected.has(l.ingredient) && (
                   <p className="caption rejected-note">
-                    {amount(rejected.get(l.ingredient)!, l.unit)} rejected at receiving today · not counted in stock
+                    <Text values={{ count: amount(rejected.get(l.ingredient)!, l.unit) }}>{"{count} rejected at receiving today · not counted in stock"}</Text>
                   </p>
                 )}
-                <p className="caption">{l.explanation}</p>
+                <p className="caption">{explain(locale, l.explanation)}</p>
               </li>
             ))}
           </ul>
         </section>
       )}
-      <p className="caption">Stock that expires before it is used is not counted. Pack sizes come from each supplier.</p>
+      <p className="caption"><Text>{"Stock that expires before it is used is not counted. Pack sizes come from each supplier."}</Text></p>
 
       <div className="footer">
         {error && (
           <p className="caption red-ink" role="alert" style={{ textAlign: "center" }}>
-            {error}
+            {explain(locale, error)}
           </p>
         )}
         <Link href="/owner/messages" className="btn primary" aria-disabled={saving} onClick={(e) => saving && e.preventDefault()}>
-          {saving ? "Saving…" : "Next · draft the messages"} <Icon name="right" />
+          <Text>{saving ? "Saving…" : "Next · draft the messages"}</Text> <Icon name="right" />
         </Link>
       </div>
     </>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Text } from "../language";
 import { useRef } from "react";
 import { Icon } from "../icons";
 import { keepTakenPhoto, PhotoView, shrinkPhoto } from "./sample-photo";
@@ -56,17 +57,17 @@ export function PhotoPicker({
       )}
       <div className="pair">
         <button type="button" className="btn sm" disabled={busy} onClick={() => camera.current?.click()}>
-          <Icon name="camera" /> Camera
+          <Icon name="camera" /> <Text>{"Camera"}</Text>
         </button>
         <button type="button" className="btn sm" disabled={busy} onClick={() => gallery.current?.click()}>
-          <Icon name="image" /> Gallery
+          <Icon name="image" /> <Text>{"Gallery"}</Text>
         </button>
       </div>
       <p className="note">
         <Icon name="info" size={14} />
         {cameraAi
           ? "Your own photo is sent to the AI (ILMU), shrunk, to be read like the samples."
-          : "In this demo your own photo stays on your phone and is not sent to the AI, so it is checked by hand."}
+          : <Text>{"Optional evidence photo. It stays on this device. Inspect and confirm the goods by hand."}</Text>}
       </p>
       <input ref={camera} className="visually-hidden" type="file" accept="image/*" capture="environment" tabIndex={-1} aria-hidden="true" onChange={(e) => void take(e.currentTarget)} />
       <input ref={gallery} className="visually-hidden" type="file" accept="image/*" tabIndex={-1} aria-hidden="true" onChange={(e) => void take(e.currentTarget)} />

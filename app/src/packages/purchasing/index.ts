@@ -94,10 +94,13 @@ export interface SupplierOrder {
  */
 export function planPurchases(input: PurchaseInput): { lines: PurchaseLine[]; bySupplier: SupplierOrder[] } {
   assertConsistent(input.recipes, input.ingredients);
-  const needs = ingredientNeeds(input.production, input.recipes);
+  return planStockNeeds(ingredientNeeds(input.production, input.recipes), input.ingredients);
+}
 
+/** Apply the shared ordering rules to demand expressed directly in stock units. */
+export function planStockNeeds(needs: ReadonlyMap<string, number>, items: PurchaseInput["ingredients"]): ReturnType<typeof planPurchases> {
   const lines: PurchaseLine[] = [];
-  for (const item of input.ingredients) {
+  for (const item of items) {
     const need = roundQuantity(needs.get(item.name) ?? 0);
     const buffer = roundQuantity(item.buffer);
     const usable = roundQuantity(item.usable);

@@ -9,18 +9,19 @@ const HEAD = "receipt_id,sold_at,product,quantity,unit_price\n";
 
 async function miniMarket() {
   const db = await openDb();
-  const store = openBakery({ db, vision: mockVision({}) });
+  const store = openBakery({ db, vision: mockVision({}), retail: true });
   const [supplier] = await db.as(OWNER).query<{ id: number }>(
     `insert into suppliers (name, whatsapp, return_window_hours, lead_days) values ('Ladang Telur', '60123456789', 24, 2) returning id`,
   );
   const eggs = await store.catalog(OWNER).addProduct({
-    name: "Eggs tray", unit: "pcs", packSize: 12, sellingPrice: 13.9, supplierId: supplier!.id, safetyStock: 10,
+    name: "Eggs tray", unit: "pcs", packSize: 12, sellingPrice: 13.9, supplierId: supplier!.id, safetyStock: 10, stockStartedOn: "2026-10-01",
   });
-  /** Receive `quantity` of a product, all accepted. */
+  /** Receive `quantity` of a product, all accepted (retail stock needs its expiry date). */
   async function receive(productStock: number, quantity: number, at: string) {
     const r = store.receiving(STAFF);
     const id = await r.start({ supplierId: supplier!.id, receivedAt: at });
     const line = await r.addLine(id, { ingredientId: productStock, deliveredQuantity: quantity });
+    await r.setExpiry(line, "2027-06-30");
     await r.confirmLine(line, { rejectedQuantity: 0 });
     await r.close(id);
   }

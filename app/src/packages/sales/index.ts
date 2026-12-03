@@ -2,13 +2,14 @@
  * POS Sales Receipts: import them, and read them back three ways: a day's summary (sold /
  * revenue / produced / left per product, with the Sell-out time), each product's history
  * (what forecasting learns from), and the receipts with their line items (what insights mine).
- * Sales never move ingredient stock (baking does).
+ * Mapped retail SKUs post stock movements for new sale lines after the opening count.
  *
  * POS CSV columns (header row required, one row per line item):
  * `receipt_id, sold_at (ISO time with offset), product, quantity, unit_price`.
  */
 import { BAKERY_TIME_ZONE, type Session } from "../db/index.js";
 import { soldOutAt } from "../forecast/index.js";
+import { stockFor } from "../stock/index.js";
 import { parseCsv } from "./lib/csv.js";
 
 export interface ImportResult {
@@ -31,8 +32,6 @@ export interface ImportResult {
   /** Rows not imported (a refund, a weighed sale, a date the bakery cannot place), by line in the file. */
   skipped: { line: number; reason: string }[];
 }
-
-const POS_COLUMNS = ["receipt_id", "sold_at", "product", "quantity", "unit_price"];
 
 /** One of the columns the import reads. `line_total` may stand in for `unit_price` (it is divided by the quantity). */
 export type PosColumn = "receipt_id" | "sold_at" | "time" | "product" | "quantity" | "unit_price" | "line_total";
@@ -217,7 +216,7 @@ interface SoldLine {
   unitPrice: number;
 }
 
-export function salesFor(session: Session): Sales {
+export function salesFor(session: Session, options: { retail?: boolean } = {}): Sales {
   // Staff may not read prices (Q28), so only revenue asks for them.
   const soldLines = (from: string, to: string, withPrice = false) =>
     session.query<SoldLine>(
@@ -239,13 +238,19 @@ export function salesFor(session: Session): Sales {
       if (!d) days.set(key, (d = { product, category, date, produced: null, producedIsEstimate: false, sales: [] }));
       return d;
     };
+    const lines = await soldLines(from, to);
+    if (options.retail) {
+      for (const l of lines) day(l.product, l.category, l.date).sales.push({ minute: l.minute, quantity: l.quantity });
+      if (session.actor.role === "owner") await retailAvailability(days, day, { from, to });
+      return [...days.values()].sort((a, b) => a.date.localeCompare(b.date) || a.product.localeCompare(b.product));
+    }
     const baked = await session.query<{ product: string; category: string | null; date: string; produced: number | null }>(
       `select p.name as product, p.category, b.bake_date as date, b.actual_quantity as produced
        from bake_plans b join products p on p.id = b.product_id where b.bake_date between $1 and $2`,
       [from, to],
     );
     for (const b of baked) day(b.product, b.category, b.date).produced = b.produced;
-    for (const l of await soldLines(from, to)) day(l.product, l.category, l.date).sales.push({ minute: l.minute, quantity: l.quantity });
+    for (const l of lines) day(l.product, l.category, l.date).sales.push({ minute: l.minute, quantity: l.quantity });
     // Before a product's first Bake Plan nothing was recorded: the Owner's usual amount stands in.
     const usual = new Map(
       (
@@ -262,29 +267,50 @@ export function salesFor(session: Session): Sales {
         d.producedIsEstimate = true;
       }
     }
-    // Retail (Q37): a product with a stock item had, on a day, what was on the shelf at opening plus
-    // what came in that day. It plays the part production played, so running out is found the way a
-    // Sell-out was (a stock-out). The ledger is the Owner's, so only the Owner's history carries it.
-    if (session.actor.role === "owner") {
-      const moves = await session.query<{ product: string; date: string; kind: string; quantity: number }>(
-        `select p.name as product, (m.occurred_at at time zone '${BAKERY_TIME_ZONE}')::date as date, m.kind, m.quantity
-         from stock_movements m join products p on p.ingredient_id = m.ingredient_id
-         where (m.occurred_at at time zone '${BAKERY_TIME_ZONE}')::date <= $1
-         order by m.occurred_at, m.id`,
-        [to],
-      );
-      const byProduct = new Map<string, typeof moves>();
-      for (const m of moves) byProduct.set(m.product, [...(byProduct.get(m.product) ?? []), m]);
-      for (const d of days.values()) {
-        const ms = byProduct.get(d.product);
-        if (!ms || !ms.some((m) => m.date <= d.date)) continue;
-        const opening = ms.filter((m) => m.date < d.date).reduce((n, m) => n + Number(m.quantity), 0);
-        const received = ms.filter((m) => m.date === d.date && m.kind === "received").reduce((n, m) => n + Number(m.quantity), 0);
-        d.produced = Math.round((opening + received) * 1000) / 1000;
-        d.producedIsEstimate = false;
+    return [...days.values()].sort((a, b) => a.date.localeCompare(b.date) || a.product.localeCompare(b.product));
+  }
+
+  async function retailAvailability(
+    days: Map<string, ProductHistoryDay>,
+    day: (product: string, category: string | null, date: string) => ProductHistoryDay,
+    { from, to }: { from: string; to: string },
+  ) {
+    const snapshots = await session.query<{ product: string; category: string | null; date: string; available: number }>(
+      `select p.name as product, p.category, a.day as date, a.available
+       from retail_availability a join products p on p.id = a.product_id
+       where a.day between $1 and $2`, [from, to],
+    );
+    for (const s of snapshots) day(s.product, s.category, s.date).produced = s.available;
+
+    // After the opening count the ledger supplies availability for ordinary sales days.
+    // Only infer a sell-out when the day's final movement was a sale and sellable stock
+    // reached exactly zero. Oversold or ambiguous ledgers are left without evidence.
+    const covered = await session.query<{ product: string; item: string; date: string; lastKind: string; onHand: number }>(
+      `select p.name as product, i.name as item, dates.day as date,
+              (array_agg(m.kind order by m.occurred_at desc, m.id desc))[1] as "lastKind",
+              sum(m.quantity) as "onHand"
+       from (select distinct l.product_id, ${DAY} as day from sales_lines l
+             join sales_receipts r on r.id = l.receipt_id where ${DAY} between $1 and $2) dates
+       join products p on p.id = dates.product_id and dates.day >= p.stock_started_on
+       join ingredients i on i.id = p.stock_item_id
+       join stock_movements m on m.ingredient_id = i.id and (m.occurred_at ${LOCAL})::date <= dates.day
+       group by p.name, i.name, dates.day`, [from, to],
+    );
+    const lotStock = new Map<string, Awaited<ReturnType<ReturnType<typeof stockFor>["lots"]>>>();
+    for (const ending of covered) {
+      const d = days.get(`${ending.date}|${ending.product}`);
+      if (!d || d.produced !== null || ending.onHand < 0) continue;
+      let lots = lotStock.get(ending.date);
+      if (!lots) {
+        lots = await stockFor(session).lots(ending.date);
+        lotStock.set(ending.date, lots);
+      }
+      const left = lots.filter((l) => l.ingredient === ending.item && (l.expiryDate === null || l.expiryDate >= ending.date))
+        .reduce((total, l) => total + l.remaining, 0);
+      if (left > 0 || (ending.onHand === 0 && ending.lastKind === "sold")) {
+        d.produced = d.sales.reduce((total, s) => total + s.quantity, 0) + left;
       }
     }
-    return [...days.values()].sort((a, b) => a.date.localeCompare(b.date) || a.product.localeCompare(b.product));
   }
 
   async function dayCounts(date: string): Promise<DayCounts> {
@@ -382,6 +408,8 @@ export function salesFor(session: Session): Sales {
       }
 
       return session.transaction(async (tx) => {
+        // Re-imports (including two tabs) must see the committed receipt's existing lines.
+        await tx.query(`select pg_advisory_xact_lock(72640003)`);
         const products = new Map(
           (await tx.query<{ id: number; name: string }>(`select id, name from products`)).map((p) => [productKey(p.name), p.id]),
         );
@@ -436,25 +464,27 @@ export function salesFor(session: Session): Sales {
         );
         const receiptId = new Map(inserted.map((r) => [receiptKey(r.posId, r.day), r.id]));
         const lines = [...fresh.flatMap((r) => r.lines.map((l) => ({ ...l, receiptId: receiptId.get(receiptKey(r.posId, r.day))! }))), ...completed];
-        const insertedLines = await tx.query<{ id: number }>(
-          `insert into sales_lines (receipt_id, product_id, quantity, unit_price)
-           select * from unnest($1::bigint[], $2::bigint[], $3::int[], $4::numeric[]) returning id`,
+        // Retail (Q37): what the till sold left the shelf, one `sold` movement per new line, from the
+        // product's opening count on.
+        await tx.query(
+          `with new_lines as (
+             insert into sales_lines (receipt_id, product_id, quantity, unit_price)
+             select * from unnest($1::bigint[], $2::bigint[], $3::int[], $4::numeric[])
+             returning id, receipt_id, product_id, quantity
+           )
+           insert into stock_movements (ingredient_id, quantity, kind, occurred_at, sale_line_id)
+           select p.stock_item_id, -l.quantity, 'sold', r.sold_at, l.id
+           from new_lines l join products p on p.id = l.product_id
+           join sales_receipts r on r.id = l.receipt_id
+           where p.stock_item_id is not null and ${DAY} >= p.stock_started_on`,
           [lines.map((l) => l.receiptId), lines.map((l) => l.productId), lines.map((l) => l.quantity), lines.map((l) => l.unitPrice)],
         );
-        // Retail (Q37): what the till sold left the shelf. One movement per line, written once.
-        await tx.query(
-          `insert into stock_movements (ingredient_id, quantity, kind, occurred_at, sales_line_id)
-           select p.ingredient_id, -l.quantity, 'sold', r.sold_at, l.id
-           from sales_lines l join sales_receipts r on r.id = l.receipt_id join products p on p.id = l.product_id
-           where l.id = any($1::bigint[]) and p.ingredient_id is not null
-           on conflict (sales_line_id) do nothing`,
-          [insertedLines.map((l) => l.id)],
-        );
+        // Selling more than the shelf held is recorded (the till already sold it) and flagged.
         const oversold = (
           await tx.query<{ name: string }>(
             `select p.name from products p
-             where p.id = any($1::bigint[]) and p.ingredient_id is not null
-               and (select coalesce(sum(m.quantity), 0) from stock_movements m where m.ingredient_id = p.ingredient_id) < 0
+             where p.id = any($1::bigint[]) and p.stock_item_id is not null
+               and (select coalesce(sum(m.quantity), 0) from stock_movements m where m.ingredient_id = p.stock_item_id) < 0
              order by p.name`,
             [[...new Set(lines.map((l) => l.productId))]],
           )
