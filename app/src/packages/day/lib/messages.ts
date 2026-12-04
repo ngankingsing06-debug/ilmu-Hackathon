@@ -1,4 +1,4 @@
-import { negotiationMessage, orderMessage, returnMessage, type NegotiationMessage, type PreparedMessage } from "../../agent/index.js";
+import { negotiationMessage, orderMessage, returnMessage, type MessageLanguage, type NegotiationMessage, type PreparedMessage } from "../../agent/index.js";
 import { BAKERY_TIME_ZONE, type Session } from "../../db/index.js";
 import { ordersFor } from "../../purchasing/orders.js";
 import { returnsFor } from "../../returns/index.js";
@@ -8,7 +8,10 @@ export interface AgentDesk {
    * One order message per draft or confirmed purchase order not yet sent. With `today`, orders whose
    * delivery day has passed are left out (they are overdue, see Orders.suggest).
    */
-  orderMessages(input?: { today?: string }): Promise<(PreparedMessage & { orderId: number; supplier: string })[]>;
+  /** `language`: the shop's language for the words (English by default). */
+  /** `withPrices`: each line shows its unit price (a shop that orders from quotes, review r4). */
+  /** `addOnTo`: Suppliers whose order went out earlier today; a new order to them says it is an add-on. */
+  orderMessages(input?: { today?: string; language?: MessageLanguage; withPrices?: boolean; addOnTo?: string[] }): Promise<(PreparedMessage & { orderId: number; supplier: string })[]>;
   /** Price requests for lines where another Supplier recently quoted less. Never for a Contract Supplier. */
   negotiationMessages(input: { today: string }): Promise<(NegotiationMessage & { orderId: number; supplier: string; ingredient: string })[]>;
   /** The claim for a draft Return still inside its window at `at`; refused otherwise. */
@@ -32,18 +35,35 @@ export function agentFor(session: Session, { bakeryName }: { bakeryName: string 
     );
 
   return {
-    async orderMessages({ today }: { today?: string } = {}) {
+    async orderMessages({ today, language, withPrices, addOnTo = [] }: { today?: string; language?: MessageLanguage; withPrices?: boolean; addOnTo?: string[] } = {}) {
       ownerOnly();
+      // Prices agreed in a negotiation for the order's Supplier and delivery day are confirmed in it.
+      // A price agreed with a later arrival is confirmed on that day's order, with its day (review r5, R5-1).
+      const agreed = await session.query<{ supplier: string; deliverOn: string; arrivesOn: string | null; ingredient: string; unitPrice: number; unit: string }>(
+        `select s.name as supplier, n.deliver_on as "deliverOn", q.arrives_on as "arrivesOn", i.name as ingredient, n.agreed_price as "unitPrice", i.unit
+         from negotiations n join suppliers s on s.id = n.supplier_id join ingredients i on i.id = n.ingredient_id
+         left join supplier_quotes q on q.id = n.reply_quote_id
+         where n.status = 'accepted' order by i.name`,
+      );
+      const day = (a: { deliverOn: string; arrivesOn: string | null }) => (a.arrivesOn !== null && a.arrivesOn > a.deliverOn ? a.arrivesOn : a.deliverOn);
       return (await openOrders(today))
         .filter((o) => o.lines.some((l) => l.quantity > 0))
         .map((o) => ({
           orderId: o.id,
           supplier: o.supplier,
           ...orderMessage({
+            language,
+            // A contract Supplier's prices are fixed: never talked about in a message.
+            withPrices: withPrices === true && !o.supplierIsContract,
+            addOn: addOnTo.includes(o.supplier),
             bakery: bakeryName,
             supplier: { name: o.supplier, whatsapp: o.supplierWhatsapp },
             deliverOn: o.deliverOn,
-            lines: o.lines.filter((l) => l.quantity > 0).map((l) => ({ ingredient: l.ingredient, quantity: l.quantity, unit: l.unit })),
+            lines: o.lines.filter((l) => l.quantity > 0).map((l) => ({ ingredient: l.ingredient, quantity: l.quantity, unit: l.unit, unitPrice: l.unitPrice })),
+            agreed: agreed
+              // Only a line that carries the agreed price confirms it (review 2026-12-04 r2, N3a).
+              .filter((a) => a.supplier === o.supplier && day(a) === o.deliverOn && o.lines.some((l) => l.ingredient === a.ingredient && l.quantity > 0 && l.unitPrice === a.unitPrice))
+              .map((a) => ({ ingredient: a.ingredient, unitPrice: a.unitPrice, unit: a.unit, ...(day(a) !== a.deliverOn ? { deliverOn: day(a) } : {}) })),
           }),
         }));
     },
@@ -54,10 +74,16 @@ export function agentFor(session: Session, { bakeryName }: { bakeryName: string 
         `select i.name as ingredient, s.name as supplier, p.unit_price as "unitPrice", p.quoted_on as "quotedOn"
          from supplier_prices p join suppliers s on s.id = p.supplier_id join ingredients i on i.id = p.ingredient_id`,
       );
+      // An item already negotiated with this Supplier (open or decided) gets no second kind of price request.
+      const negotiated = new Set(
+        (await session.query<{ key: string }>(
+          `select s.name || '|' || i.name as key from negotiations n join suppliers s on s.id = n.supplier_id join ingredients i on i.id = n.ingredient_id`,
+        )).map((r) => r.key),
+      );
       const messages = [];
       for (const order of await openOrders(today)) {
         for (const line of order.lines) {
-          if (line.unitPrice === null) continue;
+          if (line.unitPrice === null || negotiated.has(`${order.supplier}|${line.ingredient}`)) continue;
           const message = negotiationMessage({
             bakery: bakeryName,
             supplier: { name: order.supplier, whatsapp: order.supplierWhatsapp, isContract: order.supplierIsContract },

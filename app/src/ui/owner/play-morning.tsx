@@ -22,6 +22,10 @@ export function PlayMorning({ play, staffEntry }: { play: () => Promise<{ ok: tr
       <p className="on-black-muted" style={{ margin: "6px 0 12px" }}>
         <Text>{"Tonight's page fills from what staff did this morning: the shelf counts, deliveries inspected and damaged packs set aside for return."}</Text>
       </p>
+      <p className="on-black-muted" style={{ margin: "0 0 12px" }}>
+        {/* Review r3 nit: the morning changes the evening's numbers; say so before it does. */}
+        <Text>{"The deliveries it receives go into stock, so tonight's buying list gets shorter: the cream that arrives today is no longer needed."}</Text>
+      </p>
       <div style={{ display: "grid", gap: 8 }}>
         <button
           type="button"

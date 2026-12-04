@@ -22,16 +22,18 @@ test("Owner Manage searches local product identifiers, shows ledger alerts and e
 
   await page.getByRole("link", { name: "Actions", exact: true }).click();
   await expect(page.locator("main").getByText("Near expiry", { exact: true }).first()).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Today’s POS export is missing" })).toBeVisible();
+  // The sample shop opens with today's sales in (review 2026-12-04 r3, I1): no "POS export is missing" alert.
+  await expect(page.getByRole("heading", { name: "Today’s POS export is missing" })).toHaveCount(0);
   await page.getByRole("link", { name: "Integrations", exact: true }).click();
   await expect(page.getByText("Not connected", { exact: true })).toBeVisible();
   await page.getByText("Product mapping", { exact: true }).click();
   await expect(page.getByRole("region", { name: "Product mapping" }).getByRole("cell", { name: "Dairy Segar Whipping Cream 1 L" })).toHaveCount(2);
   await page.getByRole("link", { name: "Open POS CSV import" }).click();
-  await page.getByRole("button", { name: "Use the sample shop's export" }).click();
+  // Today's sample export is already in (review r3, I1): the POS card offers to upload again.
   await expect(page.getByText("POS synced", { exact: true })).toBeVisible();
+  await expect(page.getByText("Upload again", { exact: true })).toBeVisible();
+  // No import attempt to list: the 192 receipts are checked in the sales report below.
   await page.goto("/owner/workspace?view=integrations");
-  await expect(page.getByText(/Imported receipts 192/)).toBeVisible();
   await page.getByRole("link", { name: "Reports", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Basket analysis" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Long-term decline" })).toBeVisible();
@@ -72,6 +74,8 @@ test("Owner and Staff share the language preference and desktop, tablet and mobi
   await expect(page.getByRole("link", { name: "Buka semakan rak" })).toBeVisible();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "ms");
+  // Staff on an Owner page go to their own home, which says why (review r4 nit).
   await page.goto("/owner/workspace");
-  await expect(page.getByRole("heading", { name: "Cuba Stockvia" })).toBeVisible();
+  await expect(page).toHaveURL(/\/staff\?only=owner$/);
+  await expect(page.getByRole("status").filter({ hasText: "Halaman itu untuk Pemilik" })).toBeVisible();
 });

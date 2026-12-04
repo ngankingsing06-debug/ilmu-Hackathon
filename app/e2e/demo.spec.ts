@@ -129,6 +129,20 @@ test("Receiving: reloading inside a decision's Undo window keeps the decision (r
   await expect(page.getByRole("button", { name: /^Reject 2/ })).toHaveCount(0);
 });
 
+test("A first-time judge: Today's main button → What to buy → Quotes tells the story without importing (review r3, I1)", async ({ page }) => {
+  await enterAsOwner(page);
+  await page.getByRole("link", { name: /Review replenishment/ }).click();
+  await expect(page.getByRole("heading", { name: "Tomorrow's replenishment plan" })).toBeVisible();
+  await page.getByRole("link", { name: /Next · what to buy/ }).click();
+  await expect(page.getByRole("heading", { name: "What to buy" })).toBeVisible();
+  await expect(page.locator(".total-bar .chip")).toHaveText("RM 567.00");
+  await page.getByRole("link", { name: /Next · compare quotes/ }).click();
+  await expect(page.getByRole("heading", { name: "Compare quotes" })).toBeVisible();
+  await expect(page.locator(".quotes-summary")).toContainText("RM 568.60");
+  await expect(page.locator(".quotes-summary")).toContainText("RM 7.20");
+  await page.screenshot({ path: "test-results/judge-quotes.png", fullPage: true });
+});
+
 test("Owner evening: POS upload → Sell-out → plan → buy → messages → confirm sheet → Mark as sent → Tracking (spec path 3)", async ({ page }) => {
   test.setTimeout(150_000);
   await enterAsStaff(page);
@@ -147,24 +161,23 @@ test("Owner evening: POS upload → Sell-out → plan → buy → messages → c
   await enterAsOwner(page);
   await page.goto("/owner/workspace");
   const stock = (name: string) => page.locator(".catalog-item").filter({ has: page.getByRole("heading", { name, exact: true }) }).locator("dt", { hasText: "On hand" }).locator("xpath=following-sibling::dd");
+  // The demo shop opens with today's sales in (review 2026-12-04 r3, I1).
   await expect(stock(cream)).toHaveText("36");
-  await expect(stock(flour)).toHaveText("72");
+  await expect(stock(flour)).toHaveText("60");
   await page.goto("/owner");
-  await expect(page.getByText("POS not synced")).toBeVisible();
+  await expect(page.getByText("POS synced")).toBeVisible();
   // A file that is not a POS export is refused in words; the numbers stay hidden.
   await page.locator('input[type="file"]').setInputFiles({ name: "wrong.csv", mimeType: "text/csv", buffer: Buffer.from("name,amount\nx,1\n") });
   await expect(page.getByRole("alert").filter({ hasText: "missing the columns" })).toBeVisible();
   // It offers to say which column is which; this file has no sales in it, so leave it.
   await page.getByRole("form", { name: "Which column is which" }).getByRole("button", { name: "Cancel" }).click();
-  await page.getByRole("button", { name: "Use the sample shop's export" }).click();
+  // Today's sales are in at open (the sample export's button is gone once synced), and today's export can
+  // be uploaded again (handoff 10).
   await expect(page.getByText("POS synced")).toBeVisible();
   await expect(page.getByText("216 selling packs sold")).toBeVisible();
-  // The import result stays, and the export can be uploaded again (handoff 10).
-  await expect(page.getByRole("status", { name: "Last POS upload" })).toContainText("192 receipts imported");
-  await expect(page.getByText("Upload again")).toBeVisible();
   await page.screenshot({ path: "test-results/owner-1-today.png", fullPage: true });
   await page.goto("/owner/workspace");
-  await expect(stock(flour)).toHaveText("16");
+  await expect(stock(flour)).toHaveText("60");
   await page.goto("/owner");
   const extra = {
     name: "one-more-sale.csv",
@@ -177,7 +190,7 @@ test("Owner evening: POS upload → Sell-out → plan → buy → messages → c
   await upload.setInputFiles(extra);
   await expect(page.getByRole("status", { name: "Last POS upload" })).toContainText("1 receipt was already in");
   await page.goto("/owner/workspace");
-  await expect(stock(flour)).toHaveText("15");
+  await expect(stock(flour)).toHaveText("59");
   await page.goto("/owner/workspace?view=actions");
   await expect(page.getByText("Near expiry", { exact: true }).first()).toBeVisible();
   await page.goto("/owner");
@@ -199,13 +212,32 @@ test("Owner evening: POS upload → Sell-out → plan → buy → messages → c
   await page.getByRole("button", { name: `One more ${butter} cases` }).click();
   await expect(total).not.toHaveText(before!);
   await expect(page.getByText(/you changed \d+ → \d+/)).toBeVisible();
-  const otherFlour = page.getByRole("button", { name: "One less Mill House Cake Flour 1 kg cases" });
-  if (await otherFlour.count()) {
-    const cases = Number(await page.getByRole("group", { name: "Mill House Cake Flour 1 kg cases" }).locator("output").textContent());
-    for (let i = 0; i < cases; i++) await otherFlour.click();
-  }
+  // Mill House flour stays on the contract Supplier's order (Kilang Tepung Maju), as in the demo story.
   await page.screenshot({ path: "test-results/owner-4-buy.png", fullPage: true });
-  await page.getByRole("link", { name: /Next · draft the messages/ }).click();
+  await page.getByRole("link", { name: /Next · compare quotes/ }).click();
+
+  await expect(page.getByRole("heading", { name: "Compare quotes" })).toBeVisible();
+  // The AI Purchasing Assistant: counter-offer decided by code → the Supplier's reply read → accepted.
+  // The phone shows one item at a time: go to the item with room to negotiate.
+  const draftCounter = page.getByRole("button", { name: /Draft the counter-offer/ });
+  for (let i = 0; i < 5 && !(await draftCounter.isVisible()); i++) await page.getByRole("button", { name: /Next item/ }).click();
+  await draftCounter.click();
+  await expect(page.getByRole("heading", { name: /Negotiation: Cocoa House Dark Chocolate/ })).toBeVisible();
+  await page.getByRole("button", { name: /Mark as sent/ }).click();
+  await page.getByRole("link", { name: /Paste their reply/ }).click();
+  await page.getByRole("button", { name: /Use the demo's reply/ }).click();
+  await page.getByRole("button", { name: "Read it" }).click();
+  await expect(page.getByRole("button", { name: "Save quote" })).toBeVisible();
+  await page.screenshot({ path: "test-results/owner-4b-reply.png", fullPage: true });
+  await page.getByRole("button", { name: "Save quote" }).click();
+  await page.getByRole("button", { name: "Accept RM 17.30" }).click();
+  await page.getByRole("link", { name: /Back to quotes/ }).click();
+  await expect(page.getByRole("heading", { name: "Compare quotes" })).toBeVisible();
+  for (let i = 0; i < 5 && (await page.getByRole("button", { name: /Next item/ }).isVisible()); i++) await page.getByRole("button", { name: /Next item/ }).click();
+  await page.getByRole("button", { name: /Next · messages/ }).click();
+  await expect(page.getByRole("heading", { name: "Messages to send" })).toBeVisible();
+  const texts = await page.locator("textarea.msg-text").evaluateAll((els) => els.map((e) => (e as HTMLTextAreaElement).value));
+  expect(texts.some((t) => t.includes("As agreed today: Cocoa House Dark Chocolate 500 g at RM 17.30 each."))).toBe(true);
 
   await expect(page.getByRole("heading", { name: "Messages to send" })).toBeVisible();
   await expect(page.getByText(/Order · Kilang Tepung Maju/)).toBeVisible();
@@ -273,7 +305,7 @@ test("Owner evening: POS upload → Sell-out → plan → buy → messages → c
   await expect(page.getByRole("status").filter({ hasText: "Thrown away · Dropped" })).toBeVisible({ timeout: 20_000 });
   await enterAsOwner(page);
   await page.goto("/owner/workspace");
-  await expect(stock(flour)).toHaveText("37");
+  await expect(stock(flour)).toHaveText("81");
   await page.goto("/owner/orders");
   await expect(page.getByText(/Cake Flour 1 kg × 2/).first()).toBeVisible();
   const flourOrder = page.getByRole("region", { name: /^PO-.*Kilang Tepung Maju/ });
@@ -282,11 +314,56 @@ test("Owner evening: POS upload → Sell-out → plan → buy → messages → c
   await flourOrder.getByRole("button", { name: "Save monthly terms" }).click();
   await expect(flourOrder.getByText("Monthly terms", { exact: true })).toBeVisible();
   await expect(flourOrder.getByText(/Payment due.*Dec/)).toBeVisible();
-  await flourOrder.getByRole("button", { name: "Mark paid" }).click();
-  await expect(flourOrder.getByRole("listitem").filter({ hasText: /Paid\s*:\s*done/ })).toBeVisible();
+  // Tonight's Kilang order is Mill House flour (the demo story since review 2026-12-04 r2, N4); the morning's
+  // Kilang delivery brought Baker's Choice, so this order is not received yet and is paid later.
   await page.goto("/owner/workspace?view=reports");
-  await expect(page.getByRole("region", { name: "Purchasing report" }).getByRole("row").filter({ hasText: /Kilang Tepung Maju.*Received.*Paid/ })).toHaveCount(1);
+  await expect(page.getByRole("region", { name: "Purchasing report" }).getByRole("row").filter({ hasText: /Kilang Tepung Maju/ }).first()).toBeVisible();
   await expect(page.getByRole("region", { name: "Waste and loss" }).getByText(cream)).toBeVisible();
+});
+
+test("Orders sent before the Supplier answers: the reply next morning is accepted and nothing is ordered twice (review r5, R5-2)", async ({ page }) => {
+  await enterAsOwner(page);
+  await page.goto("/owner/quotes");
+  await expect(page.getByRole("heading", { name: "Compare quotes" })).toBeVisible();
+  const draftCounter = page.getByRole("button", { name: /Draft the counter-offer/ });
+  for (let i = 0; i < 5 && !(await draftCounter.isVisible()); i++) await page.getByRole("button", { name: /Next item/ }).click();
+  await draftCounter.click();
+  await expect(page.getByRole("heading", { name: /Negotiation: Cocoa House Dark Chocolate/ })).toBeVisible();
+  const negotiation = page.url();
+  await page.getByRole("button", { name: /Mark as sent/ }).click();
+  await expect(page.getByRole("link", { name: /Paste their reply/ })).toBeVisible();
+
+  // No answer yet: tonight's orders go out at the price list.
+  await page.goto("/owner/quotes");
+  for (let i = 0; i < 5 && (await page.getByRole("button", { name: /Next item/ }).isVisible()); i++) await page.getByRole("button", { name: /Next item/ }).click();
+  await page.getByRole("button", { name: /Next · messages/ }).click();
+  await expect(page.getByRole("heading", { name: "Messages to send" })).toBeVisible();
+  const send = page.getByRole("button", { name: /^Send \d+ messages$/ });
+  const count = Number((await send.textContent())!.match(/\d+/)![0]);
+  await send.click();
+  await page.getByRole("button", { name: `Show message 1 of ${count}` }).click();
+  for (let i = 1; i <= count; i++) {
+    await expect(page.getByText(`Message ${i} of ${count}`)).toBeVisible();
+    await page.getByRole("button", { name: "Mark as sent" }).click();
+  }
+  await page.waitForURL("**/owner/orders");
+  await expect(page.getByText(`${count} sent tonight`)).toBeVisible();
+
+  // Next morning Penang answers RM 17.30; the Owner accepts.
+  await page.goto(negotiation);
+  await page.getByRole("link", { name: /Paste their reply/ }).click();
+  await page.getByRole("button", { name: /Use the demo's reply/ }).click();
+  await page.getByRole("button", { name: "Read it" }).click();
+  await page.getByRole("button", { name: "Save quote" }).click();
+  await page.getByRole("button", { name: "Accept RM 17.30" }).click();
+  await expect(page.getByText("Agreed RM 17.30")).toBeVisible();
+
+  // The sent orders already cover tonight's need: no second set of orders to send.
+  await page.goto("/owner/quotes");
+  await expect(page.getByRole("heading", { name: `Tonight's ${count} orders went out at 9:00 pm` })).toBeVisible();
+  await expect(page.getByText(/a change here orders nothing more/)).toBeVisible();
+  await page.goto("/owner/messages");
+  await expect(page.getByText(/^Order · /)).toHaveCount(0);
 });
 
 test("Each browser has its own sample shop: one judge's receiving and Reset leave another's alone (r2 I-D)", async ({ browser }) => {

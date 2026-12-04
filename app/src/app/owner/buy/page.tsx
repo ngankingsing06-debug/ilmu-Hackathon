@@ -15,14 +15,15 @@ export const dynamic = "force-dynamic";
 // What to buy (pic/05 screen 2): need + buffer − in stock − on the way, in whole packs; totals live.
 export default async function OwnerBuyPage() {
   await requireRole("owner");
-  const [locale, buy] = await Promise.all([currentLanguage(), demoStore().then((store) => store.owner().whatToBuy())]);
+  const owner = (await demoStore()).owner();
+  const [locale, buy, applied] = await Promise.all([currentLanguage(), owner.whatToBuy(), owner.purchasing.summary()]);
 
   return (
     <main className="owner-planning">
       <PageHeader title="What to buy" subtitle={translate(locale, "For {date} · tap to edit", { date: dayLabel(buy.deliverOn, locale) })} back="/owner/replenishment" />
       <EveningSteps at={2} />
       <div className="page detail-grid detail-buy">
-        <BuyForm buy={buy} setQuantity={setBuyQuantity} />
+        <BuyForm buy={buy} setQuantity={setBuyQuantity} quotesPending={applied === null} />
       </div>
       <TabBar role="owner" active="/owner/replenishment" ready={OWNER_READY} />
     </main>

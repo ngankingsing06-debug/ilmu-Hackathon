@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { openDemoStore, type DemoStore } from "../packages/screens/index";
+import { demoStoreOptions } from "./demo-options";
 import { sandboxPool, SandboxesBusy, UnknownVisitor } from "./sandboxes";
 import { unsign } from "./signed";
 
@@ -19,10 +20,10 @@ export const IDLE_MS = Math.max(1, Number(process.env.DEMO_IDLE_SECONDS) || 60) 
 const holder = globalThis as typeof globalThis & { stockviaPool?: ReturnType<typeof sandboxPool> };
 const pool = (holder.stockviaPool ??= (() => {
   // Warm up: the first visitor would otherwise wait for the sample bakery's one-time seed (r6 I-2).
-  void openDemoStore({ retail: true })
+  void openDemoStore(demoStoreOptions(process.env))
     .then((s) => s.close())
     .catch(() => {});
-  return sandboxPool({ max: MAX_SANDBOXES, idleMs: IDLE_MS, open: () => openDemoStore({ retail: true }) });
+  return sandboxPool({ max: MAX_SANDBOXES, idleMs: IDLE_MS, open: () => openDemoStore(demoStoreOptions(process.env)) });
 })());
 
 /** This visitor's page is open and in use (src/app/api/heartbeat): keep their sandbox. */

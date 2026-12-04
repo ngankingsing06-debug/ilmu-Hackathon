@@ -30,6 +30,23 @@ describe("comparing quotes", () => {
     expect(result.recommended?.supplier).toBe("Kedai Runcit Hock");
   });
 
+  test("free delivery above an order value: 10 kg × RM 22 = RM 220 reaches RM 200, so no fee (RM 220 beats B's RM 230)", () => {
+    const result = compareQuotes({ need, quotes: [{ ...A, deliveryFee: 25, freeDeliveryFrom: 200 }, B] });
+    expect(result.recommended).toMatchObject({ supplier: "Dairy Segar", total: 220, note: "free delivery (order RM 220.00, free from RM 200.00)" });
+    // Below the threshold the fee is paid: RM 220 + RM 25.
+    expect(compareQuotes({ need, quotes: [{ ...A, deliveryFee: 25, freeDeliveryFrom: 300 }] }).recommended?.total).toBe(245);
+  });
+
+  test("a delivery fee the Supplier did not state is asked about, never guessed: the quote is not recommended", () => {
+    const unknownFee = { ...A, supplier: "Penang Baking Supply", unitPrice: 15, deliveryFee: null, freeDeliveryFrom: 300 };
+    const result = compareQuotes({ need, quotes: [unknownFee, B] });
+    expect(result.recommended?.supplier).toBe("Kedai Runcit Hock");
+    expect(result.options.find((o) => o.supplier === "Penang Baking Supply")).toMatchObject({
+      total: 150,
+      excluded: "the delivery fee for an order of RM 150.00 is not known (free only from RM 300.00): ask Penang Baking Supply",
+    });
+  });
+
   test("a quote that arrives after the goods are needed, or has expired, is shown but never recommended", () => {
     const late = { ...A, supplier: "Lambat Sdn Bhd", unitPrice: 15, arrivesOn: "2026-12-04" };
     const expired = { ...A, supplier: "Lama Trading", unitPrice: 16, validUntil: "2026-12-01" };

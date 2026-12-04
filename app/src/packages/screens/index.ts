@@ -10,13 +10,17 @@
  * Actor, so a price can reach a Staff screen neither by type nor by database (ADR-0003). Staff
  * screens never read as the Owner (tests/review-r5.test.ts checks lib/staff.ts and lib/receiving.ts).
  */
-import { openBakery, type Bakery } from "../day/index.js";
+import { salesFor } from "../sales/index.js";
+import { addDays, openBakery, type Bakery } from "../day/index.js";
 import { openDb, OWNER, type Db } from "../db/index.js";
 import { DEMO, DEMO_PHOTOS, demoPosCsvForToday, seedDemoBakery, type DemoBakeryIds } from "../demo-bakery/index.js";
 import { visionFromEnv } from "../vision/ilmu.js";
 import { mockVision } from "../vision/mock.js";
 import { routedVision } from "./lib/vision-route.js";
-import { RETAIL_DELIVERIES, RETAIL_NAME, RETAIL_SHELF, retailPosCsvForToday, seedRetailDemo } from "./lib/retail-demo.js";
+import { DEFAULT_QUOTE_MODEL, quoteReaderFromEnv } from "../quote-reader/ilmu.js";
+import { sampleQuoteReader } from "../quote-reader/mock.js";
+import { purchasingScreens, type OwnerPurchasing, type PurchasingReads } from "./lib/purchasing.js";
+import { RETAIL_DELIVERIES, RETAIL_NAME, RETAIL_OTHER_REPLIES, RETAIL_QUOTE_SAMPLES, RETAIL_REPLY, RETAIL_REPLY_SAMPLES, RETAIL_SHELF, retailPosCsvForToday, seedRetailDemo } from "./lib/retail-demo.js";
 import { DEMO_DELIVERIES } from "./lib/demo-deliveries.js";
 import type { DeliveryMemory, ReceivingContext } from "./lib/receiving.js";
 import { newOwnerMemory, ownerScreens, type OwnerMemory } from "./lib/owner.js";
@@ -64,11 +68,29 @@ export type {
   WasteInput,
 } from "./lib/types.js";
 import type { OwnerScreens, OwnerStaffChange, StaffScreens } from "./lib/types.js";
+export type {
+  NeedsYouCase,
+  OwnerLimits,
+  OwnerQuoteEntry,
+  OwnerReadQuote,
+  OwnerNeedsYouItem,
+  OwnerNegotiation,
+  OwnerNegotiationSupplier,
+  OwnerPurchaseSummary,
+  OwnerPurchasing,
+  OwnerQuoteItem,
+  OwnerQuoteOption,
+  OwnerQuotes,
+  OwnerReadReply,
+  OwnerReader,
+  OwnerReplyValues,
+} from "./lib/purchasing.js";
+export type { OwnerFirstQuote, OwnerOrderNote } from "./lib/types.js";
 
 export interface DemoStore {
   readonly today: string;
   staff(name: string): StaffScreens;
-  owner(): OwnerScreens & { workspace: Workspace };
+  owner(): OwnerScreens & { workspace: Workspace; purchasing: OwnerPurchasing };
   /** Throw every change away and start again from the seed. Concurrent calls share one reset. */
   reset(): Promise<void>;
   /** When the current data was seeded (ms since epoch). */
@@ -152,6 +174,17 @@ async function bakeChanges(db: Db, date: string): Promise<OwnerStaffChange[]> {
 }
 
 /**
+ * The retail demo shop as a judge finds it in the evening (review 2026-12-04 r3, I1): today's sales are
+ * already in, so Today → Replenishment → Buy → Quotes tells the whole story without importing first.
+ * "Use the sample shop's export" stays harmless: its receipts are already in, so nothing changes.
+ */
+async function seedRetailShop(db: Db): Promise<DemoBakeryIds> {
+  const ids = await seedRetailDemo(db);
+  await salesFor(db.as(OWNER), { retail: true }).importPosCsv(retailPosCsvForToday());
+  return ids;
+}
+
+/**
  * The seeded sample bakery, made once per process: seeding 8 weeks of sales takes seconds of CPU,
  * cloning the seeded database a fraction of that (frontend r6 I-2). Never queried itself, only cloned.
  */
@@ -163,7 +196,7 @@ function template(retail: boolean) {
     pending = (async () => {
       const db = await openDb();
       try {
-        return { db, ids: await (retail ? seedRetailDemo : seedDemoBakery)(db) };
+        return { db, ids: await (retail ? seedRetailShop : seedDemoBakery)(db) };
       } catch (error) {
         await db.close();
         throw error;
@@ -192,7 +225,7 @@ async function freshSample(retail: boolean): Promise<{ db: Db; ids: DemoBakeryId
   const t = await template(retail);
   if (t.db.clone) return { db: await t.db.clone(), ids: t.ids };
   const db = await openDb();
-  return { db, ids: await (retail ? seedRetailDemo : seedDemoBakery)(db) };
+  return { db, ids: await (retail ? seedRetailShop : seedDemoBakery)(db) };
 }
 
 async function seeded(env: Record<string, string | undefined>, retail: boolean): Promise<Seeded> {
@@ -208,6 +241,51 @@ async function seeded(env: Record<string, string | undefined>, retail: boolean):
   return { db, bakery: openBakery({ db, vision, name: retail ? RETAIL_NAME : DEMO.bakeryName, retail }), ids, vision, cameraAi, units, costs, owner: newOwnerMemory(), staff: newStaffMemory(), deliveries: new Map() };
 }
 
+/** Owner-only reads the purchasing screens need and the backend has no API for. */
+function purchasingReads(db: Db): PurchasingReads {
+  const o = () => db.as(OWNER);
+  return {
+    suppliers: () =>
+      o().query<{ id: number; name: string; whatsapp: string; contract: boolean; rule: boolean | null; sample: boolean }>(
+        `select s.id, s.name, s.whatsapp, s.is_contract as contract, r.may_negotiate as rule,
+                coalesce((select bool_and(q.source = 'sample') from supplier_quotes q where q.supplier_id = s.id), false) as sample
+         from suppliers s left join agent_supplier_rules r on r.supplier_id = s.id order by s.name`,
+      ),
+    maxOrderTotal: async () => (await o().query<{ max: number | null }>(`select max_order_total as max from agent_settings where id = 1`))[0]?.max ?? null,
+    items: () =>
+      o().query<{ id: number; limit: number | null; contract: boolean }>(
+        `select i.id, l.max_unit_price as "limit", coalesce(s.is_contract, false) as contract
+         from ingredients i left join agent_item_limits l on l.ingredient_id = i.id left join suppliers s on s.id = i.default_supplier_id`,
+      ),
+    negotiationIds: async () => (await o().query<{ id: number }>(`select id from negotiations order by id`)).map((r) => Number(r.id)),
+    recordPrice: async (ingredientId) =>
+      (await o().query<{ price: number }>(
+        `select p.unit_price as price from ingredients i join supplier_prices p on p.ingredient_id = i.id and p.supplier_id = i.default_supplier_id
+         where i.id = $1 order by p.quoted_on desc, p.id desc limit 1`, [ingredientId],
+      ))[0]?.price ?? null,
+    sentAt: async (orderIds) => {
+      if (!orderIds.length) return null;
+      const [row] = await o().query<{ at: string | Date | null }>(`select max(sent_at) as at from purchase_orders where id = any($1::bigint[])`, [orderIds]);
+      if (!row?.at) return null;
+      // Shown in the shop's time (Malaysia, UTC+8 all year).
+      const local = new Date(new Date(row.at).getTime() + 8 * 3_600_000).toISOString().slice(0, 19);
+      return `${local}+08:00`;
+    },
+    replyFee: async (negotiationId) => {
+      const [r] = await o().query<{ fee: number | null; free: number | null }>(
+        `select q.delivery_fee as fee, q.free_delivery_from as free from negotiations n join supplier_quotes q on q.id = n.reply_quote_id where n.id = $1`,
+        [negotiationId],
+      );
+      return r ? { deliveryFee: r.fee === null ? null : Number(r.fee), freeDeliveryFrom: r.free === null ? null : Number(r.free) } : null;
+    },
+    replyQuote: async (negotiationId) =>
+      (await o().query<{ unitPrice: number; arrivesOn: string }>(
+        `select q.unit_price as "unitPrice", q.arrives_on as "arrivesOn" from negotiations n join supplier_quotes q on q.id = n.reply_quote_id where n.id = $1`,
+        [negotiationId],
+      ))[0] ?? null,
+  };
+}
+
 /** `env`: where ILMU_API_KEY may be (the server's process.env); none means no model is ever called. */
 export async function openDemoStore(options: { env?: Record<string, string | undefined>; retail?: boolean } = {}): Promise<DemoStore> {
   const env = options.env ?? {};
@@ -217,6 +295,9 @@ export async function openDemoStore(options: { env?: Record<string, string | und
   let data = await seeded(env, retail);
   let seededAt = Date.now();
   const today = DEMO.today;
+  // Supplier replies: ILMU when ILMU_API_KEY is set, else the sample reader that knows the demo's reply.
+  const replies = quoteReaderFromEnv(env, sampleQuoteReader(RETAIL_REPLY_SAMPLES));
+  const replyModel = replies.using === "ilmu" ? env.ILMU_TEXT_MODEL?.trim() || DEFAULT_QUOTE_MODEL : null;
   /** The demo bakery lives on its sample day; the clock is that day's morning. */
   const now = () => `${today}T07:30:00+08:00`;
 
@@ -255,7 +336,8 @@ export async function openDemoStore(options: { env?: Record<string, string | und
       return staffScreens(bakery, { role: "staff", name: staffName }, { today, now, bakeryName: name, shelf: retail ? RETAIL_SHELF : undefined, ingredientId: (n) => own(ids.ingredientId, n), units, receiving, memory: staff });
     },
     owner() {
-      const { db, bakery, units, costs, deliveries, owner } = data;
+      const { db, bakery, units, costs, deliveries, owner, ids } = data;
+      const ingredientId = (n: string) => own(ids.ingredientId, n);
       const { actionableReturns, ...screens } = ownerScreens(bakery, {
         today,
         // The Owner's evening on the sample day: after closing, when the POS export is in.
@@ -271,12 +353,29 @@ export async function openDemoStore(options: { env?: Record<string, string | und
         expectedDeliveries: expected.length,
         samplePosCsv: retail ? retailPosCsvForToday : demoPosCsvForToday,
         memory: owner,
+        ingredientId,
         bakeChanges: (date) => retail ? Promise.resolve(data.staff.shelfCheck?.changes ?? []) : bakeChanges(db, date),
         retailStockVersion: retail
           ? async () => (await db.as(OWNER).query<{ version: string }>(`select coalesce(max(id), 0)::text as version from stock_movements`))[0]!.version
           : undefined,
       });
-      return { ...screens, workspace: workspaceFor(db, bakery, today, owner, actionableReturns) };
+      const purchasing = purchasingScreens(bakery, {
+        today,
+        tomorrow: addDays(today, 1),
+        now: () => `${today}T21:00:00+08:00`,
+        shop: name,
+        // The demo's evening: the counter-offer goes out at 8:41 pm, the reply comes in at 9:20 pm.
+        clock: { sent: `${today}T20:41:00+08:00`, reply: `${today}T21:20:00+08:00` },
+        demo: true,
+        memory: owner,
+        ingredientId,
+        whatToBuy: screens.whatToBuy,
+        reader: { reader: replies.reader, using: replies.using, model: replyModel },
+        sampleReplies: [RETAIL_REPLY, ...RETAIL_OTHER_REPLIES],
+        sampleQuotes: [...RETAIL_QUOTE_SAMPLES],
+        reads: purchasingReads(db),
+      });
+      return { ...screens, purchasing, workspace: workspaceFor(db, bakery, today, owner, actionableReturns) };
     },
     reset,
     async close() {

@@ -17,3 +17,7 @@ The trust boundary must be stated clearly: the connection itself is a superuser,
 
 - When moving to Supabase, keep the roles with the same names: Supabase switches to the Postgres role of the same name according to the `role` claim in the JWT, so at login just write `owner` / `staff` into that claim.
 - Every new table must state in its migration the grants for each of the two roles; otherwise Staff are denied by default (better to deny than to leak).
+
+2026-12-04 addendum (spec v7.1, ADR-0011): the app does not use Supabase's JWT role switching. Supabase's Data API is switched off and the browser gets no Supabase key; the server connects through the transaction pooler and runs `set local role rotipilot_owner | rotipilot_staff | rotipilot_customer_web` inside each transaction. The new role `rotipilot_customer_web` serves the customer shop page: it reads only the published product, set and availability views and creates orders only through a security-definer function. Only the security-definer `mark_paid` can set an online order to paid; no app role has update rights on its status.
+
+On Supabase the connection is not a superuser: the app connects as Supabase's `postgres` role, and migration `0010_supabase.sql` grants `rotipilot_owner` and `rotipilot_staff` to it so `set local role` works; the migrations that add `rotipilot_customer_web` and `rotipilot_payments` grant them the same way. Only `rotipilot_payments` may execute `mark_paid`.

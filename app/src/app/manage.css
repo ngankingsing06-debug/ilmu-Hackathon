@@ -94,7 +94,7 @@
 @media (max-width: 639px) {
   .demo-banner { display: grid; grid-template-columns: 1fr auto auto; padding: env(safe-area-inset-top) 10px 0; }
   .demo-banner:has(.notify-trigger) { grid-template-columns: minmax(0, 1fr) auto 44px auto; }
-  .demo-banner:has(.notify-trigger) .language-picker select { max-width: clamp(82px, 28vw, 138px); }
+  .demo-banner:has(.notify-trigger) .language-picker select { max-width: clamp(112px, 34vw, 138px); font-size: 13px; padding-inline: 4px; }
   .demo-banner .demo-status { grid-row: 2; grid-column: 1 / -1; margin: 0; padding-bottom: 6px; }
   .demo-detail { display: inline; margin-left: 4px; }
   .demo-banner button { padding-inline: 8px; }

@@ -9,19 +9,27 @@ import { ProductPhoto } from "../product-photo";
 import { amount, rm } from "./format";
 import type { Buy, BuyLine, Result } from "./types";
 import { useSaves } from "./use-saves";
+import { buyTotals } from "./buy-totals";
 
 const lineTotal = (l: BuyLine) => (l.unitPrice === null ? null : Math.round(l.quantity * l.unitPrice * 100) / 100);
-const sum = (values: (number | null)[]) => (values.some((v) => v === null) ? null : Math.round(values.reduce<number>((s, v) => s + (v ?? 0), 0) * 100) / 100);
 
 /**
  * What to buy (pic/05 screen 2): one card per Supplier, each line with its formula; the stepper
  * counts packs, and the totals follow at once (saved in the background).
  */
-export function BuyForm({ buy, setQuantity }: { buy: Buy; setQuantity: (lineId: number, quantity: number) => Promise<Result<Buy>> }) {
+export function BuyForm({ buy, setQuantity, quotesPending = false }: {
+  buy: Buy;
+  setQuantity: (lineId: number, quantity: number) => Promise<Result<Buy>>;
+  /** The Quotes comparison is not used yet: these totals are at the prices on record (review r4). */
+  quotesPending?: boolean;
+}) {
   const { value, setValue, error, saving, save } = useSaves(buy);
   const locale = useLanguage();
-  const orders = value.orders.map((o) => ({ ...o, total: sum(o.lines.map(lineTotal)) }));
-  const total = sum(orders.map((o) => o.total));
+  // The server's totals only (review r4, B1): delivery included, a whole-order discount taken off.
+  // While a change is saving they are the last saved ones, marked "Saving…".
+  const totals = buyTotals(value);
+  const orders = value.orders.map((o) => ({ ...o, ...totals.orders.get(o.id)! }));
+  const total = totals.total;
   // Rejected at receiving today: never in stock. Said on the line that buys it, or at the top when nothing does.
   const rejected = new Map<string, number>();
   for (const r of value.rejectedToday) rejected.set(r.ingredient, (rejected.get(r.ingredient) ?? 0) + r.quantity);
@@ -39,8 +47,11 @@ export function BuyForm({ buy, setQuantity }: { buy: Buy; setQuantity: (lineId: 
     <>
       <div className="total-bar" aria-live="polite">
         <span className="caption"><Text>{"Total tonight"}</Text></span>
-        <b className="chip solid num">{total === null ? translate(locale, "price unknown") : rm(total)}</b>
+        <b className="chip solid num">{saving ? translate(locale, "Saving…") : total === null ? translate(locale, "price unknown") : rm(total)}</b>
       </div>
+      {quotesPending && (
+        <p className="caption">{translate(locale, "At the prices on record. Quotes compares these lines across Suppliers; its totals, with any deal you agree, become tonight's orders when you press Next · messages there.")}</p>
+      )}
 
       {notBought.length > 0 && (
         <section className="card spoiled" aria-label="Rejected at receiving today">
@@ -84,9 +95,13 @@ export function BuyForm({ buy, setQuantity }: { buy: Buy; setQuantity: (lineId: 
       {orders.length === 0 && (
         <section className="card">
           <p className="body-text"><Text>{value.sentTonight > 0 ? "Tomorrow's orders are sent." : "Nothing to buy for tomorrow: stock and orders on the way cover the plan."}</Text></p>
-          <Link href="/owner/orders" className="btn sm" style={{ marginTop: 12 }}>
-            <Text>{"Orders & returns"}</Text> <Icon name="right" />
-          </Link>
+          <p className="caption" style={{ marginTop: 6 }}><Text>{"What sold today must be in first: check Today's sales import, then come back."}</Text></p>
+          <div className="quotes-btns" style={{ marginTop: 12 }}>
+            <Link href="/owner" className="btn sm primary quotes-act"><Text>{"Today"}</Text> <Icon name="right" /></Link>
+            <Link href="/owner/orders" className="btn sm quotes-act">
+              <Text>{"Orders & returns"}</Text> <Icon name="right" />
+            </Link>
+          </div>
         </section>
       )}
 
@@ -99,7 +114,11 @@ export function BuyForm({ buy, setQuantity }: { buy: Buy; setQuantity: (lineId: 
                 <Icon name="lock" size={14} /><Text>{"contract price"}</Text>
               </span>
             ) : (
-              <span className="num caption">{o.total === null ? "" : rm(o.total)}</span>
+              <span className="num caption">
+                {o.total === null ? "" : o.agreedFrom !== null
+                  ? <Text values={{ total: rm(o.total), was: rm(o.agreedFrom) }}>{"Agreed {total} (was {was})"}</Text>
+                  : rm(o.total)}
+              </span>
             )}
           </div>
           <ul className="list">
@@ -174,8 +193,8 @@ export function BuyForm({ buy, setQuantity }: { buy: Buy; setQuantity: (lineId: 
             {explain(locale, error)}
           </p>
         )}
-        <Link href="/owner/messages" className="btn primary" aria-disabled={saving} onClick={(e) => saving && e.preventDefault()}>
-          <Text>{saving ? "Saving…" : "Next · draft the messages"}</Text> <Icon name="right" />
+        <Link href="/owner/quotes" className="btn primary" aria-disabled={saving} onClick={(e) => saving && e.preventDefault()}>
+          <Text>{saving ? "Saving…" : "Next · compare quotes"}</Text> <Icon name="right" />
         </Link>
       </div>
     </>

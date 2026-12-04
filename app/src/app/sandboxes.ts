@@ -38,13 +38,26 @@ const READS = new Set([
   "owner.returnDrafts",
   "owner.onHand",
   "owner.tracking",
+  "owner.language",
+  // The Quotes step (review 2026-12-04 r1, B11). Reading a reply may call ILMU: never replayed.
+  "owner.purchasing.compare",
+  "owner.purchasing.negotiation",
+  "owner.purchasing.readReply",
+  "owner.purchasing.readQuote",
+  "owner.purchasing.needsYou",
+  "owner.purchasing.heldOrderAsks",
+  "owner.purchasing.negotiationSuppliers",
+  "owner.purchasing.limits",
+  "owner.purchasing.quoteEntry",
+  "owner.purchasing.summary",
+  "owner.purchasing.askForQuote",
 ]);
 /**
  * Calls that set one thing to a value (the first argument names the thing): a run of them on the
  * same thing keeps only the last, as replaying the earlier ones changes nothing. Any other call is
  * logged every time it happens, except for a retry of the same identified Waste operation.
  */
-const SETTERS = new Set(["owner.setPlanned", "owner.setBuyQuantity", "owner.editMessage", "owner.switchMessage"]);
+const SETTERS = new Set(["owner.setLanguage", "owner.setPlanned", "owner.setBuyQuantity", "owner.editMessage", "owner.switchMessage"]);
 /** A visitor's log stops growing here; a demo walk-through is well under 100 changes. */
 export const MAX_LOG = 2000;
 /** Logs of this many visitors are kept (a few kB each). */

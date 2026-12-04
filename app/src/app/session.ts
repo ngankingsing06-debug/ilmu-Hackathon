@@ -32,7 +32,10 @@ export async function currentRole(): Promise<Role | null> {
 
 /** For pages of one role: anyone else goes back to the entry screen. */
 export async function requireRole(role: Role): Promise<void> {
-  if ((await currentRole()) !== role) redirect("/");
+  const current = await currentRole();
+  if (current === role) return;
+  // Someone in the other role goes to their own home, which says why (review r4 nit); no role: the entry.
+  redirect(current === "staff" ? "/staff?only=owner" : current === "owner" ? "/owner?only=staff" : "/");
 }
 
 export async function currentStaffName(): Promise<string> {

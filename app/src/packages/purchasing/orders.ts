@@ -5,6 +5,9 @@
  */
 import type { Session } from "../db/index.js";
 import { stockFor } from "../stock/index.js";
+import { dealsFor, sameOrder } from "./deals.js";
+import { negotiationsFor } from "./negotiations.js";
+import { supplierQuotesFor, type ContractLine, type OrderLineInput } from "./supplier-quotes.js";
 import { planStockNeeds, repriceOrder, type PurchaseLine } from "./index.js";
 import { afterBakes, shortBeforeDelivery, usableAcross, type DayNeed } from "./lib/usable.js";
 
@@ -31,6 +34,8 @@ export interface OrderView {
   total: number | null;
   paymentStatus: PaymentStatus;
   paymentDueOn: string | null;
+  /** RM off the whole order from an agreed whole-order deal (0 when none). `total` already has it taken off. */
+  discount: number;
   lines: OrderLineView[];
 }
 
@@ -63,6 +68,23 @@ export interface Orders {
      */
     overdue: { orderId: number; supplier: string; deliverOn: string }[];
   }>;
+  /**
+   * Draft orders from the whole-order comparison (the AI Purchasing Assistant), replacing every
+   * earlier draft: each Supplier gets the items compareOrder gave it, at the chosen quote's price or
+   * the price agreed in a negotiation for that delivery day; a contract item goes to its Supplier at
+   * the price on record, arriving after its lead time.
+   */
+  fromComparison(input: { today: string; lines: OrderLineInput[] }): Promise<{
+    orders: OrderView[];
+    contract: ContractLine[];
+    /** Items no Supplier has quoted yet: kept on their usual Supplier's order at the price on record, never dropped. */
+    unquoted: { item: string; supplier: string; reason: string }[];
+    /**
+     * Items that have quotes, none usable (over the Owner's limit, too late, an unknown fee): not
+     * ordered at an old price; the Owner decides.
+     */
+    held: { item: string; reason: string }[];
+  }>;
   list(filter?: { status?: OrderStatus }): Promise<OrderView[]>;
   /** Change one line's quantity on a draft; the order total follows. */
   editLine(lineId: number, quantity: number): Promise<OrderView>;
@@ -91,7 +113,7 @@ export function ordersFor(session: Session): Orders {
     const orders = await s.query<Omit<OrderView, "lines">>(
       `select o.id, s.name as supplier, s.whatsapp as "supplierWhatsapp", s.is_contract as "supplierIsContract",
               o.needed_from as "neededFrom", o.deliver_on as "deliverOn", o.status, o.total,
-              o.payment_status as "paymentStatus", o.payment_due_on as "paymentDueOn"
+              o.payment_status as "paymentStatus", o.payment_due_on as "paymentDueOn", o.discount
        from purchase_orders o join suppliers s on s.id = o.supplier_id ${where} order by s.name, o.id`,
       params,
     );
@@ -103,6 +125,126 @@ export function ordersFor(session: Session): Orders {
   }
 
   return {
+    async fromComparison({ today, lines }) {
+      ownerOnly();
+      const comparison = await supplierQuotesFor(session).compareOrder({ today, lines });
+      return session.transaction(async (tx) => {
+        // Inside the transaction, on its connection: a second connection would wait for this one.
+        const negotiations = negotiationsFor(tx, { shop: "" });
+        await tx.query(`select pg_advisory_xact_lock(${SUGGEST_LOCK})`);
+        await tx.query(`delete from purchase_orders where status = 'draft'`);
+        const ids = new Map((await tx.query<{ id: number; name: string }>(`select id, name from suppliers`)).map((s) => [s.name, s.id]));
+        const items = new Map((await tx.query<{ id: number; name: string }>(`select id, name from ingredients`)).map((i) => [i.name, i.id]));
+        const neededFrom = lines.map((l) => l.neededBy).sort()[0] ?? today;
+        const write = async (supplier: string, deliverOn: string, total: number, rows: { item: string; quantity: number; unitPrice: number | null; explanation: string }[], discount = 0) => {
+          const [order] = await tx.query<{ id: number }>(
+            `insert into purchase_orders (supplier_id, needed_from, deliver_on, total, discount) values ($1, $2, $3, $4, $5) returning id`,
+            [ids.get(supplier), neededFrom, deliverOn, total, discount],
+          );
+          for (const r of rows) {
+            await tx.query(
+              `insert into purchase_order_lines (order_id, ingredient_id, quantity, unit_price, explanation) values ($1, $2, $3, $4, $5)`,
+              [order!.id, items.get(r.item), r.quantity, r.unitPrice, r.explanation],
+            );
+          }
+        };
+        const rm = (n: number) => `RM ${n.toFixed(2)}`;
+        /** "Thu 3 Dec" (review r6 nit: no raw dates on the Buy page). */
+        const readable = (date: string) =>
+          new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }).replace(",", "");
+        type Row = { item: string; quantity: number; unitPrice: number | null; explanation: string };
+        const plans = new Map<string, { deliverOn: string; fee: number; rows: Row[] }>();
+        const plan = (supplier: string, deliverOn: string, fee: number) => {
+          const p = plans.get(supplier) ?? { deliverOn, fee: 0, rows: [] };
+          p.deliverOn = p.deliverOn > deliverOn ? p.deliverOn : deliverOn;
+          p.fee = Math.max(p.fee, fee);
+          plans.set(supplier, p);
+          return p.rows;
+        };
+        for (const o of comparison.orders) {
+          const agreed = new Map((await negotiations.agreed({ supplierId: ids.get(o.supplier)!, deliverOn: o.arrivesOn })).map((a) => [a.ingredient, a.unitPrice]));
+          const first = new Map(
+            (await tx.query<{ item: string; first: number }>(
+              `select i.name as item, n.first_offer as first from negotiations n join ingredients i on i.id = n.ingredient_id
+               where n.supplier_id = $1 and n.deliver_on = $2 and n.status = 'accepted'`,
+              [ids.get(o.supplier), o.arrivesOn],
+            )).map((r) => [r.item, r.first]),
+          );
+          plan(o.supplier, o.arrivesOn, o.deliveryFee).push(...o.lines.map((l) => {
+            const price = agreed.get(l.item) ?? l.unitPrice;
+            const explanation = agreed.has(l.item)
+              ? `${l.quantity} × ${rm(price)}, agreed today (first offer ${rm(first.get(l.item)!)})`
+              : `${l.quantity} × ${rm(price)}, quote from ${o.supplier}${l.note ? `; ${l.note}` : ""}`;
+            return { item: l.item, quantity: l.quantity, unitPrice: price, explanation };
+          }));
+        }
+        for (const c of comparison.contract) {
+          plan(c.supplier, c.arrivesOn, 0).push({
+            item: c.item, quantity: c.quantity, unitPrice: c.unitPrice,
+            explanation: c.unitPrice === null ? `${c.quantity} at the contract price (none on record)` : `${c.quantity} × ${rm(c.unitPrice)}, contract price`,
+          });
+        }
+        // An item no quote covers is never dropped: it stays with its usual Supplier, at the price on record.
+        const unquoted: { item: string; supplier: string; reason: string }[] = [];
+        const stays = (u: { reason: string; onRecord?: boolean }) => u.onRecord === true || u.reason === "no quote yet";
+        const held = comparison.unassigned.filter((u) => !stays(u));
+        for (const u of comparison.unassigned.filter(stays)) {
+          const [usual] = await tx.query<{ supplier: string | null; price: number | null; lead: number | null }>(
+            `select s.name as supplier, s.lead_days as lead,
+                    (select p.unit_price from supplier_prices p where p.ingredient_id = i.id and p.supplier_id = i.default_supplier_id
+                     order by p.quoted_on desc, p.id desc limit 1) as price
+             from ingredients i left join suppliers s on s.id = i.default_supplier_id where i.name = $1`,
+            [u.item],
+          );
+          const line = lines.find((l) => items.get(u.item) === l.ingredientId)!;
+          if (!usual?.supplier) {
+            unquoted.push({ item: u.item, supplier: "", reason: `${u.reason}, and no usual Supplier` });
+            continue;
+          }
+          unquoted.push({ item: u.item, supplier: usual.supplier, reason: u.reason });
+          const arrives = new Date(Date.parse(`${today}T00:00:00Z`) + (usual.lead ?? 1) * 86_400_000).toISOString().slice(0, 10);
+          plan(usual.supplier, arrives, 0).push({
+            item: u.item, quantity: line.quantity, unitPrice: usual.price,
+            explanation: `${line.quantity}${usual.price === null ? "" : ` × ${rm(usual.price)}`}, ${u.reason}: your usual Supplier, price on record`,
+          });
+        }
+        // A whole-order deal applies to exactly the order it was made for (review 2026-12-04 r3, I5): the
+        // order is then the agreed total, its lines at the Supplier's own prices; otherwise it no longer holds.
+        const deals = dealsFor(tx);
+        const live = (await deals.list({ deliverOn: lines.map((l) => l.neededBy).sort()[0] ?? today })).filter((d) => d.status === "agreed");
+        for (const [supplier, p] of plans) {
+          const goods = Math.round(p.rows.reduce((n, r) => n + r.quantity * (r.unitPrice ?? 0), 0) * 100) / 100;
+          const total = Math.round((goods + p.fee) * 100) / 100;
+          const deal = live.find((d) => d.supplier === supplier && d.deliverOn === p.deliverOn);
+          const holds = deal && Math.abs(deal.askedTotal - total) < 0.005
+            && sameOrder(deal.lines, p.rows.map((r) => ({ ingredientId: items.get(r.item)!, quantity: r.quantity })));
+          await write(supplier, p.deliverOn, holds ? deal.agreedTotal! : total, p.rows, holds ? deal.discount : 0);
+        }
+        // Agreed for a later day than needed (review r5, R5-1): an order of its own, for the agreed day.
+        for (const x of comparison.later) {
+          await write(x.supplier, x.arrivesOn, x.total, [{
+            item: x.item, quantity: x.quantity, unitPrice: x.unitPrice,
+            explanation: `${x.quantity} × ${rm(x.unitPrice)}, agreed today for delivery on ${readable(x.arrivesOn)} (needed ${readable(x.neededBy)})`,
+          }]);
+        }
+        // A deal whose order already went out stays as it was: nothing tonight changes a sent order (r5, R5-2).
+        const placed = new Set((await tx.query<{ supplier: string }>(
+          `select distinct s.name as supplier from purchase_orders o join suppliers s on s.id = o.supplier_id
+           where o.status not in ('draft', 'cancelled') and o.deliver_on = any($1::date[])`,
+          [[...new Set(live.map((d) => d.deliverOn))]],
+        )).map((r) => r.supplier));
+        for (const d of live) {
+          if (placed.has(d.supplier)) continue;
+          const p = plans.get(d.supplier);
+          const goods = p ? Math.round(p.rows.reduce((n, r) => n + r.quantity * (r.unitPrice ?? 0), 0) * 100) / 100 : 0;
+          const total = p ? Math.round((goods + p.fee) * 100) / 100 : 0;
+          const holds = p && Math.abs(d.askedTotal - total) < 0.005 && sameOrder(d.lines, p.rows.map((r) => ({ ingredientId: items.get(r.item)!, quantity: r.quantity })));
+          if (!holds) await deals.markChanged(d.id);
+        }
+        return { orders: await read(tx, `where o.status = 'draft'`), contract: comparison.contract, unquoted, held };
+      });
+    },
+
     async suggest({ from, to, deliverOn, retailDemand, deliverOnFor }) {
       ownerOnly();
       return session.transaction(async (tx) => {

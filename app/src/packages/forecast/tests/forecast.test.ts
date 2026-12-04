@@ -231,6 +231,16 @@ describe("forecastProduct: never decide from one day (proposal §7 ③)", () => 
     expect(forecast.reasons).toContain("Sold out early on 3 of the last 4 Tuesdays: plan raised 20% (48 → 58).");
   });
 
+  test("a retail shop's reasons say the usual stock on the shelf, not a bake plan (review r4 nit)", () => {
+    const history = [goneBy2pm("2026-11-24"), goneBy2pm("2026-11-17"), sold("2026-11-13", null, 8), goneBy2pm("2026-11-10"), ordinary40("2026-11-03")];
+    const forecast = forecastProduct({ history, targetDate: TARGET, retail: true });
+    expect(forecast.planned).toBe(58);
+    expect(forecast.reasons).toContain("Ran out early on 3 of the last 4 Tuesdays: the usual 48 on the shelf goes up 20% to 58.");
+    expect(forecast.reasons.join(" ")).not.toMatch(/plan raised|bake/i);
+    const fewer = forecastProduct({ history: [goneBy2pm("2026-11-24"), goneBy2pm("2026-11-17"), ordinary40("2026-11-10"), ordinary40("2026-11-03")], targetDate: TARGET, retail: true });
+    expect(fewer.reasons).toContain("Demand 72 is above the usual 48 on the shelf, but it ran out early on only 2 of the last 4 Tuesdays: kept at 48.");
+  });
+
   test("the raise stops at demand when demand is less than 20% above usual production", () => {
     // Sell-out at 17:00 = 1020 (early: before 19:00). The ordinary day had sold 24 of 25 by 17:00 -> F = 0.96.
     const goneBy5pm = (date: string) => day(date, 48, [[600, 30], [1020, 18]]);

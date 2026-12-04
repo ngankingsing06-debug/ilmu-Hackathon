@@ -1,7 +1,8 @@
-import { whatsappLink } from "../../agent/index.js";
+import { priceConfirmationMessage, whatsappLink } from "../../agent/index.js";
 import { addDays, type Bakery, type LostSale } from "../../day/index.js";
 import { BAKERY_TIME_ZONE, OWNER } from "../../db/index.js";
 import { shareSoldBy } from "../../forecast/index.js";
+import { applyComparison, draftLines, orderCode, outstanding, pinned, placedOrders, type AppliedComparison, type QuoteLine } from "./apply-quotes.js";
 import type { DeliveryMemory } from "./receiving.js";
 import {
   MAX_MESSAGE_LENGTH,
@@ -9,6 +10,7 @@ import {
   RETURN_OUTCOMES,
   SUPPLIER_REPLIES,
   type OwnerBuy,
+  type OwnerFirstQuote,
   type OwnerMessage,
   type OwnerMessages,
   type OwnerPlan,
@@ -54,7 +56,36 @@ export interface OwnerMemory {
   posAttempts: { at: string; source: "csv" | "sample"; result?: OwnerPosImport; error?: string }[];
   /** This shop's POS export format, once the Owner picked its columns (handoff 11: set once per shop). */
   posFormat: OwnerPosFormat | null;
+  /**
+   * The AI Purchasing Assistant's evening (Quotes step): the negotiations opened from these screens,
+   * the quote each one started from, quote requests marked sent (`ingredientId` → Suppliers), and
+   * whether tonight's drafts come from the whole-order comparison ("Use this comparison").
+   */
+  firstQuotes: Map<number, OwnerFirstQuote>;
+  quoteRequests: Map<number, string[]>;
+  useQuotes: boolean;
+  applied: AppliedComparison | null;
+  /**
+   * What tonight needs, as the Buy step had it when the comparison was used (review r3, I2): the
+   * comparison works from these, so an item not ordered (over its limit) is never dropped and comes
+   * back when the limit goes up.
+   */
+  quoteLines: QuoteLine[] | null;
+  /** The orders already placed when `quoteLines` was worked out (their ids): only orders since come off it. */
+  quoteBase: number[] | null;
+  /** The shop's language for messages to Suppliers. */
+  language: "en" | "ms" | "zh";
 }
+
+/** How an order message starts confirming an agreed price or deal, in the shop's language. */
+const agreedMark = { en: "As agreed today:", ms: "Seperti dipersetujui hari ini:", zh: "今天已谈定：" } as const;
+
+/** A whole-order deal confirmed in the order message, in the shop's language. */
+const DEAL_WORDS = {
+  en: { free: "As agreed today: free delivery for this order.", total: (t: string) => `As agreed today: ${t} for this order.`, about: (t: string) => `Total about ${t}.`, exact: (t: string) => `Total ${t}.`, fee: (t: string) => `Delivery ${t}.` },
+  ms: { free: "Seperti dipersetujui hari ini: penghantaran percuma untuk pesanan ini.", total: (t: string) => `Seperti dipersetujui hari ini: ${t} untuk pesanan ini.`, about: (t: string) => `Jumlah anggaran ${t}.`, exact: (t: string) => `Jumlah ${t}.`, fee: (t: string) => `Caj penghantaran ${t}.` },
+  zh: { free: "今天已谈定：本单免运费。", total: (t: string) => `今天已谈定：本单合计 ${t}。`, about: (t: string) => `合计约 ${t}。`, exact: (t: string) => `合计 ${t}。`, fee: (t: string) => `运费 ${t}。` },
+} as const;
 
 export const newOwnerMemory = (): OwnerMemory => ({
   planSuggested: new Map(),
@@ -74,6 +105,13 @@ export const newOwnerMemory = (): OwnerMemory => ({
   lastPosImport: null,
   posAttempts: [],
   posFormat: null,
+  firstQuotes: new Map(),
+  quoteRequests: new Map(),
+  useQuotes: false,
+  applied: null,
+  quoteLines: null,
+  quoteBase: null,
+  language: "en",
 });
 
 export interface OwnerContext {
@@ -106,6 +144,8 @@ export interface OwnerContext {
    * as files, and the demo has no Storage bucket, so a Return claim goes without a photo link.
    */
   photoLink?: (ref: string) => Promise<string | null>;
+  /** A stock item's id by name: the Quotes step compares tonight's draft lines by id. */
+  ingredientId?: (name: string) => number | undefined;
 }
 
 const OPEN_MINUTE = 8 * 60;
@@ -304,15 +344,30 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
     };
   }
 
+  /**
+   * What tonight needs, worked out again from the Buy step's drafts, with the orders already placed by
+   * then (review r5, R5-2): only orders placed since come off it.
+   */
+  async function captureNeeds(ingredientId: (name: string) => number | undefined) {
+    memory.quoteLines = await draftLines(bakery, tomorrow, ingredientId);
+    memory.quoteBase = (await placedOrders(bakery, tomorrow, ingredientId)).map((o) => o.id);
+  }
+
+  /** What is still to order of tonight's need: never what was already sent (review r5, R5-2). */
+  async function stillToOrder(ingredientId: (name: string) => number | undefined) {
+    return outstanding(memory.quoteLines ?? [], await placedOrders(bakery, tomorrow, ingredientId), memory.quoteBase);
+  }
+
   async function whatToBuy(): Promise<OwnerBuy> {
     const items = await ensurePlan();
     const stockVersion = (await ctx.retailStockVersion?.()) ?? null;
     if (memory.buyVersion !== memory.planVersion || memory.buyStockVersion !== stockVersion) {
+      // Keyed by item: after the Quotes step an item may sit on another Supplier's draft.
       const edits = new Map<string, number>();
       if (retail && memory.buyVersion === memory.planVersion) {
         for (const order of await orders().list({ status: "draft" })) {
           for (const line of order.lines) {
-            if (memory.buySuggested.get(line.id) !== line.quantity) edits.set(`${order.supplier}|${line.ingredient}`, line.quantity);
+            if (memory.buySuggested.get(line.id) !== line.quantity) edits.set(line.ingredient, line.quantity);
           }
         }
       }
@@ -325,14 +380,22 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
       };
       for (const order of s.orders) {
         for (const line of order.lines) {
-          const edited = edits.get(`${order.supplier}|${line.ingredient}`);
+          const edited = edits.get(line.ingredient);
           if (edited !== undefined) await orders().editLine(line.id, edited);
         }
+      }
+      // The Owner chose the whole-order comparison tonight: the new suggestion is compared again.
+      if (memory.useQuotes && ctx.ingredientId) {
+        await captureNeeds(ctx.ingredientId);
+        const { suggested, applied } = await applyComparison(bakery, today, await pinned(bakery, await stillToOrder(ctx.ingredientId), tomorrow));
+        memory.buySuggested = suggested;
+        memory.applied = applied;
       }
       memory.buyVersion = memory.planVersion;
       memory.buyStockVersion = stockVersion;
     }
-    const drafts = (await orders().list({ status: "draft" })).filter((o) => o.deliverOn === tomorrow);
+    // Tomorrow's, and a later delivery agreed for tomorrow's need (review r5, R5-1).
+    const drafts = (await orders().list({ status: "draft" })).filter((o) => o.deliverOn === tomorrow || (retail && o.neededFrom === tomorrow));
     const totals = drafts.map((o) => o.total);
     return {
       deliverOn: tomorrow,
@@ -340,8 +403,10 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
       orders: drafts.map((o) => ({
         id: o.id,
         supplier: o.supplier,
+        deliverOn: o.deliverOn,
         contract: o.supplierIsContract,
         total: o.total,
+        discount: Number(o.discount ?? 0),
         lines: o.lines.map((l) => ({
           id: l.id,
           ingredient: l.ingredient,
@@ -363,10 +428,17 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
     const buy = await whatToBuy();
     const agent = bakery.agent(OWNER);
     const totalOf = new Map(buy.orders.map((o) => [o.id, o]));
+    /** The delivery fee in an order's total: its total, less its lines, plus any discount. */
+    const fee = (o: (typeof buy.orders)[number]) => (o.total === null ? 0 : money(o.total + (o.discount ?? 0) - o.lines.reduce((n, l) => n + l.quantity * (l.unitPrice ?? 0), 0)));
     const drafted: Omit<OwnerMessage, "on" | "skipped">[] = [];
-    for (const m of await agent.orderMessages({ today })) {
+    // From the comparison, each line shows its quoted price and the total is exact (review r4 nit).
+    const fromQuotes = retail && memory.useQuotes;
+    // A Supplier whose order went out tonight gets only an add-on, said so in the message (review r5, R5-2).
+    const sentTo = ctx.ingredientId ? [...new Set((await placedOrders(bakery, tomorrow, ctx.ingredientId)).map((o) => o.supplier))] : [];
+    for (const m of await agent.orderMessages({ today, language: memory.language, withPrices: fromQuotes, addOnTo: sentTo })) {
       const order = totalOf.get(m.orderId);
       if (!order) continue; // an order confirmed earlier but not sent: tracked, not drafted again
+      const items = `${order.lines.length} item${order.lines.length > 1 ? "s" : ""} for ${readableDay(order.deliverOn)}`;
       drafted.push({
         id: `order:${m.orderId}`,
         kind: "order",
@@ -374,10 +446,26 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
         text: m.text,
         link: m.link,
         amount: order.total,
-        note: order.contract ? "Contract supplier · no price talk" : `${order.lines.length} item${order.lines.length > 1 ? "s" : ""} for ${readableDay(tomorrow)}`,
+        note: sentTo.includes(m.supplier)
+          ? `Add-on to tonight's sent order · ${items}`
+          : order.contract ? "Contract supplier · no price talk"
+            // An agreed later delivery is its own order (review r5, R5-1).
+            : order.deliverOn !== tomorrow ? `Later delivery, as agreed · ${items}` : items,
+        order: {
+          items: order.lines.filter((l) => l.quantity > 0).length,
+          total: order.total,
+          contract: order.contract,
+          // Free delivery is per order (review r6, F3): an order that pays a fee never says it is free.
+          freeDeliveryFrom: fee(order) > 0 ? null : memory.applied?.suppliers.get(order.supplier)?.freeDeliveryFrom ?? null,
+          onRecord: memory.applied?.suppliers.get(order.supplier)?.onRecord ?? [],
+          deliverOn: order.deliverOn,
+          addOn: sentTo.includes(m.supplier),
+        },
       });
     }
-    for (const m of await agent.negotiationMessages({ today })) {
+    // A shop that buys through the Quotes step negotiates there (counter-offers decided by code): no
+    // old-style price requests besides (review 2026-12-04 r3, I6).
+    for (const m of retail ? [] : await agent.negotiationMessages({ today })) {
       const id = `price:${m.orderId}:${m.ingredient}`;
       if (memory.prices.has(id) || !totalOf.has(m.orderId)) continue;
       memory.prices.set(id, {
@@ -390,6 +478,23 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
         amount: m.savingPerUnit,
         note: `${m.evidence.supplier} quoted RM ${m.evidence.unitPrice.toFixed(2)} on ${readableDay(m.evidence.quotedOn)}. Their name is not in the message.`,
       });
+    }
+    // A price agreed after its order went out (review r6, F1): a short message asks the Supplier to invoice
+    // it at that price. Not for a price agreed with a later delivery: the on-time order already went out.
+    if (retail && ctx.ingredientId) {
+      const placed = await placedOrders(bakery, tomorrow, ctx.ingredientId);
+      for (const a of await bakery.negotiations(OWNER).accepted({ deliverOn: tomorrow })) {
+        if (a.arrivesOn !== null && a.arrivesOn > tomorrow) continue;
+        const o = placed.find((p) => p.supplier === a.supplier && p.lines.some((l) => l.item === a.ingredient));
+        const line = o?.lines.find((l) => l.item === a.ingredient);
+        const id = `confirm:${a.id}`;
+        if (!o || !line || line.unitPrice === Number(a.unitPrice) || memory.sent.has(id)) continue;
+        const msg = priceConfirmationMessage({
+          shop: ctx.bakeryName, supplier: { name: a.supplier, whatsapp: o.whatsapp }, order: orderCode(o.id),
+          item: a.ingredient, unit: a.unit, unitPrice: Number(a.unitPrice), language: memory.language,
+        });
+        drafted.push({ id, kind: "price", supplier: a.supplier, text: msg.text, link: msg.link, amount: null, note: `Price agreed after ${orderCode(o.id)} went out` });
+      }
     }
     // Still worth sending while its order is a draft or went out tonight (not after a new suggestion or a Decline).
     const live = new Set([...totalOf.keys(), ...[...memory.sent].filter((id) => id.startsWith("order:")).map((id) => Number(id.slice(6)))]);
@@ -417,8 +522,37 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
         note: `${r.ingredient} × ${r.quantity}${r.unit === "pcs" ? "" : ` ${r.unit}`} · window ends ${r.windowEnds} · ${why}`,
       });
     }
+    // Each order message ends with its approximate total, so the Supplier can check it (r3 nit); a
+    // whole-order deal is confirmed too, only on the comparison's orders, and only when the order carries
+    // exactly the agreed total as its discount (r2, N1-N3a; r3, I5).
+    const deals = retail ? (await bakery.deals(OWNER).list({ deliverOn: tomorrow })).filter((d) => d.status === "agreed") : [];
+    for (const m of drafted) {
+      if (m.kind !== "order" || m.amount === null) continue;
+      const words = DEAL_WORDS[memory.language];
+      const order = totalOf.get(Number(m.id.slice(6)));
+      const deal = memory.useQuotes ? deals.find((d) => d.supplier === m.supplier && d.deliverOn === tomorrow) : undefined;
+      const holds = deal && order && order.discount > 0 && Math.abs(order.discount - deal.discount) < 0.005 && m.amount === deal.agreedTotal;
+      // A total that includes a delivery fee says so (review r5 nit).
+      const orderFee = order && memory.useQuotes ? fee(order) : 0;
+      const sentences = [
+        ...(retail && orderFee > 0 ? [words.fee(`RM ${orderFee.toFixed(2)}`)] : []),
+        // Quoted prices make the total exact; the Buy step's drafts (prices on record) only approximate it.
+        ...(retail && !holds ? [(memory.useQuotes ? words.exact : words.about)(`RM ${m.amount.toFixed(2)}`)] : []),
+        ...(holds ? [deal.kind === "free_delivery" ? words.free : words.total(`RM ${deal.agreedTotal!.toFixed(2)}`)] : []),
+      ];
+      if (!sentences.length) continue;
+      // Before the last paragraph ("Please confirm ..." in the shop's language).
+      const paragraphs = m.text.split("\n\n");
+      m.text = [...paragraphs.slice(0, -1), ...sentences, paragraphs.at(-1)!].join("\n\n");
+      m.link = whatsappLink(numberOf(m.link), m.text);
+    }
+    // The orders with an agreed price or deal first: the ones to check before sending (review r4 nit).
+    const agreedFirst = (m: { kind: string; text: string }) => (m.kind === "order" && m.text.includes(agreedMark[memory.language]) ? 0 : 1);
+    drafted.sort((a, b) => agreedFirst(a) - agreedFirst(b));
     return {
       demo: ctx.demo,
+      // Quotes exist but tonight's drafts are still the Buy step's (review r3, I8).
+      quotesNotApplied: retail && !memory.useQuotes && buy.orders.length > 0,
       messages: drafted.map((m) => {
         const text = memory.texts.get(m.id) ?? m.text;
         return { ...m, text, link: text === m.text ? m.link : whatsappLink(numberOf(m.link), text), on: !memory.off.has(m.id), skipped: memory.skipped.has(m.id) };
@@ -627,7 +761,27 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
       if (retail && (!Number.isInteger(quantity) || quantity % line.packSize !== 0)) {
         throw new Error(`Order a whole number of supplier cases (${line.packSize} selling packs each)`);
       }
+      const before = memory.buySuggested.get(id);
       await orders().editLine(id, quantity);
+      // Tonight's orders come from the comparison: compare again around the new quantity. A whole-order
+      // deal made for the old quantity no longer holds (r2, N1).
+      if (memory.useQuotes && ctx.ingredientId) {
+        // The new quantity is what tonight needs now (review r3, I2).
+        const id = ctx.ingredientId(line.ingredient);
+        if (!memory.quoteLines) await captureNeeds(ctx.ingredientId);
+        // The draft holds what is still to order; tonight's need is that plus what was placed since (R5-2).
+        const placed = (await placedOrders(bakery, tomorrow, ctx.ingredientId))
+          .filter((o) => !(memory.quoteBase ?? []).includes(o.id)).flatMap((o) => o.lines).filter((l) => l.ingredientId === id)
+          .reduce((n, l) => n + l.quantity, 0);
+        memory.quoteLines = memory.quoteLines!.map((l) => (l.ingredientId === id ? { ...l, quantity: quantity + placed } : l));
+        const { suggested, applied } = await applyComparison(bakery, today, await pinned(bakery, await stillToOrder(ctx.ingredientId), tomorrow));
+        // The Buy step still shows what was suggested before the Owner's change.
+        const drafts = await orders().list({ status: "draft" });
+        const newLine = drafts.flatMap((o) => o.lines).find((l) => l.ingredient === line.ingredient);
+        memory.buySuggested = suggested;
+        if (newLine && before !== undefined) memory.buySuggested.set(newLine.id, before);
+        memory.applied = applied;
+      }
       return whatToBuy();
     },
 
@@ -720,5 +874,12 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
     },
 
     onHand: () => bakery.stock(OWNER).onHand(),
+
+    language: async () => memory.language,
+
+    async setLanguage(language) {
+      if (language !== "en" && language !== "ms" && language !== "zh") throw new Error("Pick English, Bahasa Melayu or 中文 as the shop's language");
+      memory.language = language;
+    },
   };
 }

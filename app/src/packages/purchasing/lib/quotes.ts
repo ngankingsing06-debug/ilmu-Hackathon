@@ -3,8 +3,10 @@ export interface Quote {
   supplier: string;
   /** RM per unit. */
   unitPrice: number;
-  /** RM for the whole delivery; 0 when free. */
-  deliveryFee: number;
+  /** RM for the whole delivery; 0 when free; null when the Supplier did not say. */
+  deliveryFee: number | null;
+  /** Delivery is free when the goods come to at least this many RM (null or absent: no such offer). */
+  freeDeliveryFrom?: number | null;
   /** The least the Supplier sells; 0 when there is none. */
   minimumQuantity: number;
   /** YYYY-MM-DD the goods would arrive if ordered today. */
@@ -48,17 +50,27 @@ export function compareQuotes(input: {
   const { need, quotes } = input;
   const options = quotes.map((q): QuoteOption => {
     const quantity = Math.max(need.quantity, q.minimumQuantity);
+    const goods = money(quantity * q.unitPrice);
+    const free = q.freeDeliveryFrom != null && goods >= q.freeDeliveryFrom;
+    const fee = free ? 0 : q.deliveryFee;
     const excluded =
       q.validUntil < need.today
         ? `the quote expired on ${day(q.validUntil)}`
         : q.arrivesOn > need.neededBy
           ? `arrives ${day(q.arrivesOn)}, after it is needed (${day(need.neededBy)})`
-          : null;
+          : fee === null
+            ? `the delivery fee for an order of ${rm(goods)} is not known${q.freeDeliveryFrom != null ? ` (free only from ${rm(q.freeDeliveryFrom)})` : ""}: ask ${q.supplier}`
+            : null;
+    const notes = [
+      quantity > need.quantity ? `must buy ${amount(quantity, need.unit)} (minimum order)` : null,
+      free ? `free delivery (order ${rm(goods)}, free from ${rm(q.freeDeliveryFrom!)})` : null,
+    ].filter((n): n is string => n !== null);
     return {
       ...q,
       quantity,
-      total: money(quantity * q.unitPrice + q.deliveryFee),
-      note: quantity > need.quantity ? `must buy ${amount(quantity, need.unit)} (minimum order)` : null,
+      // An unknown fee is left out of the total; such a quote is never recommended (above).
+      total: money(goods + (fee ?? 0)),
+      note: notes.length ? notes.join("; ") : null,
       excluded,
     };
   });

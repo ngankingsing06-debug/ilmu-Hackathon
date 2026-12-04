@@ -58,3 +58,8 @@ export function toSen(amount: number): number {
 export function formatSen(sen: number): string {
   return `RM ${(sen / 100).toFixed(2)}`;
 }
+
+/** How a price is said for a unit in a message: "each" for pieces, "per kg", "per litre". */
+export function perUnit(unit: string): string {
+  return unit === "pcs" ? "each" : unit === "l" ? "per litre" : `per ${unit}`;
+}

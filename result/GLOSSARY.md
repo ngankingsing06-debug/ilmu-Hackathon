@@ -103,3 +103,43 @@ _Avoid_: edit production, undo confirmation
 **Demo Store (demo 店)**:
 A separate store for judges and visitors to try out. All its data is made up and kept apart from the Real User's data.
 _Avoid_: test store, sample store
+
+**Customer (顾客)**:
+A person who buys from the shop, in the shop or on the customer shop page. Has no account; online customers' name, phone and address are kept only until 30 days after their order closes.
+_Avoid_: user, member (unless the POS records a member number)
+
+**Online Order (网上订单)**:
+An order placed on the customer shop page. With online payment it is paid only when HitPay confirms it (its signed webhook or a server-side status check, through `mark_paid`); this week the real shop takes pay-at-pickup orders, labelled "Not paid" for Staff.
+_Avoid_: web sale, e-order
+
+**Reservation (预留)**:
+Stock held in Stockvia's count for an Online Order: 30 minutes while unpaid online, until closing time for a pickup order, then until the POS import that contains the order's ring-up, so a sale is counted once. The POS does not know about it; items are physically safe only after Staff tap "Set aside".
+_Avoid_: hold (a hold is something waiting for the Owner's decision)
+
+**Set (套装)**:
+Items the Owner published together on the customer shop page from a strong basket rule, with an optional discount within the Owner's limit.
+_Avoid_: bundle (a bundle is the shop's own POS bundle, which basket mining excludes)
+
+**Shift Report (值班报告)**:
+The top of the Owner home page: what the clerk read, prepared and held since the Owner last looked, the Owner's taps, and minutes saved against the Owner's own stated baseline. Built from the agent event log.
+_Avoid_: dashboard, daily report
+
+**Projected Stock (推算库存)**:
+Stock as Stockvia believes it is now: the ledger as of the last POS import, minus the forecast sales since then, minus open reservations and online orders not yet seen in a POS import. Replaced by real numbers at each import.
+_Avoid_: live stock, real-time stock
+
+**Autonomy Ladder (信任阶梯)**:
+Per Supplier, the step from "draft only" to "send within limits", earned with 5 readings the Owner confirmed without correction and lost on any correction (ADR-0010).
+_Avoid_: auto mode
+
+**Upload-only Link (只能上传的链接)**:
+A revocable link for the POS computer that can only post a POS export and answer how many lines arrived; it cannot read anything.
+_Avoid_: kiosk login, POS account
+
+**Burden Account (负担账)**:
+The weekly minutes the Owner spends with Stockvia, measured against their own stated baseline; capped at under 15 minutes a week and under half the baseline.
+_Avoid_: time saved (unless measured)
+
+**Pickup Code (取货码)**:
+A 4-digit code on the customer's order page that Staff check before handing over a pickup order or leaving a door delivery.
+_Avoid_: order number (which is sequential and guessable)

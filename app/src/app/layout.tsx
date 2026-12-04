@@ -10,6 +10,7 @@ import { resetDemo } from "./actions";
 import "./globals.css";
 import "./workspace.css";
 import "./manage.css";
+import "./quotes.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 

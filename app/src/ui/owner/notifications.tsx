@@ -27,6 +27,9 @@ function persist(scope: string, history: History) {
   catch { /* The in-memory state remains available. */ }
 }
 
+/** Pages where a toast would cover the work (Quotes, a negotiation, Needs you, Messages): alerts wait in the bell. */
+export const quietPage = (path: string | null) => /^\/owner\/(quotes|needs-you|messages)(\/|$)/.test(path ?? "");
+
 export function Notifications() {
   const locale = useLanguage();
   const t = (text: string) => translate(locale, text);
@@ -66,7 +69,8 @@ export function Notifications() {
         setFeed(result);
         setRead(state.read);
         setFailed(false);
-        if (updates.length) setToast(updates);
+        // The purchasing evening's pages keep their screen to themselves: alerts wait in the bell (review r4 nit).
+        if (updates.length && !quietPage(pathname)) setToast(updates);
       } catch {
         if (!controller.signal.aborted) setFailed(true);
       } finally {
@@ -87,7 +91,7 @@ export function Notifications() {
 
   useEffect(() => {
     if (!toast.length) return;
-    const timer = window.setTimeout(() => setToast([]), 9_000);
+    const timer = window.setTimeout(() => setToast([]), 5_000);
     return () => window.clearTimeout(timer);
   }, [toast]);
 

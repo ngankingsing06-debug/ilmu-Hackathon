@@ -16,7 +16,8 @@ describe("Owner Manage workspace", () => {
     expect(cream.batches[0]).toMatchObject({ date: "2026-12-03", count: cream.onHand });
     expect(catalog.filter((item) => item.variant === "Cake flour")).toHaveLength(2);
     expect((await owner.workspace.alerts()).some((alert) => alert.kind === "expiry" && alert.subject === cream.name)).toBe(true);
-    expect((await owner.workspace.alerts()).some((alert) => alert.kind === "sync")).toBe(true);
+    // The demo shop opens with today's sales in (review 2026-12-04 r3, I1): nothing to sync.
+    expect((await owner.workspace.alerts()).some((alert) => alert.kind === "sync")).toBe(false);
   });
 
   it("reports recorded sales, existing insights, and prior CSV attempts without reposting stock", async () => {
@@ -30,7 +31,9 @@ describe("Owner Manage workspace", () => {
     const sales = await owner.importSamplePos(at);
     const stock = await owner.onHand();
     const report = await owner.workspace.reports(28);
-    expect(report.daily.find((line) => line.date === store.today)?.receipts).toBe(sales.receipts);
+    // Today's sample export is already in at open: importing it again adds nothing.
+    expect([sales.receipts, sales.duplicates]).toEqual([0, 192]);
+    expect(report.daily.find((line) => line.date === store.today)?.receipts).toBe(192);
     expect(report.insights.bundles.length).toBeGreaterThan(0);
     expect(report.insights.substitutions.length).toBeGreaterThan(0);
     expect(report.insights.declines.length).toBeGreaterThan(0);

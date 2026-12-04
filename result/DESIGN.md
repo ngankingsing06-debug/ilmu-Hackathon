@@ -36,6 +36,8 @@ When writing the frontend, colours, font sizes, corner radii and spacing all fol
 | `--amber-line` | `#F79009` | The 2px border of Needs Inspection cards |
 | `--focus` | `#276EF1` | Only for the keyboard focus ring (accessibility), not used anywhere else |
 
+Stockvia operational palette (since grilling-log Q42; values in `app/src/app/tokens.css`): `--navy` `#172A43` for headers, focus borders and dark chips; `--gold` `#FFD95A` for primary buttons and highlight cards (informational banners use a gold card, never amber, which stays for things that need a person); the grays and functional colours above keep their roles.
+
 Stockvia landing page palette. The original rules above describe RotiPilot’s operational screens.
 
 | Token | Value | Landing usage |
@@ -52,7 +54,7 @@ Rules:
   - `--gray-500` is 4.61:1 on white; `--gray-600` is 6.48:1 on white and 5.84:1 on `--gray-50`.
   - `--gray-400` is only 2.19:1 on white, so it is not used on text that must be read; the same goes for struck-through old numbers and the "0" in tables, which use `--gray-600` instead.
   - `--gray-500` is only 4.15:1 on `--gray-50`: **it must not be placed on the card background**; secondary text inside cards always uses `--gray-600`.
-- Amounts and prices appear only on Owner screens; Staff screens never show any `RM`.
+- Amounts and prices appear only on Owner screens; Staff screens never show any `RM`. **One exception (grilling-log Q47, 2026-12-04):** on a Staff screen for a customer's pickup or door-payment order, the amount to collect from that customer may be shown (the selling price the customer already sees), in an element marked as the amount to collect. Costs, revenue, margins and Supplier prices never appear on Staff screens; a test enforces both.
 
 ## 3. Typography Rules
 

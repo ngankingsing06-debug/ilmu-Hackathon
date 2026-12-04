@@ -12,9 +12,12 @@ test("Stockvia desktop keeps the role flows and retail routes separate from the 
   await expect(page.getByRole("heading", { name: "Shelf check · today" })).toBeVisible();
   await expect(page.getByText("Dairy Segar Whipping Cream 1 L")).toBeVisible();
   await expect(page.locator("main")).not.toContainText(/\bRM\b|Bake Plan|RotiPilot/i);
+  // Staff on an Owner page go to their own home, which says why (review r4 nit).
   await page.goto("/owner/replenishment");
-  await expect(page.getByRole("heading", { name: "Try Stockvia" })).toBeVisible();
+  await expect(page).toHaveURL(/\/staff\?only=owner$/);
+  await expect(page.getByRole("status").filter({ hasText: "That page is the Owner's" })).toBeVisible();
 
+  await page.goto("/");
   await enterAs(page, "owner");
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Replenishment" }).click();
   await expect(page.getByRole("heading", { name: "Tomorrow's replenishment plan" })).toBeVisible();
@@ -25,5 +28,6 @@ test("Stockvia desktop keeps the role flows and retail routes separate from the 
     expect((await page.goto(oldPath))?.status()).toBe(404);
   }
   await page.goto("/staff/shelf-check");
-  await expect(page.getByRole("heading", { name: "Try Stockvia" })).toBeVisible();
+  await expect(page).toHaveURL(/\/owner\?only=staff$/);
+  await expect(page.getByRole("status").filter({ hasText: "That page is Staff's" })).toBeVisible();
 });

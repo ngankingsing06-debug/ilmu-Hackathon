@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 
 // Owner Today (pic/04 screen 1): exceptions first (returns, today's checks, Staff changes), then the
 // POS card, Sell-outs and numbers; the evening card closes once every message is sent or skipped.
-export default async function OwnerTodayPage({ searchParams }: { searchParams: Promise<{ upload?: string | string[] }> }) {
+export default async function OwnerTodayPage({ searchParams }: { searchParams: Promise<{ upload?: string | string[]; only?: string | string[] }> }) {
   await requireRole("owner");
   const [store, locale] = await Promise.all([demoStore(), currentLanguage()]);
   const owner = store.owner();
@@ -29,7 +29,7 @@ export default async function OwnerTodayPage({ searchParams }: { searchParams: P
   const maxUnits = Math.max(1, ...summary.week.map(({ units }) => units ?? 0));
   const { checks } = t;
   // "Upload that day" (handoff 12): only a day the list offered is named on the upload card.
-  const upload = (await searchParams).upload;
+  const { upload, only } = await searchParams;
   const forDay = typeof upload === "string" && t.missingSalesDays.includes(upload) ? dayLabel(upload) : null;
 
   return (
@@ -54,6 +54,11 @@ export default async function OwnerTodayPage({ searchParams }: { searchParams: P
         </div>
       </header>
       <div className="page owner-overview">
+        {only === "staff" && (
+          <p className="card amber caption" role="status">
+            <Text>{"That page is Staff's (receiving, shelf check). You are signed in as the Owner: switch to Staff on the entry screen to see it."}</Text>
+          </p>
+        )}
         <div className="grid2 overview-metrics">
           <section className="card">
             <p className="caption"><Text>{"Sales today"}</Text></p>
@@ -202,7 +207,7 @@ export default async function OwnerTodayPage({ searchParams }: { searchParams: P
                   <h2 className="heading"><Text>{"Tomorrow’s replenishment"}</Text></h2>
                 </div>
                 <p className="on-black-muted" style={{ marginTop: 4 }}>
-                  {shortDay(t.tomorrow)} · <Text>Replenish</Text> · <Text>What to buy</Text> · <Text>Messages</Text>
+                  {shortDay(t.tomorrow)} · <Text>Replenish</Text> · <Text>What to buy</Text> · <Text>Quotes</Text> · <Text>Messages</Text>
                   {t.evening.sent > 0 ? " · " + tr("{count} sent so far.", { count: t.evening.sent }) : t.posSynced ? "" : " · " + tr("Review again after today’s sales import.")}
                 </p>
                 <Link href={t.evening.sent + t.evening.skipped > 0 ? "/owner/messages" : "/owner/replenishment"} className="btn inverse sm" style={{ marginTop: 14 }}>
@@ -210,6 +215,18 @@ export default async function OwnerTodayPage({ searchParams }: { searchParams: P
                 </Link>
               </section>
             )}
+            {/* The AI Purchasing Assistant, named and one tap away (review r4 nit). */}
+            <section className="card assistant-card" aria-labelledby="assistant-title">
+              <div className="card-head">
+                <h2 className="heading" id="assistant-title">✦ <Text>{"AI Purchasing Assistant"}</Text></h2>
+              </div>
+              <p className="caption">
+                <Text>{"Compares every Supplier's quotes as one order, drafts one counter-offer within your limits, reads their reply, and hands anything else to you. You send every message."}</Text>
+              </p>
+              <Link href="/owner/quotes" className="btn sm primary" style={{ marginTop: 12, width: "fit-content" }}>
+                <Text>{"Compare quotes"}</Text> <Icon name="right" />
+              </Link>
+            </section>
             {checks.deliveries === 0 && t.returnsToSend.length === 0 && t.returnedOnDelivery.length === 0 && (
               <PlayMorning play={playMorning} staffEntry={chooseRole.bind(null, "staff")} />
             )}

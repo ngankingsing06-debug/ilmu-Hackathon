@@ -1,8 +1,46 @@
 import { describe, expect, it } from "vitest";
 import { openDemoStore } from "../packages/screens/index";
-import { SandboxesBusy, sandboxPool, UnknownVisitor } from "./sandboxes";
+import { logCall, SandboxesBusy, sandboxPool, UnknownVisitor, type Call } from "./sandboxes";
+import { RETAIL_REPLY } from "../packages/screens/retail-demo-data";
 
 const SLOW = 120_000;
+
+describe("the purchasing evening in a sandbox (review 2026-12-04 r1, B11)", () => {
+  it("screen reads (and reading a reply, which may call ILMU) are not logged for replay", () => {
+    const log: Call[] = [];
+    for (const name of ["compare", "negotiation", "readReply", "readQuote", "needsYou", "heldOrderAsks", "negotiationSuppliers", "limits", "quoteEntry", "summary", "askForQuote"]) {
+      logCall(log, { role: "owner", path: ["purchasing", name], args: [1] });
+    }
+    expect(log).toEqual([]);
+    logCall(log, { role: "owner", path: ["purchasing", "accept"], args: [1] });
+    expect(log).toHaveLength(1);
+  });
+
+  it(
+    "a visitor whose sandbox was dropped comes back to the same negotiation and orders",
+    async () => {
+      const pool = sandboxPool({ max: 1, open: () => openDemoStore({ retail: true }), idleMs: 0 });
+      const a = await pool.get("judge-a", { create: true });
+      await a.owner().importSamplePos();
+      const p = a.owner().purchasing;
+      const c = (await p.compare()).items.find((i) => i.room)!;
+      const { id } = await p.draftCounterOffer(c.ingredientId, c.room!.supplierId);
+      await p.markCounterSent(id);
+      const read = await p.readReply(id, { text: RETAIL_REPLY });
+      if (!read.ok) throw new Error(read.reason);
+      const { quantity: _, ...values } = read.reading;
+      await p.saveReply(id, { text: RETAIL_REPLY, values });
+      await p.accept(id);
+      await p.useComparison();
+
+      await pool.get("judge-b", { create: true }); // only one fits: A's sandbox is dropped
+      const back = await pool.get("judge-a");
+      expect((await back.owner().purchasing.negotiation(id)).status).toBe("accepted");
+      expect((await back.owner().purchasing.summary())!.total).toBe(566.2);
+    },
+    SLOW,
+  );
+});
 
 describe("demo sandboxes (review r3 I-1)", () => {
   it(

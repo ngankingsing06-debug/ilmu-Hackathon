@@ -5,3 +5,7 @@ Frontend and backend both use TypeScript (Next.js, built as a PWA); the database
 ## Considered Options
 
 - A Python FastAPI backend: convenient for data analysis, but means maintaining two languages. Forecasting and bundles are only simple statistics and can be computed in TypeScript or SQL.
+
+2026-12-04: ADR-0009 (an always-on server) was proposed and rejected; the user re-confirmed Vercel + Supabase for the real shop. Nothing is deployed yet: the user has more changes first.
+
+2026-12-04 (spec v7.1): Vercel's free Hobby plan is for personal or non-commercial use (Vercel terms, section 4). The demo project stays on Hobby; the real shop's project, which takes customer payments, goes on Pro (USD 20 a month), pending the user's decision. Migrations run as a deploy step through Supabase's session pooler, never at function start.

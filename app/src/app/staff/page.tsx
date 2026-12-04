@@ -15,11 +15,12 @@ import { STAFF_READY } from "./tabs";
 export const dynamic = "force-dynamic";
 
 // Staff home (pic/01 screen 2): only what to do today: bake plan, Deliveries, use first.
-export default async function StaffHomePage() {
+export default async function StaffHomePage({ searchParams }: { searchParams: Promise<{ only?: string | string[] }> }) {
   await requireRole("staff");
   const staff = (await demoStore()).staff(await currentStaffName());
   const [home, deliveries, locale] = await Promise.all([staff.home(), staff.receiving.today(), currentLanguage()]);
   const toCheck = deliveries.filter((d) => d.state !== "done");
+  const ownerOnly = (await searchParams).only === "owner";
 
   return (
     <main>
@@ -33,6 +34,11 @@ export default async function StaffHomePage() {
         </Link>
       </header>
       <div className="page staff-overview">
+        {ownerOnly && (
+          <p className="card amber caption" role="status">
+            <Text>{"That page is the Owner's (buying, prices, Suppliers). Staff see today's work here. To look at it, switch to the Owner on the entry screen."}</Text>
+          </p>
+        )}
         <section className="card black">
           <div className="card-head">
             <h2 className="heading with-icon">

@@ -173,16 +173,19 @@ export function forecastProduct(input: {
       const step = usual * (1 + maxStep);
       toBake = above ? Math.min(demand, step) : step;
       raisedBy = usual > 0 ? toBake / usual - 1 : 0;
-      reasons.push(
-        `Sold out early on ${evidence}: plan raised ${Math.round(raisedBy * 100)}% (${show(usual)} → ${wholeUnits(toBake)}).`,
-      );
+      // A shop has no bake plan: it keeps an amount on the shelf (review r4 nit).
+      reasons.push(input.retail
+        ? `Ran out early on ${evidence}: the usual ${show(usual)} on the shelf goes up ${Math.round(raisedBy * 100)}% to ${wholeUnits(toBake)}.`
+        : `Sold out early on ${evidence}: plan raised ${Math.round(raisedBy * 100)}% (${show(usual)} → ${wholeUnits(toBake)}).`);
     } else if (above) {
       toBake = usual;
-      reasons.push(
-        `Demand ${show(demand)} is above the usual ${show(usual)}, but it sold out early on only ${evidence}: plan not raised.`,
-      );
+      reasons.push(input.retail
+        ? `Demand ${show(demand)} is above the usual ${show(usual)} on the shelf, but it ran out early on only ${evidence}: kept at ${show(usual)}.`
+        : `Demand ${show(demand)} is above the usual ${show(usual)}, but it sold out early on only ${evidence}: plan not raised.`);
     } else if (demand < usual) {
-      reasons.push(`Demand ${show(demand)} is below the usual ${show(usual)}: plan lowered.`);
+      reasons.push(input.retail
+        ? `Demand ${show(demand)} is below the usual ${show(usual)} on the shelf: lowered to ${show(demand)}.`
+        : `Demand ${show(demand)} is below the usual ${show(usual)}: plan lowered.`);
     }
   }
 

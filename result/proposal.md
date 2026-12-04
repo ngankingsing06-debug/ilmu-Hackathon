@@ -1,3 +1,5 @@
+> **2026-12-04: superseded in direction.** The project became Stockvia for a baking-supplies shop (grilling-log Q41–Q45). The current plan is `stockvia-real-shop-spec.md` (v7.5): purchasing clerk, basket mining, a customer shop page with hosted payment (ADR-0011), on Vercel + Supabase. This proposal is kept as the original record.
+
 # Project Proposal: RotiPilot (working name)
 ### An AI assistant for bakery receiving inspection, stock, bake planning and purchasing
 

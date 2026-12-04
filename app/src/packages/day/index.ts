@@ -16,6 +16,10 @@ import { bakePlanFor, type BakePlan } from "../bake-plan/index.js";
 import { catalogFor, type Catalog } from "../catalog/index.js";
 import { OWNER, type Actor, type Db } from "../db/index.js";
 import { ordersFor, type Orders } from "../purchasing/orders.js";
+import { purchasingAssistantFor, type PurchasingAssistant } from "../purchasing/assistant.js";
+import { negotiationsFor, type Negotiations } from "../purchasing/negotiations.js";
+import { dealsFor, type Deals } from "../purchasing/deals.js";
+import { supplierQuotesFor, type SupplierQuotes } from "../purchasing/supplier-quotes.js";
 import { receivingFor, type Receiving } from "../receiving/index.js";
 import { returnsFor, type Returns } from "../returns/index.js";
 import { salesFor, type Sales } from "../sales/index.js";
@@ -41,7 +45,15 @@ export interface Bakery {
   planning(actor: Actor): Planning;
   insights(actor: Actor): Insights;
   orders(actor: Actor): Orders;
+  /** Supplier quotes per item and their comparison (the AI Purchasing Assistant, Q39). Owner only. */
+  quotes(actor: Actor): SupplierQuotes;
+  /** The assistant's limits and facts (ADR-0007). Owner only. */
+  assistant(actor: Actor): PurchasingAssistant;
+  /** Negotiations with Suppliers, kept with every message (ADR-0007). Owner only. */
+  negotiations(actor: Actor): Negotiations;
   agent(actor: Actor): AgentDesk;
+  /** Whole-order deals and the Owner's chosen Suppliers (review 2026-12-04 r3). Owner only. */
+  deals(actor: Actor): Deals;
 }
 
 export interface BakeryOptions {
@@ -70,6 +82,10 @@ export function openBakery({ db, vision, name = "Our bakery", retail = false, cl
     planning: (actor) => planningFor(db.as(actor), { closeMinute, retail }),
     insights: (actor) => insightsFor(db.as(actor), { closeMinute, retail }),
     orders: (actor) => ordersFor(db.as(actor)),
+    quotes: (actor) => supplierQuotesFor(db.as(actor)),
+    assistant: (actor) => purchasingAssistantFor(db.as(actor)),
+    negotiations: (actor) => negotiationsFor(db.as(actor), { shop: name }),
     agent: (actor) => agentFor(db.as(actor), { bakeryName: name }),
+    deals: (actor) => dealsFor(db.as(actor)),
   };
 }

@@ -19,3 +19,9 @@ The user wants one tap from an agreed deal to "paid and on its way". Direct payo
 - The user signs up for free sandbox accounts: Lalamove (self-service sandbox key) and Billplz (sandbox). Keys go only in `app/.env`.
 - Lalamove sandbox prices are mock values; quotes are honoured for 5 minutes; cancellation is only possible while a driver is being assigned or within 5 minutes of a match.
 - "Paid" in the hand-off is the Owner's word, not a bank confirmation.
+
+## 2026-12-04 addendum (real shop, `stockvia-real-shop-spec.md`)
+
+In the real shop this week, DuitNow IDs are **not stored**. Whether a proxy ID such as a phone or business registration number counts as a "financial account" under Terms 16.2 is unclear. The Owner pays from the Supplier's own invoice and taps "Paid". The hand-off screen with a stored ID stays in the demo.
+
+2026-12-04: customer payments (money coming in) are decided separately in ADR-0011: a hosted HitPay page whose signed webhook marks orders paid. This ADR still covers paying Suppliers.

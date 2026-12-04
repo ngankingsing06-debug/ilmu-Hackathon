@@ -295,7 +295,9 @@ export interface OwnerBuy {
   deliverOn: string;
   /** Sum of the draft orders; null when a price is unknown. */
   total: number | null;
-  orders: { id: number; supplier: string; contract: boolean; total: number | null; lines: OwnerBuyLine[] }[];
+  /** `discount`: RM off the order from a whole-order deal (`total` already has it taken off). */
+  /** `deliverOn`: tomorrow, or a later day agreed with the Supplier (review r5, R5-1). */
+  orders: { id: number; supplier: string; deliverOn: string; contract: boolean; total: number | null; discount: number; lines: OwnerBuyLine[] }[];
   /** Ingredients to buy with no Supplier set. */
   unassigned: { ingredient: string; unit: string; quantity: number; explanation: string }[];
   /** Bakes before the order arrives that stock alone cannot cover. */
@@ -327,12 +329,42 @@ export interface OwnerMessage {
   note: string;
   /** Skipped earlier tonight: still not sent. */
   skipped: boolean;
+  /** An order's facts for its note, in words the screen translates (order messages only). */
+  order?: OwnerOrderNote;
+}
+
+/** The quote a negotiation started from (kept when the counter-offer is drafted). */
+export interface OwnerFirstQuote {
+  source: "reply" | "price_list" | "sample";
+  quotedOn: string;
+  unitPrice: number;
+  deliveryFee: number | null;
+  freeDeliveryFrom: number | null;
+  minimumQuantity: number;
+  validUntil: string;
+  arrivesOn: string;
+}
+
+export interface OwnerOrderNote {
+  items: number;
+  total: number | null;
+  contract: boolean;
+  /** Free delivery from this many RM, when the Quotes step's order reaches it. */
+  freeDeliveryFrom: number | null;
+  /** Items no Supplier quoted: on this order at the usual Supplier's price on record. */
+  onRecord: string[];
+  /** The day it arrives: tomorrow, or a later day agreed with the Supplier (review r5, R5-1). */
+  deliverOn: string;
+  /** An add-on to an order sent to this Supplier earlier tonight (review r5, R5-2). */
+  addOn: boolean;
 }
 
 export interface OwnerMessages {
   messages: OwnerMessage[];
   /** True in the demo store: "Mark as sent" stands in for WhatsApp (the numbers are made up). */
   demo: boolean;
+  /** Tonight's quotes are not applied: these are the Buy step's drafts (review r3, I8). */
+  quotesNotApplied: boolean;
 }
 
 export const SUPPLIER_REPLIES = ["agreed", "changed", "declined"] as const;
@@ -409,4 +441,7 @@ export interface OwnerScreens {
   returnDrafts(): Promise<{ supplier: string; ingredient: string; quantity: number; unit: string }[]>;
   /** Ingredient name → quantity on hand. */
   onHand(): Promise<Record<string, number>>;
+  /** The shop's language for messages to Suppliers (r2, n6): English, Malay or Chinese. */
+  setLanguage(language: "en" | "ms" | "zh"): Promise<void>;
+  language(): Promise<"en" | "ms" | "zh">;
 }
