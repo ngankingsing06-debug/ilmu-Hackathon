@@ -92,8 +92,7 @@ export function Catalog({ items }: { items: CatalogRow[] }) {
 
   return (
     <>
-      <p className="caption">{t("Default photos show the ingredient category.")}{" "}
-        {t("Image and identifier edits are saved in this browser only.")}{" "}
+      <p className="caption">{t("Image and identifier edits are saved in this browser only.")}{" "}
         <a className="catalog-photo-credits" href="/ingredient-photos/credits.txt">{t("Photo credits")}</a>
       </p>
       <div className="manage-filters">

@@ -17,7 +17,7 @@ import { OWNER, type Actor, type Db } from "../db/index.js";
 import { ordersFor, type Orders } from "../purchasing/orders.js";
 import { receivingFor, type Receiving } from "../receiving/index.js";
 import { returnsFor, type Returns } from "../returns/index.js";
-import { salesFor, type Sales } from "../sales/index.js";
+import { salesFor, type Sales, type SalesEvidence } from "../sales/index.js";
 import { stockFor, type Stock } from "../stock/index.js";
 import type { Vision } from "../vision/index.js";
 import { agentFor, type AgentDesk } from "./lib/messages.js";
@@ -26,6 +26,7 @@ import { insightsFor, planningFor, type Insights, type Planning } from "./lib/pl
 export type { AgentDesk } from "./lib/messages.js";
 export type { Insights, InsightsReport, LostSale, PlannedProduct, Planning } from "./lib/planning.js";
 export { addDays } from "./lib/planning.js";
+export type { SalesEvidence } from "../sales/index.js";
 
 export interface Bakery {
   /** Signing in: the Owner with phone and password, Staff with a PIN (no Actor needed yet). */
@@ -35,8 +36,8 @@ export interface Bakery {
   returns(actor: Actor): Returns;
   sales(actor: Actor): Sales;
   bakePlan(actor: Actor): BakePlan;
-  planning(actor: Actor): Planning;
-  insights(actor: Actor): Insights;
+  planning(actor: Actor, evidence?: SalesEvidence): Planning;
+  insights(actor: Actor, evidence?: SalesEvidence): Insights;
   orders(actor: Actor): Orders;
   agent(actor: Actor): AgentDesk;
 }
@@ -63,8 +64,8 @@ export function openBakery({ db, vision, name = "Our bakery", retail = false, cl
       if (retail) throw new Error("Production is unavailable for retail stock");
       return bakePlanFor(db.as(actor));
     },
-    planning: (actor) => planningFor(db.as(actor), { closeMinute, retail }),
-    insights: (actor) => insightsFor(db.as(actor), { closeMinute, retail }),
+    planning: (actor, evidence) => planningFor(db.as(actor), { closeMinute, retail }, evidence),
+    insights: (actor, evidence) => insightsFor(db.as(actor), { closeMinute, retail }, evidence),
     orders: (actor) => ordersFor(db.as(actor)),
     agent: (actor) => agentFor(db.as(actor), { bakeryName: name }),
   };

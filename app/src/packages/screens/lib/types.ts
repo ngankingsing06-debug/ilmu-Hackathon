@@ -324,6 +324,10 @@ export interface OwnerMessage {
   /** order: the order total · price: saving per unit · return: the credit asked; RM. */
   amount: number | null;
   /** One line for the Owner (never in the message), e.g. the cheaper quote and who gave it. */
+  summary?:
+    | { kind: "order"; deliverOn: string; contract: boolean; lines: { ingredient: string; quantity: number; unit: string }[] }
+    | { kind: "price"; ingredient: string; currentPrice: number; quotedPrice: number }
+    | { kind: "return"; ingredient: string; quantity: number; unit: string; windowEnds: string };
   note: string;
   /** Skipped earlier tonight: still not sent. */
   skipped: boolean;

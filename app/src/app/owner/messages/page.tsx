@@ -19,14 +19,14 @@ export default async function OwnerMessagesPage() {
   const [locale, messages, tracking] = await Promise.all([currentLanguage(), owner.messages(), owner.tracking()]);
   const sent = tracking.sentTonight;
   const waiting = messages.messages.length;
-  const subtitle = sent === 0 ? translate(locale, "Prepared by Stockvia · nothing sent yet")
+  const subtitle = sent === 0 ? waiting > 0 ? translate(locale, "Drafts ready to review") : undefined
     : translate(locale, waiting === 0 ? "{sent} sent tonight · nothing left" : "{sent} sent tonight · {waiting} still to send", { sent, waiting });
 
   return (
     <main className="owner-planning">
       <PageHeader title="Messages to send" subtitle={subtitle} back="/owner/buy" />
       <EveningSteps at={3} />
-      <div className="page detail-grid detail-messages">
+      <div className="page detail-messages">
         <MessagesFlow initial={messages} maxLength={MAX_MESSAGE_LENGTH} edit={editMessage} toggle={switchMessage} markSent={markSent} skip={skipMessage} />
       </div>
       <TabBar role="owner" active="/owner/replenishment" ready={OWNER_READY} />

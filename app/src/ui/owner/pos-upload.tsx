@@ -49,7 +49,6 @@ function ImportResult({ last }: { last: PosImport }) {
         </p>
       )}
       {unknownProducts.length > 0 && <p className="caption">Not on the product list, so not counted: {unknownProducts.join(", ")}.</p>}
-      {skipped.length === 0 && unknownProducts.length === 0 && changed.length === 0 && receipts > 0 && <p className="caption"><Text>{"Every row was read."}</Text></p>}
     </div>
   );
 }
@@ -150,7 +149,7 @@ function ColumnPicker({
       }}
     >
       <p className="body-text">
-        <b className="ink"><Text>{"Which column is which?"}</Text></b><Text>{"Pick them once: the next upload uses the same."}</Text>
+        <b className="ink"><Text>{"Which column is which?"}</Text></b>
       </p>
       {FIELDS.map((f) => (
         <label key={f.key}>
@@ -228,6 +227,9 @@ export function PosUpload({
   forDay,
   importPos,
   importSample,
+  demoExtras,
+  uploadDetails,
+  children,
 }: {
   synced: boolean;
   last: PosImport | null;
@@ -237,6 +239,9 @@ export function PosUpload({
   forDay: string | null;
   importPos: (csv: string, format?: PosFormat) => Promise<Result<PosImport>>;
   importSample: () => Promise<Result<PosImport>>;
+  demoExtras?: React.ReactNode;
+  uploadDetails?: React.ReactNode;
+  children: React.ReactNode;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -268,57 +273,65 @@ export function PosUpload({
   const savedColumns = format ? order.map((c) => format.columns[c]).filter(Boolean) : [];
 
   return (
-    <div className="throw-away">
-      {forDay && (
-        <p className="caption ink" role="status">
-          <b><Text>{"Uploading"}</Text> {forDay}:</b> export that day&apos;s receipts from the POS and pick the file.
-        </p>
-      )}
-      {last && <ImportResult last={last} />}
-      {error && (
-        <p className="caption red-ink" role="alert">
-          {explain(locale, error)}
-          {picking ? ". Tell the app which column is which below." : ""}
-        </p>
-      )}
-      {picking && csv ? (
-        <ColumnPicker csv={csv} saved={format} busy={busy} onCancel={() => setPicking(false)} onImport={(f) => void run(() => importPos(csv, f), csv)} />
-      ) : (
-        <>
-          <label className={`btn ${synced ? "" : "primary "}sm`} aria-disabled={busy}>
-            <Icon name="plus" stroke={2.4} />
-            <Text>{busy ? "Importing…" : synced || last ? "Upload again" : "Upload POS export (CSV)"}</Text>
-            <input
-              type="file"
-              accept=".csv,text/csv"
-              className="visually-hidden"
-              disabled={busy}
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                e.target.value = ""; // the same file can be picked again
-                if (!file) return;
-                void (async () => {
-                  const text = await file.text();
-                  setCsv(text);
-                  setPicking(false);
-                  await run(() => importPos(text), text);
-                })();
-              }}
-            />
-          </label>
-          {csv && (
-            <button type="button" className="btn quiet text-btn" disabled={busy} onClick={() => setPicking(true)}>
-              <Text>{"Set which column is which"}</Text>
-            </button>
+    <>
+      <section className="dashboard-pos" id="pos" aria-label={translate(locale, "POS import")}>
+        {synced && <p className="dashboard-pos-status"><span className="dashboard-status" data-status="synced"><Text>POS synced</Text></span></p>}
+        <div className="throw-away dashboard-upload">
+          {forDay && (
+            <p className="caption ink" role="status">
+              <b><Text>{"Uploading"}</Text> {forDay}</b>
+            </p>
           )}
-          {!synced && (
-            <button type="button" className="btn sm" disabled={busy} onClick={() => run(importSample, null)}>
-              <Text>{"Use the sample shop's export"}</Text>
-            </button>
+          {last && <ImportResult last={last} />}
+          {error && (
+            <p className="caption red-ink" role="alert">
+              {explain(locale, error)}
+            </p>
           )}
-          {savedColumns.length > 0 && <p className="caption"><Text values={{ columns: savedColumns.join(", ") }}>{"This shop's columns: {columns}."}</Text></p>}
-        </>
-      )}
-    </div>
+          {picking && csv ? (
+            <ColumnPicker csv={csv} saved={format} busy={busy} onCancel={() => setPicking(false)} onImport={(f) => void run(() => importPos(csv, f), csv)} />
+          ) : (
+            <>
+              <label className="btn sm" aria-disabled={busy}>
+                <Icon name="plus" stroke={2.4} />
+                <Text>{busy ? "Importing…" : synced || last ? "Upload again" : "Upload POS export (CSV)"}</Text>
+                <input
+                  type="file"
+                  accept=".csv,text/csv"
+                  className="visually-hidden"
+                  disabled={busy}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = ""; // the same file can be picked again
+                    if (!file) return;
+                    void (async () => {
+                      const text = await file.text();
+                      setCsv(text);
+                      setPicking(false);
+                      await run(() => importPos(text), text);
+                    })();
+                  }}
+                />
+              </label>
+              {csv && (
+                <button type="button" className="btn quiet text-btn" disabled={busy} onClick={() => setPicking(true)}>
+                  <Text>{"Set which column is which"}</Text>
+                </button>
+              )}
+              {savedColumns.length > 0 && <p className="caption"><Text values={{ columns: savedColumns.join(", ") }}>{"This shop's columns: {columns}."}</Text></p>}
+            </>
+          )}
+        </div>
+        {uploadDetails}
+      </section>
+      {children}
+      {!(picking && csv) && (!synced || demoExtras) && <details className="pos-demo">
+        <summary><Text>Demo tools</Text></summary>
+        {!synced && <button type="button" className="btn quiet text-btn" disabled={busy} onClick={() => run(importSample, null)}>
+          <Text>{"Use the sample shop's export"}</Text>
+        </button>}
+        {demoExtras}
+      </details>}
+    </>
   );
 }

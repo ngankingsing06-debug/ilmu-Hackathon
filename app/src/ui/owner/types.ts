@@ -59,6 +59,10 @@ export interface Message {
   text: string;
   link: string;
   amount: number | null;
+  summary?:
+    | { kind: "order"; deliverOn: string; contract: boolean; lines: { ingredient: string; quantity: number; unit: string }[] }
+    | { kind: "price"; ingredient: string; currentPrice: number; quotedPrice: number }
+    | { kind: "return"; ingredient: string; quantity: number; unit: string; windowEnds: string };
   note: string;
   skipped: boolean;
 }

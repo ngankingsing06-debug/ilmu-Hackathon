@@ -196,6 +196,8 @@ export interface Sales {
   /** Every product-day with sales or production between two local dates (inclusive). */
   history(range: { from: string; to: string }): Promise<ProductHistoryDay[]>;
   receipts(range: { from: string; to: string }): Promise<ReceiptView[]>;
+  /** Both historical views from the same receipt-line read. */
+  historyWithReceipts(range: { from: string; to: string }): Promise<{ history: ProductHistoryDay[]; receipts: ReceiptView[] }>;
 }
 
 const money = (n: number) => Math.round(n * 100) / 100;
@@ -214,6 +216,19 @@ interface SoldLine {
   unitPrice: number;
 }
 
+export type SalesEvidence = Pick<Sales, "history" | "receipts" | "datesWithSales">;
+
+function receiptViews(lines: SoldLine[]): ReceiptView[] {
+  const byId = new Map<string, ReceiptView>();
+  for (const l of lines) {
+    const key = receiptKey(l.receipt, l.date);
+    let r = byId.get(key);
+    if (!r) byId.set(key, (r = { id: l.receipt, date: l.date, minute: l.minute, lines: [] }));
+    r.lines.push({ product: l.product, quantity: l.quantity });
+  }
+  return [...byId.values()];
+}
+
 export function salesFor(session: Session, options: { retail?: boolean } = {}): Sales {
   // Staff may not read prices (Q28), so only revenue asks for them.
   const soldLines = (from: string, to: string, withPrice = false) =>
@@ -228,7 +243,7 @@ export function salesFor(session: Session, options: { retail?: boolean } = {}): 
       [from, to],
     );
 
-  async function history({ from, to }: { from: string; to: string }): Promise<ProductHistoryDay[]> {
+  async function buildHistory({ from, to }: { from: string; to: string }, lines: SoldLine[]): Promise<ProductHistoryDay[]> {
     const days = new Map<string, ProductHistoryDay>();
     const day = (product: string, category: string | null, date: string) => {
       const key = `${date}|${product}`;
@@ -236,7 +251,6 @@ export function salesFor(session: Session, options: { retail?: boolean } = {}): 
       if (!d) days.set(key, (d = { product, category, date, produced: null, producedIsEstimate: false, sales: [] }));
       return d;
     };
-    const lines = await soldLines(from, to);
     if (options.retail) {
       for (const l of lines) day(l.product, l.category, l.date).sales.push({ minute: l.minute, quantity: l.quantity });
       if (session.actor.role === "owner") await retailAvailability(days, day, { from, to });
@@ -266,6 +280,10 @@ export function salesFor(session: Session, options: { retail?: boolean } = {}): 
       }
     }
     return [...days.values()].sort((a, b) => a.date.localeCompare(b.date) || a.product.localeCompare(b.product));
+  }
+
+  async function history(range: { from: string; to: string }) {
+    return buildHistory(range, await soldLines(range.from, range.to));
   }
 
   async function retailAvailability(
@@ -499,13 +517,11 @@ export function salesFor(session: Session, options: { retail?: boolean } = {}): 
     },
 
     async receipts({ from, to }) {
-      const byId = new Map<string, ReceiptView>();
-      for (const l of await soldLines(from, to)) {
-        let r = byId.get(receiptKey(l.receipt, l.date));
-        if (!r) byId.set(receiptKey(l.receipt, l.date), (r = { id: l.receipt, date: l.date, minute: l.minute, lines: [] }));
-        r.lines.push({ product: l.product, quantity: l.quantity });
-      }
-      return [...byId.values()];
+      return receiptViews(await soldLines(from, to));
+    },
+    async historyWithReceipts(range) {
+      const lines = await soldLines(range.from, range.to);
+      return { history: await buildHistory(range, lines), receipts: receiptViews(lines) };
     },
   };
 }

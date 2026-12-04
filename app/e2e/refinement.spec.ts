@@ -12,6 +12,7 @@ test("Owner can leave replenishment after saving, receive a new stock alert and 
   await bell.click();
   const centre = page.getByRole("dialog", { name: "Notifications" });
   await expect(centre.getByText("Near expiry", { exact: false })).toBeVisible();
+  await centre.locator("li").filter({ hasText: "Near expiry" }).getByText("View evidence", { exact: true }).first().click();
   await expect(centre.getByText(/earliest-expiring eligible batch/)).toBeVisible();
   await centre.getByRole("button", { name: "Mark all as read" }).click();
   await expect(centre.getByRole("button", { name: "Mark all as read" })).toHaveCount(0);
@@ -49,6 +50,7 @@ test("Owner can leave replenishment after saving, receive a new stock alert and 
   await page.keyboard.press("Escape");
 
   await rail.getByRole("link", { name: "Reports" }).click();
+  await page.locator(".report-block").filter({ has: page.getByRole("heading", { name: "Basket analysis" }) }).getByText("View evidence", { exact: true }).click();
   const baskets = page.getByRole("region", { name: "Basket analysis" });
   await expect(baskets.getByRole("columnheader", { name: "Confidence A → B" })).toBeVisible();
   await expect(baskets.getByRole("columnheader", { name: "Confidence B → A" })).toBeVisible();
@@ -57,6 +59,7 @@ test("Owner can leave replenishment after saving, receive a new stock alert and 
   await page.getByRole("button", { name: "Copy promotion draft" }).click();
   await expect(page.getByText("Draft copied.", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Shop the pair:/);
+  await page.locator(".report-block").filter({ has: page.getByRole("heading", { name: "Demand forecast" }) }).getByText("View evidence", { exact: true }).click();
   await expect(page.getByRole("region", { name: "Demand forecast" }).getByRole("columnheader", { name: "Holiday factor" })).toBeVisible();
 
   await enterAs(page, "staff");

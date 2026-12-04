@@ -51,10 +51,10 @@ describe("design tokens", () => {
     expect(manifest.display).toBe("standalone");
   });
 
-  it("the token file defines the two functional colours and no green", () => {
+  it("the token file defines restrained semantic status tokens", () => {
     const css = readFileSync(TOKEN_FILE, "utf8");
     expect(css).toContain("--red-ink: #B42318");
     expect(css).toContain("--amber: #B54708");
-    expect(css).not.toMatch(/--green/);
+    expect(css).toContain("--status-good: #176044");
   });
 });

@@ -8,16 +8,16 @@ import { Icon } from "../icons";
 import { amount, orderCode, returnCode, rm } from "./format";
 import type { Outcome, Reply, Result, Tracking } from "./types";
 
-type Stop = { label: string; state: "done" | "now" | "todo"; auto?: boolean };
+type Stop = { label: string; state: "done" | "now" | "todo"; auto?: boolean; negative?: boolean };
 
 /** A progress line (DESIGN.md "追踪条"): done stops black with a tick, the current one ringed, automatic ones grey. */
 function Track({ stops, label }: { stops: Stop[]; label: string }) {
   return (
     <ol className="track" aria-label={label}>
       {stops.map((s) => (
-        <li key={s.label} className={`${s.state}${s.auto ? " auto" : ""}`} aria-current={s.state === "now" ? "step" : undefined}>
+        <li key={s.label} className={`${s.state}${s.auto ? " auto" : ""}${s.negative ? " negative" : ""}`} aria-current={s.state === "now" ? "step" : undefined}>
           <span className="dot" aria-hidden="true">
-            {s.state === "done" ? <Icon name="check" size={14} stroke={3} /> : s.state === "now" ? "?" : ""}
+            {s.negative ? <Icon name="x" size={14} /> : s.state === "done" ? <Icon name="check" size={14} stroke={3} /> : s.state === "now" ? <Icon name="clock" size={14} /> : ""}
           </span>
           <span className="stop">
             <Text>{s.label}</Text>
@@ -91,13 +91,17 @@ export function TrackingList({
           { label: "Paid", state: o.paid ? "done" : received ? "now" : "todo" },
         ];
         return (
-          <section key={o.id} className={`card stack${declined ? " off" : ""}`} aria-label={`${orderCode(o.id)} · ${o.supplier}`}>
-            <div className="card-head">
-              <h2 className="heading">
-                {orderCode(o.id)} · {o.supplier}
-              </h2>
-              <span className="chip line-chip num">{o.monthly ? <Text>Monthly terms</Text> : o.total === null ? <Text>price unknown</Text> : rm(o.total)}</span>
-            </div>
+          <section key={o.id} className={`card stack tracking-card${declined ? " tracking-cancelled" : ""}`} aria-label={`${orderCode(o.id)} · ${o.supplier}`}>
+            <header className="tracking-head">
+              <div><span className="caption">{orderCode(o.id)} · <Text>{declined ? "Cancelled" : received ? "Received" : sent ? "Sent" : "Confirmed"}</Text></span>
+                <h2 className="heading">{o.supplier}</h2>
+              </div>
+              <div className="tracking-amount">
+                <b className="num">{o.total === null ? <Text>price unknown</Text> : rm(o.total)}</b>
+                {o.monthly && <span className="caption"><Text>Monthly terms</Text></span>}
+                {o.paid && <span className="status-good"><Text>Paid</Text></span>}
+              </div>
+            </header>
             {declined ? (
               <p className="caption" style={{ marginTop: 6 }}>
                 <Text>Declined by the supplier · not on the way any more.</Text>
@@ -105,16 +109,13 @@ export function TrackingList({
             ) : (
               <Track stops={stops} label={`${orderCode(o.id)} progress`} />
             )}
-            {o.reply && !declined && <p className="caption"><Text>{"Supplier said:"}</Text> <Text>{REPLY_WORDS[o.reply]}</Text>. <Text>Delivered and Inspected update when staff receive it.</Text></p>}
+            {o.reply && !declined && <p className="caption"><Text>{"Supplier said:"}</Text> <strong data-response={o.reply}><Text>{REPLY_WORDS[o.reply]}</Text></strong></p>}
             {o.status === "sent" && !o.reply && (
               <>
-                <p className="heading" style={{ fontSize: 14 }}>
-                  <Text>{"What did they say?"}</Text>
-                </p>
                 <div className={o.contract || o.paid ? "pair" : "pair three-up"}>
                   {/* A contract Supplier's price is fixed: no "New price" (r5 nit 8). A paid order cannot be Declined (r6 nit 1). */}
                   {(["agreed", "changed", "declined"] as const).filter((r) => !(r === "changed" && o.contract) && !(r === "declined" && o.paid)).map((r) => (
-                    <button key={r} type="button" className="btn sm" disabled={busy} onClick={() => run(() => reply(o.id, r))}>
+                    <button key={r} type="button" className="btn sm supplier-response" data-response={r} disabled={busy} onClick={() => run(() => reply(o.id, r))}>
                       <Text>{REPLY_WORDS[r]}</Text>
                     </button>
                   ))}
@@ -149,7 +150,7 @@ export function TrackingList({
         const finished = ["credited", "replaced", "refunded", "refused"].includes(r.status);
         const stops: Stop[] = [
           { label: "Sent", state: r.status === "draft" ? "now" : "done" },
-          { label: r.status === "refused" ? "Declined" : "Supplier OK / Declined", state: answered ? "done" : r.status === "requested" ? "now" : "todo" },
+          { label: r.status === "refused" ? "Declined" : "Supplier OK / Declined", state: answered ? "done" : r.status === "requested" ? "now" : "todo", negative: r.status === "refused" },
           { label: "Credited or replaced", state: finished && r.status !== "refused" ? "done" : r.status === "replied" ? "now" : "todo" },
         ];
         return (

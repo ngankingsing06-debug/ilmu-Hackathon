@@ -130,7 +130,8 @@ export function Notifications() {
                   <span><span className="alert-product-photos"><ProductPhoto name={alert.subject} knownOnly />{alert.kind === "bundle" && alert.related && <ProductPhoto name={alert.related} knownOnly />}</span>{copy.title}</span>
                   <Icon name="right" size={16} />
                 </Link>
-                {copy.detail && <p className="caption">{copy.detail}</p>}
+                {copy.summary && <p className="caption">{copy.summary}</p>}
+                {copy.detail && copy.detail !== copy.summary && <details className="inline-evidence"><summary>{t("View evidence")}</summary><p className="caption">{copy.detail}</p></details>}
               </li>;
             })}
           </ul>

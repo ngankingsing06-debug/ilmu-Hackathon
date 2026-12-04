@@ -1,6 +1,6 @@
 /* The only place colours are defined. Values and rules: ../../../result/DESIGN.md §2.
    Red only for spoiled / reject (border --red, text --red-ink). Amber only for Needs Inspection.
-   No green. src/app/tokens.test.ts fails on any hex colour outside this file. */
+   Green is reserved for completed stages and positive savings or changes. Raw hex colours stay here. */
 :root {
   --navy: #172A43;
   --gold: #FFD95A;
@@ -20,6 +20,8 @@
   --amber-bg: #FEF0C7;
   --amber-line: #F79009;
   --focus: #276EF1;
+  --status-good: #176044;
+  --status-good-bg: #E5F4EC;
   --scrim: rgb(0 0 0 / 0.5);
   --shadow-sheet: 0 -8px 24px rgb(0 0 0 / 0.12);
   --shadow-undo: 0 4px 16px rgb(0 0 0 / 0.24);

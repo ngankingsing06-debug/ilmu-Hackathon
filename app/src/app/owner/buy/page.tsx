@@ -3,7 +3,6 @@ import { EveningSteps } from "../../../ui/owner/evening-steps";
 import { PageHeader } from "../../../ui/page-header";
 import { TabBar } from "../../../ui/tabbar";
 import { dayLabel } from "../../../ui/thumbs";
-import { translate } from "../../../ui/locale";
 import { demoStore } from "../../demo-store";
 import { currentLanguage } from "../../language";
 import { requireRole } from "../../session";
@@ -19,7 +18,7 @@ export default async function OwnerBuyPage() {
 
   return (
     <main className="owner-planning">
-      <PageHeader title="What to buy" subtitle={translate(locale, "For {date} · tap to edit", { date: dayLabel(buy.deliverOn, locale) })} back="/owner/replenishment" />
+      <PageHeader title="What to buy" subtitle={dayLabel(buy.deliverOn, locale)} back="/owner/replenishment" />
       <EveningSteps at={2} />
       <div className="page detail-grid detail-buy">
         <BuyForm buy={buy} setQuantity={setBuyQuantity} />

@@ -39,7 +39,6 @@
   text-wrap: balance;
 }
 .merchant-sign-in-content h1:lang(zh) { letter-spacing: normal; }
-.merchant-intro { color: var(--gray-600); line-height: 1.5; }
 .merchant-role-nav {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -10,15 +10,14 @@ import { decision, rm } from "./format";
 import type { Plan, PlanItem, Result } from "./types";
 import { useSaves } from "./use-saves";
 
-/** "+8 vs last week": the count, not a percent, so it never disagrees with the reason's own percent (r3 nit 6). */
-const change = (from: number, to: number) => `${to >= from ? "+" : "−"}${Math.abs(to - from)}`;
+function recommendation(reason: string) {
+  if (reason.startsWith("Sold out early")) return "Raised after early sell-outs";
+  if (reason.includes("plan lowered")) return "Demand below typical";
+  if (reason.includes("plan not raised")) return "Limited sell-out evidence";
+  if (reason.startsWith("Festive factor")) return "Holiday adjustment";
+  return "Forecast details";
+}
 
-/** "You changed 45 → 40 · Tomorrow: 40 Egg tarts · ingredients −RM 5.51" (interaction-design §5). */
-/**
- * Tomorrow's Bake Plan for the Owner (pic/05 screen 1): the biggest change the planner made on top
- * with its reasons; every product with last week's number, its "why", and a stepper. A change is
- * saved at once and shows what it does.
- */
 export function PlanForm({ plan, setPlanned }: { plan: Plan; setPlanned: (product: string, planned: number) => Promise<Result<Plan>> }) {
   const { value, setValue, error, saving, save } = useSaves(plan);
   const locale = useLanguage();
@@ -39,46 +38,42 @@ export function PlanForm({ plan, setPlanned }: { plan: Plan; setPlanned: (produc
 
   return (
     <>
-      {biggest && (
-        <section className="card black" aria-label={`Biggest change: ${biggest.product}`}>
-          <div className="card-head">
-            <h2 className="heading with-icon">
-              <span aria-hidden="true"><ProductPhoto name={biggest.product} /></span>
-              {biggest.product} {biggest.lastWeek} → {biggest.suggested}
-            </h2>
-            <span className="chip num">{t("{change} vs last week", { change: change(biggest.lastWeek!, biggest.suggested) })}</span>
-          </div>
-          <p className="on-black-muted" style={{ marginTop: 6 }}>
-            {explain(locale, biggest.reason)}
-          </p>
-        </section>
-      )}
-
-      <ul className="card list" aria-label="Tomorrow's products">
+      <ul className="card plan-list" aria-label={t("Tomorrow’s products")}>
         {value.items.map((item) => {
           const edited = item.planned !== item.suggested;
+          const delta = item.lastWeek === null ? null : item.suggested - item.lastWeek;
+          const reason = recommendation(decision(item.reason));
           return (
-            <li key={item.product} className="row-item">
-              <div className="row-main">
-                <span className="thumb sm" aria-hidden="true">
-                  <ProductPhoto name={item.product} />
-                </span>
-                <span className="row-name">{item.product}</span>
-                {item.lastWeek !== null && item.lastWeek !== item.planned && (
-                  <s className="strike num" aria-label={`last week ${item.lastWeek}`}>
-                    {item.lastWeek}
-                  </s>
-                )}
+            <li key={item.product} className="plan-card">
+              <div className="plan-product">
+                <span className="plan-photo" aria-hidden="true"><ProductPhoto name={item.product} /></span>
+                <div>
+                  <h2 className="heading">{item.product}</h2>
+                  {item.product === biggest?.product && <span className="plan-highlight">{t("Largest change")}</span>}
+                </div>
+              </div>
+              <dl className="plan-baseline">
+                <div><dt>{t("Last week")}</dt><dd className="num">{item.lastWeek ?? "—"}</dd></div>
+                <div><dt>{t("Suggested")}</dt><dd className="num">{item.suggested}</dd></div>
+                {delta !== null && <div className="plan-delta" data-trend={delta > 0 ? "up" : delta < 0 ? "down" : "flat"}>
+                  <dt>{t("Change")}</dt><dd className="num" aria-label={t(delta === 0 ? "Unchanged" : delta > 0 ? "Increase of {count}" : "Decrease of {count}", { count: Math.abs(delta) })}>
+                    {delta === 0 ? "0" : delta > 0 ? `+${delta}` : `−${Math.abs(delta)}`}
+                  </dd>
+                </div>}
+              </dl>
+              <div className="plan-edit">
+                <span className="caption">{t("Planned packs")}</span>
                 <Stepper label={item.product} value={item.planned} changed={edited} onChange={(v) => set(item.product, v)} />
               </div>
-              <p className={edited ? "caption ink" : "caption"} style={edited ? { fontWeight: 700 } : undefined}>
-                {edited ? consequence(item) : explain(locale, decision(item.reason))}
-              </p>
+              <details className="plan-reason">
+                <summary>{t(reason)}</summary>
+                <p className="caption">{explain(locale, item.reason)}</p>
+              </details>
+              {edited && <p className="caption plan-change" role="status">{consequence(item)}</p>}
             </li>
           );
         })}
       </ul>
-      <p className="caption"><Text>Crossed out: selling packs sold on the same day last week. A change here is for tomorrow only.</Text></p>
 
       <div className="footer">
         {error && (

@@ -374,6 +374,8 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
         text: m.text,
         link: m.link,
         amount: order.total,
+        summary: { kind: "order", deliverOn: buy.deliverOn, contract: order.contract,
+          lines: order.lines.filter(({ quantity }) => quantity > 0).map(({ ingredient, quantity, unit }) => ({ ingredient, quantity, unit })) },
         note: order.contract ? "Contract supplier · no price talk" : `${order.lines.length} item${order.lines.length > 1 ? "s" : ""} for ${readableDay(tomorrow)}`,
       });
     }
@@ -388,6 +390,8 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
         text: m.text,
         link: m.link,
         amount: m.savingPerUnit,
+        summary: { kind: "price", ingredient: m.ingredient,
+          quotedPrice: m.evidence.unitPrice, currentPrice: (Math.round(m.evidence.unitPrice * 100) + Math.round(m.savingPerUnit * 100)) / 100 },
         note: `${m.evidence.supplier} quoted RM ${m.evidence.unitPrice.toFixed(2)} on ${readableDay(m.evidence.quotedOn)}. Their name is not in the message.`,
       });
     }
@@ -414,6 +418,7 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
         text: m.text,
         link: m.link,
         amount: r.value,
+        summary: { kind: "return", ingredient: r.ingredient, quantity: r.quantity, unit: r.unit, windowEnds: r.windowEnds },
         note: `${r.ingredient} × ${r.quantity}${r.unit === "pcs" ? "" : ` ${r.unit}`} · window ends ${r.windowEnds} · ${why}`,
       });
     }

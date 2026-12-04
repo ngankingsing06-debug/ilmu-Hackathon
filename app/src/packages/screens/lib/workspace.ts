@@ -1,7 +1,9 @@
-import { addDays, type Bakery } from "../../day/index.js";
+import { addDays, type Bakery, type SalesEvidence } from "../../day/index.js";
 import { BAKERY_TIME_ZONE, OWNER, type Db } from "../../db/index.js";
 import type { OwnerReturnToSend } from "./types.js";
 import type { OwnerMemory } from "./owner.js";
+import { reportDays, reportPeriod, reportScope, type ReportPeriod, type ReportProduct, type ReportQuery, type ReportScope } from "./report-query.js";
+import { reportSnapshot } from "./report-cache.js";
 import { retailCatalog } from "./retail-demo.js";
 
 export type Alerts = { kind: "out" | "low" | "expiry" | "expired" | "overstock" | "slow" | "bundle" | "return" | "order" | "draft" | "sync"; id?: number; subject: string; related?: string; value?: number; extra?: string; href: string };
@@ -36,13 +38,97 @@ export function workspaceFor(db: Db, bakery: Bakery, today: string, memory: Owne
       return { ...product, ...details, onHand: onHand[product.item] ?? 0, available, batches: batchesForItem };
     });
   }
-  const dailySales = (period: { from: string; to: string }) =>
+  const dailySales = (period: ReportPeriod, scope?: ReportScope) =>
     session.query<{ date: string; units: number; revenue: number; receipts: number }>(
-      `select (r.sold_at at time zone '${BAKERY_TIME_ZONE}')::date as date, sum(l.quantity)::int as units,
-         sum(l.quantity * l.unit_price) as revenue, count(distinct r.id)::int as receipts
-       from sales_receipts r join sales_lines l on l.receipt_id = r.id
+      `select (r.sold_at at time zone '${BAKERY_TIME_ZONE}')::date as date,
+         coalesce(sum(l.quantity) filter (where matched), 0)::int as units,
+         coalesce(sum(l.quantity * l.unit_price) filter (where matched), 0) as revenue,
+         count(distinct r.id) filter (where matched)::int as receipts
+       from sales_receipts r join sales_lines l on l.receipt_id = r.id join products p on p.id = l.product_id
+       cross join lateral (select ($3::int is null or p.id = $3) and ($4::text is null or p.category = $4) as matched) selection
        where (r.sold_at at time zone '${BAKERY_TIME_ZONE}')::date between $1 and $2
-       group by 1 order by 1 desc`, [period.from, period.to]);
+       group by 1 order by 1 desc`, [period.from, period.to, scope?.productId ?? null, scope?.category ?? null]);
+
+  // The forecast needs 70 days, the fixed insights need 56, and the selected lost-sales window
+  // may need older evidence. Only read the extra part of that window separately.
+  function reportEvidence(snapshot: ReturnType<typeof reportSnapshot>): SalesEvidence {
+    const recent = { from: addDays(today, -69), to: today };
+    const shared = () => snapshot.result("history", () => sales.historyWithReceipts(recent));
+    const within = (date: string, window: ReportPeriod) => date >= window.from && date <= window.to;
+    return {
+      async history(window) {
+        const older = window.from < recent.from
+          ? snapshot.days("older history", { from: window.from, to: window.to < recent.from ? window.to : addDays(recent.from, -1) }, sales.history)
+          : Promise.resolve([]);
+        const current = window.to >= recent.from ? shared() : Promise.resolve(null);
+        const [olderRows, currentRows] = await Promise.all([older, current]);
+        return [...olderRows, ...(currentRows?.history.filter(row => within(row.date, window)) ?? [])];
+      },
+      async receipts(window) {
+        return (await shared()).receipts.filter(row => within(row.date, window));
+      },
+      async datesWithSales(window) {
+        // Check receipt dates independently of sale lines, including any receipt without lines.
+        return (await snapshot.result("receipt days", () => sales.datesWithSales(recent))).filter(date => within(date, window));
+      },
+    };
+  }
+
+  function fixedAnalytics(snapshot: ReturnType<typeof reportSnapshot>, evidence = reportEvidence(snapshot)) {
+    return snapshot.result("fixed analytics", async () => {
+      const tomorrow = addDays(today, 1);
+      const [insights, forecast] = await Promise.all([
+        bakery.insights(OWNER, evidence).report({ asOf: tomorrow }),
+        bakery.planning(OWNER, evidence).forecastDay(tomorrow),
+      ]);
+      return { insights, forecast };
+    });
+  }
+
+  async function readReport(query: ReportQuery, snapshot: ReturnType<typeof reportSnapshot>) {
+    const selection = reportPeriod(query, today);
+    const { period } = selection;
+    const previousPeriod = { from: addDays(period.from, -reportDays(period)), to: addDays(period.from, -1) };
+    const products = await snapshot.result("products", () => session.query<ReportProduct>("select id, name, category from products order by name"));
+    const scope = reportScope(query.scope, products);
+    const scopedNames = new Set(products.filter(({ id, category }) =>
+      (scope.productId === null || scope.productId === id) && (scope.category === null || scope.category === category),
+    ).map(({ name }) => name));
+    const evidence = reportEvidence(snapshot);
+    const insightsService = bakery.insights(OWNER, evidence);
+    const [totals, core, waste, allLosses] = await Promise.all([
+      snapshot.days("sales:" + scope.value, { from: previousPeriod.from, to: period.to }, (window) => dailySales(window, scope)),
+      snapshot.result("core", async () => {
+        const [items, tracked, analytics, evidenceDays] = await Promise.all([
+          catalog(), orders.list(), fixedAnalytics(snapshot, evidence), evidence.datesWithSales(range),
+        ]);
+        return { items, tracked, ...analytics, evidenceDays };
+      }),
+      snapshot.result(`waste:${period.from}:${period.to}`, () => stock.wasteReport(period)),
+      snapshot.days("losses", period, (window) => insightsService.lostSalesRange(window)),
+    ]);
+    const descendingTotals = totals.reverse();
+    const daily = descendingTotals.filter(({ date }) => date >= period.from);
+    const previous = descendingTotals.filter(({ date }) => date < period.from);
+    const { items, tracked, insights, forecast, evidenceDays } = core;
+    return {
+      today, period, daily, previous, previousPeriod, products, scope, selection, items, waste, insights, evidenceDays: evidenceDays.length,
+      forecast: forecast.map(({ product, planned, forecast }) => ({
+        product, planned, evidence: forecast.earlySellOuts.of, early: forecast.earlySellOuts.count,
+        typical: forecast.baseMedian, trend: forecast.trendFactor, festive: forecast.festiveFactor,
+        reasons: forecast.reasons,
+      })),
+      losses: allLosses.filter(({ product }) => !scope.value || scopedNames.has(product)),
+      orders: tracked.filter((order) => order.deliverOn >= period.from).map(({ id, supplier, deliverOn, status, total, paymentStatus }) => ({ id, supplier, deliverOn, status, total, paymentStatus })),
+    };
+  }
+
+  async function reportVersion() {
+    // The MVCC snapshot changes on committed mutations, including updates/deletes and stock
+    // evidence changes. Read-only requests do not advance it.
+    const [row] = await session.query<{ version: string }>("select pg_current_snapshot()::text as version");
+    return `${today}:${row!.version}`;
+  }
 
   return {
     catalog,
@@ -62,7 +148,7 @@ export function workspaceFor(db: Db, bakery: Bakery, today: string, memory: Owne
         return { date, units: byDay.get(date)?.units ?? null };
       });
       return {
-        week,
+        week, daily,
         bestSellers,
         stockRisks: items.filter((item) => item.available <= item.safety ||
           item.batches.some((batch) => batch.date && batch.date <= addDays(today, 3))).length,
@@ -70,10 +156,11 @@ export function workspaceFor(db: Db, bakery: Bakery, today: string, memory: Owne
       };
     },
     async alerts() {
-      const [items, forecast, dataDays, insights, purchaseOrders, claims] = await Promise.all([
-        catalog(), bakery.planning(OWNER).forecastDay(addDays(today, 1)),
-        sales.datesWithSales({ from: addDays(today, -13), to: today }),
-        bakery.insights(OWNER).report({ asOf: addDays(today, 1) }), orders.list(),
+      const snapshot = reportSnapshot(db, await reportVersion());
+      const evidence = reportEvidence(snapshot);
+      const [items, { forecast, insights }, dataDays, purchaseOrders, claims] = await Promise.all([
+        catalog(), fixedAnalytics(snapshot, evidence),
+        evidence.datesWithSales({ from: addDays(today, -13), to: today }), orders.list(),
         actionableReturns(),
       ]);
       const projected = new Map(forecast.map((line) => [line.productId, line.planned]));
@@ -113,26 +200,13 @@ export function workspaceFor(db: Db, bakery: Bakery, today: string, memory: Owne
       return alerts;
     },
 
-    async reports(days: 7 | 28 | 56) {
-      const period = { from: addDays(today, 1 - days), to: today };
-      const [daily, items, tracked, waste, insights, forecast, evidenceDays, losses] = await Promise.all([
-        dailySales(period),
-        catalog(), orders.list(), stock.wasteReport(period),
-        bakery.insights(OWNER).report({ asOf: addDays(today, 1) }),
-        bakery.planning(OWNER).forecastDay(addDays(today, 1)),
-        sales.datesWithSales(range),
-        bakery.insights(OWNER).lostSalesRange(period),
-      ]);
-      return {
-        today, period, daily, items, waste, insights, evidenceDays: evidenceDays.length,
-        forecast: forecast.map(({ product, planned, forecast }) => ({
-          product, planned, evidence: forecast.earlySellOuts.of, early: forecast.earlySellOuts.count,
-          typical: forecast.baseMedian, trend: forecast.trendFactor, festive: forecast.festiveFactor,
-          reasons: forecast.reasons,
-        })),
-        losses,
-        orders: tracked.filter((order) => order.deliverOn >= period.from).map(({ id, supplier, deliverOn, status, total, paymentStatus }) => ({ id, supplier, deliverOn, status, total, paymentStatus })),
-      };
+    async reports(request: 7 | 28 | 56 | ReportQuery) {
+      const query = typeof request === "number" ? { days: String(request) } : request;
+      const version = await reportVersion();
+      const data = await readReport(query, reportSnapshot(db, version));
+      const latest = await reportVersion();
+      // If a write finished while evidence was being read, assemble against the new snapshot.
+      return latest === version ? data : readReport(query, reportSnapshot(db, latest));
     },
 
     async integration() {

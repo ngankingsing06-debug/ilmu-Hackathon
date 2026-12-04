@@ -68,7 +68,6 @@ export function BuyForm({ buy, setQuantity }: { buy: Buy; setQuantity: (lineId: 
             <Icon name="info" size={18} />
             <Text>{"Short before this order arrives"}</Text>
           </h2>
-          <p className="on-black-muted"><Text>{"Expected sales could use up available stock before delivery."}</Text></p>
           <ul className="list shortage-list" aria-label="Projected shortages by product">
             {value.short.map((item) => (
               <li key={item.ingredient}>
@@ -77,7 +76,6 @@ export function BuyForm({ buy, setQuantity }: { buy: Buy; setQuantity: (lineId: 
               </li>
             ))}
           </ul>
-          <p className="on-black-muted"><Text>{"Review delivery timing with the supplier."}</Text></p>
         </section>
       )}
 
@@ -160,13 +158,14 @@ export function BuyForm({ buy, setQuantity }: { buy: Buy; setQuantity: (lineId: 
                     <Text values={{ count: amount(rejected.get(l.ingredient)!, l.unit) }}>{"{count} rejected at receiving today · not counted in stock"}</Text>
                   </p>
                 )}
-                <p className="caption">{explain(locale, l.explanation)}</p>
+                <details className="inline-evidence"><summary><Text>View calculation</Text></summary>
+                  <p className="caption">{explain(locale, l.explanation)}</p></details>
               </li>
             ))}
           </ul>
         </section>
       )}
-      <p className="caption"><Text>{"Stock that expires before it is used is not counted. Pack sizes come from each supplier."}</Text></p>
+      <p className="caption"><Text>{"Stock expiring before use is excluded."}</Text></p>
 
       <div className="footer">
         {error && (

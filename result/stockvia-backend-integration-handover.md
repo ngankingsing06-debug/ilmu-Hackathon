@@ -1,6 +1,6 @@
 # Stockvia Phase 5 Backend Integration Handover
 
-Local production preview [Stockvia on port 3004](http://127.0.0.1:3004/). Source paths below are relative to the Stockvia project root. P0 items block a merchant pilot. P1 items complete the existing integration workflows. P2 items can follow core deployment.
+Approved local production preview [Stockvia on port 3016](http://127.0.0.1:3016/). Source paths below are relative to the Stockvia project root. P0 items block a merchant pilot. P1 items complete the existing integration workflows. P2 items can follow core deployment.
 
 ## Integration status
 
@@ -95,6 +95,12 @@ Actual LLM capability is limited to the existing ILMU vision adapter in `app/src
 **Missing requirement and inputs.** Confirm the real source of dated availability snapshots and retained stock history, the sales and purchase reporting cutoffs, and the transaction-cost source before offering historical valuation or margin. Agree on cost of goods sold, adjustments, refunds and currency handling with the business. Reconcile all views against the same ledger, POS totals and payment status.
 
 **Expected behavior and acceptance.** A closed staging period reconciles to approved POS and ledger totals by shop-local date. Out-of-window orders are treated according to the documented report contract. Missing availability or costs are surfaced rather than estimated as facts. Use an approved staging fixture to compare the screen and exported CSV.
+
+### Report cache and freshness
+
+- [Report cache](../app/src/packages/screens/lib/report-cache.ts) keeps bounded, in-process entries keyed to the demo database and its PostgreSQL snapshot version. [Workspace reads](../app/src/packages/screens/lib/workspace.ts) share receipt-line evidence and fixed forecast and insights results across Reports and the Owner alert feed. Sales totals are cached by product or category scope and date. Extending a date range reads uncovered days. Daily totals distinguish a missing POS day from a day with zero sales for the selected scope.
+- Reports check the snapshot before serving cached results and recheck it after assembly. A committed write changes the snapshot and invalidates the cached inputs for that demo database on the next read. This includes historical or current POS imports, corrections and inventory evidence changes. Demo reset replaces the database instance. The existing Owner route and action checks guard access to these reads.
+- The cache is process-local. The first read of a new snapshot can still rebuild shared inputs. Local PGlite validation covered current and historical imports, a committed price correction, stock evidence changes, demo reset and isolation between demo stores. Merchant PostgreSQL, multi-instance deployment and provider reconciliation need approved staging validation with tenant authorization and representative merchant volumes.
 
 ### P1 — Supplier draft and status persistence
 

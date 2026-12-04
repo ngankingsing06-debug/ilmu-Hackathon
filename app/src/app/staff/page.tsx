@@ -44,9 +44,7 @@ export default async function StaffHomePage() {
           <p className="big" style={{ fontSize: 40, marginTop: 12 }}>
             {home.bakePlan.total} <span className="big-unit"><Text>{home.bakePlan.confirmed ? "selling packs counted" : "target selling packs"}</Text></span>
           </p>
-          <p className="on-black-muted" style={{ marginTop: 6 }}>
-            <Text>{home.bakePlan.confirmed ? "Done for today. Thank you!" : "Count the selling packs on display and record any differences from the shelf targets."}</Text>
-          </p>
+          {home.bakePlan.confirmed && <p className="on-black-muted"><Text>Done for today. Thank you!</Text></p>}
           <Link href="/staff/shelf-check" className="btn inverse sm" style={{ marginTop: 14 }}>
             <Text>{home.bakePlan.confirmed ? "See recorded counts" : "Open shelf check"}</Text> <Icon name="right" />
           </Link>

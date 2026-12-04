@@ -94,6 +94,7 @@ test("Receiving flour end to end: reject 2, back to driver, Owner sees the retur
   expect(await page.content()).not.toMatch(/\bRM\b/);
 
   await enterAsOwner(page);
+  await page.locator(".dashboard-activity summary").filter({ hasText: "Returned on delivery" }).click();
   await expect(page.getByText(/Cake Flour 1 kg × 2/)).toBeVisible();
   // The loop closes on What to buy: the rejected eggs are said not to be in stock (r5).
   await page.goto("/owner/buy");
@@ -156,9 +157,10 @@ test("Owner evening: POS upload → Sell-out → plan → buy → messages → c
   await expect(page.getByRole("alert").filter({ hasText: "missing the columns" })).toBeVisible();
   // It offers to say which column is which; this file has no sales in it, so leave it.
   await page.getByRole("form", { name: "Which column is which" }).getByRole("button", { name: "Cancel" }).click();
+  await page.getByText("Demo tools", { exact: true }).click();
   await page.getByRole("button", { name: "Use the sample shop's export" }).click();
   await expect(page.getByText("POS synced")).toBeVisible();
-  await expect(page.getByText("216 selling packs sold")).toBeVisible();
+  await expect(page.locator(".dashboard-kpis").getByText("216", { exact: true })).toBeVisible();
   // The import result stays, and the export can be uploaded again (handoff 10).
   await expect(page.getByRole("status", { name: "Last POS upload" })).toContainText("192 receipts imported");
   await expect(page.getByText("Upload again")).toBeVisible();
@@ -182,8 +184,10 @@ test("Owner evening: POS upload → Sell-out → plan → buy → messages → c
   await expect(page.getByText("Near expiry", { exact: true }).first()).toBeVisible();
   await page.goto("/owner");
 
+  await page.locator(".dashboard-sellouts summary").click();
   await page.getByRole("link", { name: /Baker.s Choice Cake Flour/ }).click();
   await expect(page.getByText("Estimated real demand")).toBeVisible();
+  await page.getByText("View calculation", { exact: true }).click();
   await expect(page.getByText("= 38 ÷")).toBeVisible();
   await page.screenshot({ path: "test-results/owner-2-sell-out.png", fullPage: true });
 
@@ -208,7 +212,7 @@ test("Owner evening: POS upload → Sell-out → plan → buy → messages → c
   await page.getByRole("link", { name: /Next · draft the messages/ }).click();
 
   await expect(page.getByRole("heading", { name: "Messages to send" })).toBeVisible();
-  await expect(page.getByText(/Order · Kilang Tepung Maju/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Order · Kilang Tepung Maju" })).toBeVisible();
   await expect(page.getByText("Contract supplier · no price talk")).toBeVisible();
   await page.screenshot({ path: "test-results/owner-5-messages.png", fullPage: true });
   const send = page.getByRole("button", { name: /^Send \d+ messages$/ });
@@ -245,7 +249,7 @@ test("Owner evening: POS upload → Sell-out → plan → buy → messages → c
   await page.waitForURL("**/owner/orders");
   await expect(page.getByText(`${count - 1} sent tonight · 1 skipped`)).toBeVisible();
   await page.getByRole("button", { name: "Agreed" }).first().click();
-  await expect(page.getByText("Supplier said: Agreed.")).toBeVisible();
+  await expect(page.getByText(/Supplier said: Agreed/)).toBeVisible();
   await page.screenshot({ path: "test-results/owner-7-tracking.png", fullPage: true });
 
   // The skipped one waits in Messages as "Not sent".
@@ -255,7 +259,8 @@ test("Owner evening: POS upload → Sell-out → plan → buy → messages → c
   // Every message handled: Today's evening card wraps up (r5).
   await page.goto("/owner");
   await expect(page.getByText("Messages done · tomorrow is set")).toBeVisible();
-  await expect(page.getByText(`${count - 1} message${count - 1 === 1 ? "" : "s"} sent · 1 skipped`, { exact: false })).toBeVisible();
+  await expect(page.getByText(`${count - 1} message${count - 1 === 1 ? "" : "s"} sent`, { exact: true })).toBeVisible();
+  await expect(page.getByText("1 skipped, still in Messages", { exact: true })).toBeVisible();
 
   await enterAsStaff(page);
   await flourToCheck(page);
@@ -285,6 +290,8 @@ test("Owner evening: POS upload → Sell-out → plan → buy → messages → c
   await flourOrder.getByRole("button", { name: "Mark paid" }).click();
   await expect(flourOrder.getByRole("listitem").filter({ hasText: /Paid\s*:\s*done/ })).toBeVisible();
   await page.goto("/owner/workspace?view=reports");
+  await page.getByText("View purchase details", { exact: true }).click();
+  await page.getByText("View waste details", { exact: true }).click();
   await expect(page.getByRole("region", { name: "Purchasing report" }).getByRole("row").filter({ hasText: /Kilang Tepung Maju.*Received.*Paid/ })).toHaveCount(1);
   await expect(page.getByRole("region", { name: "Waste and loss" }).getByText(cream)).toBeVisible();
 });
@@ -369,6 +376,7 @@ test("Owner imports a POS export with the shop's own column names, DD/MM/YYYY da
 
 test("A judge who opens the Owner first can play the staff's morning and see the loop (r4 I-D)", async ({ page }) => {
   await enterAsOwner(page);
+  await page.getByText("Demo tools", { exact: true }).click();
   await expect(page.getByText("The morning hasn't happened yet")).toBeVisible();
   await page.getByRole("button", { name: "Play the staff's morning for me" }).click();
   await expect(page.getByRole("region", { name: `Return to send: ${flour}` })).toBeVisible({ timeout: 30_000 });
