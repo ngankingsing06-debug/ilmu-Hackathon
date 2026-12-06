@@ -271,7 +271,8 @@ export function LabelsStep({ d, run, busy, error, next, toCheck }: StepProps & {
   const [changing, setChanging] = useState<Set<number>>(new Set());
   const [unreadable, setUnreadable] = useState<Set<number>>(new Set());
   const [typed, setTyped] = useState<Record<number, string>>({});
-  const lines = d.lines.filter((l) => !l.decided || l.decided.accepted > 0);
+  // Moulds, tools and boxes need no date (ticket real-shop/07): only perishables are asked.
+  const lines = d.lines.filter((l) => l.needsExpiry !== false && (!l.decided || l.decided.accepted > 0));
   const resolved = (l: StaffDeliveryLine) => (l.expiryDate !== null && !changing.has(l.id)) || noDate.has(l.id);
   const blocked = lines.some((l) => l.expiredOnArrival || !l.decided);
   const open = lines.filter((l) => !resolved(l));

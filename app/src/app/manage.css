@@ -102,7 +102,7 @@
   .tab { font-size: 11px; overflow-wrap: anywhere; }
   .tab-full { display: none; }
   .tab-short, .report-scroll-hint { display: block; }
-  .manage-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
+  .manage-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
   .manage-nav a { padding-inline: 3px; font-size: 12px; }
   .report-block .heading { overflow-wrap: anywhere; }
   .report-scroll .table :is(th, td) { min-width: 60px; padding-inline: 8px; }
@@ -114,4 +114,32 @@
 }
 @media (min-width: 1480px) {
   .catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Manage → Connections (pic/stockvia-shop-5-negotiation.png, screen 28). */
+.connections-list { display: grid; }
+.connection-row { display: grid; gap: 4px; padding: 12px 0; border-top: 1px solid var(--gray-100); }
+.connection-row:first-child { border-top: 0; padding-top: 0; }
+.connection-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.connection-head .chip { flex: none; }
+.connection-row .caption { overflow-wrap: anywhere; }
+
+/* Shift report on the Owner's home page (pic/stockvia-shop-4-purchasing.png 17, ticket real-shop/04). */
+.shift-report { display: grid; gap: 8px; min-width: 0; }
+.shift-report > .card-head .heading { color: var(--navy); font-size: 17px; }
+.shift-card { display: grid; gap: 4px; }
+.shift-col { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.shift-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0; font-size: 15px; line-height: 22px; }
+.shift-row b { flex: none; }
+.shift-why { margin: 0 0 4px; overflow-wrap: anywhere; }
+.shift-sep { border: 0; border-top: 1px solid var(--gray-100); margin: 8px 0 6px; width: 100%; }
+.shift-card .caption { margin: 0; }
+.amber-ink { color: var(--amber); }
+.shift-baseline { display: grid; gap: 6px; margin-top: 8px; }
+.shift-baseline-row { display: flex; gap: 8px; align-items: center; }
+.shift-baseline-row .field { max-width: 160px; }
+/* Wide screens: what the clerk did on the left, the Owner's week on the right. */
+@media (min-width: 900px) {
+  .shift-card { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 4px 24px; }
+  .shift-sep { border-top: 0; border-left: 1px solid var(--gray-100); margin: 0; width: 0; height: auto; align-self: stretch; }
 }

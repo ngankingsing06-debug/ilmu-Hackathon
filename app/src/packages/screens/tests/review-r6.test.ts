@@ -150,7 +150,9 @@ describe("POS export in the shop's own format (I-4, handoff 11–12)", () => {
 
   it("refuses a format that names a column the import does not know", async () => {
     await expect(store.owner().importPos(SHOP_CSV, { columns: { colour: "Warna" } as never, dates: "dmy" })).rejects.toThrow(/column/i);
-    await expect(store.owner().importPos(SHOP_CSV, { columns: FORMAT.columns, dates: "mdy" as never })).rejects.toThrow(/date/i);
+    // A date order the import does not know is refused. ("mdy", month first, is known since ticket real-shop/18:
+    // the Owner's wizard asks when 02/11 could be either and some POS write US dates.)
+    await expect(store.owner().importPos(SHOP_CSV, { columns: FORMAT.columns, dates: "ymd" as never })).rejects.toThrow(/date/i);
   });
 
   it("says how many receipts changed in the POS since they were imported", async () => {

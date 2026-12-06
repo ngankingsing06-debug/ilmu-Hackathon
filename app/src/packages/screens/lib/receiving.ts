@@ -14,6 +14,8 @@ import type { Photo } from "../../vision/index.js";
  */
 export interface DeliveryMemory {
   deliveryId: number;
+  /** The day it was received (the Owner's Today counts that day's Deliveries). */
+  day: string;
   startedAt: number;
   closedAt: number | null;
   /** Time spent on this Delivery: gaps longer than IDLE_MS (the screen left alone) count as IDLE_MS. */
@@ -100,11 +102,13 @@ export function staffReceiving(bakery: Bakery, actor: Actor, ctx: ReceivingConte
       return existing;
     }
     const d = demo(key);
+    if (d.done) throw new Error("This Delivery was already booked in");
     const supplierId = ctx.supplierId(d.supplier);
     if (supplierId === undefined) throw new Error(`Unknown Supplier ${d.supplier}`);
-    const deliveryId = await receiving().start({ supplierId, receivedAt: ctx.now() });
+    const deliveryId = await receiving().start({ supplierId, receivedAt: ctx.now(), purchaseOrderId: d.orderId ?? null });
     const memory: DeliveryMemory = {
       deliveryId,
+      day: ctx.today,
       startedAt: Date.now(),
       closedAt: null,
       activeMs: 0,
@@ -167,6 +171,7 @@ export function staffReceiving(bakery: Bakery, actor: Actor, ctx: ReceivingConte
         ingredient: l.ingredient,
         unit: ctx.units[l.ingredient] ?? "",
         ordered: order,
+        needsExpiry: d.items.find((i) => i.ingredient === l.ingredient)?.needsExpiry !== false,
         invoiceQuantity,
         arrived,
         choices,
@@ -219,7 +224,7 @@ export function staffReceiving(bakery: Bakery, actor: Actor, ctx: ReceivingConte
           key: d.key,
           supplier: d.supplier,
           items: d.items.map((i) => ({ ...i, unit: ctx.units[i.ingredient] ?? "" })),
-          state: !m ? "not_started" : m.closedAt !== null ? "done" : "in_progress",
+          state: !m ? (d.done ? "done" : "not_started") : m.closedAt !== null ? "done" : "in_progress",
         };
       });
     },
@@ -348,7 +353,9 @@ export function staffReceiving(bakery: Bakery, actor: Actor, ctx: ReceivingConte
       if (expired.length) throw new Error(`${expired.map((l) => l.ingredient).join(", ")}: expired before today. Reject it, or fix the date`);
       const open = v.lines.filter((l) => !l.decided);
       if (open.length) throw new Error(`Decide ${open.map((l) => l.ingredient).join(", ")} first`);
-      const undated = ctx.manual ? v.lines.filter((l) => l.decided!.accepted > 0 && !l.expiryDate) : [];
+      // Only items that need a date (butter, cream): moulds and boxes are booked in without one (ticket real-shop/07).
+      const dated = (ingredient: string) => demo(key).items.find((i) => i.ingredient === ingredient)?.needsExpiry !== false;
+      const undated = ctx.manual ? v.lines.filter((l) => l.decided!.accepted > 0 && !l.expiryDate && dated(l.ingredient)) : [];
       if (undated.length) throw new Error(`Enter the expiry date for ${undated.map((l) => l.ingredient).join(", ")} before adding it to stock`);
       const methods: Record<number, ReturnMethod> = {};
       for (const l of v.lines.filter((x) => x.decided!.rejected > 0)) {

@@ -9,7 +9,7 @@ export type { PreparedMessage } from "./lib/whatsapp.js";
 export { whatsappLink } from "./lib/whatsapp.js";
 export type { MessageLanguage } from "./lib/words.js";
 export { orderMessage } from "./lib/order.js";
-export { combinedOrderMessage, counterOfferMessage, priceConfirmationMessage, quoteRequestMessage } from "./lib/drafts.js";
+export { combinedOrderMessage, counterOfferMessage, counterOffersMessage, priceConfirmationMessage, quoteRequestMessage } from "./lib/drafts.js";
 export type { NegotiationMessage } from "./lib/negotiation.js";
 export { negotiationMessage } from "./lib/negotiation.js";
 export { returnMessage } from "./lib/return.js";

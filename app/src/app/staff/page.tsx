@@ -6,21 +6,28 @@ import { TabBar } from "../../ui/tabbar";
 import { ThrowAway } from "../../ui/throw-away";
 import { dayLabel, shortDay } from "../../ui/thumbs";
 import { ProductPhoto } from "../../ui/product-photo";
-import { demoStore } from "../demo-store";
+import { appStore, shopAlerts, shopOnline } from "../store";
+import { PushAlerts } from "../../ui/push-alerts";
+import { pushState, subscribePush, testPush, unsubscribePush } from "../push-actions";
 import { currentLanguage } from "../language";
 import { currentStaffName, requireRole } from "../session";
 import { throwAway } from "./actions";
-import { STAFF_READY } from "./tabs";
+import { staffReady } from "./tabs";
 
 export const dynamic = "force-dynamic";
 
 // Staff home (pic/01 screen 2): only what to do today: bake plan, Deliveries, use first.
 export default async function StaffHomePage({ searchParams }: { searchParams: Promise<{ only?: string | string[] }> }) {
   await requireRole("staff");
-  const staff = (await demoStore()).staff(await currentStaffName());
+  const staff = (await appStore()).staff(await currentStaffName());
   const [home, deliveries, locale] = await Promise.all([staff.home(), staff.receiving.today(), currentLanguage()]);
   const toCheck = deliveries.filter((d) => d.state !== "done");
   const ownerOnly = (await searchParams).only === "owner";
+  // The real shop: new online orders reach an enrolled Staff phone (ticket real-shop/13, used by ticket 11).
+  const alerts = (await shopAlerts()) ? await pushState() : null;
+  // The real shop: the customer shop's orders waiting for Staff (ticket real-shop/11).
+  const online = await shopOnline();
+  const onlineOrders = online ? (await online.staff(home.staffName).orders()).length : 0;
 
   return (
     <main>
@@ -38,6 +45,15 @@ export default async function StaffHomePage({ searchParams }: { searchParams: Pr
           <p className="card amber caption" role="status">
             <Text>{"That page is the Owner's (buying, prices, Suppliers). Staff see today's work here. To look at it, switch to the Owner on the entry screen."}</Text>
           </p>
+        )}
+        {online && (
+          <section className="card white" aria-label="Online orders">
+            <div className="card-head">
+              <h2 className="heading with-icon"><Icon name="cart" size={18} /><Text>{"Online orders"}</Text></h2>
+              <span className="chip"><Text values={{ count: onlineOrders }}>{onlineOrders === 0 ? "none waiting" : "{count} to work on"}</Text></span>
+            </div>
+            <Link href="/staff/online" className="btn sm" style={{ marginTop: 12 }}><Text>{"Open online orders"}</Text> <Icon name="right" /></Link>
+          </section>
         )}
         <section className="card black">
           <div className="card-head">
@@ -125,8 +141,13 @@ export default async function StaffHomePage({ searchParams }: { searchParams: Pr
             </ul>
           )}
         </section>
+        {alerts && (
+          <section className="card" aria-label="Order alerts">
+            <PushAlerts locale={locale} audience="staff" publicKey={alerts.publicKey} on={alerts.on} subscribe={subscribePush} unsubscribe={unsubscribePush} test={testPush} />
+          </section>
+        )}
       </div>
-      <TabBar role="staff" active="/staff" ready={STAFF_READY} />
+      <TabBar role="staff" active="/staff" ready={staffReady()} badges={{ "/staff/online": onlineOrders }} />
     </main>
   );
 }

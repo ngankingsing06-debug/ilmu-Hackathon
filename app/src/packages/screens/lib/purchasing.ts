@@ -8,6 +8,7 @@
  * shows and checks what a form sends. Owner only: Staff screens have none of it.
  */
 import { combinedOrderMessage, quoteRequestMessage, whatsappLink } from "../../agent/index.js";
+import type { EventSubject, NewAgentEvent } from "../../agent-events/index.js";
 import { OWNER } from "../../db/index.js";
 import type { Bakery } from "../../day/index.js";
 import { combinedOrderAsk, decideCombinedReply, decideNext } from "../../negotiation/index.js";
@@ -32,6 +33,17 @@ export function purchasingScreens(bakery: Bakery, ctx: PurchasingContext): Owner
   const assistant = () => bakery.assistant(OWNER);
   const negotiations = () => bakery.negotiations(OWNER);
   const reader: OwnerReader = { using: ctx.reader.using, model: ctx.reader.model };
+  /** Record what just happened in the agent's log (ticket real-shop/04), at the store's clock. */
+  const log = (event: Omit<NewAgentEvent, "at">) => bakery.events(OWNER).record({ ...event, at: ctx.now() });
+  /** A price the Owner must confirm is a hold: logged with its reason before the Owner is asked. */
+  async function checkPriceHeld(subject: EventSubject, ingredientId: number, unitPrice: number, confirmed: boolean) {
+    try {
+      await checkPrice(ingredientId, unitPrice, confirmed);
+    } catch (error) {
+      await log({ kind: "held", by: "agent", reason: error instanceof Error ? error.message : null, subject });
+      throw error;
+    }
+  }
 
   // Tonight's drafts first (suggested now if the plan or stock changed): a sandbox rebuilt from its log
   // replays only changes, never the Quotes page that made the drafts.
@@ -42,7 +54,7 @@ export function purchasingScreens(bakery: Bakery, ctx: PurchasingContext): Owner
     // Orders sent since come off it, so a change after sending orders only the difference (r5, R5-2).
     const base = memory.useQuotes && memory.quoteLines
       ? outstanding(memory.quoteLines, await placedOrders(bakery, tomorrow, ctx.ingredientId), memory.quoteBase)
-      : await draftLines(bakery, tomorrow, ctx.ingredientId);
+      : await draftLines(bakery, tomorrow, ctx.ingredientId, { ownDelivery: ctx.leadTimeReorder === true });
     return pinned(bakery, base, tomorrow);
   };
   const deals = () => bakery.deals(OWNER);
@@ -452,7 +464,7 @@ export function purchasingScreens(bakery: Bakery, ctx: PurchasingContext): Owner
     return s;
   }
 
-  return {
+  const screens: OwnerPurchasing = {
     compare,
 
     async chooseSupplier(ingredientId, supplierId) {
@@ -469,6 +481,7 @@ export function purchasingScreens(bakery: Bakery, ctx: PurchasingContext): Owner
         void limit;
         await deals().choose({ ingredientId: line.ingredientId, deliverOn: line.neededBy, supplierId: s.id });
       }
+      await log({ kind: "owner_tap", by: "person", reason: "Chose a Supplier", subject: { ingredientId: line.ingredientId, ...(supplierId === null ? {} : { supplierId: Number(supplierId) }) } });
       await reapply();
       return compare();
     },
@@ -478,6 +491,7 @@ export function purchasingScreens(bakery: Bakery, ctx: PurchasingContext): Owner
       const s = await supplierOf(supplierId);
       if (s.contract) throw new Error(`${s.name} has a contract: its price is never asked for`);
       const m = quoteRequestMessage({ language: memory.language, shop: ctx.shop, supplier: { name: s.name, whatsapp: s.whatsapp }, deliverOn: tomorrow, items: [{ item: line.item, quantity: line.quantity, unit: line.unit }] });
+      await log({ kind: "drafted", by: "agent", counts: { requests: 1 }, subject: { supplierId: s.id, ingredientId: line.ingredientId } });
       return { supplier: s.name, text: m.text, link: m.link, demo: ctx.demo };
     },
 
@@ -493,6 +507,7 @@ export function purchasingScreens(bakery: Bakery, ctx: PurchasingContext): Owner
         supplierId: s.id, deliverOn: order.arrivesOn, kind: order.ask.kind, text: m.text, askedTotal: order.total,
         lines: order.items.map((i) => ({ ingredientId: idOf.get(i.item)!, quantity: i.quantity })),
       });
+      await log({ kind: "drafted", by: "agent", counts: { requests: 1 }, subject: { supplierId: s.id } });
       return { supplier: s.name, text: m.text, link: m.link, demo: ctx.demo };
     },
 
@@ -501,6 +516,7 @@ export function purchasingScreens(bakery: Bakery, ctx: PurchasingContext): Owner
       const deal = (await deals().list({ deliverOn: tomorrow })).filter((d) => d.supplierId === s.id && d.status !== "changed").at(-1);
       if (!deal) throw new Error(`Draft the message to ${s.name} first`);
       await deals().markSent(deal.id, ctx.clock?.sent ?? ctx.now());
+      await log({ kind: "sent", by: "person", subject: { supplierId: s.id } });
       return compare();
     },
 
@@ -527,6 +543,8 @@ export function purchasingScreens(bakery: Bakery, ctx: PurchasingContext): Owner
       // Kept with an answer handed to the Owner, so they may agree it themselves (review r4, B3).
       const offeredTotal = deal.kind === "discount" ? total : deliveryFee === 0 ? money(deal.askedTotal - order.deliveryFee) : null;
       await deals().answer(deal.id, { text, outcome, offeredTotal });
+      await log({ kind: "confirmed", by: "person", counts: { replies: 1 }, subject: { supplierId: s.id } });
+      if (outcome.kind === "ask_owner") await log({ kind: "held", by: "agent", reason: outcome.reason, subject: { supplierId: s.id } });
       await reapply();
       return compare();
     },
@@ -563,6 +581,7 @@ export function purchasingScreens(bakery: Bakery, ctx: PurchasingContext): Owner
       const s = await supplierOf(supplierId);
       const got = await readWith({ supplier: s.name, supplierId: s.id, ingredientId: line.ingredientId, item: line.item, unit: line.unit, quantity: line.quantity }, input);
       if (!got.ok) return { reader, ...got };
+      await log({ kind: "read", by: "agent", counts: { replies: 1 }, subject: { supplierId: s.id, ingredientId: line.ingredientId } });
       const r = got.r;
       return {
         reader,
@@ -583,7 +602,7 @@ export function purchasingScreens(bakery: Bakery, ctx: PurchasingContext): Owner
       if (source !== "reply" && source !== "price_list") throw new Error("Pick whether this is their reply or a price list");
       const values = checkedValues(input.values, today);
       if (values.unitPrice === null || values.arrivesOn === null) throw new Error("Enter the unit price and the day it arrives");
-      await checkPrice(line.ingredientId, values.unitPrice, input.confirmed === true);
+      await checkPriceHeld({ supplierId: s.id, ingredientId: line.ingredientId }, line.ingredientId, values.unitPrice, input.confirmed === true);
       const last = (await quotes().latest([line.ingredientId])).find((q) => q.supplierId === s.id);
       const feeKnown = values.deliveryFee !== null || values.freeDeliveryFrom !== null;
       if (source === "reply") {
@@ -597,6 +616,7 @@ export function purchasingScreens(bakery: Bakery, ctx: PurchasingContext): Owner
           minimumQuantity: values.minimumQuantity ?? 0, quotedOn: today, arrivesOn: values.arrivesOn, validUntil: values.validUntil ?? today, source: "price_list", replyText: text,
         });
       }
+      await log({ kind: "confirmed", by: "person", counts: { quotes: 1 }, subject: { supplierId: s.id, ingredientId: line.ingredientId } });
       await reapply();
       return compare();
     },
@@ -606,6 +626,7 @@ export function purchasingScreens(bakery: Bakery, ctx: PurchasingContext): Owner
       const s = await supplierOf(supplierId);
       const asked = memory.quoteRequests.get(line.ingredientId) ?? [];
       if (!asked.includes(s.name)) memory.quoteRequests.set(line.ingredientId, [...asked, s.name]);
+      await log({ kind: "sent", by: "person", subject: { supplierId: s.id, ingredientId: line.ingredientId } });
     },
 
     async draftCounterOffer(ingredientId, supplierId) {
@@ -617,6 +638,7 @@ export function purchasingScreens(bakery: Bakery, ctx: PurchasingContext): Owner
         const { source, quotedOn, unitPrice, deliveryFee, minimumQuantity, validUntil, arrivesOn } = quote;
         memory.firstQuotes.set(negotiation.id, { source, quotedOn, unitPrice, deliveryFee, freeDeliveryFrom: quote.freeDeliveryFrom ?? null, minimumQuantity, validUntil, arrivesOn });
       }
+      await log({ kind: "countered", by: "agent", subject: { supplierId: s.id, ingredientId: line.ingredientId, negotiationId: negotiation.id } });
       return { id: negotiation.id };
     },
 
@@ -628,6 +650,7 @@ export function purchasingScreens(bakery: Bakery, ctx: PurchasingContext): Owner
       const n = await known(id);
       if (n.status !== "countered") throw new Error("This negotiation is already decided");
       await negotiations().markSent(n.id, ctx.clock?.sent ?? ctx.now());
+      await log({ kind: "sent", by: "person", subject: { supplierId: n.supplierId, ingredientId: n.ingredientId, negotiationId: n.id } });
       return view(n.id);
     },
 
@@ -637,6 +660,7 @@ export function purchasingScreens(bakery: Bakery, ctx: PurchasingContext): Owner
       const head = { reader, sampleReplies: ctx.reader.using === "sample" ? ctx.sampleReplies : [] };
       const got = await readWith({ supplier: n.supplier, supplierId: n.supplierId, ingredientId: n.ingredientId, item: n.item, unit: n.unit, quantity: n.quantity }, input);
       if (!got.ok) return { ...head, ...got };
+      await log({ kind: "read", by: "agent", counts: { replies: 1 }, subject: { supplierId: n.supplierId, ingredientId: n.ingredientId, negotiationId: n.id } });
       const { text, r, kept, last, silent } = got;
       const freeFrom = silent ? (last?.freeDeliveryFrom ?? null) : r.freeDeliveryFrom;
       const total = r.unitPrice === null ? null : money(n.quantity * r.unitPrice);
@@ -662,8 +686,11 @@ export function purchasingScreens(bakery: Bakery, ctx: PurchasingContext): Owner
       const text = replyText(input?.text);
       const reading = checkedValues(input?.values, today);
       replyable(n);
-      if (reading.unitPrice !== null) await checkPrice(n.ingredientId, reading.unitPrice, input?.confirmed === true);
-      await negotiations().reply(n.id, { text, reading, today, at: ctx.clock?.reply ?? ctx.now(), entered: input?.entered === true });
+      const subject = { supplierId: n.supplierId, ingredientId: n.ingredientId, negotiationId: n.id };
+      if (reading.unitPrice !== null) await checkPriceHeld(subject, n.ingredientId, reading.unitPrice, input?.confirmed === true);
+      const after = await negotiations().reply(n.id, { text, reading, today, at: ctx.clock?.reply ?? ctx.now(), entered: input?.entered === true });
+      await log({ kind: "confirmed", by: "person", counts: { replies: 1 }, subject });
+      if (after.status === "owner") await log({ kind: "held", by: "agent", reason: after.ownerReason, subject });
       await reapply();
       return view(n.id);
     },
@@ -671,6 +698,7 @@ export function purchasingScreens(bakery: Bakery, ctx: PurchasingContext): Owner
     async accept(id) {
       const n = await known(id);
       await negotiations().accept(n.id);
+      await log({ kind: "accepted", by: "person", subject: { supplierId: n.supplierId, ingredientId: n.ingredientId, negotiationId: n.id } });
       await reapply();
       return view(n.id);
     },
@@ -678,12 +706,14 @@ export function purchasingScreens(bakery: Bakery, ctx: PurchasingContext): Owner
     async decideMyself(id) {
       const n = await known(id);
       await negotiations().decideMyself(n.id);
+      await log({ kind: "owner_tap", by: "person", reason: "Decided myself", subject: { supplierId: n.supplierId, ingredientId: n.ingredientId, negotiationId: n.id } });
       return view(n.id);
     },
 
     async agreeAsOwner(id) {
       const n = await known(id);
       await negotiations().agreeAsOwner(n.id);
+      await log({ kind: "accepted", by: "person", subject: { supplierId: n.supplierId, ingredientId: n.ingredientId, negotiationId: n.id } });
       await reapply();
       return view(n.id);
     },
@@ -692,6 +722,7 @@ export function purchasingScreens(bakery: Bakery, ctx: PurchasingContext): Owner
       const n = await known(id);
       const words = typeof reason === "string" ? reason.trim().slice(0, MAX_REASON) : "";
       await negotiations().close(n.id, words || "No deal");
+      await log({ kind: "owner_tap", by: "person", reason: `Closed: ${words || "No deal"}`, subject: { supplierId: n.supplierId, ingredientId: n.ingredientId, negotiationId: n.id } });
       await reapply();
       return view(n.id);
     },
@@ -778,20 +809,36 @@ export function purchasingScreens(bakery: Bakery, ctx: PurchasingContext): Owner
 
     async limits() {
       await ctx.whatToBuy();
-      const [catalog, items, maxOrderTotal, suppliers, tonight] = await Promise.all([
-        bakery.catalog(OWNER).list(), ctx.reads.items(), ctx.reads.maxOrderTotal(), supplierList(), lines(),
+      const [catalog, items, maxOrderTotal, suppliers, tonight, prices] = await Promise.all([
+        bakery.catalog(OWNER).list(), ctx.reads.items(), ctx.reads.maxOrderTotal(), supplierList(), lines(), assistant().suggestedLimits(),
       ]);
       const byId = new Map(items.map((i) => [i.id, i]));
+      const list = catalog
+        .map((p) => {
+          const maxUnitPrice = byId.get(p.stockItemId)?.limit ?? null;
+          const contract = byId.get(p.stockItemId)?.contract ?? false;
+          const price = prices.get(p.stockItemId) ?? null;
+          return {
+            ingredientId: p.stockItemId, item: p.name, unit: p.unit, maxUnitPrice, sellingPrice: p.sellingPrice,
+            contract, tonight: tonight.some((l) => l.ingredientId === p.stockItemId),
+            suggested: maxUnitPrice === null && !contract && price ? price.suggested : null, lastPrice: price?.lastPrice ?? null,
+          };
+        })
+        .sort((a, b) => Number(b.tonight) - Number(a.tonight) || a.item.localeCompare(b.item));
       return {
-        items: catalog
-          .map((p) => ({
-            ingredientId: p.stockItemId, item: p.name, unit: p.unit, maxUnitPrice: byId.get(p.stockItemId)?.limit ?? null, sellingPrice: p.sellingPrice,
-            contract: byId.get(p.stockItemId)?.contract ?? false, tonight: tonight.some((l) => l.ingredientId === p.stockItemId),
-          }))
-          .sort((a, b) => Number(b.tonight) - Number(a.tonight) || a.item.localeCompare(b.item)),
+        items: list,
+        unpriced: list.filter((i) => !i.contract && i.maxUnitPrice === null && i.lastPrice === null).map((i) => i.item),
         maxOrderTotal,
         suppliers,
       };
+    },
+
+    async confirmSuggestedLimits() {
+      const { items, unpriced } = await screens.limits();
+      const due = items.filter((i) => i.suggested !== null);
+      for (const i of due) await assistant().setItemLimit(i.ingredientId, i.suggested);
+      if (due.length) await reapply();
+      return { set: due.length, unpriced };
     },
 
     async setItemLimit(ingredientId, maxUnitPrice) {
@@ -820,7 +867,7 @@ export function purchasingScreens(bakery: Bakery, ctx: PurchasingContext): Owner
       await ctx.whatToBuy();
       // What tonight needs, from the Buy step's drafts: kept so nothing not ordered is ever dropped (r3, I2).
       if (!memory.useQuotes || !memory.quoteLines) {
-        memory.quoteLines = await draftLines(bakery, tomorrow, ctx.ingredientId);
+        memory.quoteLines = await draftLines(bakery, tomorrow, ctx.ingredientId, { ownDelivery: ctx.leadTimeReorder === true });
         memory.quoteBase = (await placedOrders(bakery, tomorrow, ctx.ingredientId)).map((o) => o.id);
       }
       memory.useQuotes = true;
@@ -880,4 +927,5 @@ export function purchasingScreens(bakery: Bakery, ctx: PurchasingContext): Owner
       };
     },
   };
+  return screens;
 }

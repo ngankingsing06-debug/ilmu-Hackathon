@@ -106,7 +106,7 @@ describe("small inputs (N-2, N-3, N-4)", () => {
     const b = await smallBakery();
     const [mei] = await b.db.as(OWNER).query<{ id: number }>(`insert into users (name, role) values ('Mei', 'owner') returning id`);
     await b.bakery.auth.setOwnerLogin(OWNER, { userId: mei!.id, phone: "+60 12-345 6789", password: "kaya-roll-2026" });
-    expect(await b.bakery.auth.signInOwner({ phone: "012-345 6789", password: "kaya-roll-2026", at: AT })).toMatchObject({ name: "Mei" });
+    expect(await b.bakery.auth.signInOwner({ phone: "012-345 6789", password: "kaya-roll-2026", at: AT, ip: "203.0.113.1", device: null })).toMatchObject({ name: "Mei" });
   });
 
   test("half an egg cannot be thrown away", async () => {

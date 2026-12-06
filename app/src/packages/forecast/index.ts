@@ -5,3 +5,4 @@
 export type { ForecastOptions, ProductDay, ProductForecast } from "./lib/types.js";
 export { estimateDemand, lostSales, shareSoldBy, soldOutAt } from "./lib/demand.js";
 export { forecastProduct } from "./lib/forecast.js";
+export { crostonSba, demandOver, retailDemand, type DailyDemand, type RetailDemand } from "./lib/retail.js";

@@ -1,0 +1,63 @@
+/* Setup and imports (pic/stockvia-shop-4-purchasing.png, screens 16, 20, 21; ticket real-shop/09). Tokens only. */
+.setup-page section { display: grid; gap: 10px; }
+.setup-page ul { list-style: none; margin: 0; padding: 0; }
+.upload-drop {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  text-align: center;
+  padding: 22px 16px;
+  border: 2px dashed var(--gray-400);
+  border-radius: var(--radius-card);
+  background: var(--white);
+  cursor: pointer;
+}
+.upload-drop.over, .upload-drop:focus-within { border-color: var(--navy); background: var(--gray-50); }
+.upload-drop[aria-disabled="true"] { opacity: .6; cursor: progress; }
+.upload-drop .strong, .setup-result .strong { font-weight: 700; }
+.setup-result { display: grid; gap: 6px; background: var(--white); box-shadow: inset 0 0 0 1px var(--gray-100); border-inline-start: 4px solid var(--gold); }
+.setup-rows { display: grid; gap: 6px; margin: 0; }
+.setup-rows > div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.setup-rows dt { color: var(--black); }
+.setup-rows dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; text-align: end; }
+.setup-note { color: var(--gray-600); font-size: 13px; }
+.setup-sheet { display: grid; gap: 8px; }
+.setup-sheet .field { min-height: 44px; }
+.import-lines { display: grid; gap: 8px; }
+.import-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.import-line .row-name { font-weight: 600; }
+.import-line.undone { color: var(--gray-500); }
+.price-words { font-size: 12px; color: var(--gray-600); overflow-wrap: anywhere; }
+.upload-shell { max-width: 520px; margin: 0 auto; display: grid; gap: 14px; padding: 16px; }
+
+/* Connect your shop's data (pic/stockvia-shop-6-connect-data.png, 29–35; ticket real-shop/18). Tokens only. */
+.connect { display: grid; gap: 12px; }
+.connect-steps { padding-block: 4px; }
+.connect-step { display: flex; align-items: center; gap: 12px; min-height: var(--touch-min); text-decoration: none; color: inherit; }
+a.card.connect-step { padding: 12px 16px; }
+.connect-step-text { flex: 1; display: grid; gap: 2px; }
+.connect-step .strong, .connect .strong, .setup-page .strong { font-weight: 700; }
+.connect-num { flex: 0 0 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--navy); color: var(--white); font-weight: 800; font-size: 14px; }
+.connect-num.done { background: var(--gold); color: var(--navy); }
+.chip-sample { border: 1.5px dashed var(--gray-600); color: var(--gray-600); border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.connect-guide { list-style: disc; display: grid; gap: 8px; padding: 14px 16px 14px 32px; font-size: 13px; line-height: 18px; color: var(--gray-600); }
+.connect-guide b { color: var(--black); }
+.connect-bar { display: flex; gap: 4px; }
+.connect-bar span { flex: 1; height: 6px; border-radius: 3px; background: var(--gray-100); }
+.connect-bar span.on { background: var(--navy); }
+.connect-file { display: flex; justify-content: space-between; gap: 8px; overflow-wrap: anywhere; margin-bottom: 8px; }
+.connect-question { border: 0; display: grid; gap: 8px; }
+.connect-question legend { float: left; width: 100%; margin-bottom: 2px; }
+.connect-option { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; background: var(--white);
+  box-shadow: inset 0 0 0 1.5px var(--gray-100); cursor: pointer; min-height: var(--touch-min); }
+.connect-option.on { box-shadow: inset 0 0 0 2px var(--navy); }
+.connect-option input { margin-top: 3px; accent-color: var(--navy); width: 18px; height: 18px; flex: 0 0 18px; }
+.connect-option > span { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.connect-switch { display: grid; gap: 8px; }
+.connect-check { display: flex; gap: 10px; align-items: center; min-height: var(--touch-min); font-weight: 600; cursor: pointer; }
+.connect-check input { width: 22px; height: 22px; accent-color: var(--navy); flex: 0 0 22px; }
+.connect-center { text-align: center; }
+.connect-note { border: 1.5px dashed var(--gray-500); border-radius: 12px; padding: 8px 10px; }
+.connect-sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.connect-template { min-height: 36px; font-size: 13px; text-decoration: none; }

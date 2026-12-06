@@ -1,0 +1,11 @@
+/* The morning line on the Owner's home (screen 17) and the phone-alerts control (ticket real-shop/13). */
+.morning-line { display: grid; gap: 10px; background: var(--white); border-inline-start: 4px solid var(--gold); }
+.morning-line .heading { color: var(--navy); line-height: 1.35; }
+.morning-line-open { min-height: 44px; }
+.morning-line-missed { color: var(--amber); }
+.push-alerts { display: grid; gap: 8px; }
+.push-alerts-btns { display: flex; gap: 8px; }
+.push-alerts-btns .btn { width: auto; }
+@media (min-width: 900px) {
+  .morning-line .btn { width: auto; justify-self: start; min-width: 240px; }
+}

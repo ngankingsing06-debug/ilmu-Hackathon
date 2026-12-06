@@ -6,12 +6,27 @@ import { PosUpload } from "../../ui/owner/pos-upload";
 import { TabBar } from "../../ui/tabbar";
 import { dayLabel, shortDay } from "../../ui/thumbs";
 import { ProductLabel, ProductPhoto } from "../../ui/product-photo";
-import { demoStore } from "../demo-store";
+import { appStore, shopKits, shopMorning, shopNegotiation, shopOnline, shopSetup } from "../store";
+import { FestivalCards } from "../../ui/owner/festival-card";
+import { confirmFestivalDate } from "./kits/actions";
+import { OnlineCards } from "../../ui/owner/online-cards";
+import { OnlinePaymentCards } from "../../ui/owner/online-payments";
+import { bookRiderAnyway, paymentProblemSeen, refundOnline } from "./payments/actions";
+import { okCountCheck, tickDoorPayment } from "./shop/actions";
+import { MorningLine } from "../../ui/owner/morning-line";
+import { PushAlerts } from "../../ui/push-alerts";
+import { pushState, subscribePush, testPush, unsubscribePush } from "../push-actions";
+import { ImportLines } from "../../ui/owner/import-lines";
+import { undoImport } from "./setup/actions";
+import "./setup/setup.css";
 import { requireRole } from "../session";
+import { appMode } from "../mode";
 import { PlayMorning } from "../../ui/owner/play-morning";
 import { chooseRole } from "../actions";
-import { importPos, importSamplePos, playMorning } from "./actions";
+import { importPos, importSamplePos, playMorning, saveBaseline } from "./actions";
+import { ShiftReport } from "../../ui/owner/shift-report";
 import { OWNER_READY } from "./tabs";
+import "./ready/ready.css";
 import { currentLanguage } from "../language";
 import { localeTags, translate } from "../../ui/locale";
 
@@ -19,17 +34,41 @@ export const dynamic = "force-dynamic";
 
 // Owner Today (pic/04 screen 1): exceptions first (returns, today's checks, Staff changes), then the
 // POS card, Sell-outs and numbers; the evening card closes once every message is sent or skipped.
-export default async function OwnerTodayPage({ searchParams }: { searchParams: Promise<{ upload?: string | string[]; only?: string | string[] }> }) {
+export default async function OwnerTodayPage({ searchParams }: { searchParams: Promise<{ upload?: string | string[]; only?: string | string[]; problem?: string | string[] }> }) {
   await requireRole("owner");
-  const [store, locale] = await Promise.all([demoStore(), currentLanguage()]);
+  // The real shop shows none of the demo's parts (build review round 1, gap 7): no sample export, no played morning.
+  const shop = appMode(process.env) === "shop";
+  const [store, locale] = await Promise.all([appStore(), currentLanguage()]);
   const owner = store.owner();
+  // The shift report last: opening it is recorded as a look (the next visit counts from this one).
   const [t, summary] = await Promise.all([owner.today(), owner.workspace.overview()]);
+  const shift = await owner.shift();
+  // The real shop: offers waiting for the Owner's Yes (ticket real-shop/06).
+  const loop = await shopNegotiation();
+  const offers = loop ? await loop.board() : null;
+  // The real shop: each sales import of the week, with Undo for 24 hours (ticket real-shop/09).
+  const setup = await shopSetup();
+  const imports = setup ? await setup.imports() : null;
+  // The real shop: the morning line, first on the page, with whether the 07:30 push reached a phone (ticket real-shop/13).
+  const morningJobs = await shopMorning();
+  const [morning, morningPush, alerts] = morningJobs ? await Promise.all([morningJobs.line(locale), morningJobs.push(), pushState()]) : [null, null, null];
+  // The real shop: the customer shop's cards (share the page, door payments to tick, orders not set aside; ticket real-shop/11).
+  const onlineShop = await shopOnline();
+  const onlineHome = onlineShop ? await onlineShop.owner().home(locale) : null;
+  // Online payment (ticket real-shop/12): paid today, refunds to make by hand, riders held, payments to check.
+  const payments = onlineShop ? onlineShop.payments() : null;
+  const [paymentState, paymentsHome] = payments
+    ? await Promise.all([payments.state(), Promise.all([payments.today(), payments.refunds(), payments.problems(), payments.ridersHeld()]).then(([today, refunds, problems, riders]) => ({ today, refunds, problems, riders }))])
+    : [null, null];
+  // The real shop: a festival within 8 weeks, with its Festival Kits and a gazetted date to confirm (ticket real-shop/15).
+  const festivalKits = await shopKits();
+  const festivals = festivalKits ? await festivalKits.alerts() : null;
   const tr = (key: string, params?: Record<string, string | number>) => translate(locale, key, params);
   const weekday = new Intl.DateTimeFormat(localeTags[locale], { weekday: "short", timeZone: "UTC" });
   const maxUnits = Math.max(1, ...summary.week.map(({ units }) => units ?? 0));
   const { checks } = t;
   // "Upload that day" (handoff 12): only a day the list offered is named on the upload card.
-  const { upload, only } = await searchParams;
+  const { upload, only, problem: paymentProblem } = await searchParams;
   const forDay = typeof upload === "string" && t.missingSalesDays.includes(upload) ? dayLabel(upload) : null;
 
   return (
@@ -54,11 +93,33 @@ export default async function OwnerTodayPage({ searchParams }: { searchParams: P
         </div>
       </header>
       <div className="page owner-overview">
+        {morning && morningPush && alerts && (
+          <MorningLine
+            line={morning}
+            push={morningPush}
+            locale={locale}
+            alerts={<PushAlerts locale={locale} audience="owner" publicKey={alerts.publicKey} on={alerts.on} subscribe={subscribePush} unsubscribe={unsubscribePush} test={testPush} />}
+          />
+        )}
+        {onlineHome && <OnlineCards locale={locale} home={onlineHome} tick={tickDoorPayment} count={okCountCheck} />}
+        {paymentsHome && paymentState && (
+          <OnlinePaymentCards locale={locale} home={paymentsHome} live={paymentState.live} refund={refundOnline} bookAnyway={bookRiderAnyway} seen={paymentProblemSeen}
+            problem={typeof paymentProblem === "string" ? paymentProblem.slice(0, 300) : null} />
+        )}
+        {festivals && <FestivalCards locale={locale} alerts={festivals} confirm={confirmFestivalDate} />}
         {only === "staff" && (
           <p className="card amber caption" role="status">
             <Text>{"That page is Staff's (receiving, shelf check). You are signed in as the Owner: switch to Staff on the entry screen to see it."}</Text>
           </p>
         )}
+        {offers && offers.ready.length + offers.held.length > 0 && (
+          <Link href="/owner/ready" className="card white ready-home">
+            <b>{tr("Ready to order")}</b>
+            <span className="caption">{tr("{ready} offers wait for your Yes · {held} for you to decide", { ready: offers.ready.length, held: offers.held.length })} ›</span>
+          </Link>
+        )}
+        <ShiftReport shift={shift} locale={locale} saveBaseline={saveBaseline} />
+        {imports && <ImportLines imports={imports} locale={locale} undo={undoImport} />}
         <div className="grid2 overview-metrics">
           <section className="card">
             <p className="caption"><Text>{"Sales today"}</Text></p>
@@ -121,7 +182,7 @@ export default async function OwnerTodayPage({ searchParams }: { searchParams: P
                   <Text>{"The POS has no live link. Export today's receipts as CSV and upload them: sales and replenishment use them. New receipts after the opening count also post stock movements."}</Text>
                 </p>
               )}
-              <PosUpload synced={t.posSynced} last={t.posImport} format={t.posFormat} forDay={forDay} importPos={importPos} importSample={importSamplePos} />
+              <PosUpload synced={t.posSynced} last={t.posImport} format={t.posFormat} forDay={forDay} importPos={importPos} importSample={shop ? undefined : importSamplePos} />
               {t.missingSalesDays.length > 0 && (
                 <div className="pos-result" aria-label="Days without sales" style={{ marginTop: 8 }}>
                   <p className="body-text">
@@ -227,7 +288,7 @@ export default async function OwnerTodayPage({ searchParams }: { searchParams: P
                 <Text>{"Compare quotes"}</Text> <Icon name="right" />
               </Link>
             </section>
-            {checks.deliveries === 0 && t.returnsToSend.length === 0 && t.returnedOnDelivery.length === 0 && (
+            {!shop && checks.deliveries === 0 && t.returnsToSend.length === 0 && t.returnedOnDelivery.length === 0 && (
               <PlayMorning play={playMorning} staffEntry={chooseRole.bind(null, "staff")} />
             )}
             {t.returnsToSend.map((r) => (

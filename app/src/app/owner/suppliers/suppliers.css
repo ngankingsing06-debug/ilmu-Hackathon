@@ -1,0 +1,26 @@
+/* Manage · Suppliers and a Supplier's conversation (pic/stockvia-shop-5-negotiation.png, 23 and 24). */
+.suppliers-page { display: grid; gap: 12px; }
+.supplier-list, .supplier-thread { list-style: none; margin: 0; display: grid; gap: 10px; }
+.supplier-card { display: grid; gap: 6px; }
+.supplier-card.focus { box-shadow: inset 0 0 0 2px var(--navy); }
+.supplier-card .connection-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.supplier-card .connection-head b { color: var(--navy); font-size: 16px; }
+.supplier-card .chip { flex: none; }
+.supplier-card-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.supplier-card-foot .chip-select { text-decoration: none; }
+.supplier-link { display: grid; gap: 8px; margin-top: 4px; }
+
+.supplier-thread-item { display: grid; gap: 6px; }
+.supplier-thread-day { justify-self: center; font-size: 12px; font-weight: 600; color: var(--gray-600); }
+.supplier-bubble { display: grid; gap: 4px; max-width: min(88%, 520px); padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.supplier-bubble.in { justify-self: start; background: var(--white); box-shadow: inset 0 0 0 1px var(--gray-100); border-end-start-radius: 4px; }
+.supplier-bubble.out { justify-self: end; background: var(--navy); color: var(--white); border-end-end-radius: 4px; }
+.supplier-bubble.out.pending { background: var(--white); color: var(--black); border: 1.5px dashed var(--gray-500); }
+.supplier-bubble-time { font-size: 11.5px; opacity: .8; }
+.supplier-bubble.out .caption { color: inherit; opacity: .85; }
+.supplier-bubble .btn { width: auto; justify-self: start; }
+.supplier-failure { color: var(--red-ink) !important; opacity: 1 !important; }
+.supplier-file img { display: block; max-width: 100%; max-height: 280px; border-radius: var(--radius-photo); }
+.supplier-composer { display: grid; gap: 8px; }
+.supplier-composer textarea { min-height: 88px; resize: vertical; font: inherit; padding: 10px 12px; }
+.supplier-composer .btn { width: auto; justify-self: end; padding-inline: 24px; }

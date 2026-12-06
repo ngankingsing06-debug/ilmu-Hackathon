@@ -27,8 +27,12 @@ export interface AppliedComparison {
 /**
  * Tonight's draft lines for `deliverOn` (what the Buy step shows), with each item's id. Lines with
  * nothing to order are left out; so are items with no Supplier (nothing to compare them with).
+ * `ownDelivery` (the shop's lead-time reorder, tickets real-shop/08 and 06): each item is needed by its
+ * draft's own delivery day (today + its Supplier's lead days), not by `deliverOn` (the demo's tomorrow).
  */
-export async function draftLines(bakery: Bakery, deliverOn: string, ingredientId: (name: string) => number | undefined): Promise<QuoteLine[]> {
+export async function draftLines(
+  bakery: Bakery, deliverOn: string, ingredientId: (name: string) => number | undefined, options: { ownDelivery?: boolean } = {},
+): Promise<QuoteLine[]> {
   const lines = new Map<number, QuoteLine>();
   // A later delivery agreed for tonight's need counts too (review r5, R5-1).
   for (const o of (await bakery.orders(OWNER).list({ status: "draft" })).filter((o) => o.deliverOn === deliverOn || o.neededFrom === deliverOn)) {
@@ -37,7 +41,10 @@ export async function draftLines(bakery: Bakery, deliverOn: string, ingredientId
       if (id === undefined || l.quantity <= 0) continue;
       const seen = lines.get(id);
       if (seen) seen.quantity += l.quantity;
-      else lines.set(id, { ingredientId: id, item: l.ingredient, unit: l.unit, quantity: l.quantity, neededBy: deliverOn, supplier: o.supplier, unitPrice: l.unitPrice });
+      else {
+        const neededBy = options.ownDelivery && o.deliverOn > deliverOn ? o.deliverOn : deliverOn;
+        lines.set(id, { ingredientId: id, item: l.ingredient, unit: l.unit, quantity: l.quantity, neededBy, supplier: o.supplier, unitPrice: l.unitPrice });
+      }
     }
   }
   return [...lines.values()];

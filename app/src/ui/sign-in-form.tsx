@@ -10,13 +10,15 @@ export function SignInForm({ role, authenticate }: {
 }) {
   const [feedback, submit, pending] = useActionState(authenticate, "");
   const [showPassword, setShowPassword] = useState(false);
+  // React resets a form after its action: keep the phone number, so a wrong password costs only the password.
+  const [phone, setPhone] = useState("");
   const locale = useLanguage();
   return (
     <form className="merchant-credentials" action={submit} noValidate aria-describedby="merchant-access-status">
       {role === "owner" ? (
         <>
           <label><Text>Phone number</Text>
-            <input className="field" name="phone" type="tel" autoComplete="username" maxLength={32} required />
+            <input className="field" name="phone" type="tel" autoComplete="username" maxLength={32} required value={phone} onChange={(e) => setPhone(e.target.value)} />
           </label>
           <div className="merchant-password">
             <label htmlFor="merchant-password"><Text>Password</Text></label>

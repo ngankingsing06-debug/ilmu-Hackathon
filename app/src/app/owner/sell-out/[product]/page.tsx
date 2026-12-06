@@ -7,7 +7,7 @@ import { PageHeader } from "../../../../ui/page-header";
 import { TabBar } from "../../../../ui/tabbar";
 import { dayLabel } from "../../../../ui/thumbs";
 import { ProductPhoto } from "../../../../ui/product-photo";
-import { demoStore } from "../../../demo-store";
+import { appStore } from "../../../store";
 import { requireRole } from "../../../session";
 import { OWNER_READY } from "../../tabs";
 import { currentLanguage } from "../../../language";
@@ -23,7 +23,7 @@ function productName(segment: string) {
 // Sell-out card (pic/04 screen 2): when it sold out, the real demand with its formula, what it cost.
 export default async function SellOutPage({ params, searchParams }: { params: Promise<{ product: string }>; searchParams: Promise<{ date?: string | string[] }> }) {
   await requireRole("owner");
-  const [store, locale, route] = await Promise.all([demoStore(), currentLanguage(), params]);
+  const [store, locale, route] = await Promise.all([appStore(), currentLanguage(), params]);
   const owner = store.owner();
   const product = productName(route.product);
   const { date } = await searchParams;

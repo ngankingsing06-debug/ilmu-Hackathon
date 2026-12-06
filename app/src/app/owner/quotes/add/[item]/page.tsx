@@ -4,7 +4,7 @@ import { QuoteEntry } from "../../../../../ui/owner/quote-entry";
 import { PageHeader } from "../../../../../ui/page-header";
 import { TabBar } from "../../../../../ui/tabbar";
 import { translate } from "../../../../../ui/locale";
-import { demoStore } from "../../../../demo-store";
+import { appStore } from "../../../../store";
 import { currentLanguage } from "../../../../language";
 import { requireRole } from "../../../../session";
 import { addQuote, readQuote } from "../../../actions";
@@ -17,7 +17,7 @@ export default async function OwnerAddQuotePage({ params, searchParams }: { para
   await requireRole("owner");
   const id = Number((await params).item);
   const supplier = Number((await searchParams).supplier);
-  const [locale, entry] = await Promise.all([currentLanguage(), (await demoStore()).owner().purchasing.quoteEntry(id).catch(() => null)]);
+  const [locale, entry] = await Promise.all([currentLanguage(), (await appStore()).owner().purchasing.quoteEntry(id).catch(() => null)]);
   if (!entry) notFound();
   const title = translate(locale, "Add a quote: {item}", { item: entry.item });
   const subtitle = entry.asked.length

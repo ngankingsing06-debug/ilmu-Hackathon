@@ -1,6 +1,13 @@
 import { openDb, OWNER, STAFF } from "../../db/index.js";
 import { mockVision } from "../../vision/mock.js";
-import { openBakery } from "../index.js";
+import { openBakery, type Bakery } from "../index.js";
+
+/** Where a sign-in comes from in these tests: one network, and a shared device the Owner enrolled. */
+export async function enrolledTill(auth: Bakery["auth"], at = "2026-12-02T08:00:00+08:00") {
+  const link = await auth.startEnrolment(OWNER, { staffUserId: null, name: "Till", at });
+  const { device } = await auth.enrolDevice({ token: link.token, at, ip: "192.0.2.1", device: null, kind: "Computer" });
+  return { ip: "192.0.2.1", device };
+}
 
 /** A tiny bakery: one Supplier, three ingredients, and a Vision that answers from `photos`. */
 export async function smallBakery(photos: Record<string, unknown> = {}) {

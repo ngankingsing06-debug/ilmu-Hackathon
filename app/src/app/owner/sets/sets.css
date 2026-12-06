@@ -1,0 +1,23 @@
+/* New set found (pic/stockvia-shop-2-backoffice.png, screen 8; ticket real-shop/10). Tokens only. */
+.sets-page { max-width: 560px; width: 100%; margin: 0 auto; }
+.sets-page .strong { font-weight: 700; }
+.sets-evidence, .sets-key, .sets-limit { display: grid; gap: 8px; }
+.sets-form { display: grid; gap: 12px; }
+.sets-discount { display: grid; gap: 10px; margin: 0; border: 0; min-width: 0; }
+.sets-legend { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 0; margin-bottom: 4px; float: left; }
+.sets-legend + * { clear: both; }
+.sets-choice { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; min-height: var(--touch-min); cursor: pointer; }
+.sets-choice input { width: 20px; height: 20px; accent-color: var(--navy); }
+.sets-price { font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sets-see { margin: 4px 2px -6px; }
+.sets-preview { display: grid; gap: 6px; border-inline-start: 4px solid var(--gold); }
+.sets-save { background: var(--gold); color: var(--navy); }
+.sets-publish { font-size: 17px; }
+.sets-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.sets-list a { color: var(--navy); font-weight: 600; }
+.sets-live { display: grid; gap: 4px; }
+.sets-live .row-main { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sets-limit-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.sets-limit-input { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.sets-limit-input .field { width: 88px; text-align: end; }
+.sets-limit .btn { width: auto; justify-self: start; min-width: 160px; }

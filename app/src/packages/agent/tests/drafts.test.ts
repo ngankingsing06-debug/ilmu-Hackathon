@@ -1,7 +1,7 @@
 // The AI Purchasing Assistant's message drafts (grilling-log Q39): the numbers come from code
 // (decideNext, compareOrder); the drafts only put them into words. The Owner sends them.
 import { describe, expect, test } from "vitest";
-import { combinedOrderMessage, counterOfferMessage, orderMessage, priceConfirmationMessage, quoteRequestMessage } from "../index.js";
+import { combinedOrderMessage, counterOfferMessage, counterOffersMessage, orderMessage, priceConfirmationMessage, quoteRequestMessage } from "../index.js";
 
 const shop = "Stockvia Ingredients";
 const penang = { name: "Penang Baking Supply", whatsapp: "60111000004" };
@@ -13,6 +13,22 @@ describe("message drafts", () => {
       "Hello Penang Baking Supply,\n\nThis is Stockvia Ingredients. Thank you for your quote. For 8 pcs of Cocoa House Dark Chocolate 500 g, could you do RM 17.20 each, for delivery on 1 Dec 2026?\n\nThank you.",
     );
     expect(link).toMatch(/^https:\/\/wa\.me\/60111000004\?text=/);
+  });
+
+  test("one counter-offer for several items lists each with the price code decided, in the shop's language", () => {
+    const lines = [
+      { item: "Butter 250 g", unit: "pcs", quantity: 24, unitPrice: 8.8 },
+      { item: "Dark chocolate 500 g", unit: "pcs", quantity: 8, unitPrice: 17.2 },
+    ];
+    expect(counterOffersMessage({ shop, supplier: penang, deliverOn: "2026-12-10", lines }).text).toBe(
+      "Hello Penang Baking Supply,\n\nThis is Stockvia Ingredients. Thank you for your quote. For delivery on 10 Dec 2026, could you do:\n\n"
+      + "- Butter 250 g: 24 pcs at RM 8.80 each\n- Dark chocolate 500 g: 8 pcs at RM 17.20 each\n\nThank you.",
+    );
+    expect(counterOffersMessage({ shop, supplier: penang, deliverOn: "2026-12-10", lines, language: "ms" }).text).toContain("- Butter 250 g: 24 pcs pada RM 8.80 seunit");
+    expect(counterOffersMessage({ shop, supplier: penang, deliverOn: "2026-12-10", lines, language: "zh" }).text).toContain("- Dark chocolate 500 g：8 pcs，每件 RM 17.20");
+    // One item reads exactly like the single counter-offer.
+    expect(counterOffersMessage({ shop, supplier: penang, deliverOn: "2026-12-01", lines: [{ item: "Cocoa House Dark Chocolate 500 g", unit: "pcs", quantity: 8, unitPrice: 17.2 }] }).text)
+      .toBe(counterOfferMessage({ shop, supplier: penang, item: "Cocoa House Dark Chocolate 500 g", unit: "pcs", quantity: 8, unitPrice: 17.2, deliverOn: "2026-12-01" }).text);
   });
 
   test("a quote request asks for what the comparison needs: unit price, delivery fee, minimum order, arrival, how long the price holds", () => {

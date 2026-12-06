@@ -26,6 +26,8 @@ export function perUnitIn(language: MessageLanguage, unit: string): string {
 
 export const WORDS = {
   en: {
+    counterMany: (shop: string, date: string) => `This is ${shop}. Thank you for your quote. For delivery on ${date}, could you do:`,
+    counterLine: (item: string, qty: string, unit: string, price: string, per: string) => `- ${item}: ${qty} ${unit} at ${price} ${per}`,
     hello: (s: string) => `Hello ${s},`,
     thanks: "Thank you.",
     orderIntro: (shop: string, date: string) => `This is ${shop}. We would like to order the following for delivery on ${date}:`,
@@ -49,6 +51,8 @@ export const WORDS = {
     dealTotal: (total: string) => `As agreed today: ${total} for this order.`,
   },
   ms: {
+    counterMany: (shop: string, date: string) => `Ini ${shop}. Terima kasih atas sebut harga anda. Untuk penghantaran pada ${date}, boleh beri:`,
+    counterLine: (item: string, qty: string, unit: string, price: string, per: string) => `- ${item}: ${qty} ${unit} pada ${price} ${per}`,
     hello: (s: string) => `Salam ${s},`,
     thanks: "Terima kasih.",
     orderIntro: (shop: string, date: string) => `Ini ${shop}. Kami ingin memesan barang berikut untuk penghantaran pada ${date}:`,
@@ -72,6 +76,8 @@ export const WORDS = {
     dealTotal: (total: string) => `Seperti dipersetujui hari ini: ${total} untuk pesanan ini.`,
   },
   zh: {
+    counterMany: (shop: string, date: string) => `这里是 ${shop}。谢谢您的报价。${date} 送货，能否按以下价格：`,
+    counterLine: (item: string, qty: string, unit: string, price: string, per: string) => `- ${item}：${qty} ${unit}，${per} ${price}`,
     hello: (s: string) => `${s} 您好，`,
     thanks: "谢谢。",
     orderIntro: (shop: string, date: string) => `这里是 ${shop}。我们想订购以下商品，送货日期 ${date}：`,

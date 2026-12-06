@@ -27,6 +27,14 @@ export function parseCsv(text: string): { header: string[]; rows: CsvRow[] } {
   };
 }
 
+/** The header row as the file writes it (case kept): what the Owner sees when asked which column is which. */
+export function csvHeader(text: string): string[] {
+  const first = text.split(/\r?\n/).find((l) => l.trim() !== "");
+  if (!first) return [];
+  const separator = (first.match(/;/g)?.length ?? 0) > (first.match(/,/g)?.length ?? 0) ? ";" : ",";
+  return splitLine(first, separator).map((h) => h.trim());
+}
+
 function splitLine(line: string, separator: string): string[] {
   const cells: string[] = [];
   let cell = "";

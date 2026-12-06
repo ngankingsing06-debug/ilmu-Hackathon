@@ -35,8 +35,8 @@ describe("POS Sales Receipts (S1)", () => {
   test("a POS export is imported once: importing it again changes nothing", async () => {
     const { bakery } = await bakeryOn2Dec();
     const sales = bakery.sales(OWNER);
-    expect(await sales.importPosCsv(CSV)).toEqual({ receipts: 4, lines: 5, duplicates: 0, changedReceipts: [], oversold: [], unknownProducts: [], skipped: [] });
-    expect(await sales.importPosCsv(CSV)).toEqual({ receipts: 0, lines: 0, duplicates: 4, changedReceipts: [], oversold: [], unknownProducts: [], skipped: [] });
+    expect(await sales.importPosCsv(CSV)).toMatchObject({ receipts: 4, lines: 5, duplicates: 0, changedReceipts: [], oversold: [], unknownProducts: [], skipped: [], refunds: 0, voids: 0, decimalLines: 0, tradeReceipts: 0, newProducts: [], covers: { from: "2026-12-02", to: "2026-12-02" } });
+    expect(await sales.importPosCsv(CSV)).toMatchObject({ receipts: 0, lines: 0, duplicates: 4, changedReceipts: [], oversold: [], unknownProducts: [], skipped: [], refunds: 0, voids: 0, decimalLines: 0, tradeReceipts: 0, newProducts: [], covers: { from: "2026-12-02", to: "2026-12-02" } });
     expect((await sales.daySummary("2026-12-02")).units).toBe(9);
   });
 

@@ -11,9 +11,11 @@
  *             orders(OWNER).suggest           draft purchase orders per Supplier
  *             agent(OWNER).orderMessages …    messages the Owner sends from WhatsApp
  */
+import { agentEventsFor, type AgentEvents } from "../agent-events/index.js";
 import { authFor, type Auth } from "../auth/index.js";
 import { bakePlanFor, type BakePlan } from "../bake-plan/index.js";
 import { catalogFor, type Catalog } from "../catalog/index.js";
+import { connectionsFromEnv, type SupplierMessaging } from "../connections/index.js";
 import { OWNER, type Actor, type Db } from "../db/index.js";
 import { ordersFor, type Orders } from "../purchasing/orders.js";
 import { purchasingAssistantFor, type PurchasingAssistant } from "../purchasing/assistant.js";
@@ -24,12 +26,14 @@ import { receivingFor, type Receiving } from "../receiving/index.js";
 import { returnsFor, type Returns } from "../returns/index.js";
 import { salesFor, type Sales } from "../sales/index.js";
 import { stockFor, type Stock } from "../stock/index.js";
+import { supplierChatFor, type SupplierChat } from "../supplier-chat/index.js";
 import type { Vision } from "../vision/index.js";
 import { agentFor, type AgentDesk } from "./lib/messages.js";
 import { insightsFor, planningFor, type Insights, type Planning } from "./lib/planning.js";
 
 export type { AgentDesk } from "./lib/messages.js";
-export type { Insights, InsightsReport, LostSale, PlannedProduct, Planning } from "./lib/planning.js";
+export type { Insights, InsightsReport, LostSale, PlannedProduct, Planning, ProjectedStock } from "./lib/planning.js";
+export type { FestivalSeason, FestivalStock, FestivalStockItem, ShopKitDemand } from "./lib/festival.js";
 export { addDays } from "./lib/planning.js";
 
 export interface Bakery {
@@ -54,6 +58,13 @@ export interface Bakery {
   agent(actor: Actor): AgentDesk;
   /** Whole-order deals and the Owner's chosen Suppliers (review 2026-12-04 r3). Owner only. */
   deals(actor: Actor): Deals;
+  /** The agent's log: what it read, drafted, held and sent, and the Owner's taps and minutes (ticket real-shop/04). Owner only. */
+  events(actor: Actor): AgentEvents;
+  /**
+   * Suppliers on the shop's own channel (ticket real-shop/05): one-time Telegram links, the webhook, and
+   * every message in and out kept and logged. `now` is the store's clock (a time with its zone). Owner only.
+   */
+  supplierChat(actor: Actor, now: () => string): SupplierChat;
 }
 
 export interface BakeryOptions {
@@ -64,9 +75,11 @@ export interface BakeryOptions {
   retail?: boolean;
   /** Closing time in minutes after midnight (default 20:00). */
   closeMinute?: number;
+  /** How Suppliers are messaged (ADR-0012); default the stand-in: every message prepared for WhatsApp. */
+  messaging?: SupplierMessaging;
 }
 
-export function openBakery({ db, vision, name = "Our bakery", retail = false, closeMinute = 20 * 60 }: BakeryOptions): Bakery {
+export function openBakery({ db, vision, name = "Our bakery", retail = false, closeMinute = 20 * 60, messaging = connectionsFromEnv({}).messaging }: BakeryOptions): Bakery {
   return {
     auth: authFor(db),
     catalog: (actor) => catalogFor(db.as(actor)),
@@ -87,5 +100,7 @@ export function openBakery({ db, vision, name = "Our bakery", retail = false, cl
     negotiations: (actor) => negotiationsFor(db.as(actor), { shop: name }),
     agent: (actor) => agentFor(db.as(actor), { bakeryName: name }),
     deals: (actor) => dealsFor(db.as(actor)),
+    events: (actor) => agentEventsFor(db.as(actor)),
+    supplierChat: (actor, now) => supplierChatFor(db.as(actor), { messaging, now, shop: name }),
   };
 }

@@ -1,0 +1,18 @@
+/* Manage · Staff and "Add Farid's phone" (pic/stockvia-shop-4-purchasing.png, 15). */
+.staff-access section { display: grid; gap: 10px; }
+.staff-access ul { list-style: none; margin: 0; }
+.staff-access .row-main .chip-select { flex: none; text-decoration: none; }
+.staff-access .new-pin { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-bottom: 6px; }
+.staff-access .new-pin .field { width: 112px; min-height: 40px; letter-spacing: .2em; }
+.staff-access .stack-form, .staff-access .card.stack label { display: grid; gap: 8px; }
+.enrol-card { box-shadow: inset 0 0 0 2px var(--landing-ink); }
+.enrol-card .strong { font-weight: 700; }
+.enrol-link {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--gray-50);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.enrol-code { font-size: 17px; letter-spacing: .06em; }

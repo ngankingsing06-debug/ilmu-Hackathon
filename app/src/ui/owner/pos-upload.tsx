@@ -95,7 +95,7 @@ const FIELDS = [
 type Field = (typeof FIELDS)[number]["key"];
 
 /** The Owner's earlier picks, or a guess from the header names. */
-function startingPicks(headers: string[], saved: PosFormat | null): { picks: Record<Field, string>; amountIs: "unit_price" | "line_total"; dates: "iso" | "dmy" } {
+function startingPicks(headers: string[], saved: PosFormat | null): { picks: Record<Field, string>; amountIs: "unit_price" | "line_total"; dates: "iso" | "dmy" | "mdy" } {
   const has = (h: string | undefined) => (h && headers.some((x) => x.toLowerCase() === h.toLowerCase()) ? headers.find((x) => x.toLowerCase() === h.toLowerCase())! : "");
   const picks = {} as Record<Field, string>;
   const taken = new Set<string>();
@@ -236,7 +236,8 @@ export function PosUpload({
   /** "Upload that day" from the missing days list: which day the Owner is uploading, in words. */
   forDay: string | null;
   importPos: (csv: string, format?: PosFormat) => Promise<Result<PosImport>>;
-  importSample: () => Promise<Result<PosImport>>;
+  /** The demo's sample export; absent in the real shop (no demo parts there). */
+  importSample?: () => Promise<Result<PosImport>>;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -311,7 +312,7 @@ export function PosUpload({
               <Text>{"Set which column is which"}</Text>
             </button>
           )}
-          {!synced && (
+          {!synced && importSample && (
             <button type="button" className="btn sm" disabled={busy} onClick={() => run(importSample, null)}>
               <Text>{"Use the sample shop's export"}</Text>
             </button>

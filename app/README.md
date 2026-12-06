@@ -15,6 +15,60 @@ Tests: `npm test`, never bare `npx vitest` (see `scripts/vitest.mjs`).
 
 The Stockvia website uses in-memory PGlite with demo role selection and manual receiving. The original `openPostgres({ url })` adapter can apply the same migrations to a PostgreSQL server. PostgreSQL parity tests require an approved disposable `TEST_POSTGRES_URL`. The original backend simulation uses scripted vision responses. The ILMU adapter remains available for authorized integration testing, and the retail website uses manual inspection.
 
+## Shop mode (the real shop)
+
+`STOCKVIA_MODE=shop` runs the real shop instead of the demo (unset or `demo`: the demo; any other value refuses to start). In shop mode:
+
+- the app refuses to start unless `SESSION_SECRET` and `COOKIE_SECRET` are both set, at least 32 characters, and different (`src/app/mode.ts`, checked in `src/instrumentation.ts`);
+- the database is Postgres at `DATABASE_URL` (one connection, no migrations at start), or without it PGlite on disk in `STOCKVIA_DATA_DIR` (default `.data/shop`);
+- migrations run only as a deploy step: `npm run migrate` (uses `MIGRATION_DATABASE_URL`, Supabase's session pooler, when set; otherwise `DATABASE_URL`);
+- choosing a role, the sample POS export and the demo reset are refused; the shop's name is `STOCKVIA_SHOP_NAME`.
+
+### Daily jobs and phone alerts (ticket 13)
+
+- `vercel.json` runs two Vercel Cron jobs (times in UTC): the night run `GET /api/jobs/night` at 02:00 Malaysia time (`0 18 * * *`) and the morning push `GET /api/jobs/morning` at 07:30 (`30 23 * * *`; on the Hobby plan Vercel fires within that hour). Both refuse every request without `Authorization: Bearer <CRON_SECRET>`; set `CRON_SECRET` (at least 32 random characters) in the project and Vercel sends it. Without it every job request is refused. Each runs once per Malaysian day (`job_runs`).
+- Phone alerts are Web Push, written directly on Node's crypto (no npm package; assessment in `../result/research/2026-12-06-web-push.md`). Run `npm run push:keys` once and set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (a secret, Production only) and `VAPID_SUBJECT` (`mailto:` or `https:` contact). Without all three, alerts cannot be turned on and the morning line stays only on the home page.
+- The Owner taps "Turn on morning alerts" on Today; Staff tap "Turn on order alerts" on an enrolled phone. On an iPhone this works only in the installed app (Share → Add to Home Screen, iOS 16.4+). "Send a test alert" checks one phone.
+- The morning line is the first card on the Owner's Today in shop mode, with whether this morning's push reached a phone and why not. A phone the push service calls gone is forgotten.
+
+### The customer shop (ticket 11)
+
+- `/shop` is the public shop page (no sign-in; 404 in the demo): published sets first, then the managed items by category with a price and an availability band, never a count. `/shop/p/<id>`, `/shop/cart` (cart and checkout), `/shop/order` (My order), `/shop/privacy`, `/shop/terms`. Malay, English and Chinese.
+- Online payment is off (`shop_settings.online_payment_live`): customers reserve for pickup and pay at the counter, or take the shop's own delivery to its postcodes and pay at the door. `/api/shop/quotes` and `/api/shop/pay` answer 404 while it is off (courier, Lalamove and online payment are ticket 12).
+- The page runs as the Postgres role `rotipilot_customer_web`, which has no table grant: it reads the published sets view and calls the functions of migration `0031`. The order function recomputes every price, checks availability (projected stock less one day's forecast and what is already held), the per-line limit, the cap on unpaid holds and the order limits per phone, device and IP. Nobody can update an order's status directly; every change follows the transition table.
+- My order is opened by a private link whose token sits after `#`; the page sends it in the `x-order-token` header to `/api/shop/order`. The 4-digit pickup code is an HMAC of the token's hash (keyed with `COOKIE_SECRET`), not stored.
+- Staff: the "Online" tab (`/staff/online`): set aside, customer is here (the amount to collect is the only money on a Staff screen), ring-up tick with the tender, something is short, the delivery run (paid cash / DuitNow / not home, ring-up on return). Every new order pushes "New pickup order SV-1041 · 2 items" to the Owner and enrolled Staff phones.
+- Owner: `/owner/shop` (seller details, opening hours, the delivery area, fee and slot, items on the page) and cards on Today (share the shop on WhatsApp, door payments to tick, count check). Set `STOCKVIA_SHOP_URL` to the shop's public address so the share message carries the link.
+- Each online sale is counted once: its items stay reserved until the POS import that contains its ring-up (matched by the order number in the POS note column, else by the one receipt holding all its lines); migration `0032`.
+- Customer name, phone and address are in `online_customers` with `delete_after` (30 days after the order closes); the night job deletes them and closes holds that ended.
+
+### Online payment and delivery options (ticket 12)
+
+- Switched on by the Owner in Manage → Connections ("Online payment and delivery"), only while HitPay is connected (or in test mode) and after one RM 1.00 test payment HitPay confirmed. Pickup and the shop's own delivery stay paid in person; Lalamove and courier delivery are paid on HitPay's hosted page.
+- Checkout: postcode → courier prices (EasyParcel) at once; street address → Lalamove (motorcycle, car) through the geocoder. Up to 3 options chosen in code (`customer-shop` `chooseDelivery`: fastest, cheapest, another carrier; chilled carts: no courier, Lalamove only for a trip of 60 minutes or less, plus the chilled fee). No model call anywhere in checkout. `POST /api/shop/quotes` (cart cookie required, Malaysian postcode, 10 per 10 minutes per device and IP, courier rates cached 6 h).
+- `mark_paid()` (migration `0033`) is the only path to a paid order and only the role `rotipilot_payments` may run it, from `POST /api/hooks/hitpay` (register this URL once in HitPay's dashboard; its salt is `HITPAY_WEBHOOK_SALT`) and from the return page's status check (`POST /api/shop/pay`, rate-limited). Refunds are done by the Owner (HitPay's dashboard, or the bank app for DuitNow) and then tapped "Refunded".
+- Environment: `HITPAY_API_KEY`, `HITPAY_WEBHOOK_SALT`, `HITPAY_SANDBOX=1`, optional `HITPAY_CURRENCY` (default MYR); `EASYPARCEL_CLIENT_ID/SECRET/REFRESH_TOKEN`; `LALAMOVE_API_KEY/SECRET`; `GOOGLE_MAPS_API_KEY` (placeholder geocoder, see `result/research/2026-12-06-geocoder.md`); the shop's origin: `STOCKVIA_SHOP_ADDRESS`, `STOCKVIA_SHOP_POSTCODE` (else read from the address), `STOCKVIA_SHOP_LAT`, `STOCKVIA_SHOP_LNG`, `STOCKVIA_SHOP_PHONE`, `STOCKVIA_SHOP_URL`.
+
+## Sample shop (sample data)
+
+A generated baking-supplies shop with known answers, for proving the system before the real shop's data arrives (ticket 17, plan in `../result/research/2026-12-05-datasets.md`). Every name starts `SMP-`, every brand and Supplier is invented, and every file says "Sample data". Generated files are not committed; only the generator (`src/packages/sample-shop/`), its small test fixtures and this section are.
+
+```bash
+npm run sample-shop -- generate            # writes .data/sample-shop/ (git-ignored), seed 20261205
+npm run sample-shop -- generate --seed 7   # same seed → byte-identical files
+npm run sample-shop -- load                # imports it through the real POS import into .data/sample-shop-db
+```
+
+What `generate` writes: `receipts/*.csv` (26 months, 2024-10-01 to 2026-12-04, in the import's columns plus `customer_type` and `refund_of`, each file under the 4 MB upload limit), `receipts-foreign-layout/*.csv` (the same receipts as a POS that writes the number on the first row only, `dd/mm/yyyy` and RM line totals; import format in `manifest.json`), `catalogue.csv` (163 SKUs with categories, sizes, Supplier packs, shelf lives), `suppliers.csv`, `supplier-costs.csv` (monthly cost per SKU), `chats/` (Supplier quote chats in Malay, English and Chinese: WhatsApp text exports and a Telegram `result.json`), `setup/` (the setup sheets: Suppliers, managed items with each Supplier's pack and own names, an opening count), `known-skips.csv` (empty since ticket 09), `manifest.json` (seed, every parameter and its source, counts) and `ground-truth.json` (every planted pattern, its values, and the named check a later ticket turns into a test).
+
+The import takes every row (ticket 09): weighed fillings in decimal kg, refunds (a linked item's goes back to stock; with `refund_of` it is taken off the original receipt's basket) and voids (netted on their receipt), and marks trade receipts (`customer_type=trade` or more than 15 products). The chats go in through Manage · Setup · Supplier chats (or `setup/chat.ts`), after the `setup/` sheets.
+
+Prices: without PriceCatcher the levels are the team's assumptions, and the manifest says so. To calibrate, download `lookup_item.csv` and one monthly `pricecatcher_YYYY-MM.csv` from data.gov.my (PriceCatcher, CC BY 4.0) and run `npm run sample-shop -- generate --pricecatcher-lookup lookup_item.csv --pricecatcher-prices pricecatcher_2026-10.csv`.
+
+Real-data cross-check: download UCI Online Retail II (`online_retail_II.xlsx`, CC BY 4.0), save each sheet as CSV, then `npm run sample-shop -- convert-uci year-2010-2011.csv` (add `--dates dmy` or `--dates mdy` if Excel wrote slash dates the converter cannot tell apart) and `npm run sample-shop -- load-uci`. Nothing is downloaded by these scripts.
+
+Replacing it with the shop's own data: the shop's export, catalogue and Supplier chats go into the shop's database (`.data/shop` or Supabase); the sample data is never loaded there (`load` refuses a database that has non-`SMP-` products, `load-uci` refuses any non-empty one). Delete `.data/sample-shop*` when it is no longer needed. On setup day, compare the manifest's parameters (basket size, trade share, festival uplift) with the shop's real export.
+
 ## Where things are
 
 Every folder in `src/packages/` is one module, imported only through its root files (rules in `src/packages/README.md`, enforced by `npm run lint:boundaries`).
@@ -29,13 +83,18 @@ Every folder in `src/packages/` is one module, imported only through its root fi
 | `receiving` | A Delivery from invoice photo to closed |
 | `stock` | The ledger: on hand, usable on a date, use-first list, Waste |
 | `returns` | Return drafts, return window, status |
-| `sales` | POS CSV import, day summary, Sell-out times, history |
+| `sales` | POS CSV import (decimal, refund and void lines, trade receipts, every product known, preview, Undo for 24 hours), day summary, Sell-out times, history |
 | `bake-plan` | Set and confirm a Bake Plan; consumption by Recipe |
 | `forecast` | Demand, trend, festive factor, 3-of-4 rule → planned units |
 | `insights` | Substitution, decline, bundles |
 | `purchasing` | Purchase maths (`index.ts`) and draft orders (`orders.ts`) |
 | `agent` | Order, negotiation and Return messages with WhatsApp links |
 | `demo-bakery` | Roti Kita Bakery: invented data with planted patterns |
+| `sample-shop` | The sample baking-supplies shop (generated, with ground truth), festival dates, UCI Online Retail II converter |
+| `upload-link` | The POS computer's upload-only link: hashed token, 4 MB, 10 uploads an hour, answers only the counts |
+| `setup` | Setting the shop up from its files: Suppliers and items sheets (`supplier_items`: each Supplier's pack, names, code), opening count, the setup check; `chat.ts`: Supplier chat exports (WhatsApp .txt/.zip, Telegram JSON) into price history and baselines, the file not kept |
+| `customer-shop` | The customer shop with online payment off: the public page as its own database role (`shopFrontFor`), Staff's Online tab (`staffOnlineFor`), the Owner's settings and evening list (`ownerOnlineFor`), counting each sale once (`countingFor`), the share message |
+| `push` | Phone alerts by Web Push (RFC 8291/8292, written directly): subscriptions per device (Owner, enrolled Staff), the sender port (real, stand-in, memory), the new-order alert without personal data |
 | `day` | Wires everything into one bakery day: the API and `simulate` call this |
 
 See the [original architecture decisions](../result/docs/adr/) and the [current backend handover](../result/stockvia-backend-integration-handover.md).
@@ -56,5 +115,7 @@ Third-party software this app is built on (versions as installed, licenses from 
 | [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) | 18.9.0 | MIT | Module boundary lint |
 | [tsx](https://github.com/privatenumber/tsx) | 4.23.15 | MIT | Running TypeScript scripts |
 | [TypeScript](https://github.com/microsoft/TypeScript) | 5.9.3 | Apache-2.0 | Language |
+
+Datasets the sample-shop scripts read when the user supplies them (never bundled, never downloaded by the scripts): UCI Online Retail II, Chen, D. (2012), UCI Machine Learning Repository, https://doi.org/10.24432/C5CG6D, CC BY 4.0; KPDN PriceCatcher via data.gov.my, CC BY 4.0.
 
 The AI that reads photos is the ILMU API (YTL AI Labs), called only from the server with the key in `.env`.

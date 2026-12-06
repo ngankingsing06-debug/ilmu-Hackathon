@@ -7,11 +7,11 @@ import { PageHeader } from "../../../ui/page-header";
 import { TabBar } from "../../../ui/tabbar";
 import { dayLabel } from "../../../ui/thumbs";
 import { ProductPhoto } from "../../../ui/product-photo";
-import { demoStore } from "../../demo-store";
+import { appStore } from "../../store";
 import { currentLanguage } from "../../language";
 import { currentStaffName, requireRole } from "../../session";
 import { confirmBakePlan } from "../actions";
-import { STAFF_READY } from "../tabs";
+import { staffReady } from "../tabs";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 export default async function StaffBakePlanPage() {
   await requireRole("staff");
   const [name, locale] = await Promise.all([currentStaffName(), currentLanguage()]);
-  const plan = await (await demoStore()).staff(name).bakePlan();
+  const plan = await (await appStore()).staff(name).bakePlan();
   const counted = plan.items.reduce((s, i) => s + (i.actual ?? i.planned), 0);
   const header = { title: "Shelf check · today", subtitle: `${dayLabel(plan.date, locale)} · ${name}`, back: "/staff" };
 
@@ -55,7 +55,7 @@ export default async function StaffBakePlanPage() {
       ) : (
         <BakePlanForm items={plan.items} reasons={SHELF_CHANGE_REASONS} confirm={confirmBakePlan} header={header} />
       )}
-      <TabBar role="staff" active="/staff/shelf-check" ready={STAFF_READY} />
+      <TabBar role="staff" active="/staff/shelf-check" ready={staffReady()} />
     </main>
   );
 }

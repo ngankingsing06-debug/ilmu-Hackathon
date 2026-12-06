@@ -1,0 +1,36 @@
+/* Festival Kits (pic/stockvia-shop-7-festival-kits.png, 2, 3 and 5; ticket real-shop/15). Tokens only. */
+.kits-page { gap: 12px; }
+.kits-festivals { display: flex; flex-wrap: wrap; gap: 8px; }
+.kits-festivals .chip-select { font-size: 13px; padding: 0 12px; }
+.kits-festivals .chip-select[aria-pressed="true"] { background: var(--navy); color: var(--white); box-shadow: none; }
+.kits-note { border: 1.5px dashed var(--gray-500); border-radius: 12px; padding: 8px 10px; }
+.kits-suggestion { display: grid; gap: 8px; }
+.kits-best { box-shadow: inset 0 0 0 2px var(--navy); }
+.kits-bar { height: 6px; border-radius: 3px; background: var(--gray-100); }
+.kits-bar i { display: block; height: 6px; border-radius: 3px; background: var(--navy); }
+.kits-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.kits-was { margin-inline-start: 6px; font-weight: 500; }
+.kits-title { margin: 4px 0 0; }
+.kits-lines { display: grid; gap: 0; }
+.kits-line { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--gray-100); }
+.kits-line-main { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.kits-pick { display: flex; align-items: center; gap: 6px; }
+.kits-pick select { flex: 1; min-width: 0; font-size: 13px; min-height: 36px; }
+.kits-check { display: flex; align-items: center; gap: 6px; }
+.kits-check input { width: 18px; height: 18px; accent-color: var(--navy); }
+.kits-removed { align-items: center; }
+.kits-lines .btn { margin-top: 10px; }
+.kits-confirm { display: grid; gap: 8px; }
+.kits-date { display: grid; gap: 4px; }
+.kits-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; }
+.red-ink { color: var(--red-ink); }
+/* The shelf card prints on A6 (or half an A4) without the app's chrome. */
+.kits-shelf { max-width: 420px; margin: 0 auto; background: var(--white); border: 2px solid var(--navy); border-radius: 18px; padding: 20px; display: grid; gap: 8px; }
+.kits-shelf h1 { font-size: 26px; line-height: 30px; margin: 0; }
+.kits-shelf .kits-big { font-size: 34px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.kits-shelf ul { margin: 0; padding-inline-start: 18px; font-size: 14px; line-height: 20px; }
+.kits-shelf .kits-link { font-weight: 700; font-size: 16px; word-break: break-all; }
+@media print {
+  .kits-no-print, .header, nav.tabbar, .tabbar { display: none !important; }
+  .kits-shelf { border-width: 1.5px; }
+}

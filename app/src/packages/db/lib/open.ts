@@ -1,7 +1,12 @@
 import { PGlite, types, type PGliteInterface, type Transaction } from "@electric-sql/pglite";
 import { MIGRATIONS } from "../migrations/bundle.generated.js";
 
-export type Role = "owner" | "staff";
+/**
+ * `customer`: the public shop page (ticket real-shop/11). It has no table grant: only the published view and its functions.
+ * `payments`: the HitPay webhook route and the payment status check (ticket real-shop/12). No table grant: it runs
+ * `mark_paid()`, the only path to a paid order, and the helpers of those two routes.
+ */
+export type Role = "owner" | "staff" | "customer" | "payments";
 
 export interface Actor {
   role: Role;
@@ -26,7 +31,7 @@ export interface Db {
   clone?(): Promise<Db>;
 }
 
-const DB_ROLE: Record<Role, string> = { owner: "rotipilot_owner", staff: "rotipilot_staff" };
+const DB_ROLE: Record<Role, string> = { owner: "rotipilot_owner", staff: "rotipilot_staff", customer: "rotipilot_customer_web", payments: "rotipilot_payments" };
 
 /** The bakery's clock: days and times of day are Malaysia time, whatever the server's time zone. */
 export const BAKERY_TIME_ZONE = "Asia/Kuala_Lumpur";

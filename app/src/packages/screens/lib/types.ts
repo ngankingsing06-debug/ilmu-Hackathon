@@ -1,4 +1,8 @@
 // Screen data types. Staff types have no price fields: a price cannot reach a Staff screen by type.
+import type { ShiftReport } from "../../agent-events/index.js";
+
+/** The shift report on the Owner's home page (pic/stockvia-shop-4-purchasing.png 17). */
+export type OwnerShift = ShiftReport;
 
 /** Why a baked number differed from the plan (pic/01 screen 3). */
 export const SHELF_CHANGE_REASONS = ["Shelf gap", "Misplaced stock", "Damaged pack", "Other"] as const;
@@ -93,6 +97,8 @@ export interface StaffDeliveryLine {
   unit: string;
   /** What the shop ordered (null for an item that was not ordered). */
   ordered: number | null;
+  /** False for moulds, tools and boxes: no expiry date is asked (ticket real-shop/07). */
+  needsExpiry: boolean;
   /** What the invoice says arrived (null when the invoice was skipped or did not show it). */
   invoiceQuantity: number | null;
   /** What really arrived: Staff's choice when invoice and order differ, otherwise the agreed number. */
@@ -237,14 +243,14 @@ export interface OwnerPosImport {
 }
 
 /** The columns of a POS export the import reads (`line_total` may stand in for `unit_price`; `time` is optional). */
-export const POS_COLUMNS = ["receipt_id", "sold_at", "time", "product", "quantity", "unit_price", "line_total"] as const;
+export const POS_COLUMNS = ["receipt_id", "sold_at", "time", "product", "quantity", "unit_price", "line_total", "customer_type", "refund_of", "note"] as const;
 export type OwnerPosColumn = (typeof POS_COLUMNS)[number];
 
 /** A shop's own POS export format (handoff 11): its header for each column, and how it writes dates. */
 export interface OwnerPosFormat {
   columns: Partial<Record<OwnerPosColumn, string>>;
-  /** "iso": 2026-12-02T09:15:00+08:00. "dmy": 02/12/2026 09:15 (also 02/12/26, 3:15 PM). */
-  dates: "iso" | "dmy";
+  /** "iso": 2026-12-02T09:15:00+08:00. "dmy": 02/12/2026 09:15 (also 02/12/26, 3:15 PM). "mdy": 12/02/2026 09:15. */
+  dates: "iso" | "dmy" | "mdy";
 }
 
 /** The Sell-out card (pic/04 screen 2): demand = sold ÷ share usually sold by that time (proposal §7 ①). */
@@ -295,6 +301,10 @@ export interface OwnerBuy {
   deliverOn: string;
   /** Sum of the draft orders; null when a price is unknown. */
   total: number | null;
+  /** Items on tonight's drafts with no price on record (then `total` is null). */
+  unpriced?: string[];
+  /** RM, what the priced lines (and their orders' fees) come to when `total` is null. */
+  pricedSoFar?: number;
   /** `discount`: RM off the order from a whole-order deal (`total` already has it taken off). */
   /** `deliverOn`: tomorrow, or a later day agreed with the Supplier (review r5, R5-1). */
   orders: { id: number; supplier: string; deliverOn: string; contract: boolean; total: number | null; discount: number; lines: OwnerBuyLine[] }[];
@@ -306,6 +316,91 @@ export interface OwnerBuy {
   sentTonight: number;
   /** Rejected at receiving today: not in stock, so the suggestion already buys around it. */
   rejectedToday: { supplier: string; ingredient: string; quantity: number; unit: string }[];
+  /**
+   * The shop (ticket real-shop/08): the festival season the banner speaks of (screen 17), when a festive
+   * uplift is set for it and not over yet. Absent or null in the demo.
+   */
+  season?: OwnerSeason | null;
+  /** The shop: the last day the POS imports cover; later sales are projected ("based on sales to Tue"). */
+  salesTo?: string | null;
+  /** The shop (ticket real-shop/16): festivals coming up, each with its "what to stock" list and season buy. */
+  festivals?: OwnerFestival[];
+}
+
+/** A festival coming up (ticket real-shop/16): its selling weeks, whether last year's are in the sales history. */
+export interface OwnerFestival {
+  /** As the screens say it ("CNY", or the Owner's own name for an uplift season). */
+  festival: string;
+  /** "cny", "raya", "mid-autumn", "deepavali", "christmas"; null for a season the calendar does not know. */
+  key: string | null;
+  day1: string | null;
+  from: string;
+  until: string;
+  inHistory: boolean;
+  /** The Owner's uplift answers for it (setup day 8). */
+  categories: string[];
+  factors: number[];
+  /** The season buy is open for it. */
+  open: boolean;
+}
+
+/** "CNY: what to stock" (ticket real-shop/16): one row per stocked item, computed by code, explained in one line. */
+export interface OwnerFestivalStock {
+  festival: string;
+  key: string;
+  day1: string;
+  window: { from: string; to: string };
+  lastYear: { from: string; to: string } | null;
+  inHistory: boolean;
+  /** The whole shop against the same weeks last year (1.08 = +8%); null without the history. */
+  shopTrend: number | null;
+  salesTo: string | null;
+  /** The season buy is open: the Buy list orders the raised items' quantities. */
+  open: boolean;
+  items: OwnerFestivalItem[];
+}
+
+export interface OwnerFestivalItem {
+  product: string;
+  unit: string;
+  category: string | null;
+  supplier: string | null;
+  kind: "perishable" | "festival-only" | "all-year";
+  /** Days it keeps; null when it does not go off. */
+  shelfDays: number | null;
+  /** The festival raises it: the season buy covers it. Otherwise it stays on its usual cycle. */
+  raised: boolean;
+  source: "item" | "category" | "festival-only" | "owner" | "none";
+  uplift: number | null;
+  trend: number;
+  /** Expected units in the selling weeks (Festival Kits included), and the kits' part. */
+  expected: number;
+  kits: number;
+  stock: number;
+  onOrder: number;
+  orderUnits: number;
+  orderPacks: number;
+  packSize: number;
+  /** How sure the order aims to be (0–1). */
+  level: number;
+  /** Held to what sells before it goes off, up to `shelfUntil`. */
+  capped: boolean;
+  shelfUntil: string | null;
+  topUp: { orderOn: string; arrives: string; quantity: number } | null;
+  /** The plain line, as phrases the screen translates (values named `date` are "YYYY-MM-DD"), and in English. */
+  phrases: { key: string; values: Record<string, string | number> }[];
+  text: string;
+}
+
+/** "CNY season is not in your sales history": the uplift the Owner gave per category, and the season buy. */
+export interface OwnerSeason {
+  festival: string;
+  /** The season buy covers up to this day (the end of the uplift). */
+  until: string;
+  categories: string[];
+  factors: number[];
+  /** The Owner opened the season buy: those categories cover up to `until`. */
+  open: boolean;
 }
 
 /** The longest message text the Owner may save (the textarea's maxLength uses the same number). */
@@ -422,6 +517,16 @@ export interface OwnerScreens {
   /** Draft orders for tomorrow; suggested again whenever the plan changed since. */
   whatToBuy(): Promise<OwnerBuy>;
   setBuyQuantity(lineId: number, quantity: number): Promise<OwnerBuy>;
+  /**
+   * The shop: open the season buy for a festival with an uplift (its categories then cover up to the
+   * end of the uplift instead of lead days plus order cycle), or close it with null.
+   */
+  setSeasonBuy(festival: unknown): Promise<OwnerBuy>;
+  /**
+   * The shop (ticket real-shop/16): "CNY: what to stock" for a coming festival (its name or key); null when
+   * none is coming up or in the demo.
+   */
+  festivalStock(festival: unknown): Promise<OwnerFestivalStock | null>;
   /** Messages to send tonight, drafted by the agent: orders, price requests, Return claims. */
   messages(): Promise<OwnerMessages>;
   editMessage(id: string, text: string): Promise<OwnerMessages>;
@@ -444,4 +549,13 @@ export interface OwnerScreens {
   /** The shop's language for messages to Suppliers (r2, n6): English, Malay or Chinese. */
   setLanguage(language: "en" | "ms" | "zh"): Promise<void>;
   language(): Promise<"en" | "ms" | "zh">;
+  /**
+   * "While you were away" and "Your time this week" (ticket real-shop/04). Opening it is recorded as a
+   * look, so the next visit counts from the end of this one.
+   */
+  shift(): Promise<OwnerShift>;
+  /** How many minutes a week buying takes the Owner now, without Stockvia (the burden account's baseline). */
+  setBaseline(minutesPerWeek: number): Promise<OwnerShift>;
+  /** Seconds an Owner page was in the foreground (the Page Visibility beacon). */
+  recordForeground(seconds: number, page: string): Promise<void>;
 }

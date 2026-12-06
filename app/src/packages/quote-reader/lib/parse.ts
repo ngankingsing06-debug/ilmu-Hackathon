@@ -49,9 +49,15 @@ function saysDate(evidence: string, value: string, today: string): boolean {
   return checks.length > 0 && checks.every(Boolean);
 }
 
-/** The numbers written in some words (dates left out, so "5/12" is never a price of 12): "RM1,234.50" → 1234.5, "RM9.60/pcs" → 9.6. */
+/**
+ * Dates written with "/" or "-" ("5/12", "05-12-2026"). A dot is left out on purpose: "8.90" is how
+ * Suppliers write a price without "RM", and reading it as day 8 of month 90 dropped real prices.
+ */
+const SLASH_DATE = /\b(\d{1,2})[/-](\d{1,2})(?:[/-]\d{2,4})?\b/g;
+
+/** The numbers written in some words (dates left out, so "5/12" is never a price of 12): "RM1,234.50" → 1234.5, "RM9.60/pcs" → 9.6, "8.90" → 8.9. */
 function numbersIn(text: string): number[] {
-  return (text.replace(DAY_MONTH, " ").replace(/(\d),(\d{3})/g, "$1$2").match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
+  return (text.replace(SLASH_DATE, " ").replace(/(\d),(\d{3})/g, "$1$2").match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
 }
 
 /** The words hold this value: the number is written in them, or a fee of 0 is said to be free. */

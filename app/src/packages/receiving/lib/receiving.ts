@@ -131,10 +131,10 @@ export function receivingOn(session: Session, vision: Vision): Receiving {
   }
 
   return {
-    async start({ supplierId, receivedAt }) {
+    async start({ supplierId, receivedAt, purchaseOrderId = null }) {
       const [row] = await session.query<{ id: number }>(
-        `insert into deliveries (supplier_id, received_at, received_by) values ($1, $2, $3) returning id`,
-        [supplierId, receivedAt, session.actor.name],
+        `insert into deliveries (supplier_id, received_at, received_by, purchase_order_id) values ($1, $2, $3, $4) returning id`,
+        [supplierId, receivedAt, session.actor.name, purchaseOrderId],
       );
       return row!.id;
     },

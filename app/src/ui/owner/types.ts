@@ -12,10 +12,10 @@ export interface PosImport {
   skipped: { line: number; reason: string }[];
 }
 
-export type PosColumn = "receipt_id" | "sold_at" | "time" | "product" | "quantity" | "unit_price" | "line_total";
+export type PosColumn = "receipt_id" | "sold_at" | "time" | "product" | "quantity" | "unit_price" | "line_total" | "customer_type" | "refund_of";
 export interface PosFormat {
   columns: Partial<Record<PosColumn, string>>;
-  dates: "iso" | "dmy";
+  dates: "iso" | "dmy" | "mdy";
 }
 
 export interface PlanItem {
@@ -44,6 +44,8 @@ export interface BuyLine {
 export interface Buy {
   deliverOn: string;
   total: number | null;
+  unpriced?: string[];
+  pricedSoFar?: number;
   orders: { id: number; supplier: string; contract: boolean; total: number | null; discount: number; lines: BuyLine[] }[];
   unassigned: { ingredient: string; unit: string; quantity: number; explanation: string }[];
   short: { ingredient: string; unit: string; short: number; firstShortOn: string }[];
@@ -327,7 +329,8 @@ export interface PurchaseSummary {
 }
 
 export interface Limits {
-  items: { ingredientId: number; item: string; unit: string; maxUnitPrice: number | null; sellingPrice: number | null; contract: boolean; tonight: boolean }[];
+  items: { ingredientId: number; item: string; unit: string; maxUnitPrice: number | null; sellingPrice: number | null; contract: boolean; tonight: boolean; suggested: number | null; lastPrice: number | null }[];
+  unpriced: string[];
   maxOrderTotal: number | null;
   suppliers: NegotiationSupplier[];
 }

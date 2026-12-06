@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { ReceiveOp, ReceiveResult } from "../../../ui/receive/types";
-import { demoStore } from "../../demo-store";
+import { appStore } from "../../store";
 import { asResult, currentStaffName, requireRole } from "../../session";
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
@@ -13,7 +13,7 @@ const num = (v: unknown) => (typeof v === "number" ? v : Number.NaN);
 /** Every receiving step goes through here: the op is checked field by field, then run by `screens`. */
 export async function receiveAct(key: string, op: ReceiveOp): Promise<ReceiveResult> {
   await requireRole("staff");
-  const r = (await demoStore()).staff(await currentStaffName()).receiving;
+  const r = (await appStore()).staff(await currentStaffName()).receiving;
   const k = str(key);
   const result = await asResult(async () => {
     switch (op?.kind) {

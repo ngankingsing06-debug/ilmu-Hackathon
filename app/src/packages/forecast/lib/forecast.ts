@@ -1,4 +1,5 @@
 import { earlySellOutAt, estimateDemand, unitsSold } from "./demand.js";
+import { retailDemand } from "./retail.js";
 import type { ForecastOptions, ProductDay, ProductForecast } from "./types.js";
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -39,6 +40,11 @@ function wholeUnits(value: number): number {
 /** A number for a reason sentence: whole when it is whole, otherwise one decimal. */
 function show(value: number): string {
   return String(Math.round(value * 10) / 10);
+}
+
+/** Like `show`, but a slow item's 0.25 a day keeps two decimals. */
+function small(value: number): string {
+  return value < 1 ? String(Math.round(value * 100) / 100) : show(value);
 }
 
 /**
@@ -86,6 +92,12 @@ export function forecastProduct(input: {
    * nothing: they are left out of the median, the evidence and the trend (review round 6, I-8).
    */
   missingDates?: string[];
+  /**
+   * A shop whose POS imports say which days they cover (ticket real-shop/08): every day in the 8 weeks
+   * not in `missingDates` was open, so a day without a sale of this item counts as 0. Demand is the
+   * 8-week mean, or a Croston/SBA rate for an item selling on fewer than 1 in 4 days; no trend factor.
+   */
+  zeroFill?: boolean;
 }): ProductForecast {
   const options = input.options ?? {};
   const maxStep = options.maxStep ?? DEFAULT_MAX_STEP;
@@ -106,8 +118,9 @@ export function forecastProduct(input: {
     .filter(({ daysBefore }) => daysBefore > 0 && daysBefore % 7 === 0 && daysBefore <= 7 * BASE_WEEKS)
     .sort((a, b) => a.daysBefore - b.daysBefore);
   const sameWeekdays = withWeeksBack.map(({ day }) => day);
+  const model = input.zeroFill ? retailDemand({ history, asOf: input.targetDate, missingDates, options }) : null;
 
-  if (sameWeekdays.length === 0) {
+  if (model ? model.knownDays === 0 : sameWeekdays.length === 0) {
     return {
       demand: 0,
       planned: 0,
@@ -120,21 +133,32 @@ export function forecastProduct(input: {
     };
   }
 
-  const reasons: string[] = leftOut.map((d) => `No POS sales were imported for ${d}: left out.`);
-  // When every same weekday sold out, other recent weekdays still show the usual shape of a day.
-  const otherWeekdays = history.filter((day) => {
-    const daysBefore = target - dayNumber(day.date);
-    return daysBefore > 0 && daysBefore % 7 !== 0 && daysBefore <= 7 * BASE_WEEKS;
-  });
-  const demands = sameWeekdays.map((day) =>
-    estimateDemand(day, sameWeekdays.filter((other) => other !== day), options, otherWeekdays),
-  );
-  const baseMedian = median(demands);
-  reasons.push(
-    `Typical demand on the last ${sameWeekdays.length} ${weekday}s: ${show(baseMedian)} (median, Sell-out days corrected).`,
-  );
-
-  const trendFactor = trend(history, target, reasons, missing);
+  let baseMedian: number;
+  let trendFactor = 1;
+  const reasons: string[] = [];
+  if (model) {
+    const today = model.weekdays[new Date(target * MS_PER_DAY).getUTCDay()]!;
+    baseMedian = today.demand.mean;
+    reasons.push(today.demand.method === "mean"
+      ? `Typical demand on the last ${today.known} ${weekday}s: ${small(baseMedian)} (mean; ${today.known - today.withSale} sold none).`
+      : `Sells now and then (${model.croston.withSale} of ${model.croston.days} days): ${small(baseMedian)} a day (Croston/SBA).`);
+    if (model.missingDays > 0) reasons.push(`${model.missingDays} of the last ${7 * BASE_WEEKS} days left out: closed, not imported or out of stock.`);
+  } else {
+    reasons.push(...leftOut.map((d) => `No POS sales were imported for ${d}: left out.`));
+    // When every same weekday sold out, other recent weekdays still show the usual shape of a day.
+    const otherWeekdays = history.filter((day) => {
+      const daysBefore = target - dayNumber(day.date);
+      return daysBefore > 0 && daysBefore % 7 !== 0 && daysBefore <= 7 * BASE_WEEKS;
+    });
+    const demands = sameWeekdays.map((day) =>
+      estimateDemand(day, sameWeekdays.filter((other) => other !== day), options, otherWeekdays),
+    );
+    baseMedian = median(demands);
+    reasons.push(
+      `Typical demand on the last ${sameWeekdays.length} ${weekday}s: ${show(baseMedian)} (median, Sell-out days corrected).`,
+    );
+    trendFactor = trend(history, target, reasons, missing);
+  }
   const demand = baseMedian * trendFactor;
 
   // Never decide from one day (proposal §7 ③): only the last few same weekdays are evidence.

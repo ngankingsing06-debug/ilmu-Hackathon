@@ -11,7 +11,7 @@ describe("the agent package prepares messages and never sends them", () => {
   test("exports exactly the preparing functions (each returns text and a wa.me link, nothing more)", async () => {
     const names = Object.keys(await import("../index.js"));
     expect(names.sort()).toEqual([
-      "combinedOrderMessage", "counterOfferMessage", "negotiationMessage", "orderMessage", "priceConfirmationMessage", "quoteRequestMessage", "returnMessage", "whatsappLink",
+      "combinedOrderMessage", "counterOfferMessage", "counterOffersMessage", "negotiationMessage", "orderMessage", "priceConfirmationMessage", "quoteRequestMessage", "returnMessage", "whatsappLink",
     ]);
   });
 });

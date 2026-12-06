@@ -7,6 +7,8 @@ import { BeaconRefresh } from "../ui/beacon-refresh";
 import { DemoBanner } from "../ui/demo-banner";
 import { Heartbeat } from "../ui/heartbeat";
 import { resetDemo } from "./actions";
+import { appMode } from "./mode";
+import { shopHasSampleData } from "./store";
 import "./globals.css";
 import "./workspace.css";
 import "./manage.css";
@@ -29,9 +31,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body>
         <LanguageProvider locale={locale}>
         <div className="shell">
-          <DemoBanner reset={resetDemo} language={<LanguagePicker locale={locale} save={saveLanguage} />} />
+          <DemoBanner reset={resetDemo} demo={appMode(process.env) === "demo"} sample={await shopHasSampleData()} language={<LanguagePicker locale={locale} save={saveLanguage} />} />
           <BeaconRefresh />
-          <Heartbeat />
+          {/* Keeps a demo visitor's sample bakery; the real shop has none to keep (api/heartbeat). */}
+          {appMode(process.env) === "demo" && <Heartbeat />}
           {children}
         </div>
         </LanguageProvider>

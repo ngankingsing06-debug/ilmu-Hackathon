@@ -12,6 +12,7 @@ const TABS: Record<"staff" | "owner", Tab[]> = {
     { href: "/staff", label: "Today", icon: "home" },
     { href: "/staff/receive", label: "Receive", icon: "scan" },
     { href: "/staff/shelf-check", label: "Shelf check", icon: "check" },
+    { href: "/staff/online", label: "Online", icon: "cart" },
   ],
   owner: [
     { href: "/owner", label: "Today", icon: "home" },
@@ -26,13 +27,18 @@ const OWNER_TOOLS = [
   { href: "/owner/workspace?view=actions", label: "Actions", icon: "excl" },
   { href: "/owner/workspace?view=reports", label: "Reports", icon: "chart" },
   { href: "/owner/workspace?view=integrations", label: "Integrations", icon: "scan" },
+  { href: "/owner/workspace?view=connections", label: "Connections", icon: "truck" },
+  { href: "/owner/suppliers", label: "Suppliers", icon: "truck" },
+  { href: "/owner/staff", label: "Staff", icon: "home" },
+  { href: "/owner/setup", label: "Setup", icon: "box" },
+  { href: "/owner/shop", label: "Shop page", icon: "cart" },
 ] as const satisfies readonly Tab[];
 
 /**
  * Bottom tab bar (DESIGN.md §4): Staff 3 tabs, Owner 5. `ready` lists the tabs whose screens
  * exist; the others are left out (review r5: a greyed tab is a dead end that looks unfinished).
  */
-export async function TabBar({ role, active, ready }: { role: "staff" | "owner"; active: string; ready: string[] }) {
+export async function TabBar({ role, active, ready, badges = {} }: { role: "staff" | "owner"; active: string; ready: string[]; /** A count beside a tab's name ("Online 3"). */ badges?: Record<string, number> }) {
   const locale = await currentLanguage();
   return (
     <nav className="tabbar" aria-label={translate(locale, "Main")}>
@@ -43,11 +49,12 @@ export async function TabBar({ role, active, ready }: { role: "staff" | "owner";
       {TABS[role]
         .filter((tab) => ready.includes(tab.href))
         .map((tab) => (
-          <Link key={tab.href} href={tab.href} className={`tab${tab.label === "Manage" ? " phone-tool" : ""}`} aria-label={translate(locale, tab.label)} aria-current={tab.href === active.split("?")[0] ? "page" : undefined}>
+          <Link key={tab.href} href={tab.href} className={`tab${tab.label === "Manage" ? " phone-tool" : ""}`} aria-label={translate(locale, tab.label)} aria-current={tab.href === active.split("?")[0] || (tab.label === "Manage" && OWNER_TOOLS.some((tool) => tool.href === active)) ? "page" : undefined}>
             <Icon name={tab.icon} />
             {tab.label === "Replenishment" ? (
               <><span className="tab-full"><Text>Replenishment</Text></span><span className="tab-short"><Text>Restock</Text></span></>
             ) : <Text>{tab.label}</Text>}
+            {(badges[tab.href] ?? 0) > 0 && <span className="tab-badge">{badges[tab.href]}</span>}
           </Link>
         ))}
       {role === "owner" && (

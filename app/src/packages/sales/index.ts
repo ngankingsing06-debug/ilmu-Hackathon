@@ -9,8 +9,15 @@
  */
 import { BAKERY_TIME_ZONE, type Session } from "../db/index.js";
 import { soldOutAt } from "../forecast/index.js";
+import { refuseMixing } from "../sample-data/index.js";
 import { stockFor } from "../stock/index.js";
-import { parseCsv } from "./lib/csv.js";
+import { csvHeader, parseCsv } from "./lib/csv.js";
+
+/**
+ * The CSV reader the import uses (comma or semicolon, quotes): setup sheets are read the same way.
+ * `csvHeader`: the header row with its case kept (the Owner's wizard shows it).
+ */
+export { csvHeader, parseCsv };
 
 export interface ImportResult {
   receipts: number;
@@ -31,10 +38,55 @@ export interface ImportResult {
   unknownProducts: string[];
   /** Rows not imported (a refund, a weighed sale, a date the bakery cannot place), by line in the file. */
   skipped: { line: number; reason: string }[];
+  /**
+   * Retail only (ticket real-shop/09). Refund lines stored (a linked item's goes back to stock), voids
+   * netted away (a line and its cancel on the same receipt, neither stored), lines with a decimal
+   * quantity (sold by weight), trade receipts (marked by the POS or more than 15 products).
+   */
+  refunds: number;
+  voids: number;
+  decimalLines: number;
+  tradeReceipts: number;
+  /** Retail: POS products the shop's catalogue did not have, added by this import without a stock link. */
+  newProducts: string[];
+  /** The days the file covers, first to last sale day; null when no row had a date. */
+  covers: { from: string; to: string } | null;
+  /** The import's record (Undo, the Owner's list); null when nothing was imported (`dryRun`, or no dated row). */
+  importId: number | null;
+}
+
+/** Where an import came from: the Owner's screen, the POS computer's upload-only link, or setup. */
+export type ImportSource = "owner" | "upload_link" | "setup";
+
+export interface ImportOptions {
+  /** When the import happens (ISO with offset); default the database's clock. The 24-hour Undo counts from it. */
+  at?: string;
+  source?: ImportSource;
+  /** The upload-only link it came through. */
+  linkId?: number;
+  /** Read and check everything, then write nothing: the preview's counts are exactly what the import would write. */
+  dryRun?: boolean;
+}
+
+/** One import as the Owner's home page lists it. */
+export interface PosImportRecord {
+  id: number;
+  at: string;
+  source: ImportSource;
+  covers: { from: string; to: string };
+  receipts: number;
+  lines: number;
+  refunds: number;
+  voids: number;
+  newProducts: number;
+  /** Until when Undo works (24 hours after the import); null once undone. */
+  undoUntil: string | null;
+  undoneAt: string | null;
 }
 
 /** One of the columns the import reads. `line_total` may stand in for `unit_price` (it is divided by the quantity). */
-export type PosColumn = "receipt_id" | "sold_at" | "time" | "product" | "quantity" | "unit_price" | "line_total";
+/** `note`: the POS note or remark of the receipt; an online order is found by its number there (ticket real-shop/11). */
+export type PosColumn = "receipt_id" | "sold_at" | "time" | "product" | "quantity" | "unit_price" | "line_total" | "customer_type" | "refund_of" | "note";
 
 /**
  * How one shop's POS writes its export, set once per shop (review round 5, I-6). Without it the
@@ -43,21 +95,26 @@ export type PosColumn = "receipt_id" | "sold_at" | "time" | "product" | "quantit
 export interface PosFormat {
   /** Our column → the POS's header for it (case does not matter). `time`: a separate time-of-day column joined to `sold_at`. */
   columns?: Partial<Record<PosColumn, string>>;
-  /** "iso" (default): 2026-12-02T09:15:00+08:00. "dmy": 02/12/2026 09:15, also 02/12/26 and 3:15 PM (bakery time). */
-  dates?: "iso" | "dmy";
+  /**
+   * "iso" (default): 2026-12-02T09:15:00+08:00. "dmy": 02/12/2026 09:15, also 02/12/26 and 3:15 PM (bakery time).
+   * "mdy": the same with the month first, 12/02/2026 (some POS write US dates).
+   */
+  dates?: "iso" | "dmy" | "mdy";
 }
 
-/** "RM1,234.50" → "1234.50"; anything that does not look like an amount is left for rowProblem to report. */
+/** "RM1,234.50" → "1234.50", "-RM12.00" → "-12.00"; anything that does not look like an amount is left for rowProblem to report. */
 function amount(text: string): string {
-  const bare = text.trim().replace(/^rm\s*/i, "");
-  return /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(bare) ? bare.replace(/,/g, "") : bare;
+  const sign = /^\s*-/.test(text) ? "-" : "";
+  const bare = text.trim().replace(/^-\s*/, "").replace(/^rm\s*/i, "");
+  return sign + (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(bare) ? bare.replace(/,/g, "") : bare);
 }
 
-/** 02/12/2026 09:15[:30], 02/12/26 3:15 PM → 2026-12-02T15:15:00 (no offset: bakery time). */
-function dmyTime(text: string): string {
+/** 02/12/2026 09:15[:30], 02/12/26 3:15 PM → 2026-12-02T15:15:00 (no offset: bakery time). `monthFirst`: 12/02/2026. */
+function dmyTime(text: string, monthFirst = false): string {
   const m = text.trim().match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?$/i);
   if (!m) return text;
-  const [, d, mo, y, h, mi, sec, half] = m;
+  const [, first, second, y, h, mi, sec, half] = m;
+  const [d, mo] = monthFirst ? [second, first] : [first, second];
   let hour = Number(h);
   if (half) {
     if (hour < 1 || hour > 12) return text;
@@ -82,20 +139,24 @@ function inOurColumns(header: string[], rows: { line: number; values: Record<str
       // "2.00" is how many POS and Excel exports write 2; "1.50" is still not a whole roll (round 6, I-9).
       const quantity = (values[name("quantity")] ?? "").trim().replace(/^(\d+)\.0+$/, "$1");
       const total = has("unit_price") ? null : amount(values[name("line_total")] ?? "");
+      // A line total over a quantity is a unit price; a refund's total is negative like its quantity.
       const unitPrice = has("unit_price")
         ? amount(values[name("unit_price")] ?? "")
-        : /^\d+$/.test(quantity) && Number(quantity) > 0 && /^\d+(\.\d+)?$/.test(total!)
-          ? String(Math.round((Number(total) / Number(quantity)) * 100) / 100)
+        : /^-?\d+(\.\d+)?$/.test(quantity) && Number(quantity) !== 0 && /^-?\d+(\.\d+)?$/.test(total!) && Math.sign(Number(total)) * Math.sign(Number(quantity)) >= 0
+          ? String(Math.round((Math.abs(Number(total)) / Math.abs(Number(quantity))) * 100) / 100)
           : (total ?? "");
       const soldAt = has("time") ? `${(values[name("sold_at")] ?? "").trim()} ${(values[name("time")] ?? "").trim()}` : (values[name("sold_at")] ?? "");
       return {
         line,
         values: {
           receipt_id: values[name("receipt_id")] ?? "",
-          sold_at: format.dates === "dmy" ? dmyTime(soldAt) : soldAt,
+          sold_at: format.dates === "dmy" || format.dates === "mdy" ? dmyTime(soldAt, format.dates === "mdy") : soldAt,
           product: values[name("product")] ?? "",
           quantity,
           unit_price: unitPrice,
+          customer_type: has("customer_type") ? (values[name("customer_type")] ?? "") : "",
+          refund_of: has("refund_of") ? (values[name("refund_of")] ?? "").trim() : "",
+          note: has("note") ? (values[name("note")] ?? "").trim().slice(0, 200) : "",
         },
       };
     }),
@@ -137,6 +198,37 @@ function rowProblem(row: Record<string, string>): string | null {
   }
   return null;
 }
+
+/**
+ * Retail rows (ticket real-shop/09): a quantity may have up to 3 decimals (0.5 kg) and may be negative (a
+ * refund, or a void cancelling a line on the same receipt). Exponents and zero are still refused.
+ */
+function retailRowProblem(row: Record<string, string>): string | null {
+  const text = row.quantity ?? "";
+  const quantity = Number(text);
+  if (!/^-?\d+(\.\d+)?$/.test(text)) return `quantity ${text} is not a number of units (like 2, 0.5 or -1)`;
+  if (quantity === 0) return `quantity ${text} is 0`;
+  if (!/^-?\d+(\.\d{1,3})?$/.test(text)) return `quantity ${text} has more than 3 decimals`;
+  if (Math.abs(quantity) > MAX_QUANTITY) return `quantity ${text} is more than ${MAX_QUANTITY}`;
+  return rowProblem({ ...row, quantity: "1" });
+}
+
+/** Why a row was skipped, by kind (the Owner's preview groups them): the reasons above, written by this module. */
+export type SkipKind = "total_line" | "no_receipt" | "held_with_receipt" | "quantity" | "price" | "date" | "other";
+export function skipKind(reason: string): SkipKind {
+  if (reason.startsWith("no product on this row")) return "total_line";
+  if (reason.startsWith("no receipt number")) return "no_receipt";
+  if (/^receipt .* has a row that cannot be counted/.test(reason)) return "held_with_receipt";
+  if (reason.startsWith("quantity")) return "quantity";
+  if (reason.startsWith("unit_price")) return "price";
+  if (reason.startsWith("sold_at")) return "date";
+  return "other";
+}
+
+/** A POS customer type that marks a trade (wholesale) customer. */
+const TRADE = /^(trade|wholesale|borong|b2b|批发)$/i;
+/** More distinct products than this on one receipt is a trade receipt when the POS does not mark it (spec). */
+export const TRADE_LINES = 15;
 
 export interface ProductDaySummary {
   product: string;
@@ -183,12 +275,32 @@ export interface ReceiptView {
   id: string;
   date: string;
   minute: number;
+  /**
+   * What the customer took home, per product: refunds named against this receipt are taken off, voids were
+   * never stored, and a product with nothing left is not listed. A refund-only receipt is not listed at all.
+   */
   lines: { product: string; quantity: number }[];
+  /** A trade (wholesale) receipt: basket mining keeps these apart from home bakers' (spec). */
+  trade: boolean;
+  /**
+   * Products rung up on this receipt only at RM 0.00: the parts under the shop's own POS bundle line, or a
+   * free gift. Not the customer's own choice, so basket mining leaves them out (ticket real-shop/10). Read
+   * for the Owner only (Staff cannot see prices): empty for Staff.
+   */
+  free: string[];
 }
 
 export interface Sales {
   /** `format`: how this shop's POS writes its export (column names, date order); default is this module's own columns. */
-  importPosCsv(csv: string, format?: PosFormat): Promise<ImportResult>;
+  importPosCsv(csv: string, format?: PosFormat, options?: ImportOptions): Promise<ImportResult>;
+  /** Owner only. The imports since `since` (ISO time), newest first. */
+  imports(since: string): Promise<PosImportRecord[]>;
+  /**
+   * Owner only. Takes an import back within 24 hours of it (`now`): its receipts, lines and stock movements,
+   * and the products it added that nothing else uses. Refused when it is older, already undone, or a later
+   * import added lines to its receipts.
+   */
+  undoImport(importId: number, now: string): Promise<{ receipts: number; lines: number; products: number }>;
   /** Owner only: the day with revenue. */
   daySummary(date: string): Promise<DaySummary>;
   /** The day in units: sold, left and Sell-out time per product. Staff may read it. */
@@ -198,9 +310,25 @@ export interface Sales {
   /** Every product-day with sales or production between two local dates (inclusive). */
   history(range: { from: string; to: string }): Promise<ProductHistoryDay[]>;
   receipts(range: { from: string; to: string }): Promise<ReceiptView[]>;
+  /**
+   * The last day the POS imports cover (ticket real-shop/08): sales after it are not known yet, so the
+   * projected stock subtracts their forecast. Imports before the covered range was recorded count by
+   * their last receipt. null when nothing was imported.
+   */
+  coveredUntil(): Promise<string | null>;
+  /**
+   * Owner only. Linked products' stock-out days in `range`: on or after the product's opening count,
+   * no sale that day and nothing on the shelf at the end of it. The forecast leaves them out (demand
+   * that day is unknown, not 0). Before the opening count there is no ledger, so no day is one.
+   */
+  stockOutDays(range: { from: string; to: string }): Promise<Map<string, string[]>>;
 }
 
 const money = (n: number) => Math.round(n * 100) / 100;
+/** How long an import can be undone (spec "Upload-only device link"). */
+export const UNDO_HOURS = 24;
+/** Thrown inside the preview's transaction so that nothing it wrote is kept. */
+const ROLLBACK = Symbol("preview: roll back");
 const clock = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
 const LOCAL = `at time zone '${BAKERY_TIME_ZONE}'`;
 const MINUTE = `(extract(hour from r.sold_at ${LOCAL}) * 60 + extract(minute from r.sold_at ${LOCAL}))::int`;
@@ -216,7 +344,7 @@ interface SoldLine {
   unitPrice: number;
 }
 
-export function salesFor(session: Session, options: { retail?: boolean } = {}): Sales {
+export function salesFor(session: Session, opts: { retail?: boolean } = {}): Sales {
   // Staff may not read prices (Q28), so only revenue asks for them.
   const soldLines = (from: string, to: string, withPrice = false) =>
     session.query<SoldLine>(
@@ -225,7 +353,7 @@ export function salesFor(session: Session, options: { retail?: boolean } = {}): 
        from sales_lines l
        join sales_receipts r on r.id = l.receipt_id
        join products p on p.id = l.product_id
-       where ${DAY} between $1 and $2
+       where ${DAY} between $1 and $2 and l.quantity > 0
        order by r.sold_at, l.id`,
       [from, to],
     );
@@ -239,7 +367,7 @@ export function salesFor(session: Session, options: { retail?: boolean } = {}): 
       return d;
     };
     const lines = await soldLines(from, to);
-    if (options.retail) {
+    if (opts.retail) {
       for (const l of lines) day(l.product, l.category, l.date).sales.push({ minute: l.minute, quantity: l.quantity });
       if (session.actor.role === "owner") await retailAvailability(days, day, { from, to });
       return [...days.values()].sort((a, b) => a.date.localeCompare(b.date) || a.product.localeCompare(b.product));
@@ -342,17 +470,19 @@ export function salesFor(session: Session, options: { retail?: boolean } = {}): 
       ).map((r) => r.date);
     },
 
-    async importPosCsv(csv, format = {}) {
+    async importPosCsv(csv, format = {}, options = {}) {
+      const retail = Boolean(opts.retail);
       const parsed = parseCsv(csv);
       const mapped = inOurColumns(parsed.header, parsed.rows, format);
       if (mapped.missing) throw new Error(`The POS export is missing the columns ${mapped.missing.join(", ")}`);
+      const problem = retail ? retailRowProblem : rowProblem;
       // A row the bakery cannot count is skipped and reported; it never fails the whole export.
       const skipped: ImportResult["skipped"] = [];
       const bakeryProducts = new Set((await session.query<{ name: string }>(`select name from products`)).map((p) => productKey(p.name)));
       // Exports grouped by receipt write its number (and time) on the first row only: the rows below
       // belong to it. A row with no product is a total line (review round 7, I-2).
       const rows: typeof mapped.rows = [];
-      let above: { receipt_id: string; sold_at: string } | null = null;
+      let above: { receipt_id: string; sold_at: string; customer_type: string } | null = null;
       for (const { line, values } of mapped.rows) {
         if (!values.product?.trim()) {
           skipped.push({ line, reason: "no product on this row (a total or summary line?)" });
@@ -362,15 +492,17 @@ export function salesFor(session: Session, options: { retail?: boolean } = {}): 
         if (!row.receipt_id && above) {
           row.receipt_id = above.receipt_id;
           if (!row.sold_at?.trim()) row.sold_at = above.sold_at;
+          if (!row.customer_type?.trim()) row.customer_type = above.customer_type;
         }
-        if (row.receipt_id) above = { receipt_id: row.receipt_id, sold_at: row.sold_at ?? "" };
+        if (row.receipt_id) above = { receipt_id: row.receipt_id, sold_at: row.sold_at ?? "", customer_type: row.customer_type ?? "" };
         rows.push({ line, values: row });
       }
-      // Lines that are not the bakery's products (a discount, a service charge, rounding, drinks) are
-      // listed as unknown and never hold a receipt back: the bread on it still counts (round 7, I-3).
+      // Retail (ticket real-shop/09): every POS product is the shop's; one it has not seen is added to the
+      // catalogue (no stock link). The bakery lists lines that are not its products (a discount, drinks)
+      // as unknown, and they never hold a receipt back: the bread on it still counts (round 7, I-3).
       const notOurs = new Set<string>();
       const ours = (row: Record<string, string>) => {
-        if (bakeryProducts.has(productKey(row.product ?? ""))) return true;
+        if (retail || bakeryProducts.has(productKey(row.product ?? ""))) return true;
         notOurs.add((row.product ?? "").trim());
         return false;
       };
@@ -379,11 +511,13 @@ export function salesFor(session: Session, options: { retail?: boolean } = {}): 
       const badRow = new Map<string, number>();
       for (const { line, values: row } of rows) {
         // A bad row has no trustworthy day, so it holds back every receipt with its number in this file.
-        if (row.receipt_id && !badRow.has(row.receipt_id) && bakeryProducts.has(productKey(row.product ?? "")) && rowProblem(row)) {
+        if (row.receipt_id && !badRow.has(row.receipt_id) && (retail || bakeryProducts.has(productKey(row.product ?? ""))) && problem(row)) {
           badRow.set(row.receipt_id, line);
         }
       }
-      const byReceipt = new Map<string, { posId: string; day: string; soldAt: string; lines: { product: string; quantity: number; unitPrice: number }[] }>();
+      type FileLine = { product: string; quantity: number; unitPrice: number; refundOf: string };
+      const byReceipt = new Map<string, { posId: string; day: string; soldAt: string; marked: boolean; note: string; lines: FileLine[] }>();
+      const productNames = new Map<string, { name: string; price: number }>();
       for (const { line, values: row } of rows) {
         const id = row.receipt_id;
         if (!id) {
@@ -391,9 +525,9 @@ export function salesFor(session: Session, options: { retail?: boolean } = {}): 
           continue;
         }
         if (!ours(row)) continue;
-        const problem = rowProblem(row);
-        if (problem) {
-          skipped.push({ line, reason: problem });
+        const why = problem(row);
+        if (why) {
+          skipped.push({ line, reason: why });
           continue;
         }
         if (badRow.has(id)) {
@@ -402,17 +536,73 @@ export function salesFor(session: Session, options: { retail?: boolean } = {}): 
         }
         const day = bakeryDay(row.sold_at!);
         const key = receiptKey(id, day);
-        const receipt = byReceipt.get(key) ?? { posId: id, day, soldAt: row.sold_at!, lines: [] };
-        receipt.lines.push({ product: row.product ?? "", quantity: Number(row.quantity), unitPrice: Number(row.unit_price) });
+        const receipt = byReceipt.get(key) ?? { posId: id, day, soldAt: row.sold_at!, marked: false, note: "", lines: [] };
+        if (!receipt.note && row.note) receipt.note = row.note;
+        const product = (row.product ?? "").trim().replace(/\s+/g, " ");
+        receipt.lines.push({ product, quantity: Number(row.quantity), unitPrice: Number(row.unit_price), refundOf: row.refund_of ?? "" });
+        if (TRADE.test((row.customer_type ?? "").trim())) receipt.marked = true;
         byReceipt.set(key, receipt);
+        if (Number(row.quantity) > 0 || !productNames.has(productKey(product))) productNames.set(productKey(product), { name: product, price: Number(row.unit_price) });
       }
 
-      return session.transaction(async (tx) => {
+      // Retail: a void cancels its line on the same receipt (the nearest earlier sale of that product,
+      // same quantity first); neither is stored. What stays negative is a refund.
+      let voids = 0;
+      if (retail) {
+        for (const receipt of byReceipt.values()) {
+          const kept: (FileLine | null)[] = [...receipt.lines];
+          kept.forEach((l, i) => {
+            if (!l || l.quantity >= 0 || l.refundOf) return;
+            const before = kept.slice(0, i).map((x, j) => ({ x, j })).filter(({ x }) => x && x.product === l.product && x.quantity > 0).reverse();
+            const match = before.find(({ x }) => x!.quantity === -l.quantity) ?? before.find(({ x }) => x!.quantity > -l.quantity);
+            if (!match) return;
+            voids++;
+            const left = Math.round((match.x!.quantity + l.quantity) * 1000) / 1000;
+            kept[match.j] = left > 0 ? { ...match.x!, quantity: left } : null;
+            kept[i] = null;
+          });
+          receipt.lines = kept.filter((l): l is FileLine => l !== null);
+        }
+      }
+
+      const covered = rows.flatMap(({ values: row }) => {
+        const soldAt = row.sold_at ?? "";
+        return /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(soldAt) && !Number.isNaN(Date.parse(soldAt)) && realDate(soldAt.slice(0, 10)) ? [bakeryDay(soldAt)] : [];
+      }).sort();
+      const covers = covered.length ? { from: covered[0]!, to: covered.at(-1)! } : null;
+
+      const work = async (tx: Session): Promise<ImportResult> => {
         // Re-imports (including two tabs) must see the committed receipt's existing lines.
         await tx.query(`select pg_advisory_xact_lock(72640003)`);
+        // The shop's own sales and the sample shop's never mix (ticket real-shop/18): the switch comes first.
+        if (retail && !options.dryRun) await refuseMixing(tx, [...productNames.values()].map((p) => p.name));
+        // The import's record first: the products it adds point to it (counts are written at the end).
+        const importId = covers
+          ? Number((await tx.query<{ id: number }>(
+              `insert into pos_imports (covers_from, covers_to, receipts, lines, source, link_id, imported_at)
+               values ($1, $2, 0, 0, $3, $4, coalesce($5::timestamptz, now())) returning id`,
+              [covers.from, covers.to, options.source ?? "owner", options.linkId ?? null, options.at ?? null],
+            ))[0]!.id)
+          : null;
         const products = new Map(
-          (await tx.query<{ id: number; name: string }>(`select id, name from products`)).map((p) => [productKey(p.name), p.id]),
+          (await tx.query<{ id: number; name: string }>(`select id, name from products`)).map((p) => [productKey(p.name), Number(p.id)]),
         );
+        const newProducts: string[] = [];
+        if (retail && importId !== null) {
+          const missing = [...productNames.entries()].filter(([key]) => !products.has(key) && [...byReceipt.values()].some((r) => r.lines.some((l) => productKey(l.product) === key)));
+          if (missing.length) {
+            const added = await tx.query<{ id: number; name: string }>(
+              `insert into products (name, price, added_by_import)
+               select n, p, $3 from unnest($1::text[], $2::numeric[]) as t(n, p)
+               on conflict (name) do nothing returning id, name`,
+              [missing.map(([, v]) => v.name), missing.map(([, v]) => Math.min(Math.max(v.price, 0), MAX_PRICE)), importId],
+            );
+            for (const p of added) {
+              products.set(productKey(p.name), Number(p.id));
+              newProducts.push(p.name);
+            }
+          }
+        }
         // Receipts imported before, with the products they already have: a product added to the
         // bakery since then gets its lines on a later import, nothing is counted twice (round 3, I3).
         const known = new Map(
@@ -427,57 +617,75 @@ export function salesFor(session: Session, options: { retail?: boolean } = {}): 
             )
           ).map((r) => {
             const quantity = new Map<number, number>();
-            r.products.forEach((p, i) => quantity.set(Number(p), (quantity.get(Number(p)) ?? 0) + Number(r.quantities[i])));
-            return [receiptKey(r.posId, r.day), { id: r.id, products: new Set(r.products.map(Number)), quantity }];
+            r.products.forEach((p, i) => quantity.set(Number(p), Math.round(((quantity.get(Number(p)) ?? 0) + Number(r.quantities[i])) * 1000) / 1000));
+            return [receiptKey(r.posId, r.day), { id: Number(r.id), products: new Set(r.products.map(Number)), quantity }];
           }),
         );
 
         const unknown = new Set<string>();
         let duplicates = 0;
         const changed = new Set<string>();
-        const fresh: { posId: string; day: string; soldAt: string; lines: { productId: number; quantity: number; unitPrice: number }[] }[] = [];
-        const completed: { receiptId: number; productId: number; quantity: number; unitPrice: number }[] = [];
+        type Line = { productId: number; quantity: number; unitPrice: number; refundOf: string; day: string };
+        const fresh: { posId: string; day: string; soldAt: string; trade: "marked" | "lines" | null; note: string | null; lines: Line[] }[] = [];
+        const completed: (Line & { receiptId: number })[] = [];
         for (const [key, receipt] of byReceipt) {
           const lines = receipt.lines.flatMap((l) => {
             const productId = products.get(productKey(l.product));
             if (productId === undefined) unknown.add(l.product);
-            return productId === undefined ? [] : [{ productId, quantity: l.quantity, unitPrice: l.unitPrice }];
+            return productId === undefined ? [] : [{ productId, quantity: l.quantity, unitPrice: l.unitPrice, refundOf: l.refundOf, day: receipt.day }];
           });
           const before = known.get(key);
           if (before) {
             duplicates++;
             const inFile = new Map<number, number>();
-            for (const l of lines) inFile.set(l.productId, (inFile.get(l.productId) ?? 0) + l.quantity);
+            for (const l of lines) inFile.set(l.productId, Math.round(((inFile.get(l.productId) ?? 0) + l.quantity) * 1000) / 1000);
             if ([...inFile].some(([p, q]) => before.products.has(p) && before.quantity.get(p) !== q)) changed.add(receipt.posId);
             for (const l of lines) if (!before.products.has(l.productId)) completed.push({ ...l, receiptId: before.id });
             continue;
           }
-          if (lines.length) fresh.push({ posId: receipt.posId, day: receipt.day, soldAt: receipt.soldAt, lines });
+          const distinct = new Set(lines.filter((l) => l.quantity > 0).map((l) => l.productId)).size;
+          const trade = !retail ? null : receipt.marked ? "marked" : distinct > TRADE_LINES ? "lines" : null;
+          if (lines.length) fresh.push({ posId: receipt.posId, day: receipt.day, soldAt: receipt.soldAt, trade, note: receipt.note || null, lines });
         }
 
-        // Whole export in two statements: a real POS export is thousands of receipts.
+        // Whole export in a few statements: a real POS export is thousands of receipts.
         const inserted = await tx.query<{ id: number; posId: string; day: string }>(
-          `insert into sales_receipts (pos_receipt_id, sold_at)
-           select * from unnest($1::text[], $2::timestamptz[])
+          `insert into sales_receipts (pos_receipt_id, sold_at, trade, import_id, note)
+           select r, s, t, $4, n from unnest($1::text[], $2::timestamptz[], $3::text[], $5::text[]) as x(r, s, t, n)
            returning id, pos_receipt_id as "posId", (sold_at at time zone '${BAKERY_TIME_ZONE}')::date as day`,
-          [fresh.map((r) => r.posId), fresh.map((r) => r.soldAt)],
+          [fresh.map((r) => r.posId), fresh.map((r) => r.soldAt), fresh.map((r) => r.trade), importId, fresh.map((r) => r.note)],
         );
-        const receiptId = new Map(inserted.map((r) => [receiptKey(r.posId, r.day), r.id]));
+        const receiptId = new Map(inserted.map((r) => [receiptKey(r.posId, r.day), Number(r.id)]));
         const lines = [...fresh.flatMap((r) => r.lines.map((l) => ({ ...l, receiptId: receiptId.get(receiptKey(r.posId, r.day))! }))), ...completed];
+        // The receipt a refund gives back: the latest with that number on or before the refund's day.
+        const refundOf = new Map<string, number>();
+        const asked = [...new Set(lines.filter((l) => l.quantity < 0 && l.refundOf).map((l) => l.refundOf))];
+        if (asked.length) {
+          for (const r of await tx.query<{ posId: string; day: string; id: number }>(
+            `select pos_receipt_id as "posId", (sold_at at time zone '${BAKERY_TIME_ZONE}')::date as day, id
+             from sales_receipts where pos_receipt_id = any($1::text[])`, [asked],
+          )) refundOf.set(`${r.posId}|${r.day}`, Number(r.id));
+        }
+        const originalOf = (l: Line) => {
+          if (l.quantity >= 0 || !l.refundOf) return null;
+          const days = [...refundOf.keys()].filter((k) => k.startsWith(`${l.refundOf}|`) && k.slice(l.refundOf.length + 1) <= l.day).sort();
+          return days.length ? refundOf.get(days.at(-1)!)! : null;
+        };
         // Retail (Q37): what the till sold left the shelf, one `sold` movement per new line, from the
-        // product's opening count on.
+        // product's opening count on; a refund of a linked product goes back (`refunded`).
         await tx.query(
           `with new_lines as (
-             insert into sales_lines (receipt_id, product_id, quantity, unit_price)
-             select * from unnest($1::bigint[], $2::bigint[], $3::int[], $4::numeric[])
+             insert into sales_lines (receipt_id, product_id, quantity, unit_price, refund_of_receipt_id, import_id)
+             select * from unnest($1::bigint[], $2::bigint[], $3::numeric[], $4::numeric[], $5::bigint[], $6::bigint[])
              returning id, receipt_id, product_id, quantity
            )
            insert into stock_movements (ingredient_id, quantity, kind, occurred_at, sale_line_id)
-           select p.stock_item_id, -l.quantity, 'sold', r.sold_at, l.id
+           select p.stock_item_id, -l.quantity, case when l.quantity > 0 then 'sold' else 'refunded' end, r.sold_at, l.id
            from new_lines l join products p on p.id = l.product_id
            join sales_receipts r on r.id = l.receipt_id
            where p.stock_item_id is not null and ${DAY} >= p.stock_started_on`,
-          [lines.map((l) => l.receiptId), lines.map((l) => l.productId), lines.map((l) => l.quantity), lines.map((l) => l.unitPrice)],
+          [lines.map((l) => l.receiptId), lines.map((l) => l.productId), lines.map((l) => l.quantity), lines.map((l) => l.unitPrice),
+            lines.map(originalOf), lines.map(() => importId)],
         );
         // Selling more than the shelf held is recorded (the till already sold it) and flagged.
         const oversold = (
@@ -490,6 +698,11 @@ export function salesFor(session: Session, options: { retail?: boolean } = {}): 
           )
         ).map((r) => r.name);
         for (const name of notOurs) unknown.add(name);
+        const refunds = lines.filter((l) => l.quantity < 0).length;
+        if (importId !== null) {
+          await tx.query(`update pos_imports set receipts = $2, lines = $3, refunds = $4, voids = $5, new_products = $6 where id = $1`,
+            [importId, fresh.length, lines.length, refunds, voids, newProducts.length]);
+        }
         return {
           receipts: fresh.length,
           lines: lines.length,
@@ -498,7 +711,74 @@ export function salesFor(session: Session, options: { retail?: boolean } = {}): 
           oversold,
           unknownProducts: [...unknown].sort(),
           skipped: skipped.sort((a, b) => a.line - b.line),
+          refunds,
+          voids,
+          decimalLines: lines.filter((l) => !Number.isInteger(l.quantity)).length,
+          tradeReceipts: fresh.filter((r) => r.trade !== null).length,
+          newProducts: newProducts.sort(),
+          covers,
+          importId,
         };
+      };
+
+      if (!options.dryRun) return session.transaction(work);
+      // The preview runs the very same import and rolls it back, so its counts are what the import writes.
+      let preview: ImportResult | null = null;
+      await session.transaction(async (tx) => {
+        preview = { ...(await work(tx)), importId: null };
+        throw ROLLBACK;
+      }).catch((e: unknown) => {
+        if (e !== ROLLBACK) throw e;
+      });
+      return preview!;
+    },
+
+    async imports(since) {
+      if (session.actor.role !== "owner") throw new Error("Only the Owner sees the imports");
+      const rows = await session.query<{
+        id: number; at: Date; source: ImportSource; from: string; to: string; receipts: number; lines: number;
+        refunds: number; voids: number; newProducts: number; undoneAt: Date | null;
+      }>(
+        `select id, imported_at as at, source, covers_from as "from", covers_to as "to", receipts, lines, refunds, voids,
+                new_products as "newProducts", undone_at as "undoneAt"
+         from pos_imports where imported_at >= $1 order by imported_at desc, id desc`, [since],
+      );
+      return rows.map((r) => ({
+        id: Number(r.id), at: new Date(r.at).toISOString(), source: r.source, covers: { from: r.from, to: r.to },
+        receipts: r.receipts, lines: r.lines, refunds: r.refunds, voids: r.voids, newProducts: r.newProducts,
+        undoUntil: r.undoneAt ? null : new Date(new Date(r.at).getTime() + UNDO_HOURS * 3_600_000).toISOString(),
+        undoneAt: r.undoneAt ? new Date(r.undoneAt).toISOString() : null,
+      }));
+    },
+
+    async undoImport(importId, now) {
+      if (session.actor.role !== "owner") throw new Error("Only the Owner can undo an import");
+      if (!Number.isSafeInteger(importId) || importId <= 0) throw new Error("Unknown import");
+      return session.transaction(async (tx) => {
+        await tx.query(`select pg_advisory_xact_lock(72640003)`);
+        const [row] = await tx.query<{ at: Date; undoneAt: Date | null }>(
+          `select imported_at as at, undone_at as "undoneAt" from pos_imports where id = $1 for update`, [importId],
+        );
+        if (!row) throw new Error("Unknown import");
+        if (row.undoneAt) throw new Error("That import was already undone");
+        if (Date.parse(now) - new Date(row.at).getTime() > UNDO_HOURS * 3_600_000) throw new Error("Undo works for 24 hours after an import; this one is older");
+        const [later] = await tx.query<{ n: number }>(
+          `select count(*)::int as n from sales_lines l join sales_receipts r on r.id = l.receipt_id
+           where r.import_id = $1 and l.import_id is distinct from $1`, [importId],
+        );
+        if (later!.n > 0) throw new Error("A later import added lines to this import's receipts: undo that one first");
+        await tx.query(`delete from stock_movements where sale_line_id in (select id from sales_lines where import_id = $1)`, [importId]);
+        const lines = await tx.query(`delete from sales_lines where import_id = $1 returning id`, [importId]);
+        const receipts = await tx.query(`delete from sales_receipts where import_id = $1 returning id`, [importId]);
+        // Products it added go too, unless something else uses them now (a stock link, a later sale).
+        const products = await tx.query(
+          `delete from products p where p.added_by_import = $1 and p.stock_item_id is null
+             and not exists (select 1 from sales_lines l where l.product_id = p.id)
+           returning id`, [importId],
+        );
+        await tx.query(`update products set added_by_import = null where added_by_import = $1`, [importId]);
+        await tx.query(`update pos_imports set undone_at = $2 where id = $1`, [importId, now]);
+        return { receipts: receipts.length, lines: lines.length, products: products.length };
       });
     },
 
@@ -513,14 +793,74 @@ export function salesFor(session: Session, options: { retail?: boolean } = {}): 
       return { date, units: counts.units, revenue: money(products.reduce((n, p) => n + p.revenue, 0)), products };
     },
 
+    async coveredUntil() {
+      const [row] = await session.query<{ day: string | null }>(
+        `select greatest((select max(covers_to) from pos_imports where undone_at is null), (select max(${DAY}) from sales_receipts r)) as day`,
+      );
+      return row?.day ?? null;
+    },
+
+    async stockOutDays({ from, to }) {
+      if (session.actor.role !== "owner") throw new Error("Only the Owner reads stock-out days");
+      const rows = await session.query<{ product: string; day: string }>(
+        `with linked as (select id, name, stock_item_id, stock_started_on from products where stock_item_id is not null),
+              days as (select d::date as day from generate_series($1::date, $2::date, interval '1 day') d),
+              opening as (select l.id, coalesce(sum(m.quantity), 0) as quantity from linked l
+                          left join stock_movements m on m.ingredient_id = l.stock_item_id and (m.occurred_at ${LOCAL})::date < $1
+                          group by l.id),
+              moved as (select l.id, (m.occurred_at ${LOCAL})::date as day, sum(m.quantity) as quantity from linked l
+                        join stock_movements m on m.ingredient_id = l.stock_item_id and (m.occurred_at ${LOCAL})::date between $1 and $2
+                        group by 1, 2),
+              balance as (select l.id, l.name, l.stock_started_on, days.day,
+                                 o.quantity + sum(coalesce(moved.quantity, 0)) over (partition by l.id order by days.day) as left_at_close
+                          from linked l cross join days join opening o on o.id = l.id
+                          left join moved on moved.id = l.id and moved.day = days.day),
+              sold as (select distinct l.product_id, ${DAY} as day from sales_lines l join sales_receipts r on r.id = l.receipt_id
+                       where ${DAY} between $1 and $2)
+         select b.name as product, b.day from balance b
+         where b.day >= b.stock_started_on and b.left_at_close <= 0
+           and not exists (select 1 from sold where sold.product_id = b.id and sold.day = b.day)
+         order by 1, 2`,
+        [from, to],
+      );
+      const out = new Map<string, string[]>();
+      for (const r of rows) out.set(r.product, [...(out.get(r.product) ?? []), r.day]);
+      return out;
+    },
+
     async receipts({ from, to }) {
-      const byId = new Map<string, ReceiptView>();
-      for (const l of await soldLines(from, to)) {
+      const byId = new Map<string, ReceiptView & { quantities: Map<string, number>; paid: Set<string> }>();
+      for (const l of await soldLines(from, to, session.actor.role === "owner")) {
         let r = byId.get(receiptKey(l.receipt, l.date));
-        if (!r) byId.set(receiptKey(l.receipt, l.date), (r = { id: l.receipt, date: l.date, minute: l.minute, lines: [] }));
-        r.lines.push({ product: l.product, quantity: l.quantity });
+        if (!r) byId.set(receiptKey(l.receipt, l.date), (r = { id: l.receipt, date: l.date, minute: l.minute, lines: [], trade: false, free: [], quantities: new Map(), paid: new Set() }));
+        r.quantities.set(l.product, Math.round(((r.quantities.get(l.product) ?? 0) + l.quantity) * 1000) / 1000);
+        if (l.unitPrice === null || Number(l.unitPrice) > 0) r.paid.add(l.product);
       }
-      return [...byId.values()];
+      // Trade marks and the refunds named against these receipts (refunded later, maybe after `to`).
+      const extra = await session.query<{ receipt: string; date: string; trade: string | null; product: string | null; quantity: number | null }>(
+        `select r.pos_receipt_id as receipt, ${DAY} as date, r.trade, p.name as product, f.quantity
+         from sales_receipts r
+         left join sales_lines f on f.refund_of_receipt_id = r.id
+         left join products p on p.id = f.product_id
+         where ${DAY} between $1 and $2 and (r.trade is not null or f.id is not null)`,
+        [from, to],
+      );
+      for (const e of extra) {
+        const r = byId.get(receiptKey(e.receipt, e.date));
+        if (!r) continue;
+        if (e.trade) r.trade = true;
+        if (e.product && e.quantity !== null) r.quantities.set(e.product, Math.round(((r.quantities.get(e.product) ?? 0) + Number(e.quantity)) * 1000) / 1000);
+      }
+      const out: ReceiptView[] = [];
+      for (const { quantities, paid, ...r } of byId.values()) {
+        for (const [product, quantity] of quantities) {
+          if (quantity <= 0) continue;
+          r.lines.push({ product, quantity });
+          if (!paid.has(product)) r.free.push(product);
+        }
+        if (r.lines.length) out.push(r);
+      }
+      return out;
     },
   };
 }

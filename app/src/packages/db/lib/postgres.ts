@@ -46,9 +46,22 @@ async function migrate(pool: pg.Pool): Promise<void> {
   }
 }
 
-export async function openPostgres(options: { url: string; maxConnections?: number }): Promise<Db> {
+/**
+ * `migrate` (default true): apply new migrations first. The real shop passes false: through Supabase's
+ * transaction pooler the session advisory lock above and its unlock can land on different server
+ * connections, so migrations run only as a deploy step (`npm run migrate`, session pooler).
+ * `maxConnections`: 1 per serverless function instance, as Supabase recommends.
+ */
+export async function openPostgres(options: { url: string; maxConnections?: number; migrate?: boolean }): Promise<Db> {
   const pool = new pg.Pool({ connectionString: options.url, max: options.maxConnections ?? 5, types });
-  await migrate(pool);
+  if (options.migrate ?? true) {
+    try {
+      await migrate(pool);
+    } catch (error) {
+      await pool.end().catch(() => undefined);
+      throw error;
+    }
+  }
   const run = async <T>(fn: (tx: SqlTx) => Promise<T>): Promise<T> => {
     const client = await pool.connect();
     try {

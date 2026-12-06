@@ -8,13 +8,14 @@ import { openDb, openPostgres, OWNER, STAFF, type Db } from "../../db/index.js";
 import { DEMO, DEMO_PHOTOS, demoPosCsvForToday, seedDemoBakery } from "../../demo-bakery/index.js";
 import { mockVision } from "../../vision/mock.js";
 import { openBakery } from "../index.js";
+import { enrolledTill } from "./helpers.js";
 
 const URL = process.env.TEST_POSTGRES_URL;
 const opened: Db[] = [];
 const created: string[] = [];
 
 /** A fresh database owned by the test user, with the default grants Supabase gives its API roles. */
-async function freshPostgres(): Promise<{ db: Db; url: string }> {
+async function freshPostgres(options: { migrate?: boolean } = {}): Promise<{ db: Db; url: string }> {
   const name = `rotipilot_t_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
   const admin = new pg.Client({ connectionString: URL });
   await admin.connect();
@@ -28,7 +29,7 @@ async function freshPostgres(): Promise<{ db: Db; url: string }> {
     await setup.query(`alter default privileges in schema public grant all on ${kind} to anon, authenticated`);
   }
   await setup.end();
-  const db = await openPostgres({ url });
+  const db = await openPostgres({ url, ...options });
   opened.push(db);
   return { db, url };
 }
@@ -76,6 +77,14 @@ describe.skipIf(!URL)("on a Postgres server like Supabase", () => {
     const { db } = await freshPostgres();
     const expected = await runDay(await openDb());
     expect(await runDay(db)).toEqual(expected);
+  });
+
+  test("the real shop's open (migrate: false) applies no migration; the deploy step does", { timeout: 60_000 }, async () => {
+    const { db, url } = await freshPostgres({ migrate: false });
+    await expect(db.as(OWNER).query(`select 1 from ingredients`)).rejects.toThrow(/does not exist/);
+    const migrated = await openPostgres({ url, migrate: true, maxConnections: 1 });
+    opened.push(migrated);
+    expect((await db.as(OWNER).query<{ n: number }>(`select count(*)::int as n from ingredients`))[0]!.n).toBe(0);
   });
 
   test("opening again applies no migration twice", { timeout: 60_000 }, async () => {
@@ -140,15 +149,16 @@ describe.skipIf(!URL)("on a Postgres server like Supabase", () => {
     expect(perSupplier.every((r) => r.n === 1)).toBe(true);
   });
 
-  test("wrong PINs sent at the same moment all count toward the lock (round 5, I-4)", { timeout: 60_000 }, async () => {
+  test("wrong PINs sent at the same moment: at most 5 are checked (round 5, I-4; real-shop/02)", { timeout: 60_000 }, async () => {
     const { db } = await freshPostgres();
     const bakery = openBakery({ db, vision: mockVision(DEMO_PHOTOS) });
     const [aina] = await db.as(OWNER).query<{ id: number }>(`insert into users (name, role) values ('Aina', 'staff') returning id`);
     await bakery.auth.setStaffPin(OWNER, { userId: aina!.id, pin: "4821" });
     await Promise.all(Array.from({ length: 8 }, () => db.as(OWNER).query(`select pg_sleep(0.2)`)));
     const at = `${DEMO.today}T09:00:00+08:00`;
-    await Promise.allSettled(Array.from({ length: 30 }, () => bakery.auth.signInStaff({ userId: aina!.id, pin: "0000", at })));
-    await expect(bakery.auth.signInStaff({ userId: aina!.id, pin: "4821", at })).rejects.toThrow("Too many wrong tries");
+    const till = await enrolledTill(bakery.auth, at);
+    const results = await Promise.allSettled(Array.from({ length: 30 }, () => bakery.auth.signInStaff({ userId: aina!.id, pin: "0000", at, ...till })));
+    expect(results.filter((r) => r.status === "rejected" && String(r.reason).includes("Wrong PIN")).length).toBeLessThanOrEqual(5);
   });
 
   test("two people confirming the day with different numbers at once: one is refused, stock matches production (round 7, I-4)", { timeout: 60_000 }, async () => {

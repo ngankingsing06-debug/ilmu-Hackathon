@@ -2,6 +2,7 @@ import { priceConfirmationMessage, whatsappLink } from "../../agent/index.js";
 import { addDays, type Bakery, type LostSale } from "../../day/index.js";
 import { BAKERY_TIME_ZONE, OWNER } from "../../db/index.js";
 import { shareSoldBy } from "../../forecast/index.js";
+import type { NewAgentEvent } from "../../agent-events/index.js";
 import { applyComparison, draftLines, orderCode, outstanding, pinned, placedOrders, type AppliedComparison, type QuoteLine } from "./apply-quotes.js";
 import type { DeliveryMemory } from "./receiving.js";
 import {
@@ -40,7 +41,9 @@ export interface OwnerMemory {
   buyStockVersion: string | null;
   buyVersion: number | null;
   buySuggested: Map<number, number>;
-  buyExtras: Pick<OwnerBuy, "unassigned" | "short">;
+  buyExtras: Pick<OwnerBuy, "unassigned" | "short" | "season" | "salesTo" | "festivals">;
+  /** The shop: the festival whose season buy the Owner opened from the Buy list's banner (ticket real-shop/08). */
+  seasonRound: { festival: string } | null;
   texts: Map<string, string>;
   off: Set<string>;
   skipped: Set<string>;
@@ -96,6 +99,7 @@ export const newOwnerMemory = (): OwnerMemory => ({
   buyVersion: null,
   buySuggested: new Map(),
   buyExtras: { unassigned: [], short: [] },
+  seasonRound: null,
   texts: new Map(),
   off: new Set(),
   skipped: new Set(),
@@ -130,7 +134,8 @@ export interface OwnerContext {
   supplierPrice: (supplier: string, ingredient: string) => number | null;
   deliveries: Map<string, DeliveryMemory>;
   expectedDeliveries: number;
-  samplePosCsv: () => string;
+  /** The sample shop's POS export: the demo only. */
+  samplePosCsv?: () => string;
   memory: OwnerMemory;
   /**
    * A confirmed day's products that differ from the plan, with Staff's reason. Backend gap:
@@ -146,6 +151,12 @@ export interface OwnerContext {
   photoLink?: (ref: string) => Promise<string | null>;
   /** A stock item's id by name: the Quotes step compares tonight's draft lines by id. */
   ingredientId?: (name: string) => number | undefined;
+  /**
+   * The shop (ticket real-shop/08, "one reorder calculation for the page and the push"): the Buy list is
+   * the lead-time reorder (lead days plus each Supplier's order cycle, on the projected stock, at the 90%
+   * point), not tomorrow's one-day forecast. The demo keeps tomorrow's.
+   */
+  leadTimeReorder?: boolean;
 }
 
 const OPEN_MINUTE = 8 * 60;
@@ -182,7 +193,7 @@ function realDate(value: unknown): string {
 /** The Owner's column picks, checked field by field (they arrive from a form). */
 function posFormat(value: unknown): OwnerPosFormat {
   const { columns, dates } = (value ?? {}) as { columns?: unknown; dates?: unknown };
-  if (dates !== "iso" && dates !== "dmy") throw new Error("Pick how the POS writes dates");
+  if (dates !== "iso" && dates !== "dmy" && dates !== "mdy") throw new Error("Pick how the POS writes dates");
   if (typeof columns !== "object" || columns === null) throw new Error("Pick the POS's columns");
   const picked: OwnerPosFormat["columns"] = {};
   for (const [column, header] of Object.entries(columns)) {
@@ -209,6 +220,13 @@ const sellOutRow = (l: LostSale): OwnerSellOutRow => ({
   missedValue: l.value,
 });
 
+/** A week has 10,080 minutes: a stated baseline above that is a typo. */
+const MAX_BASELINE_MINUTES = 7 * 24 * 60;
+/** One beacon covers at most this much foreground time (the page sends every minute while it is visible). */
+const MAX_BEACON_SECONDS = 15 * 60;
+/** The Owner's pages and the upload page: what a foreground beacon may name. */
+const BEACON_PAGE = /^\/(owner|upload)(\/[\w\-.%[\]]*)*$/;
+
 /** The WhatsApp number a prepared link goes to. */
 const numberOf = (link: string) => /^https:\/\/wa\.me\/(\d+)/.exec(link)?.[1] ?? "";
 
@@ -219,6 +237,9 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
   const sales = () => bakery.sales(OWNER);
   const orders = () => bakery.orders(OWNER);
   const returns = () => bakery.returns(OWNER);
+  const events = () => bakery.events(OWNER);
+  /** Record what just happened in the agent's log, at the store's clock. */
+  const log = (event: Omit<NewAgentEvent, "at">) => events().record({ ...event, at: ctx.now() });
 
   /** "Back to driver" at receiving: `${deliveryId}|${ingredient}` of each Return Staff handed back. */
   async function handedToDriver(): Promise<Set<string>> {
@@ -284,15 +305,17 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
   async function importPos(csv: string, format: OwnerPosFormat | null) {
     let result;
     try {
-      result = await sales().importPosCsv(csv, format ?? undefined);
+      // The shop's clock: Undo counts 24 hours from it (ticket real-shop/09).
+      result = await sales().importPosCsv(csv, format ?? undefined, { at: ctx.now() });
     } catch (e) {
       // A saved format that does not fit this file (the sample export, another till): try the app's own columns.
       if (!(format && format === memory.posFormat && e instanceof Error && /missing the columns/.test(e.message))) throw e;
-      result = await sales().importPosCsv(csv);
+      result = await sales().importPosCsv(csv, undefined, { at: ctx.now() });
     }
     // Today's sales change tomorrow's forecast; the Owner's own edits are kept.
     if (!memory.planEdited && (retail ? result.lines : result.receipts) > 0) await replan();
     memory.lastPosImport = result;
+    await log({ kind: "imported", by: "person", counts: { lines: result.lines, receipts: result.receipts } });
     return result;
   }
 
@@ -349,7 +372,7 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
    * then (review r5, R5-2): only orders placed since come off it.
    */
   async function captureNeeds(ingredientId: (name: string) => number | undefined) {
-    memory.quoteLines = await draftLines(bakery, tomorrow, ingredientId);
+    memory.quoteLines = await draftLines(bakery, tomorrow, ingredientId, { ownDelivery: ctx.leadTimeReorder === true });
     memory.quoteBase = (await placedOrders(bakery, tomorrow, ingredientId)).map((o) => o.id);
   }
 
@@ -372,11 +395,16 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
         }
       }
       const retailDemand = retail ? items.map((i) => ({ date: tomorrow, productId: i.productId, quantity: i.planned })) : undefined;
-      const s = await orders().suggest({ from: tomorrow, to: tomorrow, deliverOn: tomorrow, retailDemand });
+      const s = ctx.leadTimeReorder
+        ? await bakery.planning(OWNER).reorder({ today, season: memory.seasonRound })
+        : { ...(await orders().suggest({ from: tomorrow, to: tomorrow, deliverOn: tomorrow, retailDemand })), season: null, salesTo: null };
       memory.buySuggested = new Map(s.orders.flatMap((o) => o.lines.map((l) => [l.id, l.quantity] as const)));
       memory.buyExtras = {
         unassigned: s.unassigned.map((l) => ({ ingredient: l.ingredient, unit: l.unit, quantity: l.orderQuantity, explanation: l.explanation })),
         short: s.shortBeforeDelivery,
+        season: s.season,
+        salesTo: s.salesTo,
+        festivals: "festivals" in s ? s.festivals : [],
       };
       for (const order of s.orders) {
         for (const line of order.lines) {
@@ -397,9 +425,14 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
     // Tomorrow's, and a later delivery agreed for tomorrow's need (review r5, R5-1).
     const drafts = (await orders().list({ status: "draft" })).filter((o) => o.deliverOn === tomorrow || (retail && o.neededFrom === tomorrow));
     const totals = drafts.map((o) => o.total);
+    // An item with no price on record is named, and the rest still add up (review r1 of the build, gap 4).
+    const unpriced = [...new Set(drafts.flatMap((o) => o.lines.filter((l) => l.unitPrice === null).map((l) => l.ingredient)))];
+    const pricedSoFar = money(drafts.reduce((n, o) => n + (o.total ?? o.lines.reduce((m, l) => m + l.quantity * (l.unitPrice ?? 0), 0)), 0));
     return {
       deliverOn: tomorrow,
       total: totals.some((t) => t === null) ? null : money(totals.reduce<number>((s, t) => s + (t ?? 0), 0)),
+      unpriced,
+      pricedSoFar,
       orders: drafts.map((o) => ({
         id: o.id,
         supplier: o.supplier,
@@ -648,7 +681,7 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
       // GLOSSARY "Checked by hand" and "Overruled", over today's closed Deliveries.
       const checks = { deliveries: 0, expected: ctx.expectedDeliveries, items: 0, byHand: 0, overruled: 0 };
       for (const m of ctx.deliveries.values()) {
-        if (m.closedAt === null) continue;
+        if (m.closedAt === null || m.day !== today) continue;
         checks.deliveries++;
         for (const l of (await bakery.receiving(OWNER).get(m.deliveryId)).lines) {
           checks.items++;
@@ -696,7 +729,12 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
       return result;
     }),
 
-    importSamplePos: (at) => recordAttempt("sample", at, () => importPos(ctx.samplePosCsv(), null)),
+    async importSamplePos(at) {
+      // The real shop has no sample export (ticket real-shop/01): refused before anything is recorded.
+      const sample = ctx.samplePosCsv;
+      if (!sample) throw new Error("The sample POS export is only in the demo");
+      return recordAttempt("sample", at, () => importPos(sample(), null));
+    },
 
     async sellOut(product, date) {
       const day = realDate(date);
@@ -787,6 +825,40 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
 
     messages,
 
+    async setSeasonBuy(festival) {
+      if (!ctx.leadTimeReorder) throw new Error("The season buy is in the shop's Buy list only");
+      if (festival !== null && (typeof festival !== "string" || !festival.trim() || festival.length > 40)) throw new Error("Pick a season");
+      const before = memory.seasonRound;
+      memory.seasonRound = festival === null ? null : { festival: festival.trim() };
+      memory.planVersion++;
+      const buy = await whatToBuy();
+      const known = buy.season?.festival === memory.seasonRound?.festival || (buy.festivals ?? []).some((f) => f.festival === memory.seasonRound?.festival);
+      if (festival !== null && !known) {
+        memory.seasonRound = before;
+        memory.planVersion++;
+        throw new Error(`No uplift is set for ${festival.trim()}: there is no season to buy for`);
+      }
+      await log({ kind: "owner_tap", by: "person", reason: festival === null ? "Season buy closed" : `Season buy opened: ${festival.trim()}` });
+      return buy;
+    },
+
+    async festivalStock(festival) {
+      if (!ctx.leadTimeReorder) return null;
+      if (typeof festival !== "string" || !festival.trim() || festival.length > 40) throw new Error("Pick a festival");
+      const f = await bakery.planning(OWNER).festivalStock({ today, festival: festival.trim() });
+      if (!f) return null;
+      const open = memory.seasonRound !== null && (memory.seasonRound.festival === f.festival || memory.seasonRound.festival === f.key);
+      return {
+        festival: f.festival, key: f.key, day1: f.day1, window: f.window, lastYear: f.lastYear, inHistory: f.inHistory, shopTrend: f.shopTrend, salesTo: f.salesTo, open,
+        items: f.items.map((i) => ({
+          product: i.product, unit: i.unit, category: i.category, supplier: i.supplier, kind: i.kind, shelfDays: i.shelfDays, raised: i.raised,
+          source: i.demand.source, uplift: i.demand.uplift, trend: i.demand.trend, expected: i.demand.expected, kits: i.demand.kits,
+          stock: i.stock, onOrder: i.onOrder, orderUnits: i.order.orderUnits, orderPacks: i.order.orderPacks, packSize: i.packSize,
+          level: i.order.level, capped: i.order.capped, shelfUntil: i.order.shelfUntil, topUp: i.order.topUp, phrases: i.phrases, text: i.text,
+        })),
+      };
+    },
+
     async editMessage(id, text) {
       const m = await message(id);
       if (typeof text !== "string" || !text.trim()) throw new Error("A message needs some words");
@@ -813,6 +885,8 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
       } else if (m.kind === "return") {
         await returns().request(Number(m.id.split(":")[1]), { at });
       }
+      const ref = Number(m.id.split(":")[1]);
+      await log({ kind: "sent", by: "person", subject: m.kind === "order" ? { orderId: ref } : m.kind === "return" ? { returnId: ref } : {} });
       memory.sent.add(m.id);
       memory.skipped.delete(m.id);
     },
@@ -836,6 +910,7 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
         if (retail) memory.buyStockVersion = null; // Inbound changed without a ledger movement.
       }
       memory.replies.set(order.id, reply);
+      await log({ kind: "owner_tap", by: "person", reason: `Supplier's answer: ${reply}`, subject: { orderId: order.id } });
       return tracking();
     },
 
@@ -843,6 +918,7 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
       const order = await trackedOrder(orderId);
       if (order.status === "cancelled") throw new Error("A declined order is not paid");
       await orders().recordPayment(order.id, { status: "paid", dueOn: order.paymentDueOn });
+      await log({ kind: "paid", by: "person", subject: { orderId: order.id } });
       return tracking();
     },
 
@@ -860,6 +936,7 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
       if (!RETURN_OUTCOMES.includes(outcome)) throw new Error("Pick what the Supplier did");
       const status = ({ ok: "replied", declined: "refused", credited: "credited", replaced: "replaced" } as const)[outcome];
       await returns().updateStatus(id, status);
+      await log({ kind: "owner_tap", by: "person", reason: `Return: ${outcome}`, subject: { returnId: id } });
       return tracking();
     },
 
@@ -876,6 +953,30 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
     onHand: () => bakery.stock(OWNER).onHand(),
 
     language: async () => memory.language,
+
+    async shift() {
+      const now = ctx.now();
+      const report = await events().shift(now);
+      // Opening the report is a look: the next visit counts from the end of this one.
+      await events().record({ kind: "seen", by: "person", at: now });
+      return report;
+    },
+
+    async setBaseline(minutesPerWeek) {
+      if (typeof minutesPerWeek !== "number" || !Number.isInteger(minutesPerWeek) || minutesPerWeek < 1 || minutesPerWeek > MAX_BASELINE_MINUTES) {
+        throw new Error("Enter the minutes a week buying takes you now (a whole number)");
+      }
+      // The allowances for steps outside Stockvia (timed on setup day) stay as they were.
+      const before = (await events().latest("baseline"))?.counts ?? {};
+      await log({ kind: "baseline", by: "person", counts: { ...before, minutesPerWeek } });
+      return events().shift(ctx.now());
+    },
+
+    async recordForeground(seconds, page) {
+      if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds <= 0 || seconds > MAX_BEACON_SECONDS) throw new Error("Foreground seconds out of range");
+      if (typeof page !== "string" || page.length > 120 || !BEACON_PAGE.test(page)) throw new Error("Not a Stockvia page");
+      await log({ kind: "foreground", by: "person", counts: { seconds: Math.round(seconds) }, subject: { page } });
+    },
 
     async setLanguage(language) {
       if (language !== "en" && language !== "ms" && language !== "zh") throw new Error("Pick English, Bahasa Melayu or 中文 as the shop's language");

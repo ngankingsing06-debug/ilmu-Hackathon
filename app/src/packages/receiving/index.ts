@@ -45,7 +45,8 @@ export interface InvoiceOutcome {
 }
 
 export interface Receiving {
-  start(input: { supplierId: number; receivedAt: string }): Promise<number>;
+  /** `purchaseOrderId`: the order this Delivery brings, when known (closing it receives that order). */
+  start(input: { supplierId: number; receivedAt: string; purchaseOrderId?: number | null }): Promise<number>;
   readInvoice(deliveryId: number, photo: Photo): Promise<InvoiceOutcome>;
   addLine(deliveryId: number, input: { ingredientId: number; deliveredQuantity: number }): Promise<number>;
   /**

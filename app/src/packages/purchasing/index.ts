@@ -44,6 +44,8 @@ export interface PurchaseInput {
     supplier: string | null;
     /** RM per unit (not per pack); null when unknown. */
     unitPrice: number | null;
+    /** Most units to have once the order is in (usable + incoming + order): whole packs past it are not ordered. */
+    limit?: number;
   }[];
 }
 
@@ -110,7 +112,11 @@ export function planStockNeeds(needs: ReadonlyMap<string, number>, items: Purcha
     if (shortfall <= 0) continue;
 
     assertPackSize(item.name, item.packSize);
-    const packs = wholePacks(shortfall, item.packSize);
+    let packs = wholePacks(shortfall, item.packSize);
+    if (item.limit !== undefined) {
+      while (packs > 0 && usable + incoming + packs * item.packSize > item.limit + 1e-9) packs--;
+      if (packs === 0) continue;
+    }
     const orderQuantity = roundQuantity(packs * item.packSize);
     lines.push({
       ingredient: item.name,

@@ -81,7 +81,15 @@ export interface OwnerQuoteItem {
 }
 
 export interface OwnerLimits {
-  items: { ingredientId: number; item: string; unit: string; maxUnitPrice: number | null; sellingPrice: number | null; contract: boolean; tonight: boolean }[];
+  items: {
+    ingredientId: number; item: string; unit: string; maxUnitPrice: number | null; sellingPrice: number | null; contract: boolean; tonight: boolean;
+    /** The last known price + 10% (spec story 23), for an item with no limit yet; null: no price on record, or a limit is set. */
+    suggested: number | null;
+    /** RM, the last known price the suggestion comes from. */
+    lastPrice: number | null;
+  }[];
+  /** Items with no limit and no price on record: Confirm all cannot set them (set by hand, or import a price). */
+  unpriced: string[];
   maxOrderTotal: number | null;
   suppliers: OwnerNegotiationSupplier[];
 }
@@ -411,6 +419,8 @@ export interface OwnerPurchasing {
   /** Your limits (reachable from Quotes): every item's most per unit, the order limit, who may be negotiated. */
   limits(): Promise<OwnerLimits>;
   setItemLimit(ingredientId: number, maxUnitPrice: number | null): Promise<void>;
+  /** "Confirm all": every item without a limit gets its suggested one (last price + 10%). A limit already set stays. */
+  confirmSuggestedLimits(): Promise<{ set: number; unpriced: string[] }>;
   setOrderLimit(maxOrderTotal: number | null): Promise<void>;
   setMayNegotiate(supplierId: number, may: boolean): Promise<void>;
   /** "Use this comparison": tonight's drafts become the comparison's orders, with agreed prices. */
@@ -454,5 +464,7 @@ export interface PurchasingContext {
   sampleReplies: string[];
   /** Quotes the demo's Suppliers send when asked (sample reader only). */
   sampleQuotes: { item: string; supplier: string; text: string }[];
+  /** The shop's lead-time reorder (ticket real-shop/08): each item is needed by its draft's own delivery day. */
+  leadTimeReorder?: boolean;
   reads: PurchasingReads;
 }

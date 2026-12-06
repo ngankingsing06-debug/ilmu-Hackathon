@@ -3,7 +3,7 @@
 import { describe, expect, test } from "vitest";
 import { signSession, verifySession } from "../../auth/index.js";
 import { OWNER, STAFF } from "../../db/index.js";
-import { smallBakery } from "./helpers.js";
+import { enrolledTill, smallBakery } from "./helpers.js";
 
 const AT = "2026-12-02T08:00:00+08:00";
 const SECRET = "a-test-secret-of-at-least-32-characters!!";
@@ -16,15 +16,16 @@ async function shop() {
   const auth = b.bakery.auth;
   await auth.setOwnerLogin(OWNER, { userId: owner!.id, phone: "60123456789", password: "kaya-roll-2026" });
   await auth.setStaffPin(OWNER, { userId: aina!.id, pin: "4821" });
-  return { ...b, auth, ownerId: owner!.id, ainaId: aina!.id };
+  return { ...b, auth, ownerId: owner!.id, ainaId: aina!.id, till: await enrolledTill(auth) };
 }
 
 describe("the Owner signs in with phone and password", () => {
   test("the right password gives the Owner; a wrong one does not say which part was wrong", async () => {
     const { auth } = await shop();
-    expect(await auth.signInOwner({ phone: "60123456789", password: "kaya-roll-2026", at: AT })).toMatchObject({ role: "owner", name: "Mei" });
-    await expect(auth.signInOwner({ phone: "60123456789", password: "wrong", at: AT })).rejects.toThrow("Wrong phone number or password");
-    await expect(auth.signInOwner({ phone: "60999999999", password: "kaya-roll-2026", at: AT })).rejects.toThrow("Wrong phone number or password");
+    const from = { ip: "203.0.113.1", device: null };
+    expect(await auth.signInOwner({ phone: "60123456789", password: "kaya-roll-2026", at: AT, ...from })).toMatchObject({ role: "owner", name: "Mei" });
+    await expect(auth.signInOwner({ phone: "60123456789", password: "wrong", at: AT, ...from })).rejects.toThrow("Wrong phone number or password");
+    await expect(auth.signInOwner({ phone: "60999999999", password: "kaya-roll-2026", at: AT, ...from })).rejects.toThrow("Wrong phone number or password");
   });
 
   test("a password shorter than 8 characters is refused when it is set", async () => {
@@ -42,16 +43,16 @@ describe("the Owner signs in with phone and password", () => {
 
 describe("Staff sign in with a PIN", () => {
   test("the right PIN gives that person as Staff", async () => {
-    const { auth, ainaId } = await shop();
-    expect(await auth.staffToPick()).toEqual([{ id: ainaId, name: "Aina" }]);
-    expect(await auth.signInStaff({ userId: ainaId, pin: "4821", at: AT })).toMatchObject({ role: "staff", name: "Aina" });
+    const { auth, ainaId, till } = await shop();
+    expect(await auth.staffToPick(till)).toEqual([{ id: ainaId, name: "Aina" }]);
+    expect(await auth.signInStaff({ userId: ainaId, pin: "4821", at: AT, ...till })).toMatchObject({ role: "staff", name: "Aina" });
   });
 
   test("5 wrong PINs lock the person for 15 minutes, even with the right PIN", async () => {
-    const { auth, ainaId } = await shop();
-    for (let i = 0; i < 5; i++) await expect(auth.signInStaff({ userId: ainaId, pin: "0000", at: AT })).rejects.toThrow("Wrong PIN");
-    await expect(auth.signInStaff({ userId: ainaId, pin: "4821", at: AT })).rejects.toThrow("Too many wrong tries: try again after 08:15");
-    expect(await auth.signInStaff({ userId: ainaId, pin: "4821", at: "2026-12-02T08:16:00+08:00" })).toMatchObject({ role: "staff", name: "Aina" });
+    const { auth, ainaId, till } = await shop();
+    for (let i = 0; i < 5; i++) await expect(auth.signInStaff({ userId: ainaId, pin: "0000", at: AT, ...till })).rejects.toThrow("Wrong PIN");
+    await expect(auth.signInStaff({ userId: ainaId, pin: "4821", at: AT, ...till })).rejects.toThrow("Too many wrong tries: try again after 08:15");
+    expect(await auth.signInStaff({ userId: ainaId, pin: "4821", at: "2026-12-02T08:16:00+08:00", ...till })).toMatchObject({ role: "staff", name: "Aina" });
   });
 
   test("a PIN is exactly 4 digits", async () => {

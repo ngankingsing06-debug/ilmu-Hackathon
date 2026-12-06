@@ -2,17 +2,20 @@
 import { describe, expect, test } from "vitest";
 import { OWNER, STAFF } from "../../db/index.js";
 import { parseReading } from "../../vision/index.js";
-import { smallBakery } from "./helpers.js";
+import { enrolledTill, smallBakery } from "./helpers.js";
 
 const AT = "2026-12-02T08:00:00+08:00";
 
 describe("PIN tries made at the same moment all count (I-4)", () => {
-  test("20 wrong PINs at once lock the person; the right PIN is then refused", async () => {
+  // Since real-shop/02 every try is recorded before it is counted, and a refused try checks no PIN: so
+  // the property is "at most 5 PINs are checked", whatever order the 20 tries run in.
+  test("20 wrong PINs at once: at most 5 are checked", async () => {
     const b = await smallBakery();
     const [aina] = await b.db.as(OWNER).query<{ id: number }>(`insert into users (name, role) values ('Aina', 'staff') returning id`);
     await b.bakery.auth.setStaffPin(OWNER, { userId: aina!.id, pin: "4821" });
-    await Promise.allSettled(Array.from({ length: 20 }, () => b.bakery.auth.signInStaff({ userId: aina!.id, pin: "0000", at: AT })));
-    await expect(b.bakery.auth.signInStaff({ userId: aina!.id, pin: "4821", at: AT })).rejects.toThrow("Too many wrong tries");
+    const till = await enrolledTill(b.bakery.auth, AT);
+    const results = await Promise.allSettled(Array.from({ length: 20 }, () => b.bakery.auth.signInStaff({ userId: aina!.id, pin: "0000", at: AT, ...till })));
+    expect(results.filter((r) => r.status === "rejected" && String(r.reason).includes("Wrong PIN")).length).toBeLessThanOrEqual(5);
   });
 });
 

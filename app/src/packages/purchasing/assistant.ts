@@ -35,6 +35,11 @@ export interface PurchasingAssistant {
   setMayNegotiate(supplierId: number, may: boolean): Promise<void>;
   limits(input: { ingredientId: number; supplierId: number }): Promise<AssistantLimits>;
   /**
+   * Spec story 23: per item, the last known price (any Supplier: chat backfill, a delivery, a price list or a
+   * reply; never a held or sample quote) and the default limit, that price + 10% to the nearest 10 sen.
+   */
+  suggestedLimits(): Promise<Map<number, { lastPrice: number; suggested: number }>>;
+  /**
    * The lowest real price (never a sample) another Supplier quoted for the item in the last 30 days, for
    * the same deal (its minimum order is no more than `quantity`), and where it came from.
    */
@@ -98,6 +103,23 @@ export function purchasingAssistantFor(session: Session): PurchasingAssistant {
             ? `Set the most you would pay per ${row.unit} for ${row.item} first`
             : null;
       return { maxUnitPrice: row.maxUnitPrice, maxOrderTotal: row.maxOrderTotal, mayNegotiate: why === null, why };
+    },
+
+    async suggestedLimits() {
+      const rows = await session.query<{ id: number; price: string }>(
+        `select distinct on (ingredient_id) ingredient_id as id, unit_price::text as price
+         from (select ingredient_id, unit_price, quoted_on, 0 as rank, id from supplier_prices
+               union all
+               select ingredient_id, unit_price, quoted_on, 1 as rank, id from supplier_quotes where not held and source <> 'sample') p
+         where unit_price > 0
+         order by ingredient_id, quoted_on desc, rank desc, id desc`,
+      );
+      return new Map(rows.map((r) => {
+        const lastPrice = Number(r.price);
+        // Sen, then tenths of a ringgit: 11.60 → 12.76 → 12.80 (no float drift at the half).
+        const suggested = Math.round(Math.round(lastPrice * 110) / 10) / 10;
+        return [Number(r.id), { lastPrice, suggested }];
+      }));
     },
 
     async bestRecentPrice({ ingredientId, excludingSupplierId, quantity, today }) {

@@ -13,3 +13,7 @@ import type { Actor } from "./lib/open.js";
 
 export const OWNER: Actor = { role: "owner", name: "Owner" };
 export const STAFF: Actor = { role: "staff", name: "Staff" };
+/** The customer shop page: anyone on the internet, acting through the published view and functions only. */
+export const CUSTOMER_WEB: Actor = { role: "customer", name: "Customer" };
+/** HitPay's notifications and the payment status check: the only actor that may mark an online order paid (ticket real-shop/12). */
+export const PAYMENTS: Actor = { role: "payments", name: "HitPay" };

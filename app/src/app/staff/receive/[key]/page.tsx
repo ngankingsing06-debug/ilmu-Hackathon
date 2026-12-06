@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { ReceiveFlow } from "../../../../ui/receive/flow";
-import { demoStore } from "../../../demo-store";
+import { appStore } from "../../../store";
 import { currentStaffName, requireRole } from "../../../session";
 import { receiveAct } from "../actions";
 
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function ReceiveDeliveryPage({ params }: { params: Promise<{ key: string }> }) {
   await requireRole("staff");
   const { key } = await params;
-  const r = (await demoStore()).staff(await currentStaffName()).receiving;
+  const r = (await appStore()).staff(await currentStaffName()).receiving;
   if (!(await r.today()).some((d) => d.key === key)) notFound();
   const delivery = await r.open(key);
   return <ReceiveFlow initial={delivery} act={receiveAct} />;

@@ -1,0 +1,14 @@
+/* The Staff "Online" tab (pic/stockvia-shop-2-backoffice.png 5–6, pic/stockvia-shop-3-real-week.png 12,
+   pic/stockvia-shop-4-purchasing.png 22). Tokens only. */
+.online-page .card.stack { display: flex; flex-direction: column; gap: 10px; }
+.online-page .online-order { box-shadow: inset 0 0 0 2px var(--navy); }
+.collect { display: inline-flex; align-self: flex-start; align-items: center; min-height: 36px; padding: 6px 12px; border-radius: 10px; background: var(--navy); color: var(--white); font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; }
+.online-lines .row-item { display: flex; gap: 12px; align-items: flex-start; }
+.online-tick { width: 22px; height: 22px; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--navy); flex: none; margin-top: 1px; }
+.online-tender { border: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.online-tender legend { margin-bottom: 8px; }
+.online-tender label { gap: 8px; cursor: pointer; }
+.online-tender input { accent-color: var(--navy); width: 18px; height: 18px; }
+.online-check { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.online-check input { width: 22px; height: 22px; accent-color: var(--navy); flex: none; margin-top: 2px; }
+.online-page .card.dashed { background: transparent; border: 1px dashed var(--gray-500); }

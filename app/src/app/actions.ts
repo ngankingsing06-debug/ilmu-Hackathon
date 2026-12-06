@@ -4,12 +4,15 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Role } from "../packages/screens/index";
 import { DEMO_COOKIE, demoStore, newVisitor, visitorId } from "./demo-store";
+import { demoOnly } from "./mode";
 import { SandboxesBusy } from "./sandboxes";
 import { COOKIE_OPTIONS, ROLE_COOKIE, STAFF_COOKIE } from "./session";
 import { sign } from "./signed";
 
 /** The entry screen: the only place a visitor's sample bakery is made (r5 I-E). */
 export async function chooseRole(role: Role): Promise<void> {
+  // The real shop signs people in (ticket real-shop/02); a role picked on a button is the demo's.
+  demoOnly("Choosing a role");
   if (role !== "staff" && role !== "owner") redirect("/");
   const jar = await cookies();
   const id = (await visitorId()) ?? crypto.randomUUID();
@@ -25,6 +28,7 @@ export async function chooseRole(role: Role): Promise<void> {
 }
 
 export async function resetDemo(): Promise<void> {
+  demoOnly("Resetting");
   const jar = await cookies();
   // A visitor with no sandbox yet has nothing to reset: making one just to reset it would take a
   // place another judge is using (r4 nit 4).

@@ -5,6 +5,7 @@
  */
 import { bundlesIn } from "./lib/bundles.js";
 import { declinesIn } from "./lib/declines.js";
+import { pairRulesIn, wilsonLowerBound } from "./lib/pairs.js";
 import { substitutionsIn } from "./lib/substitutions.js";
 
 /** One Sales Receipt. `minute` = minutes after local midnight. */
@@ -123,3 +124,99 @@ export function findBundles(input: {
 }): Bundle[] {
   return bundlesIn(input);
 }
+
+/**
+ * One receipt as basket mining sees it (ticket real-shop/10): the products the customer chose. The caller
+ * leaves out lines sold at RM 0.00 (the parts of the shop's own POS bundle, a free gift) and what was
+ * refunded. `trade`: a wholesale receipt, mined apart from home bakers'.
+ */
+export interface BasketReceipt {
+  id: string;
+  /** YYYY-MM-DD */
+  date: string;
+  products: string[];
+  trade?: boolean;
+}
+
+/** "Customers who buy `from` also buy `to`", with the numbers behind it. Every number is computed in code. */
+export interface PairRule {
+  from: string;
+  to: string;
+  /** Receipts with both, with `from`, with `to`, and all receipts of the segment. */
+  both: number;
+  withFrom: number;
+  withTo: number;
+  receipts: number;
+  /** both ÷ withFrom: of the receipts with `from`, the share that also have `to`. */
+  confidence: number;
+  /** withTo ÷ receipts: how often `to` is bought anyway. */
+  baseRate: number;
+  /** Wilson 95% lower bound of `confidence`. */
+  wilsonLow: number;
+  /** wilsonLow − baseRate: the ranking (2 of 2 does not beat 40 of 60; an item everyone buys does not top every list). */
+  score: number;
+  /** Context only, never the ranking. */
+  lift: number;
+  /** One-sided Mantel-Haenszel p by week (Fisher's exact when one week), before Benjamini-Hochberg. */
+  p: number;
+  /** The last 4 weeks before `asOf`. */
+  recent: { receipts: number; both: number; lift: number | null };
+  /** `rule`: found before the last 4 weeks and holding in them (≥ 3 receipts with both, lift > 1). */
+  status: "rule" | "early-sign";
+  /**
+   * For an early sign: `new` = holding in the last 4 weeks but not found before them; `faded` = found before,
+   * not holding lately; `thin` = shown over the whole history, but neither part alone carries it.
+   */
+  sign: "new" | "faded" | "thin" | null;
+  /** A published set's POS key: receipts with it were left out, so the set cannot prove itself. */
+  excludedReceiptsWith: string | null;
+}
+
+export interface PairSegment {
+  receipts: number;
+  /** Items on at least 5 receipts: the only ones tested. */
+  items: number;
+  /** Pairs of those items: the Benjamini-Hochberg family. */
+  tested: number;
+  /** Best first (score). Each direction of a pair is listed when its score is above 0. */
+  rules: PairRule[];
+  earlySigns: PairRule[];
+}
+
+export interface PairMining {
+  asOf: string;
+  /** First day of the last 4 weeks. */
+  recentFrom: string;
+  /** Weeks with receipts. */
+  weeks: number;
+  /** Home bakers and walk-ins. */
+  home: PairSegment;
+  /** Trade (wholesale) receipts, mined apart. */
+  trade: PairSegment;
+}
+
+/**
+ * Pairs bought together more than chance (spec "Product association mining"). Receipts before `asOf`;
+ * items on at least `minItemReceipts` (5) receipts; one-sided Mantel-Haenszel test stratified by week and
+ * basket size, closed form with continuity correction, exact conditional form when the counts are small
+ * (Fisher's exact when one stratum carries the pair); Benjamini-Hochberg at
+ * `fdr` (10%) over every pair of tested items; at least `minBoth` (5) receipts with both. A pair found
+ * before the last 4 weeks and holding in them is a rule; anything else that passes is an early sign.
+ * Trade receipts are mined apart. `published`: the shop's published sets; for each, receipts with its
+ * POS key are left out of its own pair's test.
+ */
+export function findPairRules(input: {
+  receipts: BasketReceipt[];
+  /** YYYY-MM-DD: receipts before this day are mined. */
+  asOf: string;
+  fdr?: number;
+  minItemReceipts?: number;
+  minBoth?: number;
+  published?: { a: string; b: string; key: string | null }[];
+  /** Default true. false = one pooled table (Fisher): only to show what the strata prevent; never for the Owner. */
+  stratify?: boolean;
+}): PairMining {
+  return pairRulesIn(input);
+}
+
+export { wilsonLowerBound };

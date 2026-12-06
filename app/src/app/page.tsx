@@ -1,12 +1,20 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { RoleChoice } from "../ui/role-choice";
 import { translate } from "../ui/locale";
 import { chooseRole } from "./actions";
 import { IDLE_MS } from "./demo-store";
 import { currentLanguage } from "./language";
+import { appMode } from "./mode";
+import { currentRole, staffSignInChoices } from "./session";
 import "./landing.css";
 
 export default async function EntryPage({ searchParams }: { searchParams: Promise<{ busy?: string; expired?: string }> }) {
+  if (appMode(process.env) === "shop") {
+    // The real shop has no demo roles: home if signed in, else the sign-in for this device.
+    const role = await currentRole();
+    redirect(role ? `/${role}` : (await staffSignInChoices()).enrolled ? "/sign-in/staff" : "/sign-in/owner");
+  }
   const [{ busy, expired }, locale] = await Promise.all([searchParams, currentLanguage()]);
   const idleMinutes = Math.max(1, Math.round(IDLE_MS / 60_000));
 

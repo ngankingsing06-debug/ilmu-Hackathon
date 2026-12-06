@@ -18,7 +18,12 @@
     "build": "next build --webpack",
     "start": "next start",
     "e2e": "playwright test",
-    "migrations:bundle": "node scripts/bundle-migrations.mjs"
+    "migrations:bundle": "node scripts/bundle-migrations.mjs",
+    "migrate": "tsx scripts/migrate.ts",
+    "setup:owner": "tsx scripts/setup-owner.ts",
+    "sample-shop": "tsx scripts/sample-shop.ts",
+    "telegram:webhook": "tsx scripts/telegram-webhook.ts",
+    "push:keys": "tsx scripts/push-keys.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",

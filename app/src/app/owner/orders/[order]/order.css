@@ -1,0 +1,29 @@
+/* One order after the Owner's Yes (pic/stockvia-shop-5-negotiation.png 26–27, pic/stockvia-shop-4-purchasing.png 19). */
+.order-steps { list-style: none; margin: 0; display: grid; gap: 14px; padding: 16px 16px 16px 40px; }
+.order-steps li { position: relative; display: grid; gap: 2px; }
+.order-steps li::before {
+  content: ""; position: absolute; inset-inline-start: -26px; top: 3px; width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid var(--navy); background: var(--white);
+}
+.order-steps li.done::before { background: var(--navy); }
+.order-steps b { color: var(--navy); font-size: 15px; }
+.order-steps a { color: inherit; text-decoration: underline; }
+.order-note { margin: 0; padding: 8px 10px; border: 1.5px dashed var(--gray-100); border-radius: 8px; font-size: 13px; line-height: 18px; overflow-wrap: anywhere; }
+.order-book-in, .order-pay, .order-bank { display: grid; gap: 10px; }
+.order-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; line-height: 20px; }
+.order-lines li { display: flex; justify-content: space-between; gap: 8px; }
+.order-dates { display: grid; gap: 10px; }
+.order-dates label, .order-date { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+.order-dates .field { font: inherit; padding: 10px 12px; }
+.order-dates .btn.ready-yes { width: 100%; min-height: 48px; font-size: 16px; }
+.order-differences { display: grid; gap: 10px; }
+.order-differences > summary { list-style: none; width: 100%; text-align: center; cursor: pointer; }
+.order-differences > summary::-webkit-details-marker { display: none; }
+.order-diff-line { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.order-diff-line legend { font-size: 14px; font-weight: 600; color: var(--navy); padding: 0 0 4px; }
+.order-due { display: flex; justify-content: space-between; gap: 8px; margin: 0; padding-top: 8px; border-top: 1px solid var(--gray-100); color: var(--navy); }
+.order-bank summary { cursor: pointer; color: var(--navy); }
+.order-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.order-list a { display: flex; justify-content: space-between; gap: 8px; text-decoration: none; color: inherit; }
+.order-list b { color: var(--navy); }
+.order-list-title { font-size: 15px; font-weight: 700; color: var(--navy); margin: 0 0 8px; }

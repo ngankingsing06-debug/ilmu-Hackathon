@@ -57,6 +57,18 @@ export interface Orders {
     retailDemand?: RetailDemand[];
     /** When each Supplier would deliver (its own lead time); `deliverOn` for any other. */
     deliverOnFor?: (supplierId: number) => string | undefined;
+    /**
+     * Retail: forecast sales on the days before `from` that no POS import covers yet. They take stock
+     * first, so the order starts from the projected stock, not the ledger (ticket real-shop/08).
+     */
+    projected?: RetailDemand[];
+    /** Said before a line's arithmetic, per stock item (e.g. "10 days (3 to delivery + 7 to the next order), 90% sure"). */
+    notes?: Record<string, string>;
+    /**
+     * Most units of a stock item to have once the order is in (usable stock + on the way + the order), e.g.
+     * what sells before a perishable goes off (ticket real-shop/16): a pack that would pass it is not ordered.
+     */
+    limits?: Record<string, number>;
   }): Promise<{
     orders: OrderView[];
     unassigned: PurchaseLine[];
@@ -85,6 +97,18 @@ export interface Orders {
      */
     held: { item: string; reason: string }[];
   }>;
+  /**
+   * An order the Owner said Yes to at prices agreed with the Supplier (the negotiation loop, ticket
+   * real-shop/06): recorded as confirmed with its lines and total, never a draft (tonight's drafts are
+   * remade; this one is not). `markSent` follows once the message went out.
+   */
+  place(input: {
+    supplierId: number;
+    neededFrom: string;
+    deliverOn: string;
+    lines: { ingredientId: number; quantity: number; unitPrice: number; explanation: string }[];
+    at: string;
+  }): Promise<number>;
   list(filter?: { status?: OrderStatus }): Promise<OrderView[]>;
   /** Change one line's quantity on a draft; the order total follows. */
   editLine(lineId: number, quantity: number): Promise<OrderView>;
@@ -245,7 +269,7 @@ export function ordersFor(session: Session): Orders {
       });
     },
 
-    async suggest({ from, to, deliverOn, retailDemand, deliverOnFor }) {
+    async suggest({ from, to, deliverOn, retailDemand, deliverOnFor, projected = [], notes = {}, limits = {} }) {
       ownerOnly();
       return session.transaction(async (tx) => {
         // Two suggestions at once (a double tap, two tabs, two servers) would each delete the drafts
@@ -258,11 +282,14 @@ export function ordersFor(session: Session): Orders {
             `select p.id, i.name as item from products p join ingredients i on i.id = p.stock_item_id`,
           );
           const itemOf = new Map(linked.map((row) => [row.id, row.item]));
-          needs = retailDemand.filter(({ date }) => date >= from && date <= to).map(({ date, productId, quantity }) => {
+          // Demand for reordering comes only from linked products (spec "Every POS product known"): a POS
+          // product without a stock item is sold and mined, never bought, and never breaks the list.
+          const stockNeeds = (lines: RetailDemand[]) => lines.flatMap(({ date, productId, quantity }) => {
             const ingredient = itemOf.get(productId);
-            if (!ingredient) throw new Error(`Retail product ${productId} needs a stock item before it can be replenished`);
-            return { date, ingredient, quantity };
+            return ingredient ? [{ date, ingredient, quantity }] : [];
           });
+          needs = stockNeeds(retailDemand.filter(({ date }) => date >= from && date <= to));
+          earlier = stockNeeds(projected.filter(({ date }) => date < from));
         } else {
           // Confirmed days have already consumed their ingredients; only what is still to bake needs buying.
           const daily = await tx.query<{ date: string; product: string; quantity: number }>(
@@ -308,7 +335,11 @@ export function ordersFor(session: Session): Orders {
         const ingredients = await tx.query<{
           id: number; name: string; unit: string; packSize: number; buffer: number; supplierId: number | null; supplier: string | null; unitPrice: number | null;
         }>(
-          `select i.id, i.name, i.unit, i.pack_size as "packSize", i.buffer_quantity as buffer,
+          // The default Supplier's own pack (`supplier_items`, ticket real-shop/09) overrides the item's pack size.
+          `select i.id, i.name, i.unit,
+                  coalesce((select min(si.units_per_pack) from supplier_items si where si.ingredient_id = i.id and si.supplier_id = i.default_supplier_id),
+                           i.pack_size) as "packSize",
+                  i.buffer_quantity as buffer,
                   s.id as "supplierId", s.name as supplier,
                   (select p.unit_price from supplier_prices p
                    where p.ingredient_id = i.id and p.supplier_id = i.default_supplier_id order by p.quoted_on desc limit 1) as "unitPrice"
@@ -319,7 +350,7 @@ export function ordersFor(session: Session): Orders {
         for (const line of needs) demand.set(line.ingredient, (demand.get(line.ingredient) ?? 0) + line.quantity);
         const plan = planStockNeeds(demand, ingredients.map((i) => ({
             name: i.name, unit: i.unit, packSize: i.packSize, buffer: i.buffer,
-            usable: usable[i.name] ?? 0, incoming: incoming[i.name] ?? 0, supplier: i.supplier, unitPrice: i.unitPrice,
+            usable: usable[i.name] ?? 0, incoming: incoming[i.name] ?? 0, supplier: i.supplier, unitPrice: i.unitPrice, limit: limits[i.name],
           })));
 
         await tx.query(`delete from purchase_orders where status = 'draft'`);
@@ -335,7 +366,7 @@ export function ordersFor(session: Session): Orders {
           for (const line of order.lines) {
             await tx.query(
               `insert into purchase_order_lines (order_id, ingredient_id, quantity, unit_price, explanation) values ($1, $2, $3, $4, $5)`,
-              [row!.id, ingredients.find((i) => i.name === line.ingredient)!.id, line.orderQuantity, line.unitPrice, line.explanation],
+              [row!.id, ingredients.find((i) => i.name === line.ingredient)!.id, line.orderQuantity, line.unitPrice, notes[line.ingredient] ? `${notes[line.ingredient]}: ${line.explanation}` : line.explanation],
             );
           }
         }
@@ -355,6 +386,25 @@ export function ordersFor(session: Session): Orders {
           }).map((s) => ({ ...s, unit: unitOf.get(s.ingredient) ?? "" })),
           overdue,
         };
+      });
+    },
+
+    async place({ supplierId, neededFrom, deliverOn, lines, at }) {
+      ownerOnly();
+      if (!lines.length) throw new Error("An order needs at least one line");
+      const total = Math.round(lines.reduce((sum, l) => sum + l.quantity * l.unitPrice, 0) * 100) / 100;
+      return session.transaction(async (tx) => {
+        const [order] = await tx.query<{ id: number }>(
+          `insert into purchase_orders (supplier_id, needed_from, deliver_on, status, total, confirmed_at) values ($1, $2, $3, 'confirmed', $4, $5) returning id`,
+          [supplierId, neededFrom, deliverOn, total, at],
+        );
+        for (const l of lines) {
+          await tx.query(
+            `insert into purchase_order_lines (order_id, ingredient_id, quantity, unit_price, explanation) values ($1, $2, $3, $4, $5)`,
+            [order!.id, l.ingredientId, l.quantity, l.unitPrice, l.explanation],
+          );
+        }
+        return Number(order!.id);
       });
     },
 

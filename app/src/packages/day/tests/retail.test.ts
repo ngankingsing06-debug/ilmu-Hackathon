@@ -66,8 +66,10 @@ describe("a product is a stock item, and a sale moves stock", () => {
 });
 
 describe("the Reorder list", () => {
-  test("20 a day, delivery in 2 days plus 1 day to the next order, safety 10, 35 on hand: order 35, in packs of 12 → 36", async () => {
-    const { store, eggs, receive } = await miniMarket();
+  test("20 a day, delivery in 2 days plus a 1-day order cycle, safety 10, 35 on hand: order 35, in packs of 12 → 36", async () => {
+    const { db, store, eggs, receive, supplierId } = await miniMarket();
+    // This Supplier is ordered from every day (ticket real-shop/08: the cycle is per Supplier, default 7).
+    await db.as(OWNER).query(`update suppliers set order_cycle_days = 1 where id = $1`, [supplierId]);
     // Eight weeks selling 20 a day at noon, never running out: 20 arrive each morning.
     await receive(eggs.stockItemId, 35, "2026-10-05T07:00:00+08:00");
     let csv = HEAD;
@@ -79,7 +81,8 @@ describe("the Reorder list", () => {
     await store.sales(OWNER).importPosCsv(csv);
     expect(await store.stock(OWNER).onHand()).toEqual({ "Eggs tray": 35 });
 
-    const { orders } = await store.planning(OWNER).reorder({ date: "2026-12-01" });
+    // The morning of 1 Dec: sales known to 30 Nov, the order covers 1–3 Dec. Every day sold 20, so the 90% point is 60.
+    const { orders } = await store.planning(OWNER).reorder({ today: "2026-12-01", from: "2026-12-01" });
     expect(orders.flatMap((o) => o.lines).map((l) => [l.ingredient, l.quantity])).toEqual([["Eggs tray", 36]]);
     expect(orders[0]!.deliverOn).toBe("2026-12-03");
   });

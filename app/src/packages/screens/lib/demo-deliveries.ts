@@ -12,7 +12,12 @@ import type { SamplePhoto } from "./types.js";
 export interface DemoDelivery {
   key: string;
   supplier: string;
-  items: { ingredient: string; ordered: number }[];
+  /** The shop's own purchase order this Delivery brings (shop mode, ticket real-shop/07): closing it receives that order. */
+  orderId?: number;
+  /** Already signed for (the Owner booked it in): listed as done, and not opened again. */
+  done?: boolean;
+  /** `needsExpiry: false`: moulds, tools and boxes are booked in without a date (default: a date is asked). */
+  items: { ingredient: string; ordered: number; needsExpiry?: boolean }[];
   samples: { invoice: SamplePhoto[]; goods: SamplePhoto[]; labels: Record<string, SamplePhoto[]> };
 }
 

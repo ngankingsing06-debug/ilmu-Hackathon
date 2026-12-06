@@ -20,9 +20,87 @@ const FILES = [
   "app/owner/quotes/[negotiation]/reply/page.tsx",
   "app/owner/needs-you/page.tsx",
   "ui/owner/limits-panel.tsx",
+  "ui/owner/connections.tsx",
   "ui/owner/quote-entry.tsx",
   "app/owner/quotes/limits/page.tsx",
   "app/owner/quotes/add/[item]/page.tsx",
+  // Signing in to the real shop (ticket real-shop/02).
+  "app/sign-in/[role]/page.tsx",
+  "app/enrol/[token]/page.tsx",
+  "app/owner/staff/page.tsx",
+  "app/owner/staff/phone/[who]/page.tsx",
+  "ui/shop-sign-in.tsx",
+  "ui/owner/staff-access.tsx",
+  // The shift report on the Owner's home page (ticket real-shop/04).
+  "ui/owner/shift-report.tsx",
+  // Suppliers on Telegram (ticket real-shop/05).
+  "ui/owner/suppliers.tsx",
+  "ui/owner/supplier-actions.tsx",
+  "app/owner/suppliers/page.tsx",
+  "app/owner/suppliers/[supplier]/page.tsx",
+  // The season banner and the sales cut-off on the Buy list (ticket real-shop/08).
+  "ui/owner/season-banner.tsx",
+  // The agent negotiates and the Owner says Yes (ticket real-shop/06).
+  "ui/owner/ready-actions.tsx",
+  "ui/owner/ready-to-order.tsx",
+  "app/owner/ready/page.tsx",
+  "app/owner/ready/actions.ts",
+  "app/owner/buy/page.tsx",
+  // Transport, booking-in and payment after the Owner's Yes (ticket real-shop/07).
+  "app/owner/orders/page.tsx",
+  "app/owner/orders/[order]/page.tsx",
+  "app/owner/orders/[order]/actions.ts",
+  // Setup and imports, the upload-only page (ticket real-shop/09).
+  "ui/upload-sales.tsx",
+  "app/upload/page.tsx",
+  "ui/owner/setup-tools.tsx",
+  "ui/owner/import-lines.tsx",
+  "app/owner/setup/page.tsx",
+  "app/owner/setup/chat/page.tsx",
+  "app/owner/setup/actions.ts",
+  // Connect your shop's data (ticket real-shop/18).
+  "ui/owner/connect-sales.tsx",
+  "ui/owner/connect-switch.tsx",
+  "ui/demo-banner.tsx",
+  "app/owner/setup/connect/page.tsx",
+  "app/owner/setup/connect/sales/page.tsx",
+  "app/owner/setup/connect/items/page.tsx",
+  "app/owner/setup/connect/switch/page.tsx",
+  // Pairs bought together and "New set found" (ticket real-shop/10).
+  "ui/owner/pairs.tsx",
+  "app/owner/sets/page.tsx",
+  // Phone alerts and the morning line (ticket real-shop/13).
+  "ui/push-alerts.tsx",
+  "ui/owner/morning-line.tsx",
+  // The customer shop, the Staff Online tab and the Owner's shop settings (ticket real-shop/11).
+  "ui/shop/chrome.tsx",
+  "ui/shop/checkout.tsx",
+  "ui/shop/my-order.tsx",
+  "ui/shop/format.ts",
+  "ui/staff/online.tsx",
+  "ui/owner/online-cards.tsx",
+  "app/shop/page.tsx",
+  "app/shop/p/[id]/page.tsx",
+  "app/shop/cart/page.tsx",
+  "app/shop/order/page.tsx",
+  "app/staff/online/page.tsx",
+  "app/staff/online/[order]/page.tsx",
+  "app/staff/online/run/page.tsx",
+  "app/owner/shop/page.tsx",
+  // Online payment and delivery options (ticket real-shop/12).
+  "ui/shop/delivery-options.tsx",
+  "ui/shop/my-order-online.tsx",
+  "ui/owner/online-payments.tsx",
+  "app/owner/workspace/page.tsx",
+  // Festival stock, "CNY: what to stock" (ticket real-shop/16).
+  "ui/owner/festival-cards.tsx",
+  "app/owner/buy/festival/[festival]/page.tsx",
+  // Festival calendar and Festival Kits (ticket real-shop/15).
+  "app/owner/kits/page.tsx",
+  "app/owner/kits/[id]/card/page.tsx",
+  "ui/owner/festival-card.tsx",
+  "app/shop/kit/[id]/page.tsx",
+  "app/shop/kit/[id]/kit-picker.tsx",
 ];
 
 /** The English texts a file passes to t(…) / translate(locale, …), its TITLES map and PageHeader props. */
@@ -45,7 +123,15 @@ export function shownStrings(source: string): string[] {
       found.add(m[1]!);
     }
   }
-  const titles = /const TITLES[^{]*\{([\s\S]*?)\};/.exec(source);
+  // Labels a form component translates itself (ActForm's label and busy words, ticket real-shop/06).
+  for (const m of source.matchAll(/(?<![-\w])(?:label|busy)="([^"]+)"/g)) found.add(m[1]!);
+  // What a Server Action answers for the screen to translate: `done: "…"`, `text: "…"` (one line each).
+  for (const line of (/^"use server";/.test(source) ? source.split("\n") : []).filter((l) => /\b(?:done|text):\s/.test(l))) {
+    for (const m of line.matchAll(literal)) if (!/[!=]==\s*$/.test(line.slice(0, m.index))) found.add(m[1]!);
+  }
+  const titles = /const (?:TITLES|HOLD_WORDS)[^{]*\{([\s\S]*?)\};/.exec(source);
+  // Word maps a screen translates by key (ticket real-shop/18: `const ASK_WORDS = {…}`), every one of them.
+  for (const words of source.matchAll(/const [A-Z_]+_WORDS[^{]*\{([\s\S]*?)\}(?: as const)?;/g)) for (const m of words[1]!.matchAll(/:\s*"([^"]+)"/g)) found.add(m[1]!);
   if (titles) for (const m of titles[1]!.matchAll(/:\s*"([^"]+)"/g)) found.add(m[1]!);
   for (const m of source.matchAll(/\b(?:title|subtitle)="([^"]+)"/g)) found.add(m[1]!);
   for (const m of source.matchAll(/const steps = \[([^\]]+)\]/g)) for (const s of m[1]!.matchAll(literal)) found.add(s[1]!);

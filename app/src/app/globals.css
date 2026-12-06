@@ -240,3 +240,5 @@ details.caption summary { cursor: pointer; min-height: 32px; display: flex; alig
 .pos-columns label { display: grid; gap: 4px; }
 .pos-columns select.field { padding-right: 8px; }
 .missing-day { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--touch-min); }
+/* A count beside a tab's name ("Online 3", ticket real-shop/11). */
+.tab-badge { display: inline-flex; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--gold); color: var(--black); font-size: 11px; font-weight: 700; align-items: center; justify-content: center; margin-left: 0; }

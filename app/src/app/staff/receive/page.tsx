@@ -4,9 +4,9 @@ import { Icon } from "../../../ui/icons";
 import { PageHeader } from "../../../ui/page-header";
 import { TabBar } from "../../../ui/tabbar";
 import { ProductPhoto } from "../../../ui/product-photo";
-import { demoStore } from "../../demo-store";
+import { appStore } from "../../store";
 import { currentStaffName, requireRole } from "../../session";
-import { STAFF_READY } from "../tabs";
+import { staffReady } from "../tabs";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ const STATE = { not_started: "Not checked", in_progress: "Draft · continue", do
 // Receive: today's Deliveries (ticket 05, US13). Picking one tells the system which order to match.
 export default async function ReceiveListPage() {
   await requireRole("staff");
-  const deliveries = await (await demoStore()).staff(await currentStaffName()).receiving.today();
+  const deliveries = await (await appStore()).staff(await currentStaffName()).receiving.today();
 
   return (
     <main>
@@ -46,7 +46,7 @@ export default async function ReceiveListPage() {
           <Text>{"Leave any time: a Delivery you started stays here as a draft."}</Text>
         </p>
       </div>
-      <TabBar role="staff" active="/staff/receive" ready={STAFF_READY} />
+      <TabBar role="staff" active="/staff/receive" ready={staffReady()} />
     </main>
   );
 }

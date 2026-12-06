@@ -5,6 +5,8 @@ import { alertCopy, alertKey } from "../../../ui/alert-copy";
 import { ReportTable } from "../../../ui/report-table";
 import { ProductPhoto } from "../../../ui/product-photo";
 import { BundlePromotion } from "../../../ui/owner/bundle-promotion";
+import { PairsSection } from "../../../ui/owner/pairs";
+import type { OwnerSetsPage } from "../../../packages/screens/shop";
 import type { DemoStore } from "../../../packages/screens/index";
 
 type Integration = Awaited<ReturnType<ReturnType<DemoStore["owner"]>["workspace"]["integration"]>>;
@@ -80,7 +82,7 @@ export function IntegrationPanel({ data, locale }: { data: Integration; locale: 
   );
 }
 
-export function ReportsPanel({ data, days, locale }: { data: Reports; days: number; locale: Locale }) {
+export function ReportsPanel({ data, days, locale, pairs }: { data: Reports; days: number; locale: Locale; pairs?: OwnerSetsPage | null }) {
   const t = (text: string) => translate(locale, text);
   const currency = new Intl.NumberFormat(localeTags[locale], { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const money = (value: number | null) => value === null ? null : `RM ${currency.format(value)}`;
@@ -127,7 +129,7 @@ export function ReportsPanel({ data, days, locale }: { data: Reports; days: numb
         <ReportTable name="Sell-out and lost sales" insight numericColumns={[3, 4]} columns={["Date", "Product", "Time sold out", "Estimated units missed", "Estimated lost revenue"]} rows={data.losses.map((item) => [item.date, item.product, item.soldOutAt, item.units, money(item.value)])} empty={evidence} />
         <ReportTable name="Substitution" insight numericColumns={[2, 3]} columns={["Product", "Substitute", "Sales ratio", "Evidence days"]} rows={data.insights.substitutions.map((item) => [item.from, item.to, `${item.averageRatio.toFixed(2)}×`, `${item.days} / ${item.sellOutDays}`])} empty={evidence} />
         <ReportTable name="Long-term decline" insight numericColumns={[1, 2, 3]} columns={["Product", "Recent 4 weeks", "Previous 4 weeks", "Decline"]} rows={data.insights.declines.map((item) => [item.product, item.recent, item.previous, percent(item.drop)])} empty={evidence} />
-        <div id="baskets" className="manage-stack">
+        {pairs ? <PairsSection page={pairs} locale={locale} /> : <div id="baskets" className="manage-stack">
           {promotion && <BundlePromotion key={JSON.stringify([promotion.a, promotion.b])} a={promotion.a} b={promotion.b} support={percent(promotion.support)} />}
           <p className="caption" id="basket-method">{t("Basket evidence covers the last 56 days. At least 2% support and 1.5× lift qualify, with up to five pairs ranked by lift.")}</p>
           <ReportTable name="Basket analysis" insight numericColumns={[2, 3, 4, 5, 6]} photoColumns={[0, 1]} columns={["Product A", "Product B", "Receipts", "Support", "Confidence A → B", "Confidence B → A", "Lift", "Suggested action"]} rows={data.insights.bundles.map((item) => [
@@ -135,7 +137,7 @@ export function ReportsPanel({ data, days, locale }: { data: Reports; days: numb
             t(sellablePair(item.a, item.b) ? "Consider a bundle promotion" : "Wait until both products are sellable"),
           ])} empty={data.evidenceDays === 0 ? "Insufficient data" : "No pairs meet the basket thresholds."} describedBy="basket-method" />
           <p className="caption">{t("Confidence A → B is the share of receipts with A that also include B. Lift compares the pair with how often they would occur together by chance.")}</p>
-        </div>
+        </div>}
       </section>
     </>
   );

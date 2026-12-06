@@ -75,6 +75,11 @@ describe("a Supplier's reply read into a quote", () => {
     expect(read({ validUntil: { value: "2026-12-15", evidence: "valid until 5/12" } })?.validUntil).toBeNull();
     expect(read({ validUntil: { value: "2026-12-05", evidence: "valid until 5/12" } })?.validUntil).toBe("2026-12-05");
     expect(read({ unitPrice: { value: 12, evidence: "valid until 5/12" } })?.unitPrice).toBeNull();
+    // A price written without "RM" ("8.90", "17.30") is a price, not day 8 of month 90 (ticket real-shop/06).
+    const bare = "Butter 8.90 last. Choc 17.30 ok.";
+    expect(parseQuoteReading(answer({ unitPrice: { value: 8.9, evidence: "Butter 8.90" } }), { text: bare, today })?.unitPrice).toBe(8.9);
+    expect(parseQuoteReading(answer({ unitPrice: { value: 17.3, evidence: "Choc 17.30" } }), { text: bare, today })?.unitPrice).toBe(17.3);
+    expect(parseQuoteReading(answer({ unitPrice: { value: 30, evidence: "Choc 17.30" } }), { text: bare, today })?.unitPrice).toBeNull();
     // Malay weekdays and month names are read too; words with no date in them hold no date.
     const malay = parseQuoteReading(answer({ arrivesOn: { value: "2026-12-01", evidence: "hantar Selasa" }, validUntil: { value: "2026-12-05", evidence: "sampai 5 Dec" } }),
       { text: "Boleh hantar Selasa, harga sampai 5 Dec", today });

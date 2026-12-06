@@ -16,7 +16,7 @@ import {
   type OwnerReplyValues,
   type OwnerTracking,
 } from "../../packages/screens/index";
-import { demoStore } from "../demo-store";
+import { appStore } from "../store";
 import { currentLanguage } from "../language";
 import { asResult, requireRole } from "../session";
 
@@ -31,7 +31,7 @@ async function run<T>(work: (owner: Awaited<ReturnType<typeof ownerScreens>>) =>
 }
 /** The Owner's screens, writing to Suppliers in the language the Owner reads (r2, n6). */
 const ownerScreens = async () => {
-  const owner = (await demoStore()).owner();
+  const owner = (await appStore()).owner();
   const locale = await currentLanguage();
   if ((await owner.language()) !== locale) await owner.setLanguage(locale);
   return owner;
@@ -62,6 +62,12 @@ export async function setPlanned(product: unknown, planned: unknown): Promise<Re
 export async function setBuyQuantity(lineId: unknown, quantity: unknown): Promise<Result<OwnerBuy>> {
   if (!isNumber(lineId) || !isNumber(quantity)) return bad("Could not read that number");
   return run((o) => o.setBuyQuantity(lineId, quantity));
+}
+
+/** The season buy from the Buy list's banner (ticket real-shop/08): a form action; the page refreshes. */
+export async function setSeasonBuy(festival: string | null): Promise<void> {
+  if (festival !== null && !isText(festival)) return;
+  await run((o) => o.setSeasonBuy(festival));
 }
 
 export async function editMessage(id: unknown, text: unknown): Promise<Result<OwnerMessages>> {
@@ -175,6 +181,11 @@ export async function setItemLimit(ingredientId: unknown, max: unknown): Promise
   return run((o) => o.purchasing.setItemLimit(ingredientId, max));
 }
 
+/** "Confirm all" (spec story 23): every item without a limit gets the last known price + 10%. */
+export async function confirmSuggestedLimits(): Promise<Result<{ set: number; unpriced: string[] }>> {
+  return run((o) => o.purchasing.confirmSuggestedLimits());
+}
+
 export async function setOrderLimit(max: unknown): Promise<Result<void>> {
   if (max !== null && !isNumber(max)) return bad("Enter the limit as an amount in RM");
   return run((o) => o.purchasing.setOrderLimit(max));
@@ -260,7 +271,7 @@ export async function useComparison(): Promise<Result<void>> {
 export async function playMorning(): Promise<Result<null>> {
   await requireRole("owner");
   const result = await asResult(async () => {
-    const staff = (await demoStore()).staff("Aina");
+    const staff = (await appStore()).staff("Aina");
     const r = staff.receiving;
     const step = async (work: () => Promise<unknown>) => {
       try {
@@ -289,4 +300,14 @@ export async function playMorning(): Promise<Result<null>> {
   });
   revalidatePath("/", "layout");
   return result;
+}
+
+/**
+ * The Owner's usual minutes a week for buying, without Stockvia (the burden account's baseline,
+ * ticket real-shop/04). A form action: the page shows the new numbers after it.
+ */
+export async function saveBaseline(form: FormData): Promise<void> {
+  const minutes = Number(form.get("minutes"));
+  if (!Number.isInteger(minutes)) return;
+  await run((o) => o.setBaseline(minutes));
 }

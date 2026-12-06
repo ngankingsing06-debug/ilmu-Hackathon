@@ -1,6 +1,8 @@
 // How Owner screens write money, times and amounts. Presentation only.
 
-export const rm = (n: number) => `RM ${n.toFixed(2)}`;
+const MONEY = new Intl.NumberFormat("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** "RM 1,195.20": with thousands separators (build review round 1). */
+export const rm = (n: number) => `RM ${MONEY.format(n)}`;
 
 /** "15:42" → "3:42 pm". */
 export function clock12(hhmm: string): string {

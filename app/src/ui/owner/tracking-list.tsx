@@ -39,7 +39,13 @@ export function TrackingList({
   paid,
   terms,
   outcome,
+  orders: showOrders = true,
+  otherOrders = 0,
 }: {
+  /** false in the real shop: its orders are followed from Yes to paid on their own pages; only Returns show here. */
+  orders?: boolean;
+  /** Orders the page lists elsewhere (the real shop's "From Yes to paid"): no "No orders" card then. */
+  otherOrders?: number;
   initial: Tracking;
   reply: (orderId: number, reply: Reply) => Promise<Result<Tracking>>;
   paid: (orderId: number) => Promise<Result<Tracking>>;
@@ -70,7 +76,7 @@ export function TrackingList({
           {explain(locale, error)}
         </p>
       )}
-      {t.orders.length === 0 && t.returns.length === 0 && (
+      {(!showOrders || t.orders.length === 0) && t.returns.length === 0 && otherOrders === 0 && (
         <section className="card">
           <p className="body-text"><Text>{"No orders or returns yet."}</Text></p>
           <Link href="/owner/replenishment" className="btn sm" style={{ marginTop: 12 }}>
@@ -79,7 +85,7 @@ export function TrackingList({
         </section>
       )}
 
-      {t.orders.map((o) => {
+      {(showOrders ? t.orders : []).map((o) => {
         const sent = o.status !== "confirmed";
         const received = o.status === "received";
         const declined = o.status === "cancelled";

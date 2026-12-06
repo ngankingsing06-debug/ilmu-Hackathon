@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import { signSession, verifySession } from "../../auth/index.js";
 import { OWNER, STAFF } from "../../db/index.js";
-import { smallBakery } from "./helpers.js";
+import { enrolledTill, smallBakery } from "./helpers.js";
 
 const AT = "2026-12-02T08:00:00+08:00";
 const SECRET = "a-test-secret-of-at-least-32-characters!!";
@@ -88,23 +88,23 @@ describe("sessions and sign-in (N-11)", () => {
     const [aina] = await o.query<{ id: number }>(`insert into users (name, role) values ('Aina', 'staff') returning id`);
     await b.bakery.auth.setOwnerLogin(OWNER, { userId: mei!.id, phone: "60123456789", password: "kaya-roll-2026" });
     await b.bakery.auth.setStaffPin(OWNER, { userId: aina!.id, pin: "4821" });
-    return { ...b, auth: b.bakery.auth, ainaId: aina!.id };
+    return { ...b, auth: b.bakery.auth, ainaId: aina!.id, till: await enrolledTill(b.bakery.auth, AT) };
   }
 
   test("a token from before a PIN change is no longer a session", async () => {
-    const { auth, ainaId } = await shop();
-    const actor = await auth.signInStaff({ userId: ainaId, pin: "4821", at: AT });
+    const { auth, ainaId, till } = await shop();
+    const actor = await auth.signInStaff({ userId: ainaId, pin: "4821", at: AT, ...till });
     const token = signSession(actor, { secret: SECRET, at: AT, hours: 12 });
-    expect(await auth.currentActor(token, { secret: SECRET, at: AT })).toEqual({ role: "staff", name: "Aina" });
+    expect(await auth.currentActor(token, { secret: SECRET, at: AT, device: till.device })).toMatchObject({ role: "staff", name: "Aina" });
     await auth.setStaffPin(OWNER, { userId: ainaId, pin: "1111" });
-    expect(await auth.currentActor(token, { secret: SECRET, at: AT })).toBeNull();
+    expect(await auth.currentActor(token, { secret: SECRET, at: AT, device: till.device })).toBeNull();
     // verifySession alone only checks the signature and the clock.
     expect(verifySession(token, { secret: SECRET, at: AT })).not.toBeNull();
   });
 
   test("the Owner may type the phone number with +, spaces or dashes", async () => {
     const { auth } = await shop();
-    expect(await auth.signInOwner({ phone: "+60 12-345 6789", password: "kaya-roll-2026", at: AT })).toMatchObject({ role: "owner", name: "Mei" });
+    expect(await auth.signInOwner({ phone: "+60 12-345 6789", password: "kaya-roll-2026", at: AT, ip: "203.0.113.1", device: null })).toMatchObject({ role: "owner", name: "Mei" });
   });
 });
 

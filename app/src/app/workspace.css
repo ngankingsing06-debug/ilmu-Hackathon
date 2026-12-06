@@ -21,6 +21,8 @@
 .demo-status { margin-inline-start: auto; }
 .rail-brand { display: none; }
 .demo-detail { display: block; font-size: 10px; line-height: 1.15; color: var(--gray-400); }
+/* The real shop while it shows the sample shop (ticket real-shop/18): the link to connect its own data. */
+a.demo-detail { color: var(--gold); text-decoration: underline; }
 .demo-banner :focus-visible, .tabbar :focus-visible { outline-color: var(--gold); }
 .header { padding: 20px var(--gutter) 4px; }
 .header > div { min-width: 0; }

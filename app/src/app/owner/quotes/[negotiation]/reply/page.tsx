@@ -5,7 +5,7 @@ import { timeOf } from "../../../../../ui/owner/quote-format";
 import { PageHeader } from "../../../../../ui/page-header";
 import { TabBar } from "../../../../../ui/tabbar";
 import { translate } from "../../../../../ui/locale";
-import { demoStore } from "../../../../demo-store";
+import { appStore } from "../../../../store";
 import { currentLanguage } from "../../../../language";
 import { requireRole } from "../../../../session";
 import { readReply, saveReply } from "../../../actions";
@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 export default async function OwnerReadReplyPage({ params }: { params: Promise<{ negotiation: string }> }) {
   await requireRole("owner");
   const id = Number((await params).negotiation);
-  const owner = (await demoStore()).owner();
+  const owner = (await appStore()).owner();
   const [locale, negotiation] = await Promise.all([currentLanguage(), owner.purchasing.negotiation(id).catch(() => null)]);
   if (!negotiation) notFound();
   const sent = negotiation.messages.find((m) => m.direction === "out")?.sentAt ?? null;

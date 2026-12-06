@@ -47,8 +47,13 @@ export function BuyForm({ buy, setQuantity, quotesPending = false }: {
     <>
       <div className="total-bar" aria-live="polite">
         <span className="caption"><Text>{"Total tonight"}</Text></span>
-        <b className="chip solid num">{saving ? translate(locale, "Saving…") : total === null ? translate(locale, "price unknown") : rm(total)}</b>
+        <b className="chip solid num">{saving ? translate(locale, "Saving…") : total !== null ? rm(total) : value.pricedSoFar !== undefined && value.unpriced?.length
+          ? translate(locale, value.unpriced.length === 1 ? "{amount} + 1 item without a price" : "{amount} + {count} items without a price", { amount: rm(value.pricedSoFar), count: value.unpriced.length })
+          : translate(locale, "price unknown")}</b>
       </div>
+      {total === null && !saving && value.unpriced && value.unpriced.length > 0 && (
+        <p className="caption">{translate(locale, "No price on record for {items}: ask the Supplier, or import a chat or price list.", { items: value.unpriced.join(", ") })}</p>
+      )}
       {quotesPending && (
         <p className="caption">{translate(locale, "At the prices on record. Quotes compares these lines across Suppliers; its totals, with any deal you agree, become tonight's orders when you press Next · messages there.")}</p>
       )}
