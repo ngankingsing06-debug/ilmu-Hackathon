@@ -420,6 +420,11 @@ export interface OwnerMessage {
   link: string;
   /** order: the order total · price: saving per unit · return: the credit asked; RM. */
   amount: number | null;
+  /** The draft's facts as a card shows them: an order's lines, a price's two quotes, a return's window. */
+  summary?:
+    | { kind: "order"; deliverOn: string; contract: boolean; lines: { ingredient: string; quantity: number; unit: string }[] }
+    | { kind: "price"; ingredient: string; currentPrice: number; quotedPrice: number }
+    | { kind: "return"; ingredient: string; quantity: number; unit: string; windowEnds: string };
   /** One line for the Owner (never in the message), e.g. the cheaper quote and who gave it. */
   note: string;
   /** Skipped earlier tonight: still not sent. */

@@ -1,5 +1,4 @@
-import type { Session } from "../../db/index.js";
-import { salesFor } from "../../sales/index.js";
+import type { SalesEvidence } from "../../sales/index.js";
 
 /** Shared by the Buy list (planning.ts) and festival stock (festival.ts). */
 export function addDays(date: string, days: number): string {
@@ -11,8 +10,8 @@ export function addDays(date: string, days: number): string {
  * day has receipts unless the shop was closed, so these are the closed days and the days never imported
  * (also those before the first import): the forecast leaves them out and counts every other day.
  */
-export async function daysWithoutReceipts(session: Session, range: { from: string; to: string }): Promise<string[]> {
-  const open = new Set(await salesFor(session).datesWithSales(range));
+export async function daysWithoutReceipts(sales: Pick<SalesEvidence, "datesWithSales">, range: { from: string; to: string }): Promise<string[]> {
+  const open = new Set(await sales.datesWithSales(range));
   const missing: string[] = [];
   for (let d = range.from; d <= range.to; d = addDays(d, 1)) if (!open.has(d)) missing.push(d);
   return missing;

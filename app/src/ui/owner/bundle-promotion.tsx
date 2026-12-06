@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Text, useLanguage } from "../language";
 import { translate } from "../locale";
-import { ProductPhoto } from "../product-photo";
+import { ProductLabel } from "../product-photo";
 
 export function BundlePromotion({ a, b, support }: { a: string; b: string; support: string }) {
   const locale = useLanguage();
@@ -21,8 +21,8 @@ export function BundlePromotion({ a, b, support }: { a: string; b: string; suppo
         <h3 id="bundle-draft-title" className="heading"><Text>Bundle to review</Text></h3>
         <p className="on-black-muted"><Text values={{ support }}>{"Bought together on {support} of receipts"}</Text></p>
       </div>
-      <div className="bundle-photos"><ProductPhoto name={a} /><ProductPhoto name={b} /></div>
-      <p className="body-text">{draft}</p>
+      <p className="body-text"><ProductLabel name={a} /> <span aria-hidden="true">+</span> <ProductLabel name={b} /></p>
+      <details className="bundle-draft" open={status === "manual" || undefined}><summary><Text>Draft preview</Text></summary><p className="body-text">{draft}</p></details>
       <button type="button" className="btn inverse sm" onClick={() => void copy()}><Text>Copy promotion draft</Text></button>
       {status && <p className="on-black-muted" role="status"><Text>{status === "copied" ? "Draft copied." : "Select and copy the draft text above."}</Text></p>}
     </section>

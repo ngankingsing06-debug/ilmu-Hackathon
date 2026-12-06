@@ -18,12 +18,11 @@ const sections = [
   ["catalog", "Catalog"], ["actions", "Actions"], ["reports", "Reports"], ["integrations", "Integrations"], ["connections", "Connections"],
 ] as const;
 
-export default async function WorkspacePage({ searchParams }: { searchParams: Promise<{ view?: string; days?: string; test?: string; problem?: string }> }) {
+export default async function WorkspacePage({ searchParams }: { searchParams: Promise<{ view?: string; days?: string; range?: string; from?: string; to?: string; scope?: string; category?: string; test?: string; problem?: string }> }) {
   await requireRole("owner");
   const [query, locale, store] = await Promise.all([searchParams, currentLanguage(), appStore()]);
   const workspace = store.owner().workspace;
   const selected = sections.find(([key]) => key === query.view)?.[0] ?? "catalog";
-  const days = query.days === "7" ? 7 : query.days === "56" ? 56 : 28;
   const t = (text: string) => translate(locale, text);
   return (
     <main>
@@ -36,8 +35,8 @@ export default async function WorkspacePage({ searchParams }: { searchParams: Pr
           <Link href="/owner/setup">{t("Setup")}</Link>
         </nav>
         {selected === "catalog" && <Catalog items={await workspace.catalog()} />}
-        {selected === "actions" && <ActionsPanel alerts={await workspace.alerts()} locale={locale} />}
-        {selected === "reports" && <ReportsPanel data={await workspace.reports(days)} days={days} locale={locale} pairs={await (await shopSets())?.page()} />}
+        {selected === "actions" && <ActionsPanel alerts={await workspace.alerts()} locale={locale} category={query.category} />}
+        {selected === "reports" && <ReportsPanel data={await workspace.reports(query)} locale={locale} pairs={await (await shopSets())?.page()} />}
         {selected === "integrations" && <IntegrationPanel data={await workspace.integration()} locale={locale} />}
         {selected === "connections" && <ConnectionsPanel rows={connectionsPage(process.env)} locale={locale} />}
         {selected === "connections" && <OnlinePaymentPanel locale={locale} test={query.test} problem={query.problem} />}

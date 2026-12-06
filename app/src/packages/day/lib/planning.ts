@@ -3,7 +3,7 @@ import type { Session } from "../../db/index.js";
 import { demandOver, forecastProduct, lostSales, retailDemand, soldOutAt, type DailyDemand, type ProductDay, type ProductForecast } from "../../forecast/index.js";
 import { findBundles, findDeclines, findSubstitutions, type BasketReceipt, type Bundle, type Decline, type Substitution } from "../../insights/index.js";
 import { ordersFor, type Orders } from "../../purchasing/orders.js";
-import { salesFor } from "../../sales/index.js";
+import { salesFor, type SalesEvidence } from "../../sales/index.js";
 import { festivalSeasons, festivalStock, findSeason, type FestivalSeason, type FestivalStock, type ShopKitDemand } from "./festival.js";
 import { addDays, daysWithoutReceipts, sameCategory, upliftOn, type Uplift } from "./retail-days.js";
 
@@ -13,8 +13,8 @@ export { addDays } from "./retail-days.js";
  * Days in `range` with no POS import: unknown, not zero sales (review rounds 6–7, I-8 and I-1).
  * Before the first import nothing is known either, so only days from the first imported one on count.
  */
-async function daysWithoutSales(session: Session, range: { from: string; to: string }): Promise<string[]> {
-  const imported = new Set(await salesFor(session).datesWithSales(range));
+async function daysWithoutSales(sales: SalesEvidence, range: { from: string; to: string }): Promise<string[]> {
+  const imported = new Set(await sales.datesWithSales(range));
   const first = [...imported].sort()[0];
   const missing: string[] = [];
   for (let d = first ?? range.to; first && d <= range.to; d = addDays(d, 1)) if (!imported.has(d)) missing.push(d);
@@ -172,7 +172,10 @@ async function projectionStarts(session: Session, salesTo: string | null, from: 
   };
 }
 
-export function planningFor(session: Session, { closeMinute, retail }: { closeMinute: number; retail?: boolean }): Planning {
+export function planningFor(
+  session: Session, { closeMinute, retail }: { closeMinute: number; retail?: boolean },
+  sales: SalesEvidence = salesFor(session, { retail }),
+): Planning {
   /** Uplift rows that touch the days from `from` to `to`. */
   const upliftsBetween = async (from: string, to: string) =>
     (await session.query<Uplift>(
@@ -184,9 +187,9 @@ export function planningFor(session: Session, { closeMinute, retail }: { closeMi
     if (session.actor.role !== "owner") throw new Error("Only the Owner can prepare a demand forecast");
     // 10 weeks back: 8 same weekdays for the base, 4 weeks for the trend, with room to spare.
     const range = { from: addDays(date, -70), to: addDays(date, -1) };
-    const history = byProduct(await salesFor(session, { retail }).history(range));
-    const missingDates = retail ? await daysWithoutReceipts(session, range) : await daysWithoutSales(session, range);
-    const stockOuts = retail ? await salesFor(session, { retail }).stockOutDays(range) : new Map<string, string[]>();
+    const history = byProduct(await sales.history(range));
+    const missingDates = retail ? await daysWithoutReceipts(sales, range) : await daysWithoutSales(sales, range);
+    const stockOuts = retail ? await sales.stockOutDays(range) : new Map<string, string[]>();
     const uplifts = retail ? await upliftsBetween(date, date) : [];
     const products = await session.query<{ id: number; name: string; category: string | null }>(`select id, name, category from products order by name`);
     const [festive] = await session.query<{ name: string; factor: number }>(`select name, factor from festive_days where day = $1`, [date]);
@@ -220,7 +223,7 @@ export function planningFor(session: Session, { closeMinute, retail }: { closeMi
       const range = { from: addDays(from, -70), to: addDays(from, -1) };
       const sales = salesFor(session, { retail: true });
       const history = byProduct(await sales.history(range));
-      const missing = await daysWithoutReceipts(session, range);
+      const missing = await daysWithoutReceipts(sales, range);
       const stockOuts = await sales.stockOutDays(range);
       const salesTo = await sales.coveredUntil();
       const items = await session.query<{ productId: number; product: string; category: string | null; onHand: number; stockItemId: number }>(
@@ -249,7 +252,7 @@ export function planningFor(session: Session, { closeMinute, retail }: { closeMi
       const range = { from: addDays(from, -70), to: addDays(from, -1) };
       const sales = salesFor(session, { retail: true });
       const history = byProduct(await sales.history(range));
-      const missing = await daysWithoutReceipts(session, range);
+      const missing = await daysWithoutReceipts(sales, range);
       const stockOuts = await sales.stockOutDays(range);
       const salesTo = await sales.coveredUntil();
       // Only linked products are reordered: 500 POS products without a stock item never reach the list.
@@ -358,11 +361,14 @@ export function planningFor(session: Session, { closeMinute, retail }: { closeMi
   };
 }
 
-export function insightsFor(session: Session, { closeMinute, retail }: { closeMinute: number; retail?: boolean }): Insights {
+export function insightsFor(
+  session: Session, { closeMinute, retail }: { closeMinute: number; retail?: boolean },
+  sales: SalesEvidence = salesFor(session, { retail }),
+): Insights {
   async function lostSalesRange({ from, to }: { from: string; to: string }): Promise<LostSale[]> {
       // RM lost is money: Staff see units sold, never money (grilling-log Q28, review round 4, I5).
       if (session.actor.role !== "owner") throw new Error("Only the Owner sees what was lost in RM");
-      const history = await salesFor(session, { retail }).history({ from: addDays(from, -56), to });
+      const history = await sales.history({ from: addDays(from, -56), to });
       const prices = new Map(
         (await session.query<{ name: string; price: number }>(`select name, price from products`)).map((p) => [p.name, p.price]),
       );
@@ -382,7 +388,6 @@ export function insightsFor(session: Session, { closeMinute, retail }: { closeMi
   return {
     async report({ asOf }) {
       const range = { from: addDays(asOf, -56), to: addDays(asOf, -1) };
-      const sales = salesFor(session, { retail });
       const history = await sales.history(range);
       const receipts = await sales.receipts(range);
       const sellOuts = history.flatMap((d) => {
@@ -396,7 +401,7 @@ export function insightsFor(session: Session, { closeMinute, retail }: { closeMi
           dailySold: history.map((d) => ({ date: d.date, product: d.product, sold: d.sales.reduce((n, s) => n + s.quantity, 0) })),
           sellOuts,
           asOf,
-          missingDates: await daysWithoutSales(session, range),
+          missingDates: await daysWithoutSales(sales, range),
         }),
         bundles: findBundles({ receipts }),
       };

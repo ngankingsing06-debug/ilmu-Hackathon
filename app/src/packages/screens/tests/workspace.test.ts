@@ -41,4 +41,21 @@ describe("Owner Manage workspace", () => {
     expect(await owner.onHand()).toEqual(stock);
     expect((await owner.workspace.integration()).attempts[0]).toMatchObject({ at, source: "sample", result: { receipts: sales.receipts } });
   });
+
+  it("uses date and product scopes without changing established insight windows", async () => {
+    const owner = store.owner();
+    const date = { range: "custom", from: "2026-11-26", to: "2026-11-29" };
+    const all = await owner.workspace.reports(date);
+    expect(all.period).toEqual({ from: date.from, to: date.to });
+    expect(all.previousPeriod).toEqual({ from: "2026-11-22", to: "2026-11-25" });
+    const sku = all.products.find(({ name }) => name.startsWith("Baker's Choice"))!;
+    const one = await owner.workspace.reports({ ...date, scope: "product:" + sku.id });
+    const category = await owner.workspace.reports({ ...date, scope: "category:" + sku.category });
+    expect(one.daily.map(day => day.date)).toEqual(all.daily.map(day => day.date));
+    expect(one.daily[0]!.units).toBeGreaterThan(0);
+    expect(one.daily[0]!.units).toBeLessThan(category.daily[0]!.units);
+    expect(category.daily[0]!.units).toBeLessThan(all.daily[0]!.units);
+    expect(one.insights).toEqual(all.insights);
+    expect((await owner.workspace.reports({ range: "custom", from: "2026-02-30", to: date.to })).selection.error).toBeTruthy();
+  });
 });

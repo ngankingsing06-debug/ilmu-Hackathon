@@ -29,7 +29,6 @@ export function InvoiceStep({ d, run, busy, error, next }: StepProps) {
       <>
         <ReceiveHeader title={d.supplier} subtitle="Delivery note · manual count" step="invoice" />
         <div className="page">
-          <p className="body-text"><Text>{"Compare the delivery note with the purchase order, then count the selling packs that arrived."}</Text></p>
           <ErrorLine error={error} />
           <div className="footer">
             <button type="button" className="btn primary receiving" disabled={busy} onClick={() => run({ kind: "skipInvoice" })}>
@@ -189,9 +188,6 @@ export function InvoiceStep({ d, run, busy, error, next }: StepProps) {
                 <Icon name="excl" size={18} />
                 {l.ingredient}: {d.manual ? "" : `invoice ${l.invoiceQuantity === null ? "unclear" : qty(l.invoiceQuantity, l.unit)} · `} ordered {qty(l.ordered, l.unit)}
               </h2>
-              <p className="body-text" style={{ margin: "4px 0 10px" }}>
-                <Text>{"Count them, then pick what really arrived."}</Text>
-              </p>
               <div className="card-btns">
                 {l.choices.map((c) => (
                   <button

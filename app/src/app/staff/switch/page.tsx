@@ -47,7 +47,6 @@ export default async function SwitchStaffPage({ searchParams }: { searchParams: 
           </form>
         ))}
       </div>
-      <p className="caption" style={{ textAlign: "center" }}><Text>{"In a real shop each person also types their PIN."}</Text></p>
       <Link href={back} className="btn quiet">
         <Text values={{ name: current }}>{"Cancel · keep {name}"}</Text>
       </Link>

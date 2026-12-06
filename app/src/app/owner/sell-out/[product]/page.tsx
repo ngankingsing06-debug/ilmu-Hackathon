@@ -68,11 +68,14 @@ export default async function SellOutPage({ params, searchParams }: { params: Pr
             <p className="heading" style={{ marginTop: 10 }}>
               <Text values={{ missed: card.missed, value: rm(card.missedValue) }}>{"About {missed} selling packs missed · {value} in potential sales"}</Text>
             </p>
-            <p className="on-black-muted" style={{ marginTop: 6 }}>
+            <details className="sellout-evidence">
+              <summary><Text>View calculation</Text></summary>
+              <p className="on-black-muted">
               <Text values={{ time: clock12(card.soldOutAt), weekday: new Intl.DateTimeFormat(localeTags[locale], { weekday: "long", timeZone: "UTC" }).format(new Date(card.date + "T00:00:00Z")), share: percent(card.usualShare), sold: card.sold, demand: Math.round(card.demand) }}>
                 {"By {time} a usual {weekday} has sold {share} of its day. {sold} sold by then, so the whole day would have been about {demand}."}
               </Text>
-            </p>
+              </p>
+            </details>
           </section>
 
           {card.switchedTo && (
@@ -89,7 +92,7 @@ export default async function SellOutPage({ params, searchParams }: { params: Pr
                 <b className="num"><Text values={{ ratio: card.switchedTo.ratio }}>{"{ratio}× usual"}</Text></b>
               </div>
               <p className="caption">
-                <Text values={{ days: card.switchedTo.days, total: card.switchedTo.sellOutDays }}>{"Seen on {days} of the last {total} Sell-out days → likely substitution, so some customers may have bought a substitute."}</Text>
+                <Text values={{ days: card.switchedTo.days, total: card.switchedTo.sellOutDays }}>{"Substitution observed on {days} of {total} sell-out days."}</Text>
               </p>
             </section>
           )}

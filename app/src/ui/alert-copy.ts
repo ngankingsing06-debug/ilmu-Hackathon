@@ -34,5 +34,18 @@ export function alertCopy(alert: Alerts, locale: Locale) {
     order: () => `${t(alert.related ?? "")} · ${alert.extra}`,
     sync: () => alert.extra ? explain(locale, alert.extra) : "",
   };
-  return { label: t(label), action: t(action), title: `${t(alert.subject)}${(alert.kind === "bundle" || alert.kind === "return") && alert.related ? ` · ${alert.related}` : ""}`, detail: details[alert.kind]() };
+  return { label: t(label), action: t(action), title: `${t(alert.subject)}${(alert.kind === "bundle" || alert.kind === "return") && alert.related ? ` · ${alert.related}` : ""}`, detail: details[alert.kind](),
+    summary: ({
+      out: () => t("No sellable packs"),
+      low: () => `${t("Sellable packs / safety stock")} ${alert.value} / ${alert.extra}`,
+      expiry: () => `${alert.value} · ${t("Expiry")} ${alert.extra} · ${t("Prioritise eligible stock")}`,
+      expired: () => `${alert.value} · ${alert.extra} · ${t("Remove from sale")}`,
+      overstock: () => `${t("Sellable")} ${alert.value} · ${t("Daily forecast")} ${alert.extra}`,
+      slow: () => `${t("Sales decline")} ${percent.format(alert.value ?? 0)} · ${t("Consider promotion")}`,
+      bundle: () => `${t("Purchased together")} ${percent.format(alert.value ?? 0)} · ${t("Consider bundle")}`,
+      return: () => `${t("Packs affected")} ${alert.value}`,
+      draft: () => alert.extra ?? "",
+      order: () => details.order(),
+      sync: () => "",
+    } satisfies Record<Alerts["kind"], () => string>)[alert.kind]() };
 }

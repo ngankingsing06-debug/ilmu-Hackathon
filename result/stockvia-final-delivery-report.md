@@ -1,6 +1,16 @@
 # Stockvia final delivery report
 
-Stockvia is a retail and wholesale adaptation of RotiPilot for baking ingredient sellers. The local preview uses a seeded sample shop and runs the existing business modules against in-memory PGlite. [Open the local production preview after cleanup](http://127.0.0.1:3006/).
+Stockvia is a retail and wholesale adaptation of RotiPilot for baking ingredient sellers. The local preview uses a seeded sample shop and runs the existing business modules against in-memory PGlite. [Open the approved local production preview](http://127.0.0.1:3016/).
+
+## Latest approved UI and analytics
+
+- Owner Overview presents four operational indicators above a full-width, interactive seven-day Sales Performance chart. Best Sellers, Needs Attention and Quick Actions share an aligned desktop row and adapt to smaller screens. Product ranks show pack sizes and quantities. POS import and Today’s Checks are grouped with expandable demo tools.
+- Reports provide date presets, a custom date range, product and category filters, previous-period comparison, scoped daily details and CSV exports. Existing sales, inventory, purchasing and waste reports, lost-sales estimates, forecasts, substitution, long-term decline and basket analysis retain their established data windows. Report filters navigate within the app.
+- The revised Owner replenishment and buying views emphasize quantity adjustments and concise recommendations. Supplier messages are grouped by draft type. Orders & Returns emphasizes status and next actions, and Action Center groups alerts by category. The shared responsive navigation and English, Simplified Chinese and Bahasa Melayu presentation remain in place.
+
+In the local production Chrome benchmark, the median Reports revisit fell from 1,947 ms to 124 ms. The 56-day preset went from 1,890 ms to 116 ms, custom dates from 1,350 ms to 147 ms, and product filtering from 2,030 ms to 90 ms. These medians used five runs per action. The first Reports visit went from 1,447 ms to 388 ms in one run per build. The [backend handover](stockvia-backend-integration-handover.md#report-cache-and-freshness) describes cache scope, invalidation and staging requirements.
+
+The final Reports build, TypeScript and module boundary checks, and 38 targeted tests passed. Eight complete report datasets matched the prior calculations. Chrome verified the five date presets, custom dates, product filtering, previous-period comparison, CSV exports, insights, current and historical POS imports, demo reset and Owner/Staff isolation. The Dashboard card alignment was verified across four widths and all three languages. These checks used the local demo runtime.
 
 ## Definitive landing page
 

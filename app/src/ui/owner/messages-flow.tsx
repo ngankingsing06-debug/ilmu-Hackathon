@@ -1,11 +1,11 @@
 "use client";
 
 import { Text, useLanguage } from "../language";
-import { explain, translate } from "../locale";
+import { explain, localeTags, translate } from "../locale";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "../icons";
-import { rm } from "./format";
+import { amount, rm } from "./format";
 import { dayShort, dayWeek } from "./quote-format";
 import type { Message, Messages, PurchaseSummary, Result } from "./types";
 import { useSaves } from "./use-saves";
@@ -25,6 +25,35 @@ function what(m: Message) {
 
 /** How long the Owner stops typing before an edited message is saved. */
 const TYPING_PAUSE_MS = 1000;
+const messageGroups = [
+  { kind: "order", heading: "Purchase orders" },
+  { kind: "price", heading: "Price negotiations" },
+  { kind: "return", heading: "Supplier returns" },
+] as const;
+
+function DraftSummary({ message }: { message: Message }) {
+  const locale = useLanguage();
+  const t = (key: string) => translate(locale, key);
+  const date = new Intl.DateTimeFormat(localeTags[locale], { dateStyle: "medium", timeZone: "UTC" });
+  const summary = message.summary;
+  if (!summary) return null;
+  if (summary.kind === "order") return <>
+    <p className="caption">{t("Delivery date")} · {date.format(new Date(summary.deliverOn))}{summary.contract && <> · {t("Contract supplier · no price talk")}</>}</p>
+    <ul className="draft-lines">{summary.lines.map(line => <li key={line.ingredient}><span>{line.ingredient}</span><strong>{amount(line.quantity, line.unit)}</strong></li>)}</ul>
+  </>;
+  if (summary.kind === "return") return <p className="caption">{summary.ingredient} · {amount(summary.quantity, summary.unit)} ·
+    {" "}{translate(locale, "window ends {date}", { date: date.format(new Date(summary.windowEnds)) })}</p>;
+  const saving = message.amount;
+  return <>
+    <p className="draft-product">{summary.ingredient}</p>
+    <dl className="negotiation-facts">
+      <div><dt>{t("Current unit price")}</dt><dd>{rm(summary.currentPrice)}</dd></div>
+      <div><dt>{t("Alternative quote")}</dt><dd>{rm(summary.quotedPrice)}</dd></div>
+      {saving !== null && <div className="draft-savings"><dt>{t("Potential savings per unit")}</dt><dd>{rm(saving)}
+        {summary.currentPrice > 0 && <small> · {new Intl.NumberFormat(localeTags[locale], { style: "percent", maximumFractionDigits: 1 }).format(saving / summary.currentPrice)}</small>}</dd></div>}
+    </dl>
+  </>;
+}
 
 /** A bottom sheet (DESIGN.md §4): tapping the backdrop or pressing Escape is "Not now"; no default button. */
 function Sheet({ label, onDismiss, children }: { label: string; onDismiss: () => void; children: React.ReactNode }) {
@@ -237,20 +266,36 @@ export function MessagesFlow({
           <p className="body-text"><Text>{"Nothing waiting to be sent tonight."}</Text></p>
         </section>
       )}
-      {value.messages.map((m) => (
-        <section key={m.id} className={`card msg${m.kind === "return" ? " spoiled" : ""}${m.on ? "" : " off"}`} aria-label={`${KIND[m.kind].title} · ${m.supplier}`}>
-          <label className="msg-head">
-            <span className={`heading with-icon${m.kind === "return" ? " red-ink" : ""}`}>
-              <Icon name={KIND[m.kind].icon} size={18} />
-              {t(KIND[m.kind].title)} · {m.supplier}
-            </span>
-            {m.skipped && <span className="chip"><Text>{"Not sent"}</Text></span>}
-            <input type="checkbox" role="switch" className="switch" checked={m.on} onChange={(e) => setOn(m, e.target.checked)} aria-label={`Send the ${KIND[m.kind].title.toLowerCase()} to ${m.supplier}`} />
-          </label>
-          <p className="caption">{noteOf(m)}</p>
+      {messageGroups.map(({ kind, heading }) => {
+        const messages = value.messages.filter(message => message.kind === kind);
+        if (messages.length === 0) return null;
+        return <section className="supplier-group" key={kind} data-kind={kind} aria-labelledby={`message-group-${kind}`}>
+          <header><h2 id={`message-group-${kind}`} className="heading">{t(heading)}</h2><span className="count-label">{messages.length}</span></header>
+          <div className="supplier-grid">
+            {messages.map((m) => (
+        <section key={m.id} className={`card msg supplier-card${m.on ? "" : " off"}`} data-kind={m.kind} aria-label={`${t(KIND[m.kind].title)} · ${m.supplier}`}>
+          <div className="supplier-card-head">
+            <div className="supplier-identity">
+              <span className="supplier-icon"><Icon name={KIND[m.kind].icon} size={19} /></span>
+              <div>
+                  <h3 className="heading">{m.supplier}</h3>
+              </div>
+            </div>
+            <label className="supplier-toggle">
+              <span>{t("Include")}</span>
+              <input type="checkbox" role="switch" className="switch" checked={m.on} onChange={(e) => setOn(m, e.target.checked)} aria-label={t("Include {type} for {supplier}", { type: t(KIND[m.kind].title), supplier: m.supplier })} />
+            </label>
+          </div>
+          {m.skipped && <span className="chip supplier-status"><Text>{"Not sent"}</Text></span>}
+          <DraftSummary message={m} />
+          {/* An order's note says what the summary cannot: an add-on, a later delivery, prices on record. */}
+          {(m.kind === "order" || !m.summary) && <p className="caption">{noteOf(m)}</p>}
+          {/* The box was measured while closed (0 high): measure it again when it opens. */}
+          <details className="supplier-editor" name="supplier-drafts" onToggle={(e) => fitText(e.currentTarget.querySelector("textarea"))}>
+            <summary>{t("Review or edit message")}</summary>
           <textarea
             className="msg-text"
-            aria-label={`Text of the ${KIND[m.kind].title.toLowerCase()} to ${m.supplier}`}
+            aria-label={t("{type} draft for {supplier}", { type: t(KIND[m.kind].title), supplier: m.supplier })}
             value={drafts[m.id] ?? m.text}
             disabled={!m.on}
             rows={(drafts[m.id] ?? m.text).split("\n").length + 1}
@@ -259,10 +304,16 @@ export function MessagesFlow({
             maxLength={maxLength}
             onBlur={() => saveText(m)}
           />
+            {m.kind !== "order" && m.summary && m.note && <p className="caption">{noteOf(m)}</p>}
+          </details>
         </section>
       ))}
 
-      <div className="footer messages-footer">
+          </div>
+        </section>;
+      })}
+      <div className="footer messages-footer supplier-footer">
+        <span>{t("{count} selected", { count: toSend.length })}</span>
         {summary && <p className="caption">{t("Nothing is paid here: payment is recorded on each order in Orders. The goods are checked at receiving.")}</p>}
         {error && (
           <p className="caption red-ink" role="alert" style={{ textAlign: "center" }}>
@@ -290,15 +341,7 @@ export function MessagesFlow({
             {t(queue.length === 1 ? "Send {count} message?" : "Send {count} messages?", { count: queue.length })}
           </h2>
           <p className="body-text muted">
-            {value.demo ? (
-              <>
-                <Text>Demo store: the WhatsApp numbers are made up, so nothing opens. You see each message in full and mark it as sent.</Text>
-              </>
-            ) : (
-              <>
-                <Text>WhatsApp opens with each message filled in. You press send in WhatsApp, from your own number.</Text>
-              </>
-            )}
+            <Text>{value.demo ? "Demo messages stay in Stockvia." : "Review and send each draft in WhatsApp."}</Text>
           </p>
           <ol className="list sheet-list">
             {queue.map((m, i) => (
@@ -319,7 +362,7 @@ export function MessagesFlow({
             ))}
           </ol>
           <p className="note">
-            <Icon name="lock" size={14} /> <Text>{"Nothing is paid here. Payment is only recorded."}</Text>
+            <Icon name="lock" size={14} /> <Text>{"Payment is recorded separately."}</Text>
           </p>
           <button type="button" className="btn" onClick={() => setStep({ at: "message", index: 0 })}>
             {t(value.demo ? "Show message {index} of {total}" : "Open WhatsApp · {index} of {total}", { index: 1, total: queue.length })}

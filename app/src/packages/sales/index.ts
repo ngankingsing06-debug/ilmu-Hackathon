@@ -310,6 +310,8 @@ export interface Sales {
   /** Every product-day with sales or production between two local dates (inclusive). */
   history(range: { from: string; to: string }): Promise<ProductHistoryDay[]>;
   receipts(range: { from: string; to: string }): Promise<ReceiptView[]>;
+  /** Both historical views from the same receipt-line read (the Owner's reports read them together). */
+  historyWithReceipts(range: { from: string; to: string }): Promise<{ history: ProductHistoryDay[]; receipts: ReceiptView[] }>;
   /**
    * The last day the POS imports cover (ticket real-shop/08): sales after it are not known yet, so the
    * projected stock subtracts their forecast. Imports before the covered range was recorded count by
@@ -344,6 +346,9 @@ interface SoldLine {
   unitPrice: number;
 }
 
+/** The sales reads the forecast and the insights use: the Owner's reports pass a cached set (screens/report-cache). */
+export type SalesEvidence = Pick<Sales, "history" | "receipts" | "datesWithSales" | "coveredUntil" | "stockOutDays">;
+
 export function salesFor(session: Session, opts: { retail?: boolean } = {}): Sales {
   // Staff may not read prices (Q28), so only revenue asks for them.
   const soldLines = (from: string, to: string, withPrice = false) =>
@@ -358,7 +363,7 @@ export function salesFor(session: Session, opts: { retail?: boolean } = {}): Sal
       [from, to],
     );
 
-  async function history({ from, to }: { from: string; to: string }): Promise<ProductHistoryDay[]> {
+  async function buildHistory({ from, to }: { from: string; to: string }, lines: SoldLine[]): Promise<ProductHistoryDay[]> {
     const days = new Map<string, ProductHistoryDay>();
     const day = (product: string, category: string | null, date: string) => {
       const key = `${date}|${product}`;
@@ -366,7 +371,6 @@ export function salesFor(session: Session, opts: { retail?: boolean } = {}): Sal
       if (!d) days.set(key, (d = { product, category, date, produced: null, producedIsEstimate: false, sales: [] }));
       return d;
     };
-    const lines = await soldLines(from, to);
     if (opts.retail) {
       for (const l of lines) day(l.product, l.category, l.date).sales.push({ minute: l.minute, quantity: l.quantity });
       if (session.actor.role === "owner") await retailAvailability(days, day, { from, to });
@@ -396,6 +400,46 @@ export function salesFor(session: Session, opts: { retail?: boolean } = {}): Sal
       }
     }
     return [...days.values()].sort((a, b) => a.date.localeCompare(b.date) || a.product.localeCompare(b.product));
+  }
+
+  async function history(range: { from: string; to: string }) {
+    return buildHistory(range, await soldLines(range.from, range.to));
+  }
+
+  /** Receipts from their sold lines: refunds named against them taken off, trade marks and free (RM 0.00) products read. */
+  async function receiptViews(lines: SoldLine[], { from, to }: { from: string; to: string }): Promise<ReceiptView[]> {
+    const byId = new Map<string, ReceiptView & { quantities: Map<string, number>; paid: Set<string> }>();
+    for (const l of lines) {
+      let r = byId.get(receiptKey(l.receipt, l.date));
+      if (!r) byId.set(receiptKey(l.receipt, l.date), (r = { id: l.receipt, date: l.date, minute: l.minute, lines: [], trade: false, free: [], quantities: new Map(), paid: new Set() }));
+      r.quantities.set(l.product, Math.round(((r.quantities.get(l.product) ?? 0) + l.quantity) * 1000) / 1000);
+      if (l.unitPrice === null || Number(l.unitPrice) > 0) r.paid.add(l.product);
+    }
+    // Trade marks and the refunds named against these receipts (refunded later, maybe after `to`).
+    const extra = await session.query<{ receipt: string; date: string; trade: string | null; product: string | null; quantity: number | null }>(
+      `select r.pos_receipt_id as receipt, ${DAY} as date, r.trade, p.name as product, f.quantity
+       from sales_receipts r
+       left join sales_lines f on f.refund_of_receipt_id = r.id
+       left join products p on p.id = f.product_id
+       where ${DAY} between $1 and $2 and (r.trade is not null or f.id is not null)`,
+      [from, to],
+    );
+    for (const e of extra) {
+      const r = byId.get(receiptKey(e.receipt, e.date));
+      if (!r) continue;
+      if (e.trade) r.trade = true;
+      if (e.product && e.quantity !== null) r.quantities.set(e.product, Math.round(((r.quantities.get(e.product) ?? 0) + Number(e.quantity)) * 1000) / 1000);
+    }
+    const out: ReceiptView[] = [];
+    for (const { quantities, paid, ...r } of byId.values()) {
+      for (const [product, quantity] of quantities) {
+        if (quantity <= 0) continue;
+        r.lines.push({ product, quantity });
+        if (!paid.has(product)) r.free.push(product);
+      }
+      if (r.lines.length) out.push(r);
+    }
+    return out;
   }
 
   async function retailAvailability(
@@ -829,38 +873,13 @@ export function salesFor(session: Session, opts: { retail?: boolean } = {}): Sal
     },
 
     async receipts({ from, to }) {
-      const byId = new Map<string, ReceiptView & { quantities: Map<string, number>; paid: Set<string> }>();
-      for (const l of await soldLines(from, to, session.actor.role === "owner")) {
-        let r = byId.get(receiptKey(l.receipt, l.date));
-        if (!r) byId.set(receiptKey(l.receipt, l.date), (r = { id: l.receipt, date: l.date, minute: l.minute, lines: [], trade: false, free: [], quantities: new Map(), paid: new Set() }));
-        r.quantities.set(l.product, Math.round(((r.quantities.get(l.product) ?? 0) + l.quantity) * 1000) / 1000);
-        if (l.unitPrice === null || Number(l.unitPrice) > 0) r.paid.add(l.product);
-      }
-      // Trade marks and the refunds named against these receipts (refunded later, maybe after `to`).
-      const extra = await session.query<{ receipt: string; date: string; trade: string | null; product: string | null; quantity: number | null }>(
-        `select r.pos_receipt_id as receipt, ${DAY} as date, r.trade, p.name as product, f.quantity
-         from sales_receipts r
-         left join sales_lines f on f.refund_of_receipt_id = r.id
-         left join products p on p.id = f.product_id
-         where ${DAY} between $1 and $2 and (r.trade is not null or f.id is not null)`,
-        [from, to],
-      );
-      for (const e of extra) {
-        const r = byId.get(receiptKey(e.receipt, e.date));
-        if (!r) continue;
-        if (e.trade) r.trade = true;
-        if (e.product && e.quantity !== null) r.quantities.set(e.product, Math.round(((r.quantities.get(e.product) ?? 0) + Number(e.quantity)) * 1000) / 1000);
-      }
-      const out: ReceiptView[] = [];
-      for (const { quantities, paid, ...r } of byId.values()) {
-        for (const [product, quantity] of quantities) {
-          if (quantity <= 0) continue;
-          r.lines.push({ product, quantity });
-          if (!paid.has(product)) r.free.push(product);
-        }
-        if (r.lines.length) out.push(r);
-      }
-      return out;
+      return receiptViews(await soldLines(from, to, session.actor.role === "owner"), { from, to });
+    },
+    async historyWithReceipts(range) {
+      // One priced read for both: the Owner's reports ask for history and baskets over the same window.
+      const lines = await soldLines(range.from, range.to, session.actor.role === "owner");
+      const [history, receipts] = await Promise.all([buildHistory(range, lines), receiptViews(lines, range)]);
+      return { history, receipts };
     },
   };
 }

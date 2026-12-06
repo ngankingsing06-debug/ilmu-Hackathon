@@ -52,7 +52,7 @@ export function BakePlanForm({
     <>
       <PageHeader {...header} right={changed.length > 0 ? <span className="chip solid">{summary}</span> : null} />
       <div className="page">
-        <p className="caption"><Text>{"Enter the number of packs on display. The starting numbers are shelf targets."}</Text></p>
+        <p className="caption"><Text>{"Starting quantities are shelf targets."}</Text></p>
         <ul className="card list" aria-label="Products">
           {items.map((item) => {
             const isChanged = counts[item.product] !== item.planned;

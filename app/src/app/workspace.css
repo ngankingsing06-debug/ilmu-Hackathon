@@ -58,10 +58,9 @@ a.chip, details.caption summary { min-height: 44px; }
 .tabbar .tab:focus-visible { outline-color: var(--focus); }
 .footer { background: var(--gray-50); z-index: 6; }
 .total-bar { top: var(--top-offset); padding: 8px 12px; border: 1px solid var(--gray-100); border-radius: 10px; }
-.role-options, .workspace-stack, .overview-columns { display: grid; gap: var(--workspace-gap); min-width: 0; align-content: start; }
+.role-options, .workspace-stack { display: grid; gap: var(--workspace-gap); min-width: 0; align-content: start; }
 .role-card { height: 100%; background: var(--white); border: 1px solid var(--gray-100); }
 .role-card .icon { border-radius: 12px; background: var(--navy); }
-.overview-metrics .stat { font-size: clamp(23px, 3vw, 40px); margin-block: 8px; white-space: normal; overflow-wrap: anywhere; }
 .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .steps { padding-inline: var(--gutter); }
 .steps li[aria-current] { border-color: var(--navy); }
@@ -121,7 +120,6 @@ a.chip, details.caption summary { min-height: 44px; }
   .tab:hover:not([aria-current]) { background: var(--gray-800); color: var(--white); }
   .header { padding-block: 30px 5px; }
   .analysis-grid { display: grid; align-items: start; align-content: start; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
-  .overview-columns { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: start; }
   .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; align-items: start; }
   .detail-grid > :not(section), .detail-grid > section:first-child:last-child { grid-column: 1 / -1; }
   .detail-buy > .card:is(.black, .spoiled) { grid-column: 1 / -1; }
@@ -133,21 +131,11 @@ a.chip, details.caption summary { min-height: 44px; }
 }
 
 .rail-section, .tabbar .rail-tool { display: none; }
-.overview-metrics { gap: 1px; overflow: hidden; border: 1px solid var(--gray-100); border-radius: 12px; background: var(--gray-100); }
-.overview-metrics .card { border: 0; border-radius: 0; }
 .metric-link { text-decoration: none; color: inherit; }
 .metric-link .caption:last-child, .text-link { display: flex; align-items: center; gap: 4px; }
 .metric-link:hover { background: var(--gray-50); }
 .metric-link:focus-visible { outline-offset: -4px; }
 .text-link { color: var(--navy); min-height: 44px; text-underline-offset: 3px; font-size: 13px; font-weight: 650; }
-.week-sales { list-style: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; padding-block: 12px 8px; }
-.week-sales li { min-width: 0; display: grid; grid-template-rows: auto 74px auto; gap: 5px; color: var(--gray-600); font-size: 12px; text-align: center; align-items: end; }
-.week-sales .num { color: var(--navy); font-weight: 700; }
-.week-track { height: 100%; display: flex; justify-content: center; align-items: flex-end; border-bottom: 1px solid var(--gray-100); }
-.week-track > span { background: var(--navy); width: min(60%, 42px); border-radius: 4px 4px 0 0; }
-.week-sales li:last-child .week-track > span { background: var(--gold); }
-.best-sellers { margin-top: 14px; border-top: 1px solid var(--gray-100); padding-top: 12px; }
-.best-sellers li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-block: 5px; font-size: 13px; }
 .bundle-promotion { display: grid; align-items: start; gap: 10px; }
 .bundle-promotion .btn { width: fit-content; }
 #owner-notifications:empty { display: none; }
@@ -177,7 +165,6 @@ a.chip, details.caption summary { min-height: 44px; }
   .demo-banner:has(.notify-trigger) > form:last-child > button { padding-inline: 5px; }
 }
 @media (min-width: 900px) {
-  .overview-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (min-width: 1024px) {
   .tabbar .phone-tool { display: none; }

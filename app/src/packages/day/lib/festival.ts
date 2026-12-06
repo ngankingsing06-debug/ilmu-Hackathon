@@ -248,7 +248,7 @@ export async function festivalStock(
   const modelRange = { from: addDays(from, -70), to: addDays(from, -1) };
   const history = new Map<string, ProductDay[]>();
   for (const d of await sales.history(modelRange)) history.set(d.product, [...(history.get(d.product) ?? []), { date: d.date, produced: d.produced, producedIsEstimate: d.producedIsEstimate, sales: d.sales }]);
-  const missing = await daysWithoutReceipts(session, modelRange);
+  const missing = await daysWithoutReceipts(sales, modelRange);
   const modelStockOuts = await sales.stockOutDays(modelRange);
   const projectFrom = salesTo === null ? from : [addDays(salesTo, 1), addDays(from, -70)].sort().at(-1)!;
   const uplifts = await upliftRows(session, projectFrom);

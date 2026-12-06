@@ -366,7 +366,7 @@ export function LabelsStep({ d, run, busy, error, next, toCheck }: StepProps & {
                   Couldn&apos;t read the date. Pick or type it.
                 </p>
               )}
-              <p className="caption"><Text>{d.manual ? "Enter the date printed on the pack, then confirm. Camera recognition is unavailable in this demo." : samples.length ? "Or pick:" : "Pick the date on the pack:"}</Text></p>
+              <p className="caption"><Text>{d.manual ? "Use the expiry printed on the pack." : samples.length ? "Or pick:" : "Pick the date on the pack:"}</Text></p>
               <div className="chips">
                 {!d.manual && [3, 7, 30].map((n, i) => (
                   <button key={n} type="button" className="chip-select" disabled={busy} onClick={() => setDate(l, addDays(d.today, n))}>

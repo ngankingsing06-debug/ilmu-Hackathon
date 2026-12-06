@@ -14,22 +14,22 @@ export function PlayMorning({ play, staffEntry }: { play: () => Promise<{ ok: tr
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
-    <section className="card black" aria-labelledby="morning-title">
+    <section className="demo-morning" aria-labelledby="morning-title">
       <h2 className="heading with-icon" id="morning-title">
         <Icon name="truck" size={18} />
         <Text>{"The morning hasn't happened yet"}</Text>
       </h2>
-      <p className="on-black-muted" style={{ margin: "6px 0 12px" }}>
+      <p className="caption">
         <Text>{"Tonight's page fills from what staff did this morning: the shelf counts, deliveries inspected and damaged packs set aside for return."}</Text>
       </p>
-      <p className="on-black-muted" style={{ margin: "0 0 12px" }}>
+      <p className="caption">
         {/* Review r3 nit: the morning changes the evening's numbers; say so before it does. */}
         <Text>{"The deliveries it receives go into stock, so tonight's buying list gets shorter: the cream that arrives today is no longer needed."}</Text>
       </p>
-      <div style={{ display: "grid", gap: 8 }}>
+      <div className="today-demo-actions">
         <button
           type="button"
-          className="btn inverse demo-action"
+          className="btn quiet text-btn"
           disabled={busy}
           aria-busy={busy}
           onClick={async () => {
@@ -45,7 +45,7 @@ export function PlayMorning({ play, staffEntry }: { play: () => Promise<{ ok: tr
           <Text>{busy ? "Playing the morning… a few seconds" : "Play the staff's morning for me"}</Text>
         </button>
         <form onSubmit={() => setBusy(true)} action={staffEntry}>
-          <button type="submit" className="btn quiet on-black" disabled={busy} style={{ width: "100%" }}>
+          <button type="submit" className="btn quiet text-btn" disabled={busy} style={{ width: "100%" }}>
             <Text>Do it myself as staff · about 2 min</Text>
           </button>
         </form>

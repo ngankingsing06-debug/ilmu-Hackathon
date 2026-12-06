@@ -30,7 +30,7 @@ export default async function OwnerBuyPage() {
 
   return (
     <main className="owner-planning">
-      <PageHeader title="What to buy" subtitle={translate(locale, "For {date} · tap to edit", { date: dayLabel(buy.deliverOn, locale) })} back="/owner/replenishment" />
+      <PageHeader title="What to buy" subtitle={dayLabel(buy.deliverOn, locale)} back="/owner/replenishment" />
       <EveningSteps at={2} />
       <div className="page detail-grid detail-buy">
         {/* Festivals coming up (ticket real-shop/16); ticket 08's banner stays for a season the calendar does not know. */}

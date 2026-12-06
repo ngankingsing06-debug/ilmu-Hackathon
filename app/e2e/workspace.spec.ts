@@ -36,7 +36,13 @@ test("Owner Manage searches local product identifiers, shows ledger alerts and e
   await page.goto("/owner/workspace?view=integrations");
   await page.getByRole("link", { name: "Reports", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Basket analysis" })).toBeVisible();
+  await page.locator(".report-block").filter({ has: page.getByRole("heading", { name: "Long-term decline" }) }).getByText("View evidence", { exact: true }).click();
   await expect(page.getByRole("region", { name: "Long-term decline" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Sales trend" })).toBeVisible();
+  const dailySales = page.getByRole("region", { name: "Sales report" });
+  await expect(dailySales).toBeHidden();
+  await page.getByText("View daily sales", { exact: true }).click();
+  await expect(dailySales).toBeVisible();
   const downloaded = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export CSV · Sales report" }).click();
   const download = await downloaded;
@@ -56,7 +62,7 @@ test("Owner and Staff share the language preference and desktop, tablet and mobi
       await expect(page.getByRole("heading", { name: "Manage", exact: true })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width + 1);
       if (view === "reports") {
-        expect(await page.locator(".report-metrics .stat").evaluateAll((items) => items.every((item) => item.scrollWidth <= item.clientWidth))).toBe(true);
+        expect(await page.locator(".performance-kpis dd").evaluateAll((items) => items.every((item) => item.scrollWidth <= item.clientWidth))).toBe(true);
       }
     }
   }

@@ -29,6 +29,8 @@ const DEMO_STRINGS = [
   "Do it myself as staff",
   "Supplier replied",
   "What did they say?",
+  // The merged Stockvia dashboard keeps the sample export and the played morning under "Demo tools".
+  "Demo tools",
 ];
 
 const sample = generateSampleShop({ seed: DEFAULT_SEED });
