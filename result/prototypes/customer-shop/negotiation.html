@@ -1,0 +1,149 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="board.css"><title>Negotiation loop</title></head>
+<body><div class="board" style="width:2320px;flex-wrap:nowrap">
+
+<!-- 23 Suppliers on Telegram -->
+<div class="col"><div class="label">23 · Owner · Suppliers on Telegram</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <div class="crumb">‹ Manage</div>
+    <h1>Suppliers</h1>
+    <div class="cap" style="margin-bottom:10px">Stockvia talks to a Supplier on Telegram once they tap your shop's link one time.</div>
+    <div class="card">
+      <div class="row"><span class="strong">Supplier A</span><span class="chip navy">Telegram ✓</span></div>
+      <div class="cap mt">Tins, boards · delivers: no · cycle 7 days</div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="strong">Supplier B</span><span class="chip navy">Telegram ✓</span></div>
+      <div class="cap mt">Butter, chocolate · delivers: yes · cycle 7 days</div>
+    </div>
+    <div class="card focus">
+      <div class="row"><span class="strong">Supplier C</span><span class="chip notpaid">Link not tapped</span></div>
+      <div class="cap mt">Until they tap it, Stockvia prepares messages for you to send on WhatsApp.</div>
+      <div class="btn primary small">Send their link on WhatsApp ›</div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="strong">Automatic sending</span><div class="toggle"></div></div>
+      <div class="cap mt">Off pauses every message Stockvia would send.</div>
+    </div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><span>Orders</span><b>Manage</b></div>
+</div></div>
+
+<!-- 24 Conversation -->
+<div class="col"><div class="label">24 · Owner · the agent negotiating (record)</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <div class="crumb">‹ Restock · Butter 250 g</div>
+    <h1 style="font-size:19px">Supplier B · Telegram</h1>
+    <div class="evt">Fri 9:02 am · asked 3 Suppliers for 24 butter, 8 chocolate</div>
+    <div class="bub agent">Hi, Bakeware Corner here. Price for 24 × butter 250 g and 8 × dark chocolate 500 g, delivered by Thu?<span class="t">9:02 am · sent by Stockvia</span></div>
+    <div class="bub sup">Butter RM9.20, choc RM17.60. Can send Thu.<span class="t">9:40 am</span></div>
+    <div class="evt">Read by ILMU · butter RM 9.20 is over your limit RM 9.00 → counter</div>
+    <div class="bub agent">Thanks. Last order you gave us butter at RM8.70. Could you do RM8.80 for butter and RM17.20 for the chocolate?<span class="t">9:41 am · sent by Stockvia</span></div>
+    <div class="bub sup">Butter 8.90 last. Choc 17.30 ok.<span class="t">10:05 am</span></div>
+    <div class="evt">Within your limits (butter RM 9.00, chocolate RM 18.00) → accepted, waiting for your Yes</div>
+    <div class="note">Every message is kept here. Nothing is ordered until you tap Yes.</div>
+  </div>
+  <div class="tabs"><span>Today</span><b>Restock</b><span>Orders</span><span>Manage</span></div>
+</div></div>
+
+<!-- 25 Yes -->
+<div class="col"><div class="label">25 · Owner · best offers, tap Yes</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <h1>Ready to order</h1>
+    <div class="card gold">
+      <div class="row"><span class="strong">Supplier B</span><span class="price">RM 352.00</span></div>
+      <div class="cap mt" style="color:var(--black)">Butter 250 g × 24 at RM 8.90 · Dark chocolate 500 g × 8 at RM 17.30 · delivers Thu</div>
+      <div class="cap mt">RM 9.60 less than their first offer · best of 3 replies · <u>See conversation</u></div>
+      <div class="grid2 mt"><div class="btn primary small" style="margin:0">Yes, order</div><div class="btn secondary small" style="margin:0">No</div></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="strong">Supplier A</span><span class="price">RM 298.80</span></div>
+      <div class="cap mt" style="color:var(--black)">8" round tins × 12 at RM 14.90 · 8" boards × 10 packs at RM 12.00 · you collect</div>
+      <div class="cap mt">Same as last price · transport will be booked</div>
+      <div class="grid2 mt"><div class="btn primary small" style="margin:0">Yes, order</div><div class="btn secondary small" style="margin:0">No</div></div>
+    </div>
+    <div class="card amber">
+      <div class="strong">! Supplier C · cocoa powder</div>
+      <div class="cap mt" style="color:var(--black)">First price from them (no baseline). Decide yourself.</div>
+    </div>
+  </div>
+  <div class="tabs"><b>Today</b><span>Restock</span><span>Orders</span><span>Manage</span></div>
+</div></div>
+
+<!-- 26 Order + transport -->
+<div class="col"><div class="label">26 · Owner · order sent, transport booked</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <div class="crumb">‹ Orders</div>
+    <h1>Supplier A · order 0412</h1>
+    <div class="card">
+      <div class="tl"><span class="dot on"></span><div><span class="strong">You said Yes</span><div class="cap">Fri 10:12 am</div></div></div>
+      <div class="tl"><span class="dot on"></span><div><span class="strong">Order sent on Telegram</span><div class="cap">10:12 am · "Confirmed: 12 tins…, collect Thu 10:30"</div></div></div>
+      <div class="tl"><span class="dot on"></span><div><span class="strong">Lalamove car booked</span><div class="cap">Thu 10:30 pickup at Supplier A · RM 38.00 · driver details Thu</div></div></div>
+      <div class="tl"><span class="dot"></span><div>Arrives at the shop<div class="cap">About 11:20 am</div></div></div>
+      <div class="tl last"><span class="dot"></span><div>Signed for, then paid</div></div>
+    </div>
+    <div class="note">If Lalamove is not connected: "Book a Lalamove car in your app: Supplier A → shop, Thu 10:30", then tap Booked.</div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><b>Orders</b><span>Manage</span></div>
+</div></div>
+
+<!-- 27 Signed receipt + payment -->
+<div class="col"><div class="label">27 · Owner · signed for, then paid</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <div class="crumb">‹ Orders</div>
+    <h1>Supplier B · order 0413</h1>
+    <div class="card">
+      <div class="row"><span>Butter 250 g · 24 of 24</span><span>RM 213.60</span></div>
+      <div class="row"><span>Dark chocolate · 7 of 8</span><span>RM 121.10</span></div>
+      <div class="cap">1 rejected: melted (photo)</div>
+      <div class="sep"></div>
+      <div class="row strong"><span>Due for what you accepted</span><span>RM 334.70</span></div>
+    </div>
+    <div class="card gold">
+      <div class="strong">Pay RM 334.70 to Supplier B</div>
+      <div class="cap mt" style="color:var(--black)">Billplz is not connected yet: pay from your bank app using their invoice, then tap Paid.</div>
+      <div class="btn primary small">Paid</div>
+    </div>
+    <div class="note">Once Billplz is connected, this is paid automatically when the delivery is signed for, and you see "Paid ✓ RM 334.70".</div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><b>Orders</b><span>Manage</span></div>
+</div></div>
+
+<!-- 28 Connections -->
+<div class="col"><div class="label">28 · Owner · connections</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <div class="crumb">‹ Manage</div>
+    <h1>Connections</h1>
+    <div class="card">
+      <div class="row"><span class="strong">Telegram (Suppliers)</span><span class="chip navy">Connected</span></div>
+      <div class="sep"></div>
+      <div class="row"><span class="strong">ILMU (reading replies)</span><span class="chip navy">Connected</span></div>
+      <div class="sep"></div>
+      <div class="row"><span class="strong">Lalamove (transport)</span><span class="chip navy">Connected</span></div>
+      <div class="sep"></div>
+      <div class="row"><span class="strong">Billplz (paying Suppliers)</span><span class="chip notpaid">Waiting approval</span></div>
+      <div class="cap">Until then: you pay in your bank app and tap Paid.</div>
+      <div class="sep"></div>
+      <div class="row"><span class="strong">HitPay (customers paying)</span><span class="chip notpaid">Not yet</span></div>
+      <div class="cap">Until then: pickup and door delivery, paid in person.</div>
+      <div class="sep"></div>
+      <div class="row"><span class="strong">EasyParcel (couriers)</span><span class="chip notpaid">Not yet</span></div>
+      <div class="cap">Until then: no courier option on the shop page.</div>
+    </div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><span>Orders</span><b>Manage</b></div>
+</div></div>
+
+</div></body></html>

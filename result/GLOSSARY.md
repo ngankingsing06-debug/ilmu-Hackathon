@@ -143,3 +143,10 @@ _Avoid_: time saved (unless measured)
 **Pickup Code (取货码)**:
 A 4-digit code on the customer's order page that Staff check before handing over a pickup order or leaving a door delivery.
 _Avoid_: order number (which is sequential and guessable)
+
+**Festival Kit (节日套装)**:
+A set of shop products sized to bake one festival recipe in a given batch (for example "pineapple tarts, 100 pieces"), proposed by the AI from recipes found online, chosen or customised by the Owner, priced within the discount cap; customers can untick items they already have.
+_Avoid_: recipe (a Recipe is the bakery's secret product formula), bundle (the shop's own POS bundle)
+
+**Festival Calendar (节日日历)**:
+The year's festivals with dates: lunar festivals computed, others from the official gazetted list, confirmed by the Owner once; drives kit suggestions and festival stock prediction.

@@ -1,0 +1,202 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="board.css"><title>The Owner connects the shop's own data</title>
+<style>
+.top .tag { background: transparent; border: 1.5px dashed #fff; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700; }
+.step { display: flex; gap: 10px; align-items: flex-start; }
+.num { width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex: 0 0 24px; }
+.num.done { background: var(--gold); color: var(--navy); }
+.num.off { background: var(--gray-100); color: var(--gray-600); }
+.ok { color: var(--navy); font-weight: 800; }
+.guide li { margin: 0 0 6px 16px; font-size: 12px; line-height: 16px; color: var(--gray-600); }
+.guide b { color: var(--black); }
+.sample { border: 1.5px dashed var(--gray-600); border-radius: 12px; padding: 8px 10px; font-size: 12px; line-height: 16px; color: var(--gray-600); background: #fff; margin-bottom: 10px; }
+.sample b { color: var(--black); }
+</style></head>
+<body><div class="board wrap">
+
+<!-- 29 Hub + guide -->
+<div class="col"><div class="label">29 · Owner · connect your shop's data (the guide)</div>
+<div class="phone">
+  <div class="top">Stockvia <span class="tag">Sample data</span></div>
+  <div class="body">
+    <div class="crumb">‹ Manage · Setup</div>
+    <h1>Connect your shop's data</h1>
+    <div class="cap" style="margin:-4px 0 10px">About 30 minutes, on your own. Each step shows what it will do before it saves anything.</div>
+    <div class="card">
+      <div class="step"><div class="num">1</div><div style="flex:1"><div class="row"><span class="strong">Sales history from your POS</span><span class="chip gold">Start ›</span></div><div class="cap">CSV export, the last 3–12 months</div></div></div>
+      <div class="sep"></div>
+      <div class="step"><div class="num off">2</div><div style="flex:1"><div class="strong">Items you reorder and today's count</div><div class="cap">Two short sheets; the templates are here</div></div></div>
+      <div class="sep"></div>
+      <div class="step"><div class="num off">3</div><div style="flex:1"><div class="strong">Supplier chats</div><div class="cap">WhatsApp or Telegram export, one Supplier at a time (screen 21)</div></div></div>
+      <div class="sep"></div>
+      <div class="step"><div class="num off">4</div><div style="flex:1"><div class="row"><span class="strong">Switch from sample data</span><span class="chip dash">Sample data</span></div><div class="cap">Removes every SMP- row. Happens before your first import is saved.</div></div></div>
+    </div>
+    <h2>Before you start</h2>
+    <ul class="card guide">
+      <li><b>POS:</b> back office → Reports → Sales by item (or line items) → Export → CSV.</li>
+      <li><b>Excel file?</b> Open it, File → Save As → CSV UTF-8, then pick that file.</li>
+      <li><b>WhatsApp:</b> the Supplier's chat → ⋮ → More → Export chat → Without media.</li>
+      <li><b>Changed your mind?</b> Undo works for 24 hours after each import.</li>
+    </ul>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><span>Orders</span><b>Manage</b></div>
+</div></div>
+
+<!-- 30 Column question -->
+<div class="col"><div class="label">30 · Owner · sales file: one question, sample values</div>
+<div class="phone">
+  <div class="top">Stockvia <span class="tag">Sample data</span></div>
+  <div class="body">
+    <div class="crumb">‹ Connect · 1 of 4</div>
+    <h1>Your sales file</h1>
+    <div class="steps"><div class="on"></div><div></div><div></div><div></div></div>
+    <div class="card">
+      <div class="row"><span class="strong">jualan-nov.csv</span><span class="cap">4,212 rows</span></div>
+      <div class="sep"></div>
+      <div class="row"><span>Date and time</span><span><span class="ok">✓</span> Tarikh</span></div>
+      <div class="cap" style="text-align:right">02/11/2026 14:05 · day first</div>
+      <div class="row"><span>Product</span><span><span class="ok">✓</span> Nama Item</span></div>
+      <div class="row"><span>Quantity</span><span><span class="ok">✓</span> Kuantiti</span></div>
+      <div class="row"><span>Price of one</span><span><span class="ok">✓</span> Harga Seunit</span></div>
+      <div class="row"><span>Trade customer</span><span><span class="ok">✓</span> Jenis Pelanggan</span></div>
+    </div>
+    <div class="card focus">
+      <div class="strong">Which column is the receipt number?</div>
+      <div class="cap">Lines of one receipt share it.</div>
+      <div class="opt sel mt"><div class="radio"></div><div><div class="strong">Ref</div><div class="cap">INV-20431 · INV-20431 · INV-20432</div></div></div>
+      <div class="opt"><div class="radio"></div><div><div class="strong">Kaunter</div><div class="cap">1 · 1 · 2</div></div></div>
+      <div class="opt"><div class="radio"></div><div><div class="strong">Staff</div><div class="cap">Aina · Aina · Farid</div></div></div>
+    </div>
+    <div class="btn primary">That's the receipt number</div>
+    <div class="cap mt">Stockvia remembers this for your next file and for the POS computer's upload link.</div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><span>Orders</span><b>Manage</b></div>
+</div></div>
+
+<!-- 31 Preview -->
+<div class="col"><div class="label">31 · Owner · preview: imported, skipped and why</div>
+<div class="phone">
+  <div class="top">Stockvia <span class="tag">Sample data</span></div>
+  <div class="body">
+    <div class="crumb">‹ Connect · 1 of 4</div>
+    <h1>Before anything is saved</h1>
+    <div class="card">
+      <div class="strong">Will be imported</div>
+      <div class="row mt"><span>Receipts</span><span class="strong">1,388</span></div>
+      <div class="row"><span>Lines</span><span class="strong">4,190</span></div>
+      <div class="row"><span>Sales from – to</span><span class="strong">1 – 30 Nov</span></div>
+      <div class="row"><span>New products for the list</span><span class="strong">212</span></div>
+      <div class="row"><span>Refund lines</span><span class="strong">6</span></div>
+      <div class="row"><span>Already imported</span><span class="strong">0</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="strong">Skipped</span><span class="strong">22 rows</span></div>
+      <div class="row mt"><span class="cap">Total lines (no product)</span><span>18</span></div>
+      <div class="row"><span class="cap">Quantity 0</span><span>3</span></div>
+      <div class="row"><span class="cap">Not a date</span><span>1</span></div>
+      <div class="cap mt">Line 1,204: "31/11/2026" is not a date</div>
+    </div>
+    <div class="card amber">
+      <div class="strong">The sample data goes first</div>
+      <div class="cap mt" style="color:var(--black)">163 sample products, 40,974 receipts, 6 Suppliers and 27 prices are removed, then your file is imported. Nothing of yours is touched.</div>
+      <div class="check" style="border:0;padding-bottom:0"><div class="box on">✓</div><span>Remove the sample data and import my file</span></div>
+    </div>
+    <div class="btn primary">Import 4,190 lines</div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><span>Orders</span><b>Manage</b></div>
+</div></div>
+
+<!-- 32 Imported + Undo -->
+<div class="col"><div class="label">32 · Owner · imported, with Undo for 24 hours</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <div class="crumb">‹ Connect · 1 of 4</div>
+    <h1>Imported ✓</h1>
+    <div class="card gold">
+      <div class="strong">4,190 lines · 1,388 receipts · sales up to Mon 30 Nov</div>
+      <div class="cap mt">6 refund lines posted as returns. 212 products added to the list. 22 rows skipped (listed above).</div>
+    </div>
+    <div class="btn secondary small">Undo this import</div>
+    <div class="cap mt" style="text-align:center">Until Tue 8 Dec, 10:42 pm. The sample data stays removed.</div>
+    <div class="note">Sample data removed ✓ · 163 products, 40,974 receipts, 6 Suppliers, 27 prices. The "Sample data" label is gone.</div>
+    <h2>Next</h2>
+    <div class="card"><div class="step"><div class="num">2</div><div style="flex:1"><div class="row"><span class="strong">Items you reorder and today's count</span><span>›</span></div></div></div></div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><span>Orders</span><b>Manage</b></div>
+</div></div>
+
+<!-- 33 Items and count -->
+<div class="col"><div class="label">33 · Owner · items you reorder and today's count</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <div class="crumb">‹ Connect · 2 of 4</div>
+    <h1>Items and opening count</h1>
+    <div class="steps"><div class="on"></div><div class="on"></div><div></div><div></div></div>
+    <div class="card">
+      <div class="row"><span class="strong">a · Your Suppliers</span><span class="chip line">Template ↓</span></div>
+      <div class="cap">Name, WhatsApp, days to deliver, how often you order</div>
+      <div class="drop" style="padding:12px;margin:8px 0 0"><div class="cap">Pick the filled sheet (CSV)</div></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="strong">b · Items you reorder</span><span class="chip line">Template ↓</span></div>
+      <div class="cap">One row per item and Supplier: pack, the Supplier's own word for it</div>
+      <div class="cap mt"><span class="ok">✓</span> 24 items now managed for reorder; 31 Supplier packs saved.</div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="strong">c · Today's count</span><span class="chip line">Your list ↓</span></div>
+      <div class="cap">Your 24 items with an empty count column: count the shelf, fill it in, pick it here.</div>
+      <div class="drop" style="padding:12px;margin:8px 0 0"><div class="cap">Pick the count sheet (CSV)</div></div>
+    </div>
+    <div class="note">Your other 188 POS products stay on the list for sales; only these 24 are reordered.</div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><span>Orders</span><b>Manage</b></div>
+</div></div>
+
+<!-- 34 Switch -->
+<div class="col"><div class="label">34 · Owner · switch from sample data (one step)</div>
+<div class="phone">
+  <div class="top">Stockvia <span class="tag">Sample data</span></div>
+  <div class="body">
+    <div class="crumb">‹ Connect · 4 of 4</div>
+    <h1>Switch to your shop's data</h1>
+    <div class="card amber">
+      <div class="strong">This removes, in one step</div>
+      <div class="row mt"><span>Sample products</span><span class="strong">163</span></div>
+      <div class="row"><span>Sales receipts</span><span class="strong">40,974</span></div>
+      <div class="row"><span>Suppliers</span><span class="strong">6</span></div>
+      <div class="row"><span>Prices and quotes</span><span class="strong">27</span></div>
+      <div class="row"><span>Orders</span><span class="strong">2</span></div>
+      <div class="row"><span>Agent log lines about them</span><span class="strong">14</span></div>
+      <div class="cap mt" style="color:var(--black)">Only rows named SMP- and what was made from them. Your sign-in, Staff, phones, upload links and language stay.</div>
+    </div>
+    <div class="check" style="border:0"><div class="box on">✓</div><span>I understand the sample data cannot be brought back</span></div>
+    <div class="btn primary">Remove the sample data</div>
+    <div class="note">Real and sample data never mix: your own files are refused until this is done, and the sample shop is refused once your data is in.</div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><span>Orders</span><b>Manage</b></div>
+</div></div>
+
+<!-- 35 Sample data label -->
+<div class="col"><div class="label">35 · Every screen while sample data is shown</div>
+<div class="phone">
+  <div class="top">Stockvia <span class="tag">Sample data</span></div>
+  <div class="body">
+    <div class="sample"><b>Sample data</b> · a made-up shop (names start with SMP-) so you can try Stockvia. <b>Connect your shop's data ›</b></div>
+    <h1>Good morning</h1>
+    <div class="card gold">
+      <div class="strong">3 items run out by Thu (sales to Fri).</div>
+      <div class="cap mt" style="color:var(--black)">SMP-Sejuk Unsalted butter 250 g, SMP-Mutiara Icing sugar 1 kg, SMP-Ceria Cookie jar 500 ml</div>
+      <div class="btn primary small">Open the list</div>
+    </div>
+    <h2>Sales imports</h2>
+    <div class="card">
+      <div class="row"><span>33,657 lines · sales up to Fri 4 Dec</span><span class="chip dash">Sample data</span></div>
+    </div>
+    <div class="note">The label is on the bar of every screen until the switch. The demo keeps its own "Demo store · Sample data" bar.</div>
+  </div>
+  <div class="tabs"><b>Today</b><span>Restock</span><span>Orders</span><span>Manage</span></div>
+</div></div>
+
+</div></body></html>

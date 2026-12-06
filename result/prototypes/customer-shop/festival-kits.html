@@ -1,0 +1,145 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="board.css"><title>Festival Kits (ticket 15)</title>
+<style>
+  .tabsrow { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; }
+  .kit-line { display: flex; gap: 8px; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid var(--gray-100); font-size: 13px; }
+  .kit-line:last-child { border-bottom: 0; }
+  .kit-line .grow { flex: 1; }
+  .kit-line .rm { font-weight: 700; white-space: nowrap; }
+  .off { color: var(--gray-500); text-decoration: line-through; }
+  .bar { height: 6px; border-radius: 3px; background: var(--gray-100); margin-top: 6px; }
+  .bar i { display: block; height: 6px; border-radius: 3px; background: var(--navy); }
+  .shelf { background: #fff; border: 2px solid var(--navy); border-radius: 18px; padding: 16px; }
+  .shelf h2 { font-size: 22px; margin: 2px 0 4px; }
+  .big-price { font-size: 30px; font-weight: 800; white-space: nowrap; }
+  .chip { white-space: nowrap; }
+  .sel { font-size: 12px; border: 1.5px solid var(--gray-400); border-radius: 10px; padding: 3px 6px; color: var(--black); }
+</style></head>
+<body><div class="board">
+
+<!-- 1. Owner Today: the 8-week alert -->
+<div class="col"><div class="label">1 · Owner · Today: festival 8 weeks ahead</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <h1>Today</h1>
+    <div class="card gold">
+      <div class="row"><span class="strong">Chinese New Year in 8 weeks</span><span class="chip navy">Sat 6 Feb</span></div>
+      <div class="cap mt">Home bakers start buying 6 weeks before. Stockvia picked 3 Festival Kits from what you sell: pineapple tarts, kuih bangkit, peanut cookies.</div>
+      <div class="btn primary small">See the 3 kits ›</div>
+    </div>
+    <div class="card amber">
+      <div class="row"><span class="strong">Hari Raya: confirm the date</span><span class="chip amber">once</span></div>
+      <div class="cap mt" style="color:var(--black)">The gazetted list says Wed 10 Mar 2027. Moon sighting can move it a day: confirm or change it, and the alert and kits follow your date.</div>
+      <div class="row mt"><span class="btn secondary small" style="flex:1;margin:0">10 Mar is right</span><span class="btn secondary small" style="flex:1;margin:0">Change date</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="strong">Morning line</span><span class="cap">sales to Sun</span></div>
+      <div class="cap mt">3 items run out by Thu. 2 quote requests are ready.</div>
+    </div>
+  </div>
+  <div class="tabs"><b>Today</b><span>Restock</span><span>Orders</span><span>Manage</span></div>
+</div></div>
+
+<!-- 2. Owner: 3 kits for CNY -->
+<div class="col"><div class="label">2 · Owner · Festival Kits: 3 suggestions</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <div class="crumb">‹ Manage</div>
+    <h1>Festival Kits</h1>
+    <div class="tabsrow"><span class="chip line">Christmas · 19 d</span><span class="chip navy">CNY · 6 Feb</span><span class="chip line">Raya · 10 Mar ?</span><span class="chip line">Mid-Autumn</span></div>
+    <div class="note" style="margin:0 0 10px">Recipes from the Stockvia team library (recipe search not connected). Only ingredient lists and quantities are used.</div>
+    <div class="card focus">
+      <div class="row"><span class="strong">Pineapple tarts · 50 pieces</span><span class="chip gold">Best fit</span></div>
+      <div class="cap mt">You sell 8 of its 9 lines (not eggs) · takes an afternoon</div>
+      <div class="bar"><i style="width:89%"></i></div>
+      <div class="row mt"><span class="cap">8 items · in stock ✓</span><span><span class="price">RM 62.90</span> <span class="old">RM 66.20</span></span></div>
+      <div class="btn primary small">Customise and publish</div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="strong">Kuih bangkit · 80 pieces</span></div>
+      <div class="cap mt">You sell 5 of 6 lines (not egg yolks) · takes an afternoon</div>
+      <div class="bar"><i style="width:83%"></i></div>
+      <div class="row mt"><span class="cap">5 items · in stock ✓</span><span><span class="price">RM 32.30</span> <span class="old">RM 33.90</span></span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="strong">Peanut cookies · 80 pieces</span></div>
+      <div class="cap mt">You sell 4 of 7 lines (not oil, salt, egg) · easy</div>
+      <div class="bar"><i style="width:57%"></i></div>
+      <div class="row mt"><span class="cap" style="color:var(--red-ink)">Not offered now: roasted peanuts below buffer</span><span class="price">RM 24.50</span></div>
+    </div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><span>Orders</span><b>Manage</b></div>
+</div></div>
+
+<!-- 3. Owner: customise and publish -->
+<div class="col"><div class="label">3 · Owner · customise, price within your limit, publish</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <div class="crumb">‹ Festival Kits · CNY</div>
+    <h1>Pineapple tarts kit</h1>
+    <div class="tabsrow"><span class="chip line">50</span><span class="chip navy">100 pieces</span><span class="chip line">150</span><span class="chip line">200</span></div>
+    <div class="card">
+      <div class="kit-line"><div class="grow">Plain flour · 500 g<div class="cap">Bintang Gandum Plain flour 1 kg × 1</div></div><span class="rm">3.00</span></div>
+      <div class="kit-line"><div class="grow">Unsalted butter · 340 g<div class="cap"><span class="sel">Lembu Emas 250 g ▾</span> × 2</div></div><span class="rm">26.00</span></div>
+      <div class="kit-line"><div class="grow">Pineapple jam · 800 g<div class="cap">Mak Teh 500 g tub × 2</div></div><span class="rm">21.80</span></div>
+      <div class="kit-line"><div class="grow">Milk powder · 30 g<div class="cap">Awan Putih 500 g × 1 · <u>remove</u></div></div><span class="rm">19.90</span></div>
+      <div class="kit-line"><div class="grow">Icing sugar, corn flour, tart mould, cookie jar 1 L × 2</div><span class="rm">24.30</span></div>
+      <div class="cap mt">You also need (not sold here): egg yolks × 4</div>
+    </div>
+    <div class="opt sel"><div class="radio"></div><div style="flex:1"><span class="strong">RM 4.70 off</span><div class="cap">rounded so it stays within your 5%</div></div><span class="price">RM 90.30</span></div>
+    <div class="input"><div class="cap">POS discount key · expected kits</div>KIT-TART · 20</div>
+    <div class="cap">Customers will see</div>
+    <div class="card gold"><div class="row"><span class="strong">CNY kit: Pineapple tarts (100)</span><span class="chip gold">Save RM 4.70</span></div><div class="cap mt">Untick what you already have; the price follows.</div></div>
+    <div class="btn primary">Publish to shop</div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><span>Orders</span><b>Manage</b></div>
+</div></div>
+
+<!-- 4. Customer: kit view, untick butter -->
+<div class="col"><div class="label">4 · Customer · untick what you have, price follows</div>
+<div class="phone">
+  <div class="top">Bakeware Corner <span class="cart">Cart 0</span></div>
+  <div class="body">
+    <div class="crumb">‹ Shop</div>
+    <h1>CNY kit: Pineapple tarts</h1>
+    <div class="cap">For 100 pieces · recipe: Stockvia team library · ingredients only</div>
+    <div class="card mt">
+      <div class="check"><div class="box on">✓</div><div style="flex:1">Plain flour 1 kg × 1<div class="cap">for 500 g</div></div><span class="price">3.00</span></div>
+      <div class="check"><div class="box"></div><div style="flex:1" class="off">Unsalted butter 250 g × 2<div class="cap">I have this</div></div><span class="old">26.00</span></div>
+      <div class="check"><div class="box on">✓</div><div style="flex:1">Pineapple jam 500 g tub × 2</div><span class="price">21.80</span></div>
+      <div class="check"><div class="box on">✓</div><div style="flex:1">Icing sugar, milk powder, corn flour</div><span class="price">26.50</span></div>
+      <div class="check" style="border:0"><div class="box on">✓</div><div style="flex:1">Tart mould, 2 cookie jars</div><span class="price">17.70</span></div>
+    </div>
+    <div class="cap">You also need: egg yolks × 4</div>
+    <div class="card gold mt">
+      <div class="row"><span class="strong">7 items</span><span><span class="big">RM 65.60</span></span></div>
+      <div class="cap">RM 69.00 apart · you save RM 3.40</div>
+    </div>
+    <div class="btn primary">Add kit to cart</div>
+    <div class="cap" style="text-align:center">Reserve for pickup, pay at the counter</div>
+  </div>
+  <div class="tabs"><b>Shop</b><span>Cart</span><span>My order</span></div>
+</div></div>
+
+<!-- 5. Shelf card and share -->
+<div class="col"><div class="label">5 · Shelf card (print) and WhatsApp share</div>
+<div class="shelf">
+  <div class="cap">Chinese New Year kit · for 100 pieces</div>
+  <h2>Pineapple tarts</h2>
+  <div class="cap">Flour 1 kg · butter 250 g × 2 · icing sugar 500 g · milk powder 500 g · corn flour 400 g · pineapple jam 500 g × 2 · tart mould · cookie jar 1 L × 2</div>
+  <div class="row mt"><span class="big-price">RM 90.30</span><span class="chip gold">Save RM 4.70</span></div>
+  <div class="cap mt">Have some already? Choose online and pay only for the rest:</div>
+  <div class="strong">bakewarecorner.my/shop/kit/3</div>
+  <div class="cap mt">Ask at the counter: KIT-TART · eggs not included</div>
+</div>
+<div class="card mt">
+  <div class="strong">Share this kit (from your own WhatsApp)</div>
+  <div class="cap mt"><span class="ai">CNY is coming: our pineapple tart kit for 100 pieces is RM 90.30 (save RM 4.70). Untick what you already have: bakewarecorner.my/shop/kit/3</span></div>
+  <div class="btn primary small">Share on WhatsApp ›</div>
+</div>
+</div>
+
+</div></body></html>

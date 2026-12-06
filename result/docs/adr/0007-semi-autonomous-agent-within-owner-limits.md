@@ -17,3 +17,5 @@ The user wants the agent to get the best price without the Owner typing every me
 - ADR-0003's "every message passes through the Owner's phone" no longer holds; the Owner's control moves to the limits, the log, and a stop switch.
 
 Amended 2026-12-04 by ADR-0010 (proposed): in the real shop every Supplier starts at draft only and earns sending rights per Supplier.
+
+2026-12-04: amended by ADR-0012 (grilling-log Q48–Q51): in the real shop the agent negotiates and sends within the Owner's limits on Telegram from the start; the Owner's Yes is required before any order.
