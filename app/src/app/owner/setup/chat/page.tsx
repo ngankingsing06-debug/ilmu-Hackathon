@@ -1,4 +1,3 @@
-import { notFound } from "next/navigation";
 import { translate } from "../../../../ui/locale";
 import { ChatImportForm } from "../../../../ui/owner/setup-tools";
 import { PageHeader } from "../../../../ui/page-header";
@@ -21,7 +20,6 @@ export const dynamic = "force-dynamic";
 export default async function ChatImportPage() {
   await requireRole("owner");
   const [locale, setup] = await Promise.all([currentLanguage(), shopSetup()]);
-  if (!setup) notFound();
   const t = (text: string) => translate(locale, text);
   const suppliers = await setup.chatSuppliers();
   return (

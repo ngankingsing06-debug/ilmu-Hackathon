@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { openDemoStore, type DemoStore } from "../index.js";
+import { openDemoStore, type DemoStore } from "../demo-store.js";
 
 // Seeding 8 weeks of sample sales takes over 10 s when the whole suite runs in parallel.
 const SEED_TIMEOUT = 60_000;

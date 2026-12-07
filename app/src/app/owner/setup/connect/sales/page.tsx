@@ -1,11 +1,9 @@
-import { notFound } from "next/navigation";
 import { translate } from "../../../../../ui/locale";
 import { ConnectSales } from "../../../../../ui/owner/connect-sales";
 import { PageHeader } from "../../../../../ui/page-header";
 import { TabBar } from "../../../../../ui/tabbar";
 import { currentLanguage } from "../../../../language";
 import { requireRole } from "../../../../session";
-import { shopSetup } from "../../../../store";
 import { OWNER_READY } from "../../../tabs";
 import { importSalesFile, readSalesFile, undoSalesImport } from "../actions";
 import "../../../staff/staff.css";
@@ -19,8 +17,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function ConnectSalesPage() {
   await requireRole("owner");
-  const [locale, setup] = await Promise.all([currentLanguage(), shopSetup()]);
-  if (!setup) notFound();
+  const locale = await currentLanguage();
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
   return (
     <main>

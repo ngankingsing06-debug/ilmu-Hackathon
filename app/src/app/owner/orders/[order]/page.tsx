@@ -26,12 +26,11 @@ const BANKS: [string, string][] = [
  * One order after the Owner's Yes (pic/stockvia-shop-5-negotiation.png 26–27, pic/stockvia-shop-4-purchasing.png
  * 19): the timeline from Yes to paid, transport (none when the Supplier delivers; Lalamove, or "book it in
  * your app" and Booked), "Arrived as ordered / Differences" with a use-by date only for perishables, and the
- * payment for what was accepted. Only in the real shop.
+ * payment for what was accepted.
  */
 export default async function OrderPage({ params }: { params: Promise<{ order: string }> }) {
   await requireRole("owner");
   const [{ order }, locale, f] = await Promise.all([params, currentLanguage(), shopFulfilment()]);
-  if (!f) notFound();
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
   let j;
   try {

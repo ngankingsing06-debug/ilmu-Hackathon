@@ -70,14 +70,12 @@ async function connected() {
 }
 
 describe("the hourly POS check", () => {
-  it("refuses without the cron secret, and is not in the demo", async () => {
+  it("refuses without the cron secret", async () => {
     const { GET } = await import("./api/jobs/pos/route");
     for (const auth of [undefined, "", `Bearer ${CRON}x`, CRON]) {
       const r = await GET(new Request("https://shop.example/api/jobs/pos", { headers: auth === undefined ? {} : { authorization: auth } }));
       expect(r.status, String(auth)).toBe(401);
     }
-    vi.stubEnv("STOCKVIA_MODE", "demo");
-    expect((await GET(new Request("https://shop.example/api/jobs/pos", { headers: { authorization: `Bearer ${CRON}` } }))).status).toBe(404);
   });
 
   it("with the secret, brings in what changed in Loyverse, with the shop's key", async () => {

@@ -4,7 +4,7 @@ import { AutoRefresh } from "../../../ui/auto-refresh";
 import { OnlineList } from "../../../ui/staff/online";
 import { TabBar } from "../../../ui/tabbar";
 import { currentLanguage } from "../../language";
-import { staffReady } from "../tabs";
+import { STAFF_READY } from "../tabs";
 import { onlineWorker } from "./actions";
 import "./online.css";
 
@@ -18,19 +18,18 @@ export const dynamic = "force-dynamic";
 export default async function StaffOnlinePage({ searchParams }: { searchParams: Promise<{ problem?: string; done?: string }> }) {
   const [worker, locale, query] = await Promise.all([onlineWorker(), currentLanguage(), searchParams]);
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
-  const orders = worker ? await worker.staff.orders() : [];
-  const role = worker?.role ?? "staff";
+  const orders = await worker.staff.orders();
+  const role = worker.role;
   return (
     <main>
       <PageHeader title="Online orders" back={role === "owner" ? "/owner" : "/staff"} />
       <div className="page online-page">
-        {!worker && <p className="card white">{t("Online orders are in the real shop.")}</p>}
         {query.problem && <p className="card amber" role="alert">{explainShop(locale, query.problem)}</p>}
         {query.done && /^SV-[0-9]{1,8}$/.test(query.done) && <p className="card white" role="status">{t("{order} is done.", { order: query.done })}</p>}
-        {worker && <OnlineList locale={locale} orders={orders} now={new Date().toISOString()} />}
+        <OnlineList locale={locale} orders={orders} now={new Date().toISOString()} />
       </div>
       <AutoRefresh seconds={60} />
-      {role === "staff" && <TabBar role="staff" active="/staff/online" ready={staffReady()} badges={{ "/staff/online": orders.length }} />}
+      {role === "staff" && <TabBar role="staff" active="/staff/online" ready={STAFF_READY} badges={{ "/staff/online": orders.length }} />}
     </main>
   );
 }

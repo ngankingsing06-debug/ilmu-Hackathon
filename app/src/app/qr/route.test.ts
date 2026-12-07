@@ -13,9 +13,4 @@ describe("/qr", () => {
     expect(res.headers.get("location")).toBe("/shop");
     expect(res.headers.get("cache-control")).toBe("no-store");
   });
-
-  it("does not exist in the demo, which has no shop page", async () => {
-    vi.stubEnv("STOCKVIA_MODE", "demo");
-    expect(GET().status).toBe(404);
-  });
 });

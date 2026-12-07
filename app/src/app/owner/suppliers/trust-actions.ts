@@ -9,7 +9,7 @@ import type { ActResult } from "../ready/actions";
 /**
  * The trust ladder's taps (ticket real-shop/19, ADR-0014; pic/stockvia-shop-9-trust-and-waste.png 44–47, 53):
  * allow or stop one Supplier, send or cancel what waited, "Read wrong" and "Cancel order" on an order Stockvia
- * placed, the delivery check, and the weekly total. Only in the real shop.
+ * placed, the delivery check, and the weekly total.
  */
 type MessageResult = { error: string } | { done: string; values?: Record<string, string | number>; supplierId: number; text: string } | null;
 type CheckResult = { error: string } | { done: string; values?: Record<string, string | number>; message: { supplierId: number; text: string } | null } | null;
@@ -26,9 +26,7 @@ const refresh = () => {
 
 async function loop() {
   await requireRole("owner");
-  const negotiation = await shopNegotiation();
-  if (!negotiation) throw new Error("The agent negotiates only in the real shop.");
-  return negotiation;
+  return shopNegotiation();
 }
 
 const idOf = (form: FormData, name = "id") => Number(form.get(name));

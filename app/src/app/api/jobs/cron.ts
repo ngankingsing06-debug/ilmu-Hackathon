@@ -1,5 +1,4 @@
 import { timingSafeEqual } from "node:crypto";
-import { appMode } from "../../mode";
 
 /** CRON_SECRET shorter than this is refused (as for the signing secrets). */
 const MIN_CRON_SECRET = 32;
@@ -11,7 +10,6 @@ const MIN_CRON_SECRET = 32;
  * refusal, or null when the request may run the job.
  */
 export function refuseUnlessCron(request: Request, env: Record<string, string | undefined> = process.env): Response | null {
-  if (appMode(env) !== "shop") return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
   const secret = env.CRON_SECRET?.trim() ?? "";
   const given = request.headers.get("authorization") ?? "";
   const expected = Buffer.from(`Bearer ${secret}`);

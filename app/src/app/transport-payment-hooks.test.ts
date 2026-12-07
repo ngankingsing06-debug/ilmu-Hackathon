@@ -126,14 +126,6 @@ describe("POST /api/hooks/lalamove", () => {
     expect((await (await shopFulfilment())!.journey(orderId)).transport!.status).toBe("delivered");
     expect(calls).toEqual([]);
   });
-
-  it("answers 404 in the demo", async () => {
-    vi.stubEnv("STOCKVIA_MODE", "demo");
-    const { POST } = await import("./api/hooks/lalamove/route");
-    expect((await POST(lalamoveHook("e1", "PICKED_UP"))).status).toBe(404);
-    const billplz = await import("./api/hooks/billplz/route");
-    expect((await billplz.POST(billplzHook({ id: "BPO-1", status: "completed", total: "21360" }))).status).toBe(404);
-  });
 });
 
 describe("Arrived as ordered, then Billplz pays (actions and POST /api/hooks/billplz)", () => {

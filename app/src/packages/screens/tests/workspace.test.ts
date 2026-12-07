@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { openDemoStore, type DemoStore } from "../index.js";
+import { openDemoStore, type DemoStore } from "../demo-store.js";
 
 describe("Owner Manage workspace", () => {
   let store: DemoStore;

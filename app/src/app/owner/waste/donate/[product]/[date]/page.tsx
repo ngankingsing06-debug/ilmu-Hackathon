@@ -21,10 +21,10 @@ export default async function DonatePage({ params, searchParams }: { params: Pro
   const [{ product, date }, query, locale, waste] = await Promise.all([params, searchParams, currentLanguage(), shopWaste()]);
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
   const productId = Number(product);
-  const bank = waste ? await waste.foodBank() : null;
+  const bank = await waste.foodBank();
   let draft = null;
   let problem = query.problem ? query.problem.slice(0, 300) : null;
-  if (waste && bank) {
+  if (bank) {
     try {
       draft = await waste.donation(productId, date);
     } catch (e) {
@@ -37,20 +37,17 @@ export default async function DonatePage({ params, searchParams }: { params: Pro
     <main>
       <PageHeader title="Donate to a food bank" back="/owner/waste" />
       <div className="page waste-page">
-        {!waste && <p className="caption">{t("Less waste is in the real shop.")}</p>}
         {problem && <p className="card amber" role="alert">{t(problem)}</p>}
         <div className="waste-split">
-          {waste && (
-            <form action={saveFoodBank} className="card white waste-card">
-              {hidden}
-              <h2 className="strong">{t("Your food bank (added once)")}</h2>
-              <label className="waste-field"><span>{t("Name")}</span><input className="field" name="name" required maxLength={100} defaultValue={bank?.name ?? ""} placeholder="Food Aid Foundation" /></label>
-              <label className="waste-field"><span>{t("WhatsApp")}</span><input className="field" name="whatsapp" inputMode="tel" maxLength={20} defaultValue={bank?.whatsapp ?? ""} placeholder="+60 12-345 6789" /></label>
-              <label className="waste-field"><span>{t("Days they need before the date")}</span><input className="field" name="leadDays" type="number" min={0} max={14} required defaultValue={bank?.leadDays ?? 2} /></label>
-              <p className="caption">{t("Klang Valley food banks that take shop stock: Food Aid Foundation, The Lost Food Project, Kechara Soup Kitchen. Ask yours once what they take.")}</p>
-              <button type="submit" className="btn sm">{t(bank ? "Save food bank" : "Add food bank")}</button>
-            </form>
-          )}
+          <form action={saveFoodBank} className="card white waste-card">
+            {hidden}
+            <h2 className="strong">{t("Your food bank (added once)")}</h2>
+            <label className="waste-field"><span>{t("Name")}</span><input className="field" name="name" required maxLength={100} defaultValue={bank?.name ?? ""} placeholder="Food Aid Foundation" /></label>
+            <label className="waste-field"><span>{t("WhatsApp")}</span><input className="field" name="whatsapp" inputMode="tel" maxLength={20} defaultValue={bank?.whatsapp ?? ""} placeholder="+60 12-345 6789" /></label>
+            <label className="waste-field"><span>{t("Days they need before the date")}</span><input className="field" name="leadDays" type="number" min={0} max={14} required defaultValue={bank?.leadDays ?? 2} /></label>
+            <p className="caption">{t("Klang Valley food banks that take shop stock: Food Aid Foundation, The Lost Food Project, Kechara Soup Kitchen. Ask yours once what they take.")}</p>
+            <button type="submit" className="btn sm">{t(bank ? "Save food bank" : "Add food bank")}</button>
+          </form>
           {draft && (
             <div className="waste-stack">
               <p className="waste-msg">{draft.message}</p>

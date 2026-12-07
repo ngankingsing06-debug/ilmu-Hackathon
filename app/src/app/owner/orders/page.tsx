@@ -8,7 +8,7 @@ import { dayWeek } from "../../../ui/owner/quote-format";
 import { appStore, shopFulfilment } from "../../store";
 import { currentLanguage } from "../../language";
 import { requireRole } from "../../session";
-import { markPaid, recordReply, returnOutcome, setMonthlyTerms } from "../actions";
+import { returnOutcome } from "../actions";
 import { OWNER_READY } from "../tabs";
 import "./[order]/order.css";
 
@@ -27,13 +27,13 @@ export const dynamic = "force-dynamic";
 export default async function OwnerOrdersPage() {
   await requireRole("owner");
   const [locale, tracking, f] = await Promise.all([currentLanguage(), appStore().then((store) => store.owner().tracking()), shopFulfilment()]);
-  // The real shop: each order from Yes to paid has its own page (transport, booking-in, payment).
-  const journeys = f ? await f.journeys() : [];
+  // Each order from Yes to paid has its own page (transport, booking-in, payment).
+  const journeys = await f.journeys();
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
 
   return (
     <main>
-      <PageHeader title="Orders & returns" subtitle={translate(locale, "{sent} sent tonight · {skipped} skipped", { sent: tracking.sentTonight, skipped: tracking.skippedTonight })} />
+      <PageHeader title="Orders & returns" />
       <div className="page detail-grid detail-orders">
         {journeys.length > 0 && (
           <section className="card white">
@@ -50,8 +50,8 @@ export default async function OwnerOrdersPage() {
             </ul>
           </section>
         )}
-        {/* The real shop follows orders from Yes to paid above; the demo's reply tracker is not shown there (build review round 1, gap 7). */}
-        <TrackingList initial={tracking} reply={recordReply} paid={markPaid} terms={setMonthlyTerms} outcome={returnOutcome} orders={!f} otherOrders={journeys.length} />
+        {/* Orders are followed from Yes to paid above; the list below shows only Returns (build review round 1, gap 7). */}
+        <TrackingList initial={tracking} outcome={returnOutcome} otherOrders={journeys.length} />
       </div>
       <TabBar role="owner" active="/owner/orders" ready={OWNER_READY} />
     </main>

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { translate } from "../../../../../ui/locale";
 import { ConnectSwitch } from "../../../../../ui/owner/connect-switch";
 import { PageHeader } from "../../../../../ui/page-header";
@@ -18,7 +17,6 @@ export const dynamic = "force-dynamic";
 export default async function ConnectSwitchPage() {
   await requireRole("owner");
   const [locale, setup] = await Promise.all([currentLanguage(), shopSetup()]);
-  if (!setup) notFound();
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
   const counts = await setup.sampleData();
   return (

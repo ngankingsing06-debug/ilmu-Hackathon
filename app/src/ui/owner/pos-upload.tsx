@@ -226,8 +226,6 @@ export function PosUpload({
   format,
   forDay,
   importPos,
-  importSample,
-  demoExtras,
   uploadDetails,
   children,
 }: {
@@ -238,12 +236,8 @@ export function PosUpload({
   /** "Upload that day" from the missing days list: which day the Owner is uploading, in words. */
   forDay: string | null;
   importPos: (csv: string, format?: PosFormat) => Promise<Result<PosImport>>;
-  /** The demo's sample export; absent in the real shop (no demo parts there). */
-  importSample?: () => Promise<Result<PosImport>>;
-  /** Demo-only actions shown under "Demo tools" (the real shop passes none). */
-  demoExtras?: React.ReactNode;
   uploadDetails?: React.ReactNode;
-  /** Shown between the upload and the demo tools (the Owner home's checks). */
+  /** Shown after the upload (the Owner home's checks). */
   children?: React.ReactNode;
 }) {
   const router = useRouter();
@@ -328,13 +322,6 @@ export function PosUpload({
         {uploadDetails}
       </section>
       {children}
-      {!(picking && csv) && ((!synced && importSample) || demoExtras) && <details className="pos-demo">
-        <summary><Text>Demo tools</Text></summary>
-        {!synced && importSample && <button type="button" className="btn quiet text-btn" disabled={busy} onClick={() => run(importSample, null)}>
-          <Text>{"Use the sample shop's export"}</Text>
-        </button>}
-        {demoExtras}
-      </details>}
     </>
   );
 }

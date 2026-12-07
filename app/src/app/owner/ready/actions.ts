@@ -25,9 +25,7 @@ const refresh = () => {
 
 async function loop() {
   await requireRole("owner");
-  const negotiation = await shopNegotiation();
-  if (!negotiation) throw new Error("The agent negotiates only in the real shop.");
-  return negotiation;
+  return shopNegotiation();
 }
 
 const idOf = (form: FormData) => Number(form.get("id"));

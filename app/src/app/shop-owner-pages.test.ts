@@ -31,6 +31,14 @@ const DEMO_STRINGS = [
   "What did they say?",
   // The merged Stockvia dashboard keeps the sample export and the played morning under "Demo tools".
   "Demo tools",
+  // The demo's Integrations tab (user 2026-12-07): its "Not connected" and "Requires configuration" were fixed
+  // text, and the shop's POS lives under Connections and its imports on Today.
+  "Integrations",
+  // The demo's evening steps: in the shop, Quotes goes to Ready to order and Messages sends only Returns.
+  "3 · Quotes",
+  "4 · Messages",
+  // The demo's count of order messages sent by hand tonight, under Orders' title: always 0 in the shop.
+  "sent tonight · 0 skipped",
 ];
 
 const sample = generateSampleShop({ seed: DEFAULT_SEED });
@@ -72,6 +80,11 @@ describe("the shop's Owner pages show no demo or bakery parts", () => {
   it.each([
     ["Today", async () => (await import("./owner/page")).default({ searchParams: Promise.resolve({}) })],
     ["Orders & returns", async () => (await import("./owner/orders/page")).default()],
+    ["Replenishment", async () => (await import("./owner/replenishment/page")).default()],
+    ["What to buy", async () => (await import("./owner/buy/page")).default()],
+    ["Quote limits", async () => (await import("./owner/quotes/limits/page")).default()],
+    ["Messages", async () => (await import("./owner/messages/page")).default()],
+    ["Manage", async () => (await import("./owner/workspace/page")).default({ searchParams: Promise.resolve({}) })],
   ])("%s", async (_name, page) => {
     const html = await render(page);
     expect(html.length).toBeGreaterThan(500);
@@ -80,15 +93,8 @@ describe("the shop's Owner pages show no demo or bakery parts", () => {
 });
 
 // Build review round 3, important 3: the demo's purchasing path stood beside Ready to order, so the Owner could
-// order twice. In shop mode its pages go to Ready to order, and Today and Buy point there.
+// order twice. Its pages are gone (ticket 22), and Today and Buy point to Ready to order.
 describe("the shop has one purchasing path: Ready to order", () => {
-  it.each([
-    ["Compare quotes", async () => (await import("./owner/quotes/page")).default()],
-    ["Needs you", async () => (await import("./owner/needs-you/page")).default()],
-  ])("%s goes to Ready to order", async (_name, page) => {
-    await expect(page()).rejects.toThrow("redirect /owner/ready");
-  });
-
   it("Today points to Ready to order, never to Compare quotes", async () => {
     const html = await render(async () => (await import("./owner/page")).default({ searchParams: Promise.resolve({}) }));
     expect(html).not.toContain('href="/owner/quotes"');
@@ -100,5 +106,19 @@ describe("the shop has one purchasing path: Ready to order", () => {
     expect(html).not.toContain("Purchase orders");
     const { markSent } = await import("./owner/actions");
     expect(await markSent("order:1")).toMatchObject({ ok: false });
+  });
+});
+
+describe("the shop's Owner steps and old tabs", () => {
+  it("shows the shop's own evening steps: Replenish, Buy, Ready to order", async () => {
+    const html = (await render(async () => (await import("./owner/buy/page")).default())).replace(/<!-- -->/g, "");
+    expect(html).toContain("1 · Replenish");
+    expect(html).toContain("2 · Buy");
+    expect(html).toContain("3 · Ready to order");
+  });
+
+  it("sends the old Integrations tab to the POS import on Today", async () => {
+    const page = (await import("./owner/workspace/page")).default;
+    await expect(page({ searchParams: Promise.resolve({ view: "integrations" }) })).rejects.toThrow("redirect /owner#pos");
   });
 });

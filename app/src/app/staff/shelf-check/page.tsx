@@ -11,7 +11,7 @@ import { appStore } from "../../store";
 import { currentLanguage } from "../../language";
 import { currentStaffName, requireRole } from "../../session";
 import { confirmBakePlan } from "../actions";
-import { staffReady } from "../tabs";
+import { STAFF_READY } from "../tabs";
 
 export const dynamic = "force-dynamic";
 
@@ -55,7 +55,7 @@ export default async function StaffBakePlanPage() {
       ) : (
         <BakePlanForm items={plan.items} reasons={SHELF_CHANGE_REASONS} confirm={confirmBakePlan} header={header} />
       )}
-      <TabBar role="staff" active="/staff/shelf-check" ready={staffReady()} />
+      <TabBar role="staff" active="/staff/shelf-check" ready={STAFF_READY} />
     </main>
   );
 }

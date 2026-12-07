@@ -12,6 +12,6 @@ export const maxDuration = 60;
 export async function GET(request: Request): Promise<Response> {
   const refused = refuseUnlessCron(request);
   if (refused) return refused;
-  const { chased } = await (await shopNegotiation())!.chase();
+  const { chased } = await (await shopNegotiation()).chase();
   return jobAnswer({ chased });
 }

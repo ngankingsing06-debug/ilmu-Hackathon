@@ -6,8 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "../icons";
 import { amount, rm } from "./format";
-import { dayShort, dayWeek } from "./quote-format";
-import type { Message, Messages, PurchaseSummary, Result } from "./types";
+import type { Message, Messages, Result } from "./types";
 import { useSaves } from "./use-saves";
 
 const KIND: Record<Message["kind"], { title: string; icon: IconName }> = {
@@ -104,16 +103,8 @@ export function MessagesFlow({
   toggle,
   markSent,
   skip,
-  summary = null,
-  deliverOn,
-  applyComparison,
 }: {
-  /** Messages reached before "Next" (review r3, I8): apply tonight's quotes from here. */
-  applyComparison?: () => Promise<Result<void>>;
   initial: Messages;
-  /** The Quotes step's totals once its comparison is tonight's orders (pic/stockvia-quotes-4). */
-  summary?: PurchaseSummary | null;
-  deliverOn?: string;
   /** The server's limit on a message (screens MAX_MESSAGE_LENGTH). */
   maxLength: number;
   edit: (id: string, text: string) => Promise<Result<Messages>>;
@@ -195,71 +186,18 @@ export function MessagesFlow({
     if (sentOrder) return t("Price agreed after {order} went out: asks them to invoice it at that price", { order: sentOrder });
     if (!o) return m.note;
     const total = o.total === null ? t("price unknown") : rm(o.total);
-    // An add-on after sending, or a later delivery agreed apart, says so first (review r5, R5-1, R5-2).
-    const lead = o.addOn ? `${t("Add-on to tonight's sent order")} · ` : deliverOn && o.deliverOn > deliverOn ? `${t("Later delivery, as agreed")} · ` : "";
+    // An add-on after sending says so first (review r5, R5-2).
+    const lead = o.addOn ? `${t("Add-on to tonight's sent order")} · ` : "";
     if (o.contract) return `${lead}${t("Contract supplier · no price talk")} · ${total}`;
     const items = t(o.items === 1 ? "{count} item" : "{count} items", { count: o.items });
     if (o.onRecord.length) return `${lead}${items} · ${total} · ${t("{items} had no quote: price on record", { items: o.onRecord.join(", ") })}`;
-    const head = deliverOn ? `${items} ${t("for {date}", { date: dayWeek(o.deliverOn, locale) })}` : items;
-    return `${lead}${head} · ${total}${o.freeDeliveryFrom !== null ? ` · ${t("free delivery ({from}+)", { from: rm(o.freeDeliveryFrom) })}` : ""}`;
+    return `${lead}${items} · ${total}${o.freeDeliveryFrom !== null ? ` · ${t("free delivery ({from}+)", { from: rm(o.freeDeliveryFrom) })}` : ""}`;
   }
-  // A later delivery agreed apart costs its own fee: taken off what was saved (review r5, R5-1).
-  const savedToday = summary ? Math.round((summary.savedByCombining + summary.counterSaved + summary.orderDeals.reduce((n, d) => n + d.saved, 0)) * 100) / 100 : 0;
-  const ups = summary?.priceChanges.filter((p) => p.change > 0).sort((a, b) => b.change - a.change) ?? [];
 
   return (
     <>
-      {value.quotesNotApplied && applyComparison && (
-        <div className="card amber quotes-line" role="alert">
-          <span className="body-text"><b>{t("Your quotes are not applied yet.")}</b> {t("These messages are the Buy step's list at the prices on record. Use the comparison so tonight's orders carry the quotes, agreed prices and deals.")}</span>
-          <button type="button" className="btn sm primary" disabled={saving} onClick={async () => {
-            const r = await applyComparison();
-            if (r.ok) router.refresh();
-          }}>{t("Use the comparison")}</button>
-        </div>
-      )}
-      {summary && summary.notOrdered.length > 0 && (
-        <div className="card amber quotes-line" role="status">
-          <span className="body-text">
-            <b>{t("Not ordered tonight:")}</b>{" "}
-            {summary.notOrdered.map((n) => `${n.item} × ${n.quantity}${n.unit === "pcs" ? "" : ` ${n.unit}`} (${explain(locale, n.reason)})`).join("; ")}
-          </span>
-          <a href="/owner/quotes" className="text-link">{t("Order anyway on Quotes")}</a>
-        </div>
-      )}
       {value.demo && value.messages.length > 0 && (
         <p className="demo-note"><b>{t("Demo store:")}</b> {t("the WhatsApp numbers are made up, so nothing opens. You see each message in full and mark it as sent. In a real shop each one opens your WhatsApp with the message ready.")}</p>
-      )}
-      {summary && summary.orders > 0 && (
-        <div className="quotes-summary" role="region" aria-label={t("Tonight's orders")}>
-          <div>
-            <span className="caption">{t(summary.orders === 1 ? "{count} order" : "{count} orders", { count: summary.orders })}</span>
-            <b className="quotes-big num">{summary.total === null ? t("price unknown") : rm(summary.total)}</b>
-            <span className="caption">
-              {summary.maxOrderTotal !== null && summary.largest !== null
-                ? t(summary.largest <= summary.maxOrderTotal ? "each under your {max} limit (largest {largest})" : "the largest ({largest}) is over your {max} limit: you decide", { max: rm(summary.maxOrderTotal), largest: rm(summary.largest) })
-                : ""}
-            </span>
-          </div>
-          {/* Nothing saved: no "Saved RM 0.00" card (review r5 nit). */}
-          {savedToday > 0 && <div>
-            <span className="caption">{t("Saved today · vs each item at its cheapest quote")}</span>
-            <b className="quotes-key num">{rm(savedToday)}</b>
-            <span className="caption">
-              {t("combining {combining}", { combining: rm(summary.savedByCombining) })}
-              {summary.laterCost > 0 && `; ${t("the later delivery costs {amount} more than ordering on time: not a saving", { amount: rm(summary.laterCost) })}`}
-              {summary.counterSaved > 0 && ` + ${t("counter-offer {amount}", { amount: rm(summary.counterSaved) })} (${summary.counters.filter((c) => c.perUnit > 0).map((c) => `${c.quantity} × ${rm(c.perUnit)}`).join(", ")})`}
-              {summary.orderDeals.map((d) => ` + ${t("combined-order discount {amount} ({supplier})", { supplier: d.supplier, amount: rm(d.saved) })}`).join("")}
-
-              {summary.counters.filter((c) => c.perUnit < 0).map((c) => `; ${t("{item}: agreed {amount} more than their first offer", { item: c.item, amount: rm(Math.round(-c.perUnit * c.quantity * 100) / 100) })}`).join("")}
-            </span>
-          </div>}
-          <div>
-            <span className="caption">{summary.pricedOn ? t("Price changes since {date} · not savings", { date: dayShort(summary.pricedOn, locale) }) : t("Price changes · not savings")}</span>
-            <b className="quotes-key">{ups.length ? t("{item} up: {amount} more", { item: ups[0]!.item, amount: rm(ups[0]!.change) }) : t("No price went up")}</b>
-            <span className="caption">{ups[0]?.before != null ? t("after the agreed price (was {amount})", { amount: rm(ups[0].before) }) : ""}</span>
-          </div>
-        </div>
       )}
       {value.messages.length === 0 && (
         <section className="card">
@@ -314,7 +252,6 @@ export function MessagesFlow({
       })}
       <div className="footer messages-footer supplier-footer">
         <span>{t("{count} selected", { count: toSend.length })}</span>
-        {summary && <p className="caption">{t("Nothing is paid here: payment is recorded on each order in Orders. The goods are checked at receiving.")}</p>}
         {error && (
           <p className="caption red-ink" role="alert" style={{ textAlign: "center" }}>
             {error}

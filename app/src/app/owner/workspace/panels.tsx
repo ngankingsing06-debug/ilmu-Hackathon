@@ -10,9 +10,7 @@ import { ProductPhoto } from "../../../ui/product-photo";
 import { BundlePromotion } from "../../../ui/owner/bundle-promotion";
 import { PairsSection } from "../../../ui/owner/pairs";
 import type { OwnerSetsPage } from "../../../packages/screens/shop";
-import type { DemoStore } from "../../../packages/screens/index";
 
-type Integration = Awaited<ReturnType<ReturnType<DemoStore["owner"]>["workspace"]["integration"]>>;
 const statusLabels = {
   draft: "Draft", confirmed: "Confirmed", sent: "Sent", received: "Received", cancelled: "Cancelled",
   unpaid: "Unpaid", paid: "Paid", monthly_terms: "Monthly terms",
@@ -68,55 +66,6 @@ export function ActionsPanel({ alerts, locale, category }: { alerts: Alerts[]; l
     </section>
   );
 }
-
-export function IntegrationPanel({ data, locale }: { data: Integration; locale: Locale }) {
-  const t = (text: string) => translate(locale, text);
-  const at = new Intl.DateTimeFormat(localeTags[locale], { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kuala_Lumpur" });
-  const last = data.attempts.find((attempt) => attempt.result && attempt.result.lines > 0);
-  return (
-    <>
-      <section className="card manage-stack">
-        <h2 className="heading">{t("Connection status")}</h2>
-        <dl className="catalog-facts">
-          <div><dt>{t("External POS")}</dt><dd>{t("Not connected")}</dd></div>
-          <div><dt>{t("Business database")}</dt><dd>{t("Requires configuration")}</dd></div>
-          <div><dt>{t("Last successful import")}</dt><dd>{last ? at.format(new Date(last.at)) : "—"}</dd></div>
-        </dl>
-        <Link className="btn primary sm manage-link" href="/owner#pos">{t("Open POS CSV import")}</Link>
-      </section>
-      <section className="card manage-stack">
-        <h2 className="heading">{t("CSV column mapping")}</h2>
-        {data.format?.columns ? <dl className="catalog-facts">
-          {Object.entries(data.format.columns).map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}
-        </dl> : <p className="caption">{t("Default CSV columns")}</p>}
-        <details className="caption">
-          <summary>{t("Product mapping")}</summary>
-          <p className="caption">{t("Import matches POS product names.")}</p>
-          <div className="report-scroll" tabIndex={0} role="region" aria-label={t("Product mapping")}>
-            <table className="table">
-              <thead><tr><th scope="col">{t("POS product name")}</th><th scope="col">{t("Linked stock item")}</th></tr></thead>
-              <tbody>{data.products.map((item) => <tr key={item.posName}><td>{item.posName}</td><td>{item.stockName}</td></tr>)}</tbody>
-            </table>
-          </div>
-        </details>
-      </section>
-      <section className="card manage-stack">
-        <h2 className="heading">{t("Import history")}</h2>
-        {data.attempts.length ? <ul className="list">{data.attempts.map((attempt, i) => <li className="row-item" key={`${attempt.at}:${i}`}>
-          <b>{t(attempt.source === "csv" ? "CSV import" : "Sample export")} · {at.format(new Date(attempt.at))}</b>
-          {attempt.error && <p className="red-ink">{attempt.error}</p>}
-          {attempt.result && <><p className="caption">{t("Imported receipts")} {attempt.result.receipts} · {t("Duplicate receipts")} {attempt.result.duplicates} · {t("Skipped rows")} {attempt.result.skipped.length}</p>
-          {attempt.result.changedReceipts.length > 0 && <p className="caption">{t("Changed receipts")} · {attempt.result.changedReceipts.join(", ")}</p>}
-          {attempt.result.unknownProducts.length > 0 && <p className="caption">{t("Unknown products")} · {attempt.result.unknownProducts.join(", ")}</p>}
-          {attempt.result.skipped.length > 0 && <details className="caption"><summary>{t("Skipped rows")}</summary>
-            <ul className="list">{attempt.result.skipped.slice(0, 25).map((row) => <li key={row.line}>{row.line} · {row.reason}</li>)}</ul>
-          </details>}</>}
-        </li>)}</ul> : <p className="caption">{t("No imports in this session.")}</p>}
-      </section>
-    </>
-  );
-}
-
 
 /** The range part of a Reports address, as the filters write it. */
 function reportRange(data: Reports): Record<string, string> {

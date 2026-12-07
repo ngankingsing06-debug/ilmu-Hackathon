@@ -12,9 +12,9 @@ export const maxDuration = 60;
 export async function GET(request: Request): Promise<Response> {
   const refused = refuseUnlessCron(request);
   if (refused) return refused;
-  const result = await (await shopMorning())!.night();
+  const result = await (await shopMorning()).night();
   // The customer shop's part (ticket real-shop/11), every night whether or not the Buy list ran again: holds
   // that ended are closed as no-shows, and customer data is deleted 30 days after its order closed.
-  const online = await (await shopOnline())!.night();
+  const online = await (await shopOnline()).night();
   return jobAnswer({ ran: result.ran, counts: result.counts, online });
 }

@@ -11,13 +11,12 @@ const EVENTS: StaffEvent[] = ["set_aside", "short", "hand_over", "call_confirmed
 
 /**
  * Who is working on online orders: a signed-in Staff member, or the Owner serving at the counter. Their
- * name goes on the order's timeline ("Set aside · by Farid"). null in the demo (online orders are in the real shop).
+ * name goes on the order's timeline ("Set aside · by Farid").
  */
 export async function onlineWorker() {
   const role = await currentRole();
   if (role !== "staff" && role !== "owner") redirect("/");
   const online = await shopOnline();
-  if (!online) return null;
   const name = role === "staff" ? await currentStaffName() : (await sessionActor())?.name ?? "Owner";
   return { role, name, staff: online.staff(name) };
 }
@@ -31,7 +30,6 @@ export async function staffOnlineAct(form: FormData): Promise<void> {
   let problem: string | null = null;
   try {
     const worker = await onlineWorker();
-    if (!worker) throw new Error("Online orders are in the real shop.");
     if (!/^SV-[0-9]{1,8}$/.test(order) || !EVENTS.includes(event)) throw new Error("That cannot be done from here.");
     await worker.staff.act(order, event, { tender: (field("tender") || undefined) as Tender | undefined, rungUp: field("rungUp") === "true", item: field("item") || undefined, tracking: field("tracking").slice(0, 60) || undefined });
     try {

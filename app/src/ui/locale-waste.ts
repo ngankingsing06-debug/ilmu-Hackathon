@@ -36,7 +36,6 @@ export const wasteStrings: Record<string, [string, string]> = {
   "Make the set": ["组成套装", "Buat set"],
   "Donate": ["捐出", "Derma"],
   "You tapped Not now on {date}.": ["你在 {date} 点了「暂不」。", "Anda tekan Bukan sekarang pada {date}."],
-  "Less waste is in the real shop.": ["减少浪费只在真实店铺里使用。", "Kurang pembaziran ada di kedai sebenar."],
   "Nothing is near its date: no batch has 5 days or less left.": ["没有快到期的货：没有一批只剩 5 天或更少。", "Tiada yang hampir tamat tarikh: tiada kelompok tinggal 5 hari atau kurang."],
   "Clearance from 4 days left, all of that date at one price; sets or donation from 5 (donation while 3+ remain). Never below cost. Goods sell through their date; Staff pull them the day after.": ["剩 4 天起清货，同一日期全部一个价；剩 5 天起可组套装或捐赠（捐赠须至少剩 3 天）。绝不低于成本。货品可以卖到到期当天；第二天由店员下架。", "Lelong bermula 4 hari sebelum tarikh, semua bertarikh sama pada satu harga; set atau derma dari 5 hari (derma selagi tinggal 3+ hari). Tidak sekali-kali di bawah kos. Barang dijual hingga tarikhnya; Staf menurunkannya keesokan hari."],
   "Less waste this month": ["本月减少的浪费", "Kurang pembaziran bulan ini"],

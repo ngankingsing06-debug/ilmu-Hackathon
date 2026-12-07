@@ -6,7 +6,7 @@ import { TabBar } from "../../ui/tabbar";
 import { ThrowAway } from "../../ui/throw-away";
 import { dayLabel, shortDay } from "../../ui/thumbs";
 import { ProductPhoto } from "../../ui/product-photo";
-import { appStore, shopAlerts, shopOnline, shopStaffWaste } from "../store";
+import { appStore, shopOnline, shopStaffWaste } from "../store";
 import { WasteTasks } from "../../ui/staff/waste-tasks";
 import { wasteTaskDone } from "./waste-actions";
 import { PushAlerts } from "../../ui/push-alerts";
@@ -14,7 +14,7 @@ import { pushState, subscribePush, testPush, unsubscribePush } from "../push-act
 import { currentLanguage } from "../language";
 import { currentStaffName, requireRole } from "../session";
 import { throwAway } from "./actions";
-import { staffReady } from "./tabs";
+import { STAFF_READY } from "./tabs";
 
 export const dynamic = "force-dynamic";
 
@@ -25,14 +25,12 @@ export default async function StaffHomePage({ searchParams }: { searchParams: Pr
   const [home, deliveries, locale] = await Promise.all([staff.home(), staff.receiving.today(), currentLanguage()]);
   const toCheck = deliveries.filter((d) => d.state !== "done");
   const ownerOnly = (await searchParams).only === "owner";
-  // The real shop: new online orders reach an enrolled Staff phone (ticket real-shop/13, used by ticket 11).
-  const alerts = (await shopAlerts()) ? await pushState() : null;
-  // The real shop: the customer shop's orders waiting for Staff (ticket real-shop/11).
-  const online = await shopOnline();
-  const onlineOrders = online ? (await online.staff(home.staffName).orders()).length : 0;
-  // The real shop: today's tasks from the Owner's Less waste (design 52; ticket real-shop/20): dates only, no amounts.
-  const wasteTasks = await shopStaffWaste(home.staffName);
-  const tasks = wasteTasks ? await wasteTasks.tasks() : [];
+  // New online orders reach an enrolled Staff phone (ticket real-shop/13, used by ticket 11).
+  const alerts = await pushState();
+  // The customer shop's orders waiting for Staff (ticket real-shop/11).
+  const onlineOrders = (await (await shopOnline()).staff(home.staffName).orders()).length;
+  // Today's tasks from the Owner's Less waste (design 52; ticket real-shop/20): dates only, no amounts.
+  const tasks = await (await shopStaffWaste(home.staffName)).tasks();
 
   return (
     <main>
@@ -51,15 +49,13 @@ export default async function StaffHomePage({ searchParams }: { searchParams: Pr
             <Text>{"That page is the Owner's (buying, prices, Suppliers). Staff see today's work here. To look at it, switch to the Owner on the entry screen."}</Text>
           </p>
         )}
-        {online && (
-          <section className="card white" aria-label="Online orders">
-            <div className="card-head">
-              <h2 className="heading with-icon"><Icon name="cart" size={18} /><Text>{"Online orders"}</Text></h2>
-              <span className="chip"><Text values={{ count: onlineOrders }}>{onlineOrders === 0 ? "none waiting" : "{count} to work on"}</Text></span>
-            </div>
-            <Link href="/staff/online" className="btn sm" style={{ marginTop: 12 }}><Text>{"Open online orders"}</Text> <Icon name="right" /></Link>
-          </section>
-        )}
+        <section className="card white" aria-label="Online orders">
+          <div className="card-head">
+            <h2 className="heading with-icon"><Icon name="cart" size={18} /><Text>{"Online orders"}</Text></h2>
+            <span className="chip"><Text values={{ count: onlineOrders }}>{onlineOrders === 0 ? "none waiting" : "{count} to work on"}</Text></span>
+          </div>
+          <Link href="/staff/online" className="btn sm" style={{ marginTop: 12 }}><Text>{"Open online orders"}</Text> <Icon name="right" /></Link>
+        </section>
         <WasteTasks locale={locale} tasks={tasks} done={wasteTaskDone} />
         <section className="card black">
           <div className="card-head">
@@ -145,13 +141,11 @@ export default async function StaffHomePage({ searchParams }: { searchParams: Pr
             </ul>
           )}
         </section>
-        {alerts && (
-          <section className="card" aria-label="Order alerts">
-            <PushAlerts locale={locale} audience="staff" publicKey={alerts.publicKey} on={alerts.on} subscribe={subscribePush} unsubscribe={unsubscribePush} test={testPush} />
-          </section>
-        )}
+        <section className="card" aria-label="Order alerts">
+          <PushAlerts locale={locale} audience="staff" publicKey={alerts.publicKey} on={alerts.on} subscribe={subscribePush} unsubscribe={unsubscribePush} test={testPush} />
+        </section>
       </div>
-      <TabBar role="staff" active="/staff" ready={staffReady()} badges={{ "/staff/online": onlineOrders }} />
+      <TabBar role="staff" active="/staff" ready={STAFF_READY} badges={{ "/staff/online": onlineOrders }} />
     </main>
   );
 }

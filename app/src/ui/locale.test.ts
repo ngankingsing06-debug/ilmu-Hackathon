@@ -1,4 +1,4 @@
-// Guard: every string the Quotes step and the AI Purchasing Assistant's screens show is in the
+// Guard: every string the Owner's purchasing screens show is in the
 // dictionary in Simplified Chinese and Bahasa Melayu, so a new English-only string fails here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -7,23 +7,12 @@ import { explain, isTranslated, translate } from "./locale";
 
 const ROOT = join(import.meta.dirname, "..");
 const FILES = [
-  "ui/owner/quotes-compare.tsx",
-  "ui/owner/negotiation-view.tsx",
-  "ui/owner/reply-reader.tsx",
-  "ui/owner/needs-you.tsx",
-  "ui/owner/held-order-ask.tsx",
   "ui/owner/buy-form.tsx",
   "ui/owner/evening-steps.tsx",
   "ui/owner/messages-flow.tsx",
-  "app/owner/quotes/page.tsx",
-  "app/owner/quotes/[negotiation]/page.tsx",
-  "app/owner/quotes/[negotiation]/reply/page.tsx",
-  "app/owner/needs-you/page.tsx",
   "ui/owner/limits-panel.tsx",
   "ui/owner/connections.tsx",
-  "ui/owner/quote-entry.tsx",
   "app/owner/quotes/limits/page.tsx",
-  "app/owner/quotes/add/[item]/page.tsx",
   // Signing in to the real shop (ticket real-shop/02).
   "app/sign-in/[role]/page.tsx",
   "app/enrol/[token]/page.tsx",
@@ -61,7 +50,7 @@ const FILES = [
   // Connect your shop's data (ticket real-shop/18).
   "ui/owner/connect-sales.tsx",
   "ui/owner/connect-switch.tsx",
-  "ui/demo-banner.tsx",
+  "ui/top-bar.tsx",
   "app/owner/setup/connect/page.tsx",
   "app/owner/setup/connect/sales/page.tsx",
   "app/owner/setup/connect/items/page.tsx",

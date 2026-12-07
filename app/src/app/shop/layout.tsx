@@ -9,8 +9,7 @@ import { shopOnline } from "../store";
  * from any shop page opens /shop as the shop, never the Owner's Stockvia sign-in, and the tab reads the shop's name.
  */
 export async function generateMetadata(): Promise<Metadata> {
-  const online = await shopOnline();
-  const name = online ? shopName(await online.front.info()) : "Shop";
+  const name = shopName(await (await shopOnline()).front.info());
   return {
     title: { default: name, template: `%s · ${name}` },
     manifest: "/shop/manifest.webmanifest",

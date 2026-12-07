@@ -1,10 +1,9 @@
-import { notFound } from "next/navigation";
 import { explainShop, translate } from "../../../../ui/locale";
 import { PageHeader } from "../../../../ui/page-header";
 import { DoorOrder, PaidOrder, PickupOrder } from "../../../../ui/staff/online";
 import { TabBar } from "../../../../ui/tabbar";
 import { currentLanguage } from "../../../language";
-import { staffReady } from "../../tabs";
+import { STAFF_READY } from "../../tabs";
 import { onlineWorker, staffOnlineAct } from "../actions";
 import "../online.css";
 
@@ -16,7 +15,6 @@ export const dynamic = "force-dynamic";
  */
 export default async function StaffOnlineOrderPage({ params, searchParams }: { params: Promise<{ order: string }>; searchParams: Promise<{ problem?: string }> }) {
   const [worker, locale, { order: number }, query] = await Promise.all([onlineWorker(), currentLanguage(), params, searchParams]);
-  if (!worker) notFound();
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
   const order = await worker.staff.order(number);
   const now = new Date().toISOString();
@@ -30,7 +28,7 @@ export default async function StaffOnlineOrderPage({ params, searchParams }: { p
         {order && order.kind === "door" && <DoorOrder locale={locale} order={order} now={now} act={staffOnlineAct} />}
         {order && order.kind === "delivery" && <PaidOrder locale={locale} order={order} act={staffOnlineAct} />}
       </div>
-      {worker.role === "staff" && <TabBar role="staff" active="/staff/online" ready={staffReady()} />}
+      {worker.role === "staff" && <TabBar role="staff" active="/staff/online" ready={STAFF_READY} />}
     </main>
   );
 }

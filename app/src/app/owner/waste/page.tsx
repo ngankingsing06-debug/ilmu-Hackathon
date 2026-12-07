@@ -23,19 +23,18 @@ export default async function NearDatePage({ searchParams }: { searchParams: Pro
   await requireRole("owner");
   const [query, locale, waste] = await Promise.all([searchParams, currentLanguage(), shopWaste()]);
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
-  const cards = waste ? await waste.nearDate() : [];
+  const cards = await waste.nearDate();
   const done = query.done && query.done in DONE_WORDS ? DONE_WORDS[query.done as keyof typeof DONE_WORDS] : null;
   return (
     <main>
       <PageHeader title="Sell before it expires" back="/owner" />
       <div className="page waste-page">
-        {!waste && <p className="caption">{t("Less waste is in the real shop.")}</p>}
         {query.problem && <p className="card amber" role="alert">{t(query.problem.slice(0, 300))}</p>}
         {done && <p className="card white" role="status">{t(done)}</p>}
-        {waste && cards.length === 0 && <p className="card white caption">{t("Nothing is near its date: no batch has 5 days or less left.")}</p>}
-        {waste && cards.length > 0 && <div className="waste-grid"><NearDateCards locale={locale} cards={cards} clear={clearBatch} notNow={notNowBatch} makeSet={makeClearanceSet} /></div>}
+        {cards.length === 0 && <p className="card white caption">{t("Nothing is near its date: no batch has 5 days or less left.")}</p>}
+        {cards.length > 0 && <div className="waste-grid"><NearDateCards locale={locale} cards={cards} clear={clearBatch} notNow={notNowBatch} makeSet={makeClearanceSet} /></div>}
         <p className="caption waste-note">{t("Clearance from 4 days left, all of that date at one price; sets or donation from 5 (donation while 3+ remain). Never below cost. Goods sell through their date; Staff pull them the day after.")}</p>
-        {waste && <Link className="text-link" href="/owner/waste/month">{t("Less waste this month")} ›</Link>}
+        <Link className="text-link" href="/owner/waste/month">{t("Less waste this month")} ›</Link>
       </div>
       <TabBar role="owner" active="/owner" ready={OWNER_READY} />
     </main>

@@ -8,7 +8,7 @@ import type { ColumnAnswers, OwnerImported, OwnerPosFile, SampleCounts } from ".
 
 /**
  * Connect your shop's data (ticket real-shop/18, pic/stockvia-shop-6-connect-data.png): the Owner's own POS
- * export read, asked about, previewed and imported; the switch from the sample data. Owner only, real shop only.
+ * export read, asked about, previewed and imported; the switch from the sample data. Owner only.
  * Every call sends the file again: nothing of it is kept between steps.
  */
 const MAX_FILE = 4_000_000;
@@ -27,9 +27,7 @@ const refresh = () => {
 
 async function setup() {
   await requireRole("owner");
-  const s = await shopSetup();
-  if (!s) throw new Error("Setup and imports are in the real shop.");
-  return s;
+  return shopSetup();
 }
 
 /** The file as text; an Excel file is refused with how to save it as CSV (no Excel reader: no new dependency). */

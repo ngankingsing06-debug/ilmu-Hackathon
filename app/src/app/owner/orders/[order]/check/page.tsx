@@ -32,7 +32,7 @@ export default async function DeliveryCheckPage({ params }: { params: Promise<{ 
   await requireRole("owner");
   const [{ order }, locale, loop] = await Promise.all([params, currentLanguage(), shopNegotiation()]);
   const id = Number(order);
-  if (!loop || !Number.isSafeInteger(id) || id <= 0) notFound();
+  if (!Number.isSafeInteger(id) || id <= 0) notFound();
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
   const check = await loop.deliveryCheck(id).catch(() => null);
   if (!check) notFound();

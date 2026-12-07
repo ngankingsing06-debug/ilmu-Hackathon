@@ -1,5 +1,5 @@
-// Shop mode (ticket real-shop/01): STOCKVIA_MODE=shop runs the real shop. It refuses to start without
-// both signing secrets, and the demo's own actions (choose a role, reset the demo) are refused.
+// Starting the shop (ticket real-shop/01; the demo mode went in ticket 22): it refuses to start without both
+// signing secrets, and a STOCKVIA_MODE other than "shop" stops it instead of running something else.
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -40,7 +40,7 @@ describe("deploying the shop", () => {
   });
 });
 
-describe("starting in shop mode", () => {
+describe("starting the shop", () => {
   it.each<[string, { SESSION_SECRET?: string; COOKIE_SECRET?: string }, RegExp]>([
     ["no SESSION_SECRET", { COOKIE_SECRET: COOKIE }, /SESSION_SECRET is missing/],
     ["no COOKIE_SECRET", { SESSION_SECRET: SESSION }, /COOKIE_SECRET is missing/],
@@ -55,17 +55,22 @@ describe("starting in shop mode", () => {
     expect(() => register()).toThrow(message);
   });
 
-  it("starts with both secrets, and the demo starts without them", async () => {
+  it("starts with both secrets, with STOCKVIA_MODE=shop or without it", async () => {
     vi.stubEnv("STOCKVIA_MODE", "shop");
     vi.stubEnv("SESSION_SECRET", SESSION);
     vi.stubEnv("COOKIE_SECRET", COOKIE);
     const { register } = await import("../instrumentation");
     expect(() => register()).not.toThrow();
+    vi.stubEnv("STOCKVIA_MODE", "");
+    expect(() => register()).not.toThrow();
+  });
 
+  it("an unset STOCKVIA_MODE no longer means a demo that runs without secrets", async () => {
     vi.stubEnv("STOCKVIA_MODE", "");
     vi.stubEnv("SESSION_SECRET", "");
     vi.stubEnv("COOKIE_SECRET", "");
-    expect(() => register()).not.toThrow();
+    const { register } = await import("../instrumentation");
+    expect(() => register()).toThrow(/SESSION_SECRET is missing/);
   });
 
   it("a production shop refuses to start without STOCKVIA_SHOP_URL; a local run may go without it (review r2 nit)", async () => {
@@ -93,30 +98,20 @@ describe("starting in shop mode", () => {
     expect(() => shopOriginFrom({ NODE_ENV: "production" })).toThrow(/STOCKVIA_SHOP_URL is missing/);
   });
 
-  it("refuses a mode it does not know, instead of quietly running the demo", async () => {
-    vi.stubEnv("STOCKVIA_MODE", "shopp");
+  it.each(["demo", "shopp"])("refuses STOCKVIA_MODE=%s instead of quietly running something else", async (mode) => {
+    vi.stubEnv("STOCKVIA_MODE", mode);
+    vi.stubEnv("SESSION_SECRET", SESSION);
+    vi.stubEnv("COOKIE_SECRET", COOKIE);
     const { register } = await import("../instrumentation");
-    expect(() => register()).toThrow(/STOCKVIA_MODE must be "shop" or "demo"/);
+    expect(() => register()).toThrow(/the demo mode is gone/);
   });
 });
 
-describe("the demo's own actions in shop mode", () => {
+describe("the shop's cookies and store", () => {
   beforeEach(() => {
     vi.stubEnv("STOCKVIA_MODE", "shop");
     vi.stubEnv("SESSION_SECRET", SESSION);
     vi.stubEnv("COOKIE_SECRET", COOKIE);
-  });
-
-  it("choosing a role is refused and gives no role", async () => {
-    const { chooseRole } = await import("./actions");
-    await expect(chooseRole("owner")).rejects.toThrow("Choosing a role is only in the demo");
-    expect([...jar.keys()]).toEqual([]);
-  });
-
-  it("no demo sandbox is opened for anyone", async () => {
-    const { demoStore, newVisitor } = await import("./demo-store");
-    await expect(demoStore()).rejects.toThrow("Demo sandboxes are only in the demo");
-    await expect(newVisitor("someone")).rejects.toThrow("Demo sandboxes are only in the demo");
   });
 
   it("signs cookies with COOKIE_SECRET, never a random key", async () => {
@@ -151,8 +146,4 @@ describe("the demo's own actions in shop mode", () => {
     await expect(appStore()).rejects.toThrow(/COOKIE_SECRET is missing/);
   });
 
-  it("resetting the demo is refused", async () => {
-    const { resetDemo } = await import("./actions");
-    await expect(resetDemo()).rejects.toThrow("Resetting is only in the demo");
-  });
 });

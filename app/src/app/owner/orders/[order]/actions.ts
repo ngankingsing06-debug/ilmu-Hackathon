@@ -23,9 +23,7 @@ const refresh = (order: number) => {
 
 async function orders() {
   await requireRole("owner");
-  const f = await shopFulfilment();
-  if (!f) throw new Error("Transport and payment are only in the real shop.");
-  return f;
+  return shopFulfilment();
 }
 
 const orderOf = (form: FormData) => Number(form.get("order"));

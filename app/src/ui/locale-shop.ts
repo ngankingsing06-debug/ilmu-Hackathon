@@ -130,7 +130,6 @@ export const shopStrings: Record<string, [string, string]> = {
   "none waiting": ["没有待处理", "tiada yang menunggu"],
   "{count} to work on": ["{count} 张待处理", "{count} untuk diuruskan"],
   "Open online orders": ["打开网上订单", "Buka pesanan dalam talian"],
-  "Online orders are in the real shop.": ["网上订单只在真实店铺里。", "Pesanan dalam talian hanya dalam kedai sebenar."],
   "{order} is done.": ["{order} 已完成。", "{order} selesai."],
   "Pickup {order}": ["自取 {order}", "Ambil sendiri {order}"],
   "Delivery {order}": ["送货 {order}", "Penghantaran {order}"],
@@ -236,7 +235,6 @@ export const shopStrings: Record<string, [string, string]> = {
 
   // ---- Owner: the shop page's settings
   "Shop page": ["网店页面", "Halaman kedai"],
-  "The shop page is in the real shop.": ["网店页面只在真实店铺里。", "Halaman kedai hanya dalam kedai sebenar."],
   "What customers see, and how they can order": ["顾客看到什么、怎么下单", "Apa yang pelanggan lihat, dan cara mereka memesan"],
   "Taking orders": ["正在接单", "Menerima pesanan"],
   "Not taking orders yet": ["还没开始接单", "Belum menerima pesanan"],

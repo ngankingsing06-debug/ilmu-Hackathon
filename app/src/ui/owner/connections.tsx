@@ -13,7 +13,7 @@ const PILL_CLASS = { connected: "chip solid", test: "chip", "not-yet": "chip lin
 
 /**
  * The POS row on top (pic/stockvia-shop-8-pos-connect.png, screen 42): not connected, key checked but not imported,
- * connected, or in trouble; each opens the POS page. null in the demo (its sales are the sample's).
+ * connected, or in trouble; each opens the POS page.
  */
 export type PosRowView =
   | { state: "none" }

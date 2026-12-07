@@ -6,7 +6,7 @@ import { translate } from "./locale";
 
 type Action = (previous: string, form: FormData) => Promise<string>;
 
-/** The real shop's sign-in forms (pic/stockvia-shop-4-purchasing.png, 14): errors come back as words. */
+/** The shop's sign-in forms (pic/stockvia-shop-4-purchasing.png, 14): errors come back as words. */
 function Feedback({ text }: { text: string }) {
   const locale = useLanguage();
   return text ? <p className="merchant-form-error" role="alert">{translate(locale, text)}</p> : null;

@@ -1,36 +1,28 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * `npm run e2e`: the demo as a judge uses it, on a phone-sized screen, against a production build
- * (the dev overlay and dev-only error messages are not what judges see). Spec Seam 2.
+ * `npm run e2e`: the customer app (grilling-log Q55, pic/v3-customer) walked on a 390×844 phone against a running
+ * server with the judges' sample shop (review 2026-12-07 r1: the customer path had no end-to-end check). The demo's
+ * specs went with the demo mode (ticket real-shop/22). The server is not started here: building in this folder
+ * would replace the .next of a server already running from it. Start one from a copy of the app (deploy-checklist §2):
  *
- * Browser: Chromium revision 1223, the one Playwright 1.60 expects; it is shared with the Python
- * Playwright already on this machine (%LOCALAPPDATA%\ms-playwright), so nothing is downloaded.
+ *   SESSION_SECRET, COOKIE_SECRET, STOCKVIA_SAMPLE_ORDERS=1, a fresh STOCKVIA_DATA_DIR;
+ *   npm run migrate && npm run sample-shop -- load-judges && npm run build && npx next start -p 3994
+ *
+ * and point E2E_SHOP_URL at it (default http://localhost:3994). Each test places a real sample order (never charged).
  */
-const PORT = 3130;
-
 export default defineConfig({
   testDir: "e2e",
-  // One worker: the tests share one server and its bounded number of demo sandboxes.
   workers: 1,
   timeout: 90_000,
   expect: { timeout: 15_000 },
   reporter: [["list"]],
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: process.env.E2E_SHOP_URL?.trim() || "http://localhost:3994",
     ...devices["Pixel 7"],
-    viewport: { width: 375, height: 812 },
+    viewport: { width: 390, height: 844 },
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
   },
   projects: [{ name: "phone", use: { browserName: "chromium" } }],
-  webServer: {
-    command: `npm run build && npx next start -p ${PORT}`,
-    url: `http://localhost:${PORT}`,
-    timeout: 300_000,
-    reuseExistingServer: false,
-    // The default sandbox limit (3), as on the server. A sandbox may be taken over after 8 s alone
-    // instead of 3 min, so the tests (each a new judge) do not wait for each other.
-    env: { DEMO_IDLE_SECONDS: "8" },
-  },
 });

@@ -13,7 +13,7 @@ const closed = () => new Response(null, { status: 404, headers: { "Cache-Control
 
 export async function POST(request: Request): Promise<Response> {
   const online = await shopOnline();
-  if (!online || !(await online.front.info()).onlinePaymentLive) return closed();
+  if (!(await online.front.info()).onlinePaymentLive) return closed();
   const origin = request.headers.get("origin");
   if (origin && origin !== new URL(request.url).origin) return new Response(null, { status: 403 });
   let action: unknown;

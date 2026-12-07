@@ -27,7 +27,6 @@ export const kitsStrings: Record<string, [string, string]> = {
   "Customers also need (not sold here): {items}": ["顾客还需要（本店不卖）：{items}", "Pelanggan juga perlu (tidak dijual di sini): {items}"],
   "Customise and publish": ["调整并发布", "Ubah dan terbitkan"],
   "Day 1": ["第一天", "Hari pertama"],
-  "Festival Kits are in the real shop.": ["节日材料包只在正式店铺里使用。", "Kit Perayaan hanya dalam kedai sebenar."],
   "Festival Kits": ["节日材料包", "Kit Perayaan"],
   "Festival kits": ["节日材料包", "Kit perayaan"],
   "For {n} {unit}": ["可做 {n} {unit}", "Untuk {n} {unit}"],

@@ -1,4 +1,3 @@
-import { notFound } from "next/navigation";
 import { translate } from "../../../ui/locale";
 import { ActForm } from "../../../ui/owner/ready-actions";
 import { SupplierOrderCard, type SupplierOrderView } from "../../../ui/owner/ready-to-order";
@@ -22,7 +21,6 @@ export const dynamic = "force-dynamic";
 export default async function ReadyToOrderPage() {
   await requireRole("owner");
   const [locale, loop] = await Promise.all([currentLanguage(), shopNegotiation()]);
-  if (!loop) notFound();
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
   const board = await loop.board();
   // Every held item, whatever held it, and every item still waiting: the Owner checks or changes the price and the

@@ -6,12 +6,10 @@ import { wordsFor } from "../../errors";
 import { requireRole } from "../../session";
 import { shopWaste } from "../../store";
 
-/** Less waste (ticket real-shop/20, design 48–51). Every action is the Owner's and only in the real shop. */
+/** Less waste (ticket real-shop/20, design 48–51). Every action is the Owner's. */
 async function waste() {
   await requireRole("owner");
-  const w = await shopWaste();
-  if (!w) throw new Error("Less waste is in the real shop.");
-  return w;
+  return shopWaste();
 }
 
 const refresh = () => {

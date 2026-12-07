@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 export default async function CartPage() {
   const { front, info, locale, cart, cartCount, sample } = await shopPage();
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
-  const [view, kits] = await Promise.all([front.cartView(cart), cart.kits?.length ? (async () => (await shopKitFront())?.kits() ?? [])() : []]);
+  const [view, kits] = await Promise.all([front.cartView(cart), cart.kits?.length ? shopKitFront().then((front) => front.kits()) : []]);
   const kitItems = (kitId: number) => {
     const kit = kits.find((k) => k.id === kitId);
     const without = cart.kits?.find((l) => l.kitId === kitId)?.without ?? [];

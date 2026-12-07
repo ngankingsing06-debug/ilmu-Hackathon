@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { openDemoStore, type DemoStore } from "../index.js";
+import { openDemoStore, type DemoStore } from "../demo-store.js";
 
 const flour = "Baker's Choice Cake Flour 1 kg";
 const cream = "Dairy Segar Whipping Cream 1 L";

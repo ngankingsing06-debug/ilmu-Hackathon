@@ -1,4 +1,3 @@
-import { notFound } from "next/navigation";
 import { localeTags, translate } from "../../../../../ui/locale";
 import { SheetForm } from "../../../../../ui/owner/setup-tools";
 import { PageHeader } from "../../../../../ui/page-header";
@@ -21,7 +20,6 @@ export const dynamic = "force-dynamic";
 export default async function ConnectItemsPage() {
   await requireRole("owner");
   const [locale, setup] = await Promise.all([currentLanguage(), shopSetup()]);
-  if (!setup) notFound();
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
   const s = await setup.connectStatus();
   const n = (value: number) => value.toLocaleString(localeTags[locale]);

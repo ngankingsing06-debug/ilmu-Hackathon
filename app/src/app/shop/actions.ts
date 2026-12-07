@@ -12,12 +12,10 @@ import { capCart, lineMost, readCart, shopperId, shopperIp, writeCart } from "./
 /**
  * The customer page's actions (ticket real-shop/11). Nobody is signed in: anyone on the internet can call
  * these, so each one takes ids and quantities only, and the order itself is priced and checked by the
- * database's order function. Only in the real shop.
+ * database's order function.
  */
 async function front() {
-  const online = await shopOnline();
-  if (!online) throw new Error("The shop page is only in the real shop.");
-  return online.front;
+  return (await shopOnline()).front;
 }
 
 const refresh = () => {
@@ -140,7 +138,6 @@ export async function placeOrder(_before: PlaceAnswer, form: FormData): Promise<
 /** A pickup paid online now (grilling-log Q57): the order, then HitPay's page. The cart is emptied only once HitPay made the page. */
 async function placePaidPickup(form: FormData): Promise<PlaceAnswer> {
   const online = await shopOnline();
-  if (!online) throw new Error("The shop page is only in the real shop.");
   const { placed, payUrl } = await online.checkout.pickupAndPay({
     cart: await readCart(), name: text(form, "name").slice(0, 80), phone: text(form, "phone").slice(0, 30),
     device: await shopperId(), ip: await shopperIp(), origin: shopOriginFrom(process.env),
@@ -156,7 +153,6 @@ async function placePaidPickup(form: FormData): Promise<PlaceAnswer> {
  */
 async function placeDelivery(form: FormData): Promise<PlaceAnswer> {
   const online = await shopOnline();
-  if (!online) throw new Error("The shop page is only in the real shop.");
   const { placed, payUrl } = await online.checkout.placeAndPay({
     cart: await readCart(), name: text(form, "name").slice(0, 80), phone: text(form, "phone").slice(0, 30),
     quoteId: text(form, "quoteId").slice(0, 64), postcode: text(form, "postcode").slice(0, 10), address: text(form, "address").slice(0, 300),

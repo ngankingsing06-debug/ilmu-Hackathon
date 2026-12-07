@@ -7,7 +7,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ kin
   const { kind } = await params;
   if (kind !== "suppliers" && kind !== "items" && kind !== "stock") return new Response("Not found", { status: 404 });
   const setup = await shopSetup();
-  if (!setup) return new Response("Not found", { status: 404 });
   const names = { suppliers: "suppliers.csv", items: "items-you-reorder.csv", stock: "opening-count.csv" } as const;
   return new Response(await setup.sheetTemplate(kind), {
     headers: {

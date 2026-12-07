@@ -19,15 +19,6 @@ export default async function ConnectPage() {
   await requireRole("owner");
   const [locale, setup] = await Promise.all([currentLanguage(), shopSetup()]);
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
-  if (!setup) {
-    return (
-      <main>
-        <PageHeader title="Connect your shop's data" back="/owner/setup" />
-        <div className="page"><p className="caption">{t("Setup and imports are in the real shop. The demo already has its sample data.")}</p></div>
-        <TabBar role="owner" active="/owner/setup" ready={OWNER_READY} />
-      </main>
-    );
-  }
   const s = await setup.connectStatus();
   const n = (value: number) => value.toLocaleString(localeTags[locale]);
   const day = (iso: string) => new Intl.DateTimeFormat(localeTags[locale], { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));

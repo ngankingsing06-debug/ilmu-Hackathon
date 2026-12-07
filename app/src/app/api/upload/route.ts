@@ -1,4 +1,3 @@
-import { appMode } from "../../mode";
 import { shopUpload } from "../../store";
 
 /**
@@ -13,13 +12,11 @@ const headers = { "Cache-Control": "no-store", "Content-Type": "application/json
 const token = (request: Request) => (request.headers.get("x-upload-token") ?? "").trim();
 
 export async function GET(request: Request): Promise<Response> {
-  if (appMode(process.env) !== "shop") return new Response(null, { status: 404 });
   const ok = await (await shopUpload()).check(token(request));
   return new Response(null, { status: ok ? 204 : 403, headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request): Promise<Response> {
-  if (appMode(process.env) !== "shop") return new Response(null, { status: 404 });
   const declared = Number(request.headers.get("content-length") ?? "0");
   const tooBig = JSON.stringify({ ok: false, reason: "That file is over 4 MB. Export fewer days at a time." });
   if (declared > MAX_BODY) return new Response(tooBig, { status: 413, headers });

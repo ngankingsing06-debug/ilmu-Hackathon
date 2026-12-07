@@ -4,10 +4,7 @@ import { LanguagePicker, LanguageProvider } from "../ui/language";
 import { currentLanguage, saveLanguage } from "./language";
 import type { ReactNode } from "react";
 import { BeaconRefresh } from "../ui/beacon-refresh";
-import { DemoBanner } from "../ui/demo-banner";
-import { Heartbeat } from "../ui/heartbeat";
-import { resetDemo } from "./actions";
-import { appMode } from "./mode";
+import { TopBar } from "../ui/top-bar";
 import { currentRole } from "./session";
 import { shopHasSampleData } from "./store";
 import "./globals.css";
@@ -29,19 +26,16 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await currentLanguage();
-  const shop = appMode(process.env) === "shop";
   const sample = await shopHasSampleData();
   // Only the Owner can switch to the shop's own data: nobody else gets the link (review r2 nit).
-  const connect = shop && sample && (await currentRole().catch(() => null)) === "owner";
+  const connect = sample && (await currentRole().catch(() => null)) === "owner";
   return (
     <html lang={locale === "zh" ? "zh-Hans" : locale} className={inter.variable}>
       <body>
         <LanguageProvider locale={locale}>
         <div className="shell">
-          <DemoBanner reset={resetDemo} demo={!shop} sample={sample} connect={connect} language={<LanguagePicker locale={locale} save={saveLanguage} />} />
+          <TopBar sample={sample} connect={connect} language={<LanguagePicker locale={locale} save={saveLanguage} />} />
           <BeaconRefresh />
-          {/* Keeps a demo visitor's sample bakery; the real shop has none to keep (api/heartbeat). */}
-          {appMode(process.env) === "demo" && <Heartbeat />}
           {children}
         </div>
         </LanguageProvider>

@@ -7,7 +7,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { memoryConnections } from "../../connections/memory.js";
 import { openDb, OWNER } from "../../db/index.js";
-import { openDemoStore } from "../index.js";
+import { openDemoStore } from "../demo-store.js";
 import { openShopStore } from "../shop.js";
 
 const dirs: string[] = [];

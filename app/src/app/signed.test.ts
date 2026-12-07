@@ -1,5 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sign, unsign } from "./signed";
+
+// Cookies are always signed with COOKIE_SECRET, which must be set (mode.ts checkShopSecrets).
+beforeEach(() => {
+  vi.stubEnv("SESSION_SECRET", "s".repeat(32));
+  vi.stubEnv("COOKIE_SECRET", "c".repeat(32));
+});
+afterEach(() => vi.unstubAllEnvs());
 
 describe("signed cookies (r5 I-E)", () => {
   it("reads back what it signed, and nothing typed by hand", () => {

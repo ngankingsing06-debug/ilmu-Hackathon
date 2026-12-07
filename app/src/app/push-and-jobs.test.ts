@@ -120,12 +120,6 @@ describe("the job routes", () => {
     }
   });
 
-  it("are not in the demo", async () => {
-    vi.stubEnv("STOCKVIA_MODE", "demo");
-    const { GET } = await import("./api/jobs/morning/route");
-    expect((await GET(job("morning", `Bearer ${CRON}`))).status).toBe(404);
-  });
-
   it("with the secret: the night run plans, the morning push goes once a day to the Owner's phone", async () => {
     await ownerSignedIn();
     const { subscribePush } = await import("./push-actions");

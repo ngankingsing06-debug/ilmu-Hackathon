@@ -7,7 +7,7 @@ import { shopPos } from "../../../../store";
 
 /**
  * The Owner's POS connection (design 36–43, desktop 8b): the same calls from the phone and the computer.
- * Owner only, real shop only. The key is sent once per call and never sent back.
+ * Owner only. The key is sent once per call and never sent back.
  */
 type Answer<T> = { ok: true; value: T } | { ok: false; error: string };
 
@@ -21,9 +21,7 @@ const refresh = () => {
 
 async function pos() {
   await requireRole("owner");
-  const p = await shopPos();
-  if (!p) throw new Error("Connecting a POS is in the real shop. The demo has its sample sales.");
-  return p;
+  return shopPos();
 }
 
 async function run<T>(work: () => Promise<T>): Promise<Answer<T>> {

@@ -24,11 +24,11 @@ export default async function SuppliersPage() {
   const [locale, store] = await Promise.all([currentLanguage(), appStore()]);
   const t = (text: string) => translate(locale, text);
   const { telegram, suppliers } = await store.owner().suppliers.list();
-  // The stop switch exists where Stockvia sends on its own: the real shop.
+  // The stop switch for what Stockvia sends on its own.
   const loop = await shopNegotiation();
-  const sending = loop ? await loop.automaticSending() : null;
+  const sending = await loop.automaticSending();
   // The trust ladder (ticket real-shop/19, screen 44) and what waited while sending was off (ADR-0014).
-  const [trust, waiting] = loop ? await Promise.all([loop.trust(), loop.waiting()]) : [null, []];
+  const [trust, waiting] = await Promise.all([loop.trust(), loop.waiting()]);
   return (
     <main>
       <PageHeader title="Suppliers" subtitle={t("Manage")} back="/owner/workspace" />
@@ -56,15 +56,13 @@ export default async function SuppliersPage() {
         ) : (
           <p className="caption">{t("No Suppliers yet. They come in with your shop's setup import.")}</p>
         )}
-        {trust && (
-          <TrustList
-            trust={trust}
-            locale={locale}
-            stopFor={(id) => <ActForm action={stopSupplier} label="Stop: every order waits for me" busy="Stopping…" className="btn sm" hidden={{ supplier: id }} />}
-          />
-        )}
-        {sending && <AutoSendSwitch on={sending.automatic} action={setAutomaticSending} />}
-        {sending && <p className="caption">{t("On again: you choose Send or Cancel for each that waited. Only Suppliers Stockvia sends to itself can be allowed; Stop keeps the count.")}</p>}
+        <TrustList
+          trust={trust}
+          locale={locale}
+          stopFor={(id) => <ActForm action={stopSupplier} label="Stop: every order waits for me" busy="Stopping…" className="btn sm" hidden={{ supplier: id }} />}
+        />
+        <AutoSendSwitch on={sending.automatic} action={setAutomaticSending} />
+        <p className="caption">{t("On again: you choose Send or Cancel for each that waited. Only Suppliers Stockvia sends to itself can be allowed; Stop keeps the count.")}</p>
         <WaitingList
           list={waiting}
           locale={locale}

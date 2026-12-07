@@ -4,7 +4,6 @@ import { AddStaffForm, NewPinForm } from "../../../ui/owner/staff-access";
 import { PageHeader } from "../../../ui/page-header";
 import { TabBar } from "../../../ui/tabbar";
 import { currentLanguage } from "../../language";
-import { appMode } from "../../mode";
 import { requireRole, sessionActor } from "../../session";
 import { signOut } from "../../sign-in/actions";
 import { shopAuth } from "../../store";
@@ -19,15 +18,6 @@ export default async function StaffPage() {
   await requireRole("owner");
   const locale = await currentLanguage();
   const t = (text: string, values?: Record<string, string>) => translate(locale, text, values);
-  if (appMode(process.env) !== "shop") {
-    return (
-      <main>
-        <PageHeader title="Staff" back="/owner/workspace" />
-        <div className="page"><p className="caption">{t("Staff accounts and their phones are set up in the real shop. The demo's Staff need no PIN.")}</p></div>
-        <TabBar role="owner" active="/owner/workspace" ready={OWNER_READY} />
-      </main>
-    );
-  }
   const [actor, auth] = await Promise.all([sessionActor(), shopAuth()]);
   const [staff, devices] = await Promise.all([auth.staff(actor!), auth.devices(actor!)]);
   return (

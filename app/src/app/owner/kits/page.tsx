@@ -26,15 +26,6 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
   await requireRole("owner");
   const [params, locale, kits] = await Promise.all([searchParams, currentLanguage(), shopKits()]);
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
-  if (!kits) {
-    return (
-      <main>
-        <PageHeader title="Festival Kits" back="/owner" />
-        <div className="page"><p className="caption">{t("Festival Kits are in the real shop.")}</p></div>
-        <TabBar role="owner" active="/owner" ready={OWNER_READY} />
-      </main>
-    );
-  }
   const one = (name: string) => (Array.isArray(params[name]) ? params[name]![0] : params[name]) as string | undefined;
   const asked = draftFrom(paramsSource(params));
   let page: Awaited<ReturnType<typeof kits.page>>;

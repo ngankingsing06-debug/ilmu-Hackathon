@@ -169,10 +169,4 @@ describe("POST /api/hooks/telegram in the real shop", () => {
     expect((await POST(hook(JSON.stringify(message(9002, { text: "x".repeat(300_000) }))))).status).toBe(413);
     expect(telegramCalls).toEqual([]);
   });
-
-  it("is not there in the demo", async () => {
-    vi.stubEnv("STOCKVIA_MODE", "demo");
-    const { POST } = await import("./api/hooks/telegram/route");
-    expect((await POST(hook(message(9001, { text: "/start x" })))).status).toBe(404);
-  });
 });

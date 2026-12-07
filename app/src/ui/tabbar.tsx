@@ -26,7 +26,6 @@ const OWNER_TOOLS = [
   { href: "/owner/workspace", label: "Catalog", icon: "box" },
   { href: "/owner/workspace?view=actions", label: "Actions", icon: "excl" },
   { href: "/owner/workspace?view=reports", label: "Reports", icon: "chart" },
-  { href: "/owner/workspace?view=integrations", label: "Integrations", icon: "scan" },
   { href: "/owner/workspace?view=connections", label: "Connections", icon: "truck" },
   { href: "/owner/suppliers", label: "Suppliers", icon: "truck" },
   { href: "/owner/staff", label: "Staff", icon: "home" },

@@ -153,7 +153,7 @@ export function LimitsPanel({
         {Object.entries(errors).filter(([k]) => k.startsWith("supplier:")).map(([k, e]) => <p key={k} className="field-error" role="alert">{explain(locale, e)}</p>)}
         <p className="caption">{t("At most one counter-offer per quote. An item without a limit is never negotiated. Over a limit, or an order over {max}: it stops and asks you.", { max: limits.maxOrderTotal === null ? t("your limit") : rm(limits.maxOrderTotal) })}</p>
       </section>
-      <Link href="/owner/quotes" className="btn primary quotes-act">{t("Back to quotes")} <Icon name="right" /></Link>
+      <Link href="/owner/ready" className="btn primary quotes-act">{t("Next · Ready to order")} <Icon name="right" /></Link>
     </div>
   );
 }

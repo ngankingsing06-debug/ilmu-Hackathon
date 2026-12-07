@@ -4,7 +4,7 @@ import { qrModules } from "../src/ui/shop/qr";
 /**
  * The customer's path through the shop's own app (grilling-log Q55, pic/v3-customer 01–03), on the judges' sample
  * shop: a recipe kit with one item left out, a single item found by search, one cart, a pickup order and its code.
- * Run with playwright.shop.config.ts against a shop-mode server (review 2026-12-07 r1: no end-to-end check before).
+ * Run with `npm run e2e` against a running server (playwright.config.ts; review 2026-12-07 r1: no end-to-end check before).
  */
 
 // Each test as its own visitor: the shop limits orders per IP per hour, and every local run comes from one address.

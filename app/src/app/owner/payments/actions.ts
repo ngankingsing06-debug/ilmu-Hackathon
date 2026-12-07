@@ -9,13 +9,11 @@ import { shopOnline } from "../../store";
 
 /**
  * The Owner's taps for online payment (ticket real-shop/12): the test payment and the switch in Manage →
- * Connections, "I've refunded", "Book it anyway", and "OK" on a payment that matched no order. Only in the real shop.
+ * Connections, "I've refunded", "Book it anyway", and "OK" on a payment that matched no order.
  */
 async function payments() {
   await requireRole("owner");
-  const online = await shopOnline();
-  if (!online) throw new Error("Online payment is in the real shop.");
-  return online.payments();
+  return (await shopOnline()).payments();
 }
 
 const refresh = () => {

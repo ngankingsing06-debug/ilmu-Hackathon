@@ -5,7 +5,7 @@ import type { MorningLine as Line, MorningPush } from "../../packages/screens/sh
 import { localeTags, translate, type Locale } from "../locale";
 
 /**
- * The morning line, first on the Owner's home page in the real shop (pic/stockvia-shop-4-purchasing.png
+ * The morning line, first on the Owner's home page (pic/stockvia-shop-4-purchasing.png
  * screen 17, ticket real-shop/13): the same line the 07:30 push carries, with the same numbers as the Buy
  * page, and whether this morning's push reached a phone. When it did not, this card is how the line reaches
  * the Owner, and it says why and offers to turn alerts on (`alerts`).

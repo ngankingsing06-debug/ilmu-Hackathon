@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { openDemoStore, type DemoStore } from "../index.js";
+import { openDemoStore, type DemoStore } from "../demo-store.js";
 import { RETAIL_REPLY } from "../retail-demo-data.js";
 
 const butter = "Dairy Segar Unsalted Butter 250 g";

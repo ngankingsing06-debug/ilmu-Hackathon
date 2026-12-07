@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 export default async function RecipesPage({ searchParams }: { searchParams: Promise<{ f?: string | string[] }> }) {
   const { info, locale, cartCount, sample } = await shopPage();
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
-  const groups = kitsByFestival(await (await shopKitFront())?.kits() ?? []);
+  const groups = kitsByFestival(await (await shopKitFront()).kits());
   const asked = (await searchParams).f;
   const chosen = groups.find((g) => `${g.festival}-${g.day}` === asked) ?? groups[0];
 

@@ -1,7 +1,5 @@
-import { notFound } from "next/navigation";
 import { UploadSales } from "../../ui/upload-sales";
 import { currentLanguage } from "../language";
-import { appMode } from "../mode";
 import "../owner/setup/setup.css";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +11,6 @@ export const metadata = { referrer: "no-referrer" as const, robots: { index: fal
  * sign-in: the link's token after `#` is the key, and it opens nothing but this page's one upload.
  */
 export default async function UploadPage() {
-  if (appMode(process.env) !== "shop") notFound();
   const locale = await currentLanguage();
   return (
     <main>

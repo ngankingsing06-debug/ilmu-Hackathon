@@ -218,7 +218,7 @@ describe("the customer shop in the app", () => {
     expect(jar.get(CART_COOKIE)).toBe(JSON.stringify({ i: [], s: [], k: [[7, 3, [12]]] }));
   });
 
-  it("the night job closes ended holds and deletes old customer data; the demo has no shop page", async () => {
+  it("the night job closes ended holds and deletes old customer data", async () => {
     await shopSetUp();
     const shop = await import("./shop/actions");
     await shop.addToCart(form({ productId: String(tin), quantity: "1" })).catch(() => undefined);
@@ -228,16 +228,5 @@ describe("the customer shop in the app", () => {
     expect(answer.status).toBe(200);
     expect((await answer.json()).online).toEqual({ closed: 0, customersDeleted: 0 });
     expect((await night.GET(new Request("https://shop.example/api/jobs/night"))).status).toBe(401);
-
-    const { closeShopStore } = await import("./store");
-    await closeShopStore();
-    vi.stubEnv("STOCKVIA_MODE", "demo");
-    vi.resetModules();
-    const route = await import("./api/shop/order/route");
-    expect((await route.GET(orderRequest("x".repeat(43)))).status).toBe(404);
-    expect((await (await import("./api/shop/pay/route")).GET()).status).toBe(404);
-    const demo = await import("./shop/actions");
-    await expect(demo.addToCart(form({ productId: "1", quantity: "1" }))).rejects.toThrow("The shop page is only in the real shop.");
-    expect(await demo.placeOrder(null, form({ kind: "pickup", name: "A", phone: "0123456789" }))).toEqual({ ok: false, error: "The shop page is only in the real shop." });
   });
 });

@@ -7,7 +7,7 @@ import { wordsFor } from "../../errors";
 import { requireRole, sessionActor } from "../../session";
 import { shopAuth } from "../../store";
 
-/** The Owner, signed in to the real shop (the demo has no accounts to manage). */
+/** The Owner, signed in, with the shop's accounts. */
 async function owner() {
   await requireRole("owner");
   const actor = await sessionActor();

@@ -23,22 +23,21 @@ export default async function OwnerMonthlyPlanPage({ searchParams }: { searchPar
   const [locale, screens, { month: asked }] = await Promise.all([currentLanguage(), shopMonthlyPlan(), searchParams]);
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
   const month = asked && /^\d{4}-(0[1-9]|1[0-2])$/.test(asked) ? asked : undefined;
-  const plan = screens ? await screens.page(month) : null;
+  const plan = await screens.page(month);
   const monthName = (m: string) => new Intl.DateTimeFormat(localeTags[locale], { month: "long", year: "numeric" }).format(new Date(`${m}-01T00:00:00`));
 
   return (
     <main className="owner-planning">
-      <PageHeader title="Monthly buy plan" subtitle={plan ? monthName(plan.month) : undefined} back="/owner/buy" />
+      <PageHeader title="Monthly buy plan" subtitle={monthName(plan.month)} back="/owner/buy" />
       <div className="page month-plan">
-        {!plan && <p className="card white">{t("The monthly plan is in the real shop: it reads the shop's own saved forecast.")}</p>}
-        {plan?.refused && (
+        {plan.refused && (
           <section className="card white month-empty">
             <b>{t(plan.refused)}</b>
             <p className="caption">{t("The forecast is made from the shop's sales and saved with: npm run forecast -- export, the pipeline, then load.")}</p>
             <Link className="btn sm" href="/owner/buy">{t("Open What to buy")}</Link>
           </section>
         )}
-        {plan && !plan.refused && (
+        {!plan.refused && (
           <>
             <section className="card black month-hero">
               <span className="caption">{t("To buy for {month}, the whole month", { month: monthName(plan.month) })}</span>

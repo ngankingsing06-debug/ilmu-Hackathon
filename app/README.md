@@ -1,6 +1,6 @@
 # Stockvia app and original RotiPilot backend
 
-The Next.js website runs the Stockvia retail demo on top of the original RotiPilot packages. For the current website and environment limits, see the [final delivery report](../result/stockvia-final-delivery-report.md). The original bakery workflows described in the [proposal](../result/proposal.md) remain available in the backend simulation and tests.
+The Next.js website is the Stockvia shop, on top of the original RotiPilot packages. It has one mode, the real shop's; the judges' project runs the same code on the sample shop (`npm run sample-shop -- load-judges`). For the current website and environment limits, see the [final delivery report](../result/stockvia-final-delivery-report.md). The original bakery workflows described in the [proposal](../result/proposal.md) remain available in the backend simulation and tests.
 
 ## Run it
 
@@ -8,33 +8,34 @@ The Next.js website runs the Stockvia retail demo on top of the original RotiPil
 npm ci
 npm run dev        # Stockvia web app
 npm run check      # typecheck + module boundary lint + all tests
-npm run simulate   # one full demo day, printed step by step
+npm run simulate   # the sample shop's week, then the engine on a full day, printed step by step
+npm run e2e        # the customer shop on a phone, against a running server (playwright.config.ts)
 ```
 
 Tests: `npm test`, never bare `npx vitest` (see `scripts/vitest.mjs`).
 
-The Stockvia website uses in-memory PGlite with demo role selection and manual receiving. The original `openPostgres({ url })` adapter can apply the same migrations to a PostgreSQL server. PostgreSQL parity tests require an approved disposable `TEST_POSTGRES_URL`. The original backend simulation uses scripted vision responses. The ILMU adapter remains available for authorized integration testing, and the retail website uses manual inspection.
+Local `npm run dev` needs `SESSION_SECRET` and `COOKIE_SECRET` (see below) and keeps its data in PGlite on disk. The original `openPostgres({ url })` adapter can apply the same migrations to a PostgreSQL server. PostgreSQL parity tests require an approved disposable `TEST_POSTGRES_URL`. The original backend simulation uses scripted vision responses. The ILMU adapter remains available for authorized integration testing, and the retail website uses manual inspection.
 
-## Shop mode (the real shop)
+## Starting the shop
 
-`STOCKVIA_MODE=shop` runs the real shop instead of the demo (unset or `demo`: the demo; any other value refuses to start). In shop mode:
+The demo mode (Roti Kita sandboxes, the role chooser, the old Quotes pages) was removed in ticket real-shop/22. `STOCKVIA_MODE` may stay set to `shop` or be left out; any other value, `demo` included, refuses to start. On start:
 
 - the app refuses to start unless `SESSION_SECRET` and `COOKIE_SECRET` are both set, at least 32 characters, and different (`src/app/mode.ts`, checked in `src/instrumentation.ts`);
 - a production server (`next start`, Vercel) also refuses to start without `STOCKVIA_SHOP_URL`, the shop's `https://` address: HitPay's return address and the shared shop link use it, never a request's `Host` or `X-Forwarded-Host` header. `next dev` without it uses `http://localhost:<PORT>`;
 - the database is Postgres at `DATABASE_URL` (one connection, no migrations at start), or without it PGlite on disk in `STOCKVIA_DATA_DIR` (default `.data/shop`);
 - migrations run only as a deploy step: `npm run migrate` (uses `MIGRATION_DATABASE_URL`, Supabase's session pooler, when set; otherwise `DATABASE_URL`);
-- choosing a role, the sample POS export and the demo reset are refused; the shop's name is `STOCKVIA_SHOP_NAME`.
+- the shop's name is `STOCKVIA_SHOP_NAME`.
 
 ### Daily jobs and phone alerts (ticket 13)
 
 - `vercel.json` runs two Vercel Cron jobs (times in UTC): the night run `GET /api/jobs/night` at 02:00 Malaysia time (`0 18 * * *`) and the morning push `GET /api/jobs/morning` at 07:30 (`30 23 * * *`; on the Hobby plan Vercel fires within that hour). Both refuse every request without `Authorization: Bearer <CRON_SECRET>`; set `CRON_SECRET` (at least 32 random characters) in the project and Vercel sends it. Without it every job request is refused. Each runs once per Malaysian day (`job_runs`).
 - Phone alerts are Web Push, written directly on Node's crypto (no npm package; assessment in `../result/research/2026-12-06-web-push.md`). Run `npm run push:keys` once and set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (a secret, Production only) and `VAPID_SUBJECT` (`mailto:` or `https:` contact). Without all three, alerts cannot be turned on and the morning line stays only on the home page.
 - The Owner taps "Turn on morning alerts" on Today; Staff tap "Turn on order alerts" on an enrolled phone. On an iPhone this works only in the installed app (Share → Add to Home Screen, iOS 16.4+). "Send a test alert" checks one phone.
-- The morning line is the first card on the Owner's Today in shop mode, with whether this morning's push reached a phone and why not. A phone the push service calls gone is forgotten.
+- The morning line is the first card on the Owner's Today, with whether this morning's push reached a phone and why not. A phone the push service calls gone is forgotten.
 
 ### The customer shop (ticket 11)
 
-- `/shop` is the public shop page (no sign-in; 404 in the demo): published sets first, then the managed items by category with a price and an availability band, never a count. `/shop/p/<id>`, `/shop/cart` (cart and checkout), `/shop/order` (My order), `/shop/privacy`, `/shop/terms`. Malay, English and Chinese.
+- `/shop` is the public shop page (no sign-in): published sets first, then the managed items by category with a price and an availability band, never a count. `/shop/p/<id>`, `/shop/cart` (cart and checkout), `/shop/order` (My order), `/shop/privacy`, `/shop/terms`. Malay, English and Chinese.
 - Online payment is off (`shop_settings.online_payment_live`): customers reserve for pickup and pay at the counter, or take the shop's own delivery to its postcodes and pay at the door. `/api/shop/quotes` and `/api/shop/pay` answer 404 while it is off (courier, Lalamove and online payment are ticket 12).
 - The page runs as the Postgres role `rotipilot_customer_web`, which has no table grant: it reads the published sets view and calls the functions of migration `0031`. The order function recomputes every price, checks availability (projected stock less one day's forecast and what is already held), the per-line limit, the cap on unpaid holds and the order limits per phone, device and IP. Nobody can update an order's status directly; every change follows the transition table.
 - My order is opened by a private link whose token sits after `#`; the page sends it in the `x-order-token` header to `/api/shop/order`. The 4-digit pickup code is an HMAC of the token's hash (keyed with `COOKIE_SECRET`), not stored.
@@ -94,7 +95,7 @@ Every folder in `src/packages/` is one module, imported only through its root fi
 | `insights` | Substitution, decline, bundles |
 | `purchasing` | Purchase maths (`index.ts`) and draft orders (`orders.ts`) |
 | `agent` | Order, negotiation and Return messages with WhatsApp links |
-| `demo-bakery` | Roti Kita Bakery: invented data with planted patterns |
+| `demo-bakery` | Roti Kita Bakery: invented data with planted patterns, for tests and `npm run simulate` (the app never opens it; `screens/demo-store.ts` is a test fixture) |
 | `sample-shop` | The sample baking-supplies shop (generated, with ground truth), festival dates, UCI Online Retail II converter |
 | `upload-link` | The POS computer's upload-only link: hashed token, 4 MB, 10 uploads an hour, answers only the counts |
 | `setup` | Setting the shop up from its files: Suppliers and items sheets (`supplier_items`: each Supplier's pack, names, code), opening count, the setup check; `chat.ts`: Supplier chat exports (WhatsApp .txt/.zip, Telegram JSON) into price history and baselines, the file not kept |
@@ -110,7 +111,7 @@ Third-party software this app is built on (versions as installed, licenses from 
 
 | Package | Version | License | Used for |
 |---|---|---|---|
-| [PGlite](https://github.com/electric-sql/pglite) (`@electric-sql/pglite`) | 0.6.1 | Apache-2.0 | In-process Postgres for development, tests and the demo |
+| [PGlite](https://github.com/electric-sql/pglite) (`@electric-sql/pglite`) | 0.6.1 | Apache-2.0 | In-process Postgres for development and tests |
 | [node-postgres](https://github.com/brianc/node-postgres) (`pg`) | 8.23.1 | MIT | Connecting to Postgres / Supabase |
 | [Next.js](https://github.com/vercel/next.js) | 16.4.6 | MIT | Web app |
 | [React](https://github.com/facebook/react) (`react`, `react-dom`) | 19.3.1 | MIT | Web app |

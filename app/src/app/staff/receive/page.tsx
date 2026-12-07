@@ -6,7 +6,7 @@ import { TabBar } from "../../../ui/tabbar";
 import { ProductPhoto } from "../../../ui/product-photo";
 import { appStore } from "../../store";
 import { currentStaffName, requireRole } from "../../session";
-import { staffReady } from "../tabs";
+import { STAFF_READY } from "../tabs";
 
 export const dynamic = "force-dynamic";
 
@@ -46,7 +46,7 @@ export default async function ReceiveListPage() {
           <Text>{"Leave any time: a Delivery you started stays here as a draft."}</Text>
         </p>
       </div>
-      <TabBar role="staff" active="/staff/receive" ready={staffReady()} />
+      <TabBar role="staff" active="/staff/receive" ready={STAFF_READY} />
     </main>
   );
 }

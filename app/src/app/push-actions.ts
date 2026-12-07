@@ -10,7 +10,6 @@ import { shopAlerts } from "./store";
 
 async function who() {
   const [alerts, actor] = await Promise.all([shopAlerts(), sessionActor()]);
-  if (!alerts) throw new Error("Phone alerts are only in the real shop.");
   if (!actor || actor.mustChangePassword) throw new Error("Sign in on this phone first.");
   return { alerts, actor: { userId: actor.userId, deviceId: actor.deviceId } };
 }
@@ -19,7 +18,7 @@ async function who() {
 export async function pushState(): Promise<{ configured: boolean; on: boolean; publicKey: string | null }> {
   const alerts = await shopAlerts();
   const actor = await sessionActor();
-  if (!alerts || !actor) return { configured: false, on: false, publicKey: null };
+  if (!actor) return { configured: false, on: false, publicKey: null };
   return { configured: alerts.publicKey !== null, on: await alerts.isOn({ userId: actor.userId, deviceId: actor.deviceId }), publicKey: alerts.publicKey };
 }
 

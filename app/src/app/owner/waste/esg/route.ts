@@ -5,7 +5,6 @@ import { shopWaste } from "../../../store";
 export async function GET(): Promise<Response> {
   await requireRole("owner");
   const waste = await shopWaste();
-  if (!waste) return new Response("Not found", { status: 404 });
   return new Response(await waste.esgCsv(), {
     headers: {
       "content-type": "text/csv; charset=utf-8",

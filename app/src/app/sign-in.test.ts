@@ -1,5 +1,5 @@
-// Signing in at the web layer in shop mode (ticket real-shop/02): the actor comes from the merchant
-// session only, never from the demo's role cookie; the sign-in actions keep the session and the device
+// Signing in at the web layer (ticket real-shop/02): the actor comes from the merchant session only, never
+// from the removed demo's role cookie; the sign-in actions keep the session and the device
 // secret in cookies; Staff enrol a device before a PIN works.
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -65,13 +65,13 @@ async function teamSetsUpOwner() {
 describe("in shop mode the actor comes from the merchant session only", () => {
   it("a demo role cookie is not a sign-in", async () => {
     const { sign } = await import("./signed");
-    const { requireRole, ROLE_COOKIE, currentRole } = await import("./session");
-    jar.set(ROLE_COOKIE, sign("owner")); // validly signed by this very app, as the demo would
+    const { requireRole, currentRole } = await import("./session");
+    jar.set("stockvia-role", sign("owner")); // the removed demo's role cookie, validly signed by this very app
     await expect(requireRole("owner")).rejects.toThrow("redirect /sign-in/owner");
     expect(await currentRole()).toBeNull();
   });
 
-  it("a value the demo signed, even with the session's own key, is not a session", async () => {
+  it("a value the app's cookie signer made, even with the session's own key, is not a session", async () => {
     const team = await teamSetsUpOwner();
     const { ownerSignIn, choosePassword } = await import("./sign-in/actions");
     await expect(ownerSignIn("", form({ phone: "012-888 4321", password: team }))).rejects.toThrow("redirect /sign-in/owner");
@@ -80,13 +80,10 @@ describe("in shop mode the actor comes from the merchant session only", () => {
     await expect(requireRole("owner")).resolves.toBeUndefined(); // the real session works
     const [body] = jar.get(SESSION_COOKIE)!.split(".");
 
-    // The demo's cookie signer, keyed with SESSION_SECRET, signing the same claims.
-    vi.stubEnv("STOCKVIA_MODE", "demo");
-    vi.stubEnv("COOKIE_SECRET", SESSION);
-    const { sign } = await import("./signed");
-    const forged = sign(body!);
-    vi.stubEnv("STOCKVIA_MODE", "shop");
-    vi.stubEnv("COOKIE_SECRET", COOKIE);
+    // The app's cookie signer (signed.ts, its own purpose), keyed with SESSION_SECRET, signing the same claims.
+    const { createHmac } = await import("node:crypto");
+    const forged = `${body}.${createHmac("sha256", SESSION).update(`stockvia/app-cookie/v2
+${body}`).digest("base64url")}`;
     jar.set(SESSION_COOKIE, forged);
     await expect(requireRole("owner")).rejects.toThrow("redirect /sign-in/owner");
   });
@@ -150,13 +147,5 @@ describe("Staff sign in on an enrolled device", () => {
     const { enrolByLink } = await import("./sign-in/actions");
     await expect(enrolByLink(link.token)).rejects.toThrow("redirect /sign-in/staff");
     expect(await enrolmentLabel(link.token)).toBeNull();
-  });
-});
-
-describe("the demo is unchanged", () => {
-  it("merchant sign-in stays unavailable in the demo", async () => {
-    vi.stubEnv("STOCKVIA_MODE", "demo");
-    const { ownerSignIn } = await import("./sign-in/actions");
-    expect(await ownerSignIn("", form({ phone: "012-888 4321", password: "anything-at-all" }))).toBe("Merchant sign-in is unavailable in this deployment.");
   });
 });

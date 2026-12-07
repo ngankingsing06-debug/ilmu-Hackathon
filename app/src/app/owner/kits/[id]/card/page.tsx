@@ -18,7 +18,7 @@ const FESTIVAL_WORDS = { cny: "Chinese New Year kit", raya: "Hari Raya kit", haj
 export default async function ShelfCard({ params }: { params: Promise<{ id: string }> }) {
   await requireRole("owner");
   const [{ id }, locale, kits] = await Promise.all([params, currentLanguage(), shopKits()]);
-  if (!kits || !/^\d{1,12}$/.test(id)) notFound();
+  if (!/^\d{1,12}$/.test(id)) notFound();
   const kit = await kits.kit(Number(id));
   if (!kit) notFound();
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);

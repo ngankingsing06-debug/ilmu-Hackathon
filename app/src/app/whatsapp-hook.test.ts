@@ -47,11 +47,4 @@ describe("api/hooks/whatsapp", () => {
     const big = new Request(URL_, { method: "POST", body: "{}", headers: { "X-Hub-Signature-256": "sha256=x", "Content-Length": String(10 * 1024 * 1024) } });
     expect((await POST(big)).status).toBe(413);
   });
-
-  it("is not there in the demo", async () => {
-    vi.stubEnv("STOCKVIA_MODE", "demo");
-    const { GET, POST } = await import("./api/hooks/whatsapp/route");
-    expect((await GET(handshake("verify-me"))).status).toBe(404);
-    expect((await POST(new Request(URL_, { method: "POST", body: "{}" }))).status).toBe(404);
-  });
 });

@@ -22,11 +22,11 @@ export const dynamic = "force-dynamic";
 export default async function OwnerBuyPage() {
   await requireRole("owner");
   const owner = (await appStore()).owner();
-  const [locale, buy, applied, loop] = await Promise.all([currentLanguage(), owner.whatToBuy(), owner.purchasing.summary(), shopNegotiation()]);
-  // The real shop: the agent asks the Suppliers and negotiates within your limits (ticket real-shop/06).
-  const board = loop ? await loop.board() : null;
+  const [locale, buy, loop] = await Promise.all([currentLanguage(), owner.whatToBuy(), shopNegotiation()]);
+  // The agent asks the Suppliers and negotiates within your limits (ticket real-shop/06).
+  const board = await loop.board();
   // Spec story 23: an item without a limit is never asked; the last price + 10% is ready to confirm here too.
-  const pendingLimits = board ? (await owner.purchasing.limits()).items.filter((i) => i.suggested !== null).length : 0;
+  const pendingLimits = (await owner.purchasing.limits()).items.filter((i) => i.suggested !== null).length;
 
   return (
     <main className="owner-planning">
@@ -37,32 +37,28 @@ export default async function OwnerBuyPage() {
         {buy.festivals && <FestivalCards festivals={buy.festivals} locale={locale} setSeasonBuy={setSeasonBuy} />}
         {buy.season && !buy.festivals?.some((f) => f.key !== null && f.festival === buy.season!.festival) && <SeasonBanner season={buy.season} locale={locale} setSeasonBuy={setSeasonBuy} />}
         {buy.salesTo && <SalesTo date={buy.salesTo} locale={locale} />}
-        {board && (
-          <section className="card white ready-card">
-            <b>{translate(locale, "Let Stockvia get the prices")}</b>
-            <p className="caption">{translate(locale, "One tap: Stockvia asks each Supplier who sells these items, counters within your limits, and brings you the best offers. Nothing is ordered until you tap Yes.")}</p>
-            {pendingLimits > 0 && (
-              <>
-                <p className="caption">{translate(locale, pendingLimits === 1 ? "1 item has no limit yet, so it is not asked. Its suggested limit is its last price + 10%." : "{count} items have no limit yet, so they are not asked. Their suggested limits are their last price + 10%.", { count: pendingLimits })}</p>
-                <ActForm action={confirmLimits} label="Confirm suggested limits" busy="Saving…" className="btn sm" />
-                <Link className="caption" href="/owner/quotes/limits">{translate(locale, "See or change the limits")}</Link>
-              </>
-            )}
-            <ActForm action={askForQuotes} label="Ask Suppliers for quotes" busy="Asking…" className="btn ready-yes sm" />
-            {(board.ready.length + board.held.length + board.waiting.length) > 0 && (
-              <Link className="btn sm" href="/owner/ready">
-                {translate(locale, "Ready to order: {ready} · for you: {held} · waiting: {waiting}", { ready: board.ready.length, held: board.held.length, waiting: board.waiting.length })}
-              </Link>
-            )}
-          </section>
-        )}
-        {loop && (
-          <Link className="card white ready-home" href="/owner/buy/month">
-            <b>{translate(locale, "Monthly buy plan")}</b>
-            <span className="caption">{translate(locale, "Next month by Supplier: expected sales + safety stock − stock on the 1st, in packs.")}</span>
-          </Link>
-        )}
-        <BuyForm buy={buy} setQuantity={setBuyQuantity} quotesPending={applied === null && !board} readyNext={board !== null} />
+        <section className="card white ready-card">
+          <b>{translate(locale, "Let Stockvia get the prices")}</b>
+          <p className="caption">{translate(locale, "One tap: Stockvia asks each Supplier who sells these items, counters within your limits, and brings you the best offers. Nothing is ordered until you tap Yes.")}</p>
+          {pendingLimits > 0 && (
+            <>
+              <p className="caption">{translate(locale, pendingLimits === 1 ? "1 item has no limit yet, so it is not asked. Its suggested limit is its last price + 10%." : "{count} items have no limit yet, so they are not asked. Their suggested limits are their last price + 10%.", { count: pendingLimits })}</p>
+              <ActForm action={confirmLimits} label="Confirm suggested limits" busy="Saving…" className="btn sm" />
+              <Link className="caption" href="/owner/quotes/limits">{translate(locale, "See or change the limits")}</Link>
+            </>
+          )}
+          <ActForm action={askForQuotes} label="Ask Suppliers for quotes" busy="Asking…" className="btn ready-yes sm" />
+          {(board.ready.length + board.held.length + board.waiting.length) > 0 && (
+            <Link className="btn sm" href="/owner/ready">
+              {translate(locale, "Ready to order: {ready} · for you: {held} · waiting: {waiting}", { ready: board.ready.length, held: board.held.length, waiting: board.waiting.length })}
+            </Link>
+          )}
+        </section>
+        <Link className="card white ready-home" href="/owner/buy/month">
+          <b>{translate(locale, "Monthly buy plan")}</b>
+          <span className="caption">{translate(locale, "Next month by Supplier: expected sales + safety stock − stock on the 1st, in packs.")}</span>
+        </Link>
+        <BuyForm buy={buy} setQuantity={setBuyQuantity} />
       </div>
       <TabBar role="owner" active="/owner/replenishment" ready={OWNER_READY} />
     </main>

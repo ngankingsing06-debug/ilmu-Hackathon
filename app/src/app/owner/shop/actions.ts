@@ -6,12 +6,10 @@ import { wordsFor } from "../../errors";
 import { requireRole } from "../../session";
 import { shopOnline } from "../../store";
 
-/** The Owner's side of the customer shop (ticket real-shop/11). Every action is the Owner's and only in the real shop. */
+/** The Owner's side of the customer shop (ticket real-shop/11). Every action is the Owner's. */
 async function online() {
   await requireRole("owner");
-  const shop = await shopOnline();
-  if (!shop) throw new Error("The shop page is in the real shop.");
-  return shop.owner();
+  return (await shopOnline()).owner();
 }
 
 const refresh = () => {

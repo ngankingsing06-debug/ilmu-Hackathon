@@ -5,7 +5,6 @@
 export const monthlyStrings: Record<string, [string, string]> = {
   "Monthly buy plan": ["月度进货单", "Pelan belian bulanan"],
   "Next month by Supplier: expected sales + safety stock − stock on the 1st, in packs.": ["下个月按供应商列出：预计销量 + 安全库存 − 1 号的库存，按箱计。", "Bulan depan mengikut Pembekal: jualan dijangka + stok keselamatan − stok pada 1hb, dalam pek."],
-  "The monthly plan is in the real shop: it reads the shop's own saved forecast.": ["月度进货单在正式店铺里使用：它读取店铺自己保存的预测。", "Pelan bulanan ada dalam kedai sebenar: ia membaca ramalan kedai yang disimpan."],
   "No forecast is saved for this month yet.": ["这个月还没有保存预测。", "Belum ada ramalan disimpan untuk bulan ini."],
   "This month has started: the daily Buy list orders for it.": ["这个月已经开始了：由每日采购建议来订货。", "Bulan ini sudah bermula: senarai Beli harian membuat pesanan untuknya."],
   "The forecast is made from the shop's sales and saved with: npm run forecast -- export, the pipeline, then load.": ["预测由店铺的销售数据算出，保存步骤：npm run forecast -- export，运行预测程序，再 load。", "Ramalan dibuat daripada jualan kedai dan disimpan dengan: npm run forecast -- export, saluran ramalan, kemudian load."],

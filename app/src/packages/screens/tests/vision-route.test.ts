@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Vision } from "../../vision/index.js";
-import { CAMERA_READS_PER_HOUR, openDemoStore, routedVision } from "../index.js";
+import { CAMERA_READS_PER_HOUR, routedVision } from "../index.js";
+import { openDemoStore } from "../demo-store.js";
 
 const SEED_TIMEOUT = 60_000;
 const JPEG = "data:image/jpeg;base64,/9j/4AAQ";

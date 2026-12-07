@@ -30,7 +30,6 @@ export const setsStrings: Record<string, [string, string]> = {
   "No early signs.": ["没有早期迹象。", "Tiada tanda awal."],
   "Early signs are not offered as sets: watch them, do not act on them yet.": ["早期迹象不会被推荐为套装：先观察，暂时不要据此行动。", "Tanda awal tidak ditawarkan sebagai set: perhatikan dahulu, jangan bertindak lagi."],
   "New set found": ["发现新套装", "Set baharu ditemui"],
-  "Sets for the customer shop are in the real shop.": ["顾客网店的套装只在真实店铺里。", "Set untuk kedai pelanggan hanya dalam kedai sebenar."],
   "{c} receipts with {a} also have {b}; across the shop, {base} do.": ["有 {a} 的收据中，{c} 也有 {b}；全店是 {base}。", "{c} resit yang ada {a} juga ada {b}; di seluruh kedai, {base}."],
   "Published. Customers see it on the shop page.": ["已发布。顾客会在网店页面看到它。", "Diterbitkan. Pelanggan melihatnya di halaman kedai."],
   "{both} of {withFrom} receipts with {a} also have {b}: {share}, against {base} across the shop.": ["有 {a} 的 {withFrom} 张收据中，{both} 张也有 {b}：{share}，全店是 {base}。", "{both} daripada {withFrom} resit dengan {a} juga ada {b}: {share}, berbanding {base} di seluruh kedai."],
@@ -74,5 +73,4 @@ export const setsStrings: Record<string, [string, string]> = {
   "A POS key is letters, digits, spaces and . _ + / - (40 at most)": ["POS 键只能用字母、数字、空格和 . _ + / -（最多 40 个字符）", "Kekunci POS ialah huruf, digit, ruang dan . _ + / - (paling banyak 40)"],
   "The set discount limit is between 0 and 30%": ["套装折扣上限在 0 到 30% 之间", "Had diskaun set adalah antara 0 dan 30%"],
   "Both items need a selling price": ["两样商品都需要售价", "Kedua-dua barang perlu harga jualan"],
-  "Sets are in the real shop.": ["套装只在真实店铺里。", "Set hanya dalam kedai sebenar."],
 };

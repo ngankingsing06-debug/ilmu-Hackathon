@@ -12,7 +12,7 @@ export const maxDuration = 60;
 export async function GET(request: Request): Promise<Response> {
   const refused = refuseUnlessCron(request);
   if (refused) return refused;
-  const result = await (await shopMorning())!.morningPush();
+  const result = await (await shopMorning()).morningPush();
   const d = result.delivery;
   return jobAnswer({ ran: result.ran, counts: result.line.counts, devices: d?.devices ?? 0, delivered: d?.delivered ?? 0, failed: d?.failed ?? 0, gone: d?.gone ?? 0 });
 }

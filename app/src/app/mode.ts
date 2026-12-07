@@ -1,18 +1,16 @@
 /**
- * Which app this deployment is (spec "Runtime and hosting"): `STOCKVIA_MODE=shop` is the real shop,
- * anything unset or `demo` is the demo for judges and visitors. Two Vercel projects run the same code
- * with different environments; a typo must not quietly run the demo on the shop's address.
+ * The app is the shop (ticket real-shop/22 removed the demo mode): the real shop's project and the judges' project
+ * on the sample shop run the same code. `STOCKVIA_MODE` may stay set to `shop`; any other value is an environment
+ * written for the old demo and stops the server, so it is fixed instead of guessed.
  */
-export type AppMode = "shop" | "demo";
 type Env = Record<string, string | undefined>;
 
 /** Signing secrets shorter than this are refused (the auth package asks for the same). */
 export const MIN_SECRET = 32;
 
-export function appMode(env: Env = process.env): AppMode {
-  const mode = env.STOCKVIA_MODE?.trim() || "demo";
-  if (mode !== "shop" && mode !== "demo") throw new Error(`STOCKVIA_MODE must be "shop" or "demo" (it is "${mode}")`);
-  return mode;
+export function checkMode(env: Env = process.env): void {
+  const mode = env.STOCKVIA_MODE?.trim();
+  if (mode && mode !== "shop") throw new Error(`STOCKVIA_MODE is "${mode}": the demo mode is gone. Set it to "shop" or remove it.`);
 }
 
 /**
@@ -62,7 +60,3 @@ export function shopOriginFrom(env: Env = process.env): string {
   return `http://localhost:${env.PORT?.trim() || "3000"}`;
 }
 
-/** For the demo's own actions (choose a role, reset the demo): refused in the real shop. */
-export function demoOnly(what: string, env: Env = process.env): void {
-  if (appMode(env) === "shop") throw new Error(`${what} is only in the demo.`);
-}

@@ -1,13 +1,12 @@
 import { after } from "next/server";
 import { posHookToken } from "../../../../packages/screens/shop";
-import { appMode } from "../../../mode";
 import { shopPos } from "../../../store";
 import { timingSafeEqual } from "node:crypto";
 
 /**
  * Loyverse's sale notification (`receipts.update`, design 39–40). The address carries the server's token
  * (`?t=`, posHookToken); anything else is refused. The body is only a hint: its receipt numbers are fetched
- * again from Loyverse with the shop's key, after Loyverse has its 200. Only in the real shop.
+ * again from Loyverse with the shop's key, after Loyverse has its 200.
  */
 /** A notification carries a few receipts; a larger body is not Loyverse's. */
 const MAX_BODY = 1024 * 1024;
@@ -19,7 +18,6 @@ const same = (a: string, b: string) => {
 };
 
 export async function POST(request: Request): Promise<Response> {
-  if (appMode(process.env) !== "shop") return new Response(null, { status: 404 });
   const token = posHookToken(process.env);
   const given = new URL(request.url).searchParams.get("t") ?? "";
   if (!token || !same(given, token)) return new Response(null, { status: 401 });
@@ -28,7 +26,6 @@ export async function POST(request: Request): Promise<Response> {
   const rawBody = await request.text();
   if (rawBody.length > MAX_BODY) return new Response(null, { status: 413 });
   const pos = await shopPos();
-  if (!pos) return new Response(null, { status: 404 });
   const work = async () => {
     await pos.notified(rawBody).catch(() => undefined);
   };

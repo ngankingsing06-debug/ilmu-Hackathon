@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { openDemoStore, wasteReasonsFor, type DemoStore } from "../index.js";
+import { wasteReasonsFor } from "../index.js";
+import { openDemoStore, type DemoStore } from "../demo-store.js";
 
 // Front-end review round 6 (result/reviews/2026-11-29-frontend-r6.md): I-4 (backend handoff 11),
 // handoff 12, and nits 1, 2, 3, 7, 9.

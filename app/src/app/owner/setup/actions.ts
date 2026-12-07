@@ -6,7 +6,7 @@ import { requireRole } from "../../session";
 import { shopSetup } from "../../store";
 import type { ChatResult, CheckResult, LinkResult, SheetResult } from "../../../ui/owner/setup-tools";
 
-/** Setup and imports (ticket real-shop/09). Every action is the Owner's and only in the real shop. */
+/** Setup and imports (ticket real-shop/09). Every action is the Owner's. */
 const MAX_FILE = 4_000_000;
 
 const refresh = () => {
@@ -19,9 +19,7 @@ const refresh = () => {
 
 async function setup() {
   await requireRole("owner");
-  const s = await shopSetup();
-  if (!s) throw new Error("Setup and imports are in the real shop.");
-  return s;
+  return shopSetup();
 }
 
 async function fileOf(form: FormData, name = "file"): Promise<{ name: string; bytes: Uint8Array } | null> {

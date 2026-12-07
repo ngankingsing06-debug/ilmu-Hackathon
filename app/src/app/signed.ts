@@ -1,27 +1,14 @@
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { appMode, checkShopSecrets, MIN_SECRET } from "./mode";
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { checkShopSecrets } from "./mode";
 
 /**
- * Signed cookie values (r5 I-E, backend handoff 8): "value.signature". A hand-typed role or sandbox
- * id has no valid signature and counts as no cookie.
- *
- * The real shop (STOCKVIA_MODE=shop) signs with COOKIE_SECRET, which must be set (mode.ts): every
- * function instance must sign alike. The demo uses COOKIE_SECRET or SESSION_SECRET; without either
- * (local demo) a random key per server process, which only signs out visitors when the server
- * restarts, and a restart drops the in-memory sandboxes anyway.
+ * Signed cookie values (r5 I-E, backend handoff 8): "value.signature". A hand-typed value has no valid
+ * signature and counts as no cookie. Signed with COOKIE_SECRET, which must be set (mode.ts): every function
+ * instance must sign alike.
  */
-const holder = globalThis as typeof globalThis & { rotipilotCookieKey?: string };
 const key = () => {
-  if (appMode(process.env) === "shop") {
-    checkShopSecrets(process.env);
-    return process.env.COOKIE_SECRET!.trim();
-  }
-  const cookieSecret = process.env.COOKIE_SECRET?.trim();
-  if (cookieSecret && cookieSecret.length >= MIN_SECRET) return cookieSecret;
-  const secret = process.env.SESSION_SECRET?.trim();
-  if (secret && secret.length >= MIN_SECRET) return secret;
-  if (secret && !holder.rotipilotCookieKey) console.warn(`SESSION_SECRET is shorter than ${MIN_SECRET} characters: using a random key until the server restarts`);
-  return (holder.rotipilotCookieKey ??= randomBytes(32).toString("hex"));
+  checkShopSecrets(process.env);
+  return process.env.COOKIE_SECRET!.trim();
 };
 
 /**

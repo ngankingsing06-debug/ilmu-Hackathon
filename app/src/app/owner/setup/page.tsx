@@ -22,15 +22,6 @@ export default async function SetupPage() {
   await requireRole("owner");
   const [locale, setup] = await Promise.all([currentLanguage(), shopSetup()]);
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
-  if (!setup) {
-    return (
-      <main>
-        <PageHeader title="Setup" back="/owner/workspace" />
-        <div className="page"><p className="caption">{t("Setup and imports are in the real shop. The demo already has its sample data.")}</p></div>
-        <TabBar role="owner" active="/owner/setup" ready={OWNER_READY} />
-      </main>
-    );
-  }
   const links = await setup.links();
   const when = new Intl.DateTimeFormat(localeTags[locale], { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kuala_Lumpur" });
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuala_Lumpur" }).format(new Date());

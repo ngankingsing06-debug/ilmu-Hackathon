@@ -1,8 +1,6 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { translate } from "../../../ui/locale";
 import { currentLanguage } from "../../language";
-import { appMode } from "../../mode";
 import { enrolmentLabel } from "../../session";
 import { enrolByLink } from "../../sign-in/actions";
 import "../../sign-in/sign-in.css";
@@ -14,7 +12,6 @@ export const dynamic = "force-dynamic";
  * preview does, uses nothing; only the "Enrol this phone" button does (a POST).
  */
 export default async function EnrolPage({ params }: { params: Promise<{ token: string }> }) {
-  if (appMode(process.env) !== "shop") notFound();
   const [{ token }, locale] = await Promise.all([params, currentLanguage()]);
   const t = (key: string, values?: Record<string, string>) => translate(locale, key, values);
   const label = token.length <= 100 ? await enrolmentLabel(token) : null;

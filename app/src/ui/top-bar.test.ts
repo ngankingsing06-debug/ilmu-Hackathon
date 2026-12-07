@@ -3,12 +3,12 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { DemoBanner } from "./demo-banner";
+import { TopBar } from "./top-bar";
 
 const bar = (connect: boolean) =>
-  renderToStaticMarkup(createElement(DemoBanner, { reset: async () => undefined, language: null, demo: false, sample: true, connect }));
+  renderToStaticMarkup(createElement(TopBar, { language: null, sample: true, connect }));
 
-describe("the sample data label in the real shop", () => {
+describe("the sample data label", () => {
   it("links the Owner to Connect your shop's data", () => {
     expect(bar(true)).toContain(`href="/owner/setup/connect"`);
   });

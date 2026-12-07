@@ -2,7 +2,6 @@ import Link from "next/link";
 import { translate } from "../../ui/locale";
 import { ShopFrame } from "../../ui/shop/chrome";
 import { currentLanguage } from "../language";
-import RootNotFound from "../not-found";
 import { shopHasSampleData, shopOnline } from "../store";
 import { readCart, cartCount } from "./cart";
 import { sampleOrdersOn } from "../../packages/screens/shop";
@@ -11,12 +10,10 @@ import "./v3.css";
 
 /**
  * A shop link that leads nowhere (an old WhatsApp link, a kit taken down; review 2026-12-07 r1): in the customer
- * app's own frame with the way back to the shop, never the Owner's workspace. Outside the real shop (the demo has no
- * shop page) the app's own page answers.
+ * app's own frame with the way back to the shop, never the Owner's workspace.
  */
 export default async function ShopNotFound() {
   const online = await shopOnline();
-  if (!online) return <RootNotFound />;
   const [info, locale, cart, hasSample] = await Promise.all([online.front.info(), currentLanguage(), readCart(), shopHasSampleData()]);
   const t = (text: string) => translate(locale, text);
   return (

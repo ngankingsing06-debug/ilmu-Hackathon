@@ -1,5 +1,5 @@
-// The two API routes on the shop's store (ticket real-shop/14). In shop mode the Owner's alerts come from
-// the shop's database for the signed-in Owner (no demo visitor exists there), and the heartbeat is the
+// The two API routes on the shop's store (ticket real-shop/14). The Owner's alerts come from the shop's
+// database for the signed-in Owner, and the heartbeat is the
 // uptime monitor's check: 204 while the shop's data answers, 503 when it does not.
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -35,7 +35,6 @@ const form = (fields: Record<string, string>) => {
   for (const [k, v] of Object.entries(fields)) f.set(k, v);
   return f;
 };
-const beat = (method: "GET" | "POST") => new Request("https://shop.example/api/heartbeat", { method, headers: { host: "shop.example", origin: "https://shop.example" } });
 
 let dir = "";
 beforeEach(() => {
@@ -104,13 +103,12 @@ describe("api/owner/alerts in shop mode", () => {
   });
 });
 
-describe("api/heartbeat in shop mode", () => {
-  it("is 204 while the shop's data answers, for the uptime monitor (GET) and an open page (POST)", async () => {
-    const { GET, POST } = await import("./api/heartbeat/route");
+describe("api/heartbeat", () => {
+  it("is 204 while the shop's data answers, for the uptime monitor", async () => {
+    const { GET } = await import("./api/heartbeat/route");
     const got = await GET();
     expect(got.status).toBe(204);
     expect(got.headers.get("cache-control")).toBe("no-store");
-    expect((await POST(beat("POST"))).status).toBe(204);
   });
 
   it("is 503 when the shop cannot open its data, so the monitor alerts the team", async () => {
@@ -118,24 +116,5 @@ describe("api/heartbeat in shop mode", () => {
     const { GET } = await import("./api/heartbeat/route");
     expect((await GET()).status).toBe(503);
   });
-
-  it("still refuses another site's POST", async () => {
-    const { POST } = await import("./api/heartbeat/route");
-    const forged = new Request("https://shop.example/api/heartbeat", { method: "POST", headers: { host: "shop.example", origin: "https://evil.example" } });
-    expect((await POST(forged)).status).toBe(403);
-  });
 });
 
-describe("the demo is unchanged", () => {
-  it("a page with no sample bakery gets 410 from its heartbeat; the monitor's GET is 204; alerts need a visitor", async () => {
-    vi.stubEnv("STOCKVIA_MODE", "demo");
-    const { GET, POST } = await import("./api/heartbeat/route");
-    expect((await POST(beat("POST"))).status).toBe(410);
-    expect((await GET()).status).toBe(204);
-    const { sign } = await import("./signed");
-    const { ROLE_COOKIE } = await import("./session");
-    jar.set(ROLE_COOKIE, sign("owner"));
-    const alerts = await import("./api/owner/alerts/route");
-    expect((await alerts.GET()).status).toBe(401);
-  });
-});

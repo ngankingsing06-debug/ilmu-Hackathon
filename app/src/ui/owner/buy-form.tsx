@@ -17,13 +17,9 @@ const lineTotal = (l: BuyLine) => (l.unitPrice === null ? null : Math.round(l.qu
  * What to buy (pic/05 screen 2): one card per Supplier, each line with its formula; the stepper
  * counts packs, and the totals follow at once (saved in the background).
  */
-export function BuyForm({ buy, setQuantity, quotesPending = false, readyNext = false }: {
+export function BuyForm({ buy, setQuantity }: {
   buy: Buy;
-  /** The real shop: the next step is Ready to order, not the demo's Compare quotes (build review r3). */
-  readyNext?: boolean;
   setQuantity: (lineId: number, quantity: number) => Promise<Result<Buy>>;
-  /** The Quotes comparison is not used yet: these totals are at the prices on record (review r4). */
-  quotesPending?: boolean;
 }) {
   const { value, setValue, error, saving, save } = useSaves(buy);
   const locale = useLanguage();
@@ -55,9 +51,6 @@ export function BuyForm({ buy, setQuantity, quotesPending = false, readyNext = f
       </div>
       {total === null && !saving && value.unpriced && value.unpriced.length > 0 && (
         <p className="caption">{translate(locale, "No price on record for {items}: ask the Supplier, or import a chat or price list.", { items: value.unpriced.join(", ") })}</p>
-      )}
-      {quotesPending && (
-        <p className="caption">{translate(locale, "At the prices on record. Quotes compares these lines across Suppliers; its totals, with any deal you agree, become tonight's orders when you press Next · messages there.")}</p>
       )}
 
       {notBought.length > 0 && (
@@ -199,8 +192,8 @@ export function BuyForm({ buy, setQuantity, quotesPending = false, readyNext = f
             {explain(locale, error)}
           </p>
         )}
-        <Link href={readyNext ? "/owner/ready" : "/owner/quotes"} className="btn primary" aria-disabled={saving} onClick={(e) => saving && e.preventDefault()}>
-          <Text>{saving ? "Saving…" : readyNext ? "Next · Ready to order" : "Next · compare quotes"}</Text> <Icon name="right" />
+        <Link href="/owner/ready" className="btn primary" aria-disabled={saving} onClick={(e) => saving && e.preventDefault()}>
+          <Text>{saving ? "Saving…" : "Next · Ready to order"}</Text> <Icon name="right" />
         </Link>
       </div>
     </>

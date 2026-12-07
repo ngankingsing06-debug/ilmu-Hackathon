@@ -1,12 +1,8 @@
 import { openShopStore, type ShopStore } from "../packages/screens/shop";
-import { demoStore } from "./demo-store";
-import { appMode, checkShopSecrets } from "./mode";
+import { checkShopSecrets } from "./mode";
 import { sampleDisplay, withoutSamplePrefix, type SampleDisplay } from "./sample-display";
 
-/**
- * The store every page and Server Action uses: the visitor's demo sandbox (STOCKVIA_MODE unset or
- * `demo`), or the real shop's one store (`shop`). Both give the same screens.
- */
+/** The store every page and Server Action uses: the shop's one store. */
 export type AppStore = Pick<ShopStore, "owner" | "staff">;
 
 const holder = globalThis as typeof globalThis & { stockviaShop?: Promise<ShopStore> };
@@ -56,69 +52,60 @@ function shopStore(): Promise<ShopStore> {
 }
 
 export async function appStore(): Promise<AppStore> {
-  return appMode(process.env) === "shop" ? shopStore() : demoStore();
+  return shopStore();
 }
 
-/** Signing in to the real shop (ticket real-shop/02). The demo has no accounts: refused there. */
+/** Signing in to the real shop (ticket real-shop/02). */
 export async function shopAuth(): Promise<ShopStore["auth"]> {
-  if (appMode(process.env) !== "shop") throw new Error("Signing in is only in the real shop.");
   return (await shopStore()).auth;
 }
 
-/** One Telegram webhook request for the shop's bot (api/hooks/telegram). Only in the real shop. */
+/** One Telegram webhook request for the shop's bot (api/hooks/telegram). */
 export async function shopTelegram(
   request: Parameters<ShopStore["telegram"]["receive"]>[0],
   options?: Parameters<ShopStore["telegram"]["receive"]>[1],
 ): ReturnType<ShopStore["telegram"]["receive"]> {
-  if (appMode(process.env) !== "shop") throw new Error("The Telegram bot is only in the real shop.");
   return (await shopStore()).telegram.receive(request, options);
 }
 
 /**
- * The agent's negotiation loop (ticket real-shop/06): only in the real shop, where Suppliers are reached on
- * the shop's own channel. null in the demo, whose Quotes screens keep the prepared-message flow.
+ * The agent's negotiation loop (ticket real-shop/06): Suppliers are reached on the shop's
+ * own channel.
  */
-export async function shopNegotiation(): Promise<ReturnType<ShopStore["negotiation"]> | null> {
-  if (appMode(process.env) !== "shop") return null;
+export async function shopNegotiation(): Promise<ReturnType<ShopStore["negotiation"]>> {
   return (await shopStore()).negotiation();
 }
 
-/** The shop's connected POS (design 36–43: Loyverse by the Owner's key). Only in the real shop; null in the demo. */
-export async function shopPos(): Promise<ReturnType<ShopStore["pos"]> | null> {
-  if (appMode(process.env) !== "shop") return null;
+/** The shop's connected POS (design 36–43: Loyverse by the Owner's key). */
+export async function shopPos(): Promise<ReturnType<ShopStore["pos"]>> {
   return (await shopStore()).pos();
 }
 
 /**
  * Setup and imports (ticket real-shop/09): upload-only links, the imports with Undo, the setup check and
- * sheets, the Supplier chat backfill. Only in the real shop; null in the demo (its data is the sample).
+ * sheets, the Supplier chat backfill.
  */
-export async function shopSetup(): Promise<ReturnType<ShopStore["setup"]> | null> {
-  if (appMode(process.env) !== "shop") return null;
+export async function shopSetup(): Promise<ReturnType<ShopStore["setup"]>> {
   return (await shopStore()).setup();
 }
 
-/** The month's buy plan from the saved monthly forecast. Only in the real shop; null in the demo (no forecast is saved there). */
-export async function shopMonthlyPlan(): Promise<ReturnType<ShopStore["monthlyPlan"]> | null> {
-  if (appMode(process.env) !== "shop") return null;
+/** The month's buy plan from the saved monthly forecast. */
+export async function shopMonthlyPlan(): Promise<ReturnType<ShopStore["monthlyPlan"]>> {
   return (await shopStore()).monthlyPlan();
 }
 
 /**
- * "New set found" and the pairs in Sales intelligence (ticket real-shop/10). Only in the real shop; null in
- * the demo (its Sales intelligence keeps the basket table on its sample weeks).
+ * "New set found" and the pairs in Sales intelligence (ticket real-shop/10).
  */
-export async function shopSets(): Promise<ReturnType<ShopStore["sets"]> | null> {
-  if (appMode(process.env) !== "shop") return null;
+export async function shopSets(): Promise<ReturnType<ShopStore["sets"]>> {
   return (await shopStore()).sets();
 }
 
 /**
  * Whether the real shop still shows the sample shop (ticket real-shop/18): the bar on every screen then says
- * "Sample data". false in the demo (its own bar says so) and when the shop's store cannot open.
+ * "Sample data". false when the shop's store cannot open.
  */
 export async function shopHasSampleData(): Promise<boolean> {
-  if (appMode(process.env) !== "shop") return false;
   try {
     return await (await shopStore()).hasSampleData();
   } catch {
@@ -126,48 +113,40 @@ export async function shopHasSampleData(): Promise<boolean> {
   }
 }
 
-/** The POS computer's upload-only page (ticket real-shop/09). Only in the real shop. */
+/** The POS computer's upload-only page (ticket real-shop/09). */
 export async function shopUpload(): Promise<ShopStore["upload"]> {
-  if (appMode(process.env) !== "shop") throw new Error("The upload-only link is only in the real shop.");
   return (await shopStore()).upload;
 }
 
 /**
- * An order after the Owner's Yes (ticket real-shop/07): transport, booking-in and payment. Only in the real
- * shop; null in the demo, whose Orders page keeps its own flow.
+ * An order after the Owner's Yes (ticket real-shop/07): transport, booking-in and payment.
  */
-export async function shopFulfilment(): Promise<ReturnType<ShopStore["fulfilment"]> | null> {
-  if (appMode(process.env) !== "shop") return null;
+export async function shopFulfilment(): Promise<ReturnType<ShopStore["fulfilment"]>> {
   return (await shopStore()).fulfilment();
 }
 
-/** A Lalamove or Billplz webhook (api/hooks/lalamove, api/hooks/billplz). Only in the real shop. */
+/** A Lalamove or Billplz webhook (api/hooks/lalamove, api/hooks/billplz). */
 export async function shopHook(service: keyof ShopStore["hooks"], request: Parameters<ShopStore["hooks"]["lalamove"]>[0]): ReturnType<ShopStore["hooks"]["lalamove"]> {
-  if (appMode(process.env) !== "shop") throw new Error("Webhooks are only in the real shop.");
   return (await shopStore()).hooks[service](request);
 }
 
 /**
- * The night run, the morning push and the morning line (ticket real-shop/13). Only in the real shop; null in
- * the demo (no jobs run there).
+ * The night run, the morning push and the morning line (ticket real-shop/13).
  */
-export async function shopMorning(): Promise<ReturnType<ShopStore["morning"]> | null> {
-  if (appMode(process.env) !== "shop") return null;
+export async function shopMorning(): Promise<ReturnType<ShopStore["morning"]>> {
   return (await shopStore()).morning();
 }
 
-/** Phone alerts (Web Push): turning them on for a device, the test alert, ticket 11's new-order alert. Only in the real shop. */
-export async function shopAlerts(): Promise<ShopStore["alerts"] | null> {
-  if (appMode(process.env) !== "shop") return null;
+/** Phone alerts (Web Push): turning them on for a device, the test alert, ticket 11's new-order alert. */
+export async function shopAlerts(): Promise<ShopStore["alerts"]> {
   return (await shopStore()).alerts;
 }
 
 /**
  * The customer shop (ticket real-shop/11): the public shop page (`front`), Staff's "Online" tab, the Owner's
- * settings and evening list. Only in the real shop; null in the demo.
+ * settings and evening list.
  */
-export async function shopOnline(): Promise<ShopStore["online"] | null> {
-  if (appMode(process.env) !== "shop") return null;
+export async function shopOnline(): Promise<ShopStore["online"]> {
   return (await shopStore()).online;
 }
 
@@ -191,26 +170,22 @@ export async function closeShopStore(): Promise<void> {
   if (open) await (await open.catch(() => null))?.close();
 }
 
-/** Festival calendar and Festival Kits, the Owner's side (ticket real-shop/15). Only in the real shop; null in the demo. */
-export async function shopKits(): Promise<ReturnType<ShopStore["kits"]> | null> {
-  if (appMode(process.env) !== "shop") return null;
+/** Festival calendar and Festival Kits, the Owner's side (ticket real-shop/15). */
+export async function shopKits(): Promise<ReturnType<ShopStore["kits"]>> {
   return (await shopStore()).kits();
 }
 
-/** Festival Kits on the customer page (ticket real-shop/15). Only in the real shop; null in the demo. */
-export async function shopKitFront(): Promise<ShopStore["kitFront"] | null> {
-  if (appMode(process.env) !== "shop") return null;
+/** Festival Kits on the customer page (ticket real-shop/15). */
+export async function shopKitFront(): Promise<ShopStore["kitFront"]> {
   return (await shopStore()).kitFront;
 }
 
-/** Less waste, the Owner's side (ticket real-shop/20, design 48–51). Only in the real shop; null in the demo. */
-export async function shopWaste(): Promise<ReturnType<ShopStore["waste"]> | null> {
-  if (appMode(process.env) !== "shop") return null;
+/** Less waste, the Owner's side (ticket real-shop/20, design 48–51). */
+export async function shopWaste(): Promise<ReturnType<ShopStore["waste"]>> {
   return (await shopStore()).waste();
 }
 
-/** Staff's tasks from Less waste (design 52): dates and names only. Only in the real shop; null in the demo. */
-export async function shopStaffWaste(name: string): Promise<ReturnType<ShopStore["staffWaste"]> | null> {
-  if (appMode(process.env) !== "shop") return null;
+/** Staff's tasks from Less waste (design 52): dates and names only. */
+export async function shopStaffWaste(name: string): Promise<ReturnType<ShopStore["staffWaste"]>> {
   return (await shopStore()).staffWaste(name);
 }

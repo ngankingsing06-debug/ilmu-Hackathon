@@ -6,12 +6,10 @@ import { wordsFor } from "../../errors";
 import { requireRole } from "../../session";
 import { shopSets } from "../../store";
 
-/** "New set found" (ticket real-shop/10). Every action is the Owner's and only in the real shop. */
+/** "New set found" (ticket real-shop/10). Every action is the Owner's. */
 async function sets() {
   await requireRole("owner");
-  const s = await shopSets();
-  if (!s) throw new Error("Sets are in the real shop.");
-  return s;
+  return shopSets();
 }
 
 const refresh = () => {

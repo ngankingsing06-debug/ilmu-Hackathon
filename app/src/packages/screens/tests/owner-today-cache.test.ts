@@ -3,7 +3,8 @@
 // orders, prices), so opening Today again is quick, and an import shows on the next look.
 import { describe, expect, it } from "vitest";
 import { openDb, type Db, type Session } from "../../db/index.js";
-import { bellAlerts, openDemoStore } from "../index.js";
+import { bellAlerts } from "../index.js";
+import { openDemoStore } from "../demo-store.js";
 import { loadSampleShopForJudges } from "../shop-story.js";
 import { openShopStore } from "../shop.js";
 

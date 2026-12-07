@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { translate } from "../../../../../ui/locale";
 import { PosConnect } from "../../../../../ui/owner/pos-connect";
 import { PageHeader } from "../../../../../ui/page-header";
@@ -27,7 +26,6 @@ export const maxDuration = 60;
 export default async function ConnectPosPage() {
   await requireRole("owner");
   const [locale, pos] = await Promise.all([currentLanguage(), shopPos()]);
-  if (!pos) notFound();
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
   const status = await pos.status();
   // The first pull's counts, read from Loyverse before anything is saved (screen 38).

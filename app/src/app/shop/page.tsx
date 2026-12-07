@@ -27,7 +27,7 @@ export default async function ShopHome({ searchParams }: { searchParams: Promise
   const q = (typeof query.q === "string" ? query.q : "").trim().slice(0, 60);
   const [{ products, sets }, hold] = await Promise.all([front.catalogue(), front.pickupHold()]);
   // Festival Kits (ticket real-shop/15): only while every item can be ordered.
-  const kits = q ? [] : await (await shopKitFront())?.kits() ?? [];
+  const kits = q ? [] : await (await shopKitFront()).kits();
   const shown = q ? products.filter((p) => searchMatches(q, p)) : [];
   const open = info.hours.length > 0;
   // The day a pickup ordered now is held for: the checkout's own rule (online_pickup_hold), so never "today" after closing.

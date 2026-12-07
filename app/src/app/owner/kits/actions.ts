@@ -7,12 +7,10 @@ import { requireRole } from "../../session";
 import { shopKits } from "../../store";
 import { draftFrom } from "./draft";
 
-/** Festival Kits (ticket real-shop/15). Every action is the Owner's and only in the real shop. */
+/** Festival Kits (ticket real-shop/15). Every action is the Owner's. */
 async function kits() {
   await requireRole("owner");
-  const k = await shopKits();
-  if (!k) throw new Error("Festival Kits are in the real shop.");
-  return k;
+  return shopKits();
 }
 
 const refresh = () => {

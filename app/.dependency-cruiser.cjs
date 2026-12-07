@@ -93,6 +93,14 @@ module.exports = {
       to: { path: `^${R}/` },
     },
     {
+      name: "demo-store-only-in-tests",
+      comment:
+        "screens/demo-store.ts is the removed demo's seeded sample bakery, kept as a test fixture (ticket real-shop/22). The app has one store, the shop's (screens/shop.ts): use it, or screens/test-support.ts in a test. Only test files may import demo-store.",
+      severity: "error",
+      from: { pathNot: ["\\.test\\.tsx?$", `^${R}/[^/]+/tests/`] },
+      to: { path: `^${R}/screens/demo-store\\.ts$` },
+    },
+    {
       name: "routes-reach-backend-only-through-screens",
       comment:
         "Routes and Server Actions (src/app/) talk to the backend only through the `screens` package, which reads as the right Actor and returns exactly what one screen shows (no prices for Staff). Add the function you need to `screens` instead of importing another package here.",

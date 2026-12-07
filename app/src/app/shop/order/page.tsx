@@ -14,7 +14,7 @@ export default async function MyOrderPage() {
   const [{ info, locale, cartCount, sample }, alerts] = await Promise.all([shopPage(), shopAlerts()]);
   return (
     <ShopFrame locale={locale} info={info} cart={cartCount} active="order" sample={sample} title={translate(locale, "My order")}>
-      <MyOrderView locale={locale} address={info.address} sandbox={["1", "true", "yes"].includes((process.env.HITPAY_SANDBOX ?? "").trim().toLowerCase())} alertsKey={alerts?.publicKey ?? null} />
+      <MyOrderView locale={locale} address={info.address} sandbox={["1", "true", "yes"].includes((process.env.HITPAY_SANDBOX ?? "").trim().toLowerCase())} alertsKey={alerts.publicKey} />
     </ShopFrame>
   );
 }

@@ -11,7 +11,6 @@ import {
   type SignedIn,
 } from "../../packages/screens/sign-in";
 import { wordsFor } from "../errors";
-import { appMode } from "../mode";
 import {
   DEVICE_COOKIE,
   DEVICE_COOKIE_SECONDS,
@@ -40,8 +39,6 @@ export async function ownerSignIn(_previous: string, form: FormData): Promise<st
   if (typeof phone !== "string" || phone.length > 32 || !isOwnerPhone(phone)) return "Enter a valid phone number.";
   const password = form.get("password");
   if (typeof password !== "string" || !password || password.length > 1024) return "Enter your password.";
-  // The demo's workspaces are seeded sample shops: a merchant account never signs in to one.
-  if (appMode(process.env) !== "shop") return "Merchant sign-in is unavailable in this deployment.";
   let signed: SignedIn;
   try {
     signed = await (await shopAuth()).signInOwner({ phone, password, at: new Date().toISOString(), ...(await signInFrom()) });
@@ -74,7 +71,6 @@ export async function choosePassword(_previous: string, form: FormData): Promise
 export async function staffSignIn(_previous: string, form: FormData): Promise<string> {
   const pin = form.get("pin");
   if (typeof pin !== "string" || !isStaffPin(pin)) return "Enter a four-digit PIN.";
-  if (appMode(process.env) !== "shop") return "This device is not registered for staff sign-in.";
   const staff = Number(form.get("staff"));
   if (!Number.isSafeInteger(staff) || staff <= 0) return "Pick your name.";
   let signed: SignedIn;
@@ -89,7 +85,6 @@ export async function staffSignIn(_previous: string, form: FormData): Promise<st
 
 /** iPhone's installed app: the 6-digit code the Owner's screen shows enrols this browser. */
 export async function enrolByCode(_previous: string, form: FormData): Promise<string> {
-  if (appMode(process.env) !== "shop") return "This device is not registered for staff sign-in.";
   const code = form.get("code");
   if (typeof code !== "string" || !/^[0-9]{6}$/.test(code.replace(/\s/g, ""))) return "Type the 6 digits the Owner sees.";
   let device: string;
@@ -104,7 +99,7 @@ export async function enrolByCode(_previous: string, form: FormData): Promise<st
 
 /** The one-time link's page: only the "Enrol this phone" button uses the link, never opening it. */
 export async function enrolByLink(token: string): Promise<void> {
-  if (appMode(process.env) !== "shop" || typeof token !== "string" || token.length > 100) redirect("/");
+  if (typeof token !== "string" || token.length > 100) redirect("/");
   let device: string;
   try {
     ({ device } = await (await shopAuth()).enrolDevice({ token, at: new Date().toISOString(), kind: await deviceKind(), ...(await signInFrom()) }));
@@ -120,7 +115,7 @@ export async function signOut(): Promise<void> {
   const actor = await sessionActor();
   const role = actor?.role ?? "owner";
   // A phone that signed out gets no more alerts (ticket real-shop/13).
-  if (actor) await (await shopAlerts())?.unsubscribe({ userId: actor.userId, deviceId: actor.deviceId });
+  if (actor) await (await shopAlerts()).unsubscribe({ userId: actor.userId, deviceId: actor.deviceId });
   (await cookies()).delete(SESSION_COOKIE);
   redirect(`/sign-in/${role}`);
 }

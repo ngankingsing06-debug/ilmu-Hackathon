@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
-import { openDemoStore, type DemoStore } from "../index.js";
+import { openDemoStore, type DemoStore } from "../demo-store.js";
 
 describe("Staff screens never read as the Owner (Q27, handoff 1–2)", () => {
   // A source check, not an import: tests may not import lib/. dependency-cruiser cannot see which

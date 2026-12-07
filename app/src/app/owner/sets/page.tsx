@@ -23,15 +23,6 @@ export default async function SetsPage({ searchParams }: { searchParams: Promise
   await requireRole("owner");
   const [query, locale, sets] = await Promise.all([searchParams, currentLanguage(), shopSets()]);
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
-  if (!sets) {
-    return (
-      <main>
-        <PageHeader title="New set found" back="/owner/workspace?view=reports#pairs" />
-        <div className="page"><p className="caption">{t("Sets for the customer shop are in the real shop.")}</p></div>
-        <TabBar role="owner" active="/owner/workspace?view=reports" ready={OWNER_READY} />
-      </main>
-    );
-  }
   const page = await sets.page();
   const offers: FoundSet[] = page.found ? [page.found, ...page.more] : [];
   const pick = Math.min(Math.max(0, Number(query.pick) || 0), Math.max(0, offers.length - 1));

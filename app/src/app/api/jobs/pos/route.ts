@@ -13,7 +13,6 @@ export async function GET(request: Request): Promise<Response> {
   const refused = refuseUnlessCron(request);
   if (refused) return refused;
   const pos = await shopPos();
-  if (!pos) return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
   const result = await pos.sync();
   return jobAnswer(result);
 }

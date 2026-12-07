@@ -109,13 +109,6 @@ describe("the upload-only link in the app", () => {
     await expect(actions.undoImport(1)).rejects.toThrow(/redirect/);
   });
 
-  it("does not exist in the demo", async () => {
-    vi.stubEnv("STOCKVIA_MODE", "demo");
-    const { GET, POST } = await import("./api/upload/route");
-    expect((await GET(upload("x".repeat(43), "", "GET"))).status).toBe(404);
-    expect((await POST(upload("x".repeat(43), CSV))).status).toBe(404);
-  });
-
   it("the setup check and a chat export through the Owner's actions; the chat's file is not kept", async () => {
     await ownerSignedIn();
     const actions = await import("./owner/setup/actions");

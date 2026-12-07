@@ -16,16 +16,15 @@ export const dynamic = "force-dynamic";
 export default async function OwnerLimitsPage() {
   await requireRole("owner");
   const limits = await (await appStore()).owner().purchasing.limits();
-  // The weekly total for Stockvia's own orders (ticket real-shop/19): only where it orders by itself, the real shop.
-  const loop = await shopNegotiation();
-  const [trust, locale] = await Promise.all([loop ? loop.trust() : null, currentLanguage()]);
+  // The weekly total for Stockvia's own orders (ticket real-shop/19).
+  const [trust, locale] = await Promise.all([shopNegotiation().then((loop) => loop.trust()), currentLanguage()]);
   return (
     <main className="owner-planning">
-      <PageHeader title="Your limits" subtitle="What the AI Purchasing Assistant may do without asking you" back="/owner/quotes" />
+      <PageHeader title="Your limits" subtitle="What the AI Purchasing Assistant may do without asking you" back="/owner/buy" />
       <EveningSteps at={3} />
       <div className="page">
         <LimitsPanel limits={limits} setItemLimit={setItemLimit} setOrderLimit={setOrderLimit} setMayNegotiate={setMayNegotiate} confirmSuggested={confirmSuggestedLimits} />
-        {trust && <WeeklyCapForm cap={trust.week.cap} spent={trust.week.spent} locale={locale} action={setWeeklyCap} />}
+        <WeeklyCapForm cap={trust.week.cap} spent={trust.week.spent} locale={locale} action={setWeeklyCap} />
       </div>
       <TabBar role="owner" active="/owner/replenishment" ready={OWNER_READY} />
     </main>

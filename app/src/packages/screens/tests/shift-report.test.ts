@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { openDemoStore } from "../index.js";
+import { openDemoStore } from "../demo-store.js";
 import { openShopStore, type ShopStore } from "../shop.js";
 
 const choc = "Cocoa House Dark Chocolate 500 g";

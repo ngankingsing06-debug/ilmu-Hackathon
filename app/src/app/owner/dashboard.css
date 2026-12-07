@@ -246,10 +246,6 @@
 .dashboard-pos .dashboard-upload { display: grid; justify-items: stretch; gap: 6px; margin-top: 0; }
 .dashboard-upload > label { justify-self: stretch; font-size: 13px; }
 .dashboard-upload > label:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
-.dashboard-operations .pos-demo { border-top: 1px solid var(--dashboard-border); }
-.dashboard-operations .pos-demo > summary { min-height: 44px; padding-block: 12px; color: var(--gray-600); font-size: 12px; cursor: pointer; }
-.dashboard-operations .pos-demo > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
-.dashboard-operations .pos-demo .btn { justify-content: flex-start; }
 .dashboard-operations .demo-morning { padding-block: 6px; }
 .dashboard-operations .demo-morning .heading { color: var(--gray-600); font-size: 14px; }
 .dashboard-operations .today-demo-actions { display: grid; gap: 0; margin-top: 4px; }
@@ -283,7 +279,6 @@
 @media (640px <= width < 1200px) {
   .dashboard-ops-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--dashboard-inset); }
   .dashboard-activity { border-top: 0; border-inline-start: 1px solid var(--dashboard-border); padding-inline-start: var(--dashboard-inset); }
-  .dashboard-operations .pos-demo { grid-column: 1 / -1; }
 }
 @media (min-width: 1024px) {
   .owner-today .header { padding-block-start: 25px; }

@@ -23,8 +23,7 @@ export default async function KitPage({ params }: { params: Promise<{ id: string
   const { info, locale, cart, cartCount, sample } = await shopPage();
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
   const { id } = await params;
-  const kits = await shopKitFront();
-  const kit = kits && /^\d{1,12}$/.test(id) ? await kits.kit(Number(id)) : null;
+  const kit = /^\d{1,12}$/.test(id) ? await (await shopKitFront()).kit(Number(id)) : null;
   if (!kit) notFound();
   const inCart = cart.kits?.find((l) => l.kitId === kit.id);
   return (

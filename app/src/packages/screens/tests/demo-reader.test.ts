@@ -1,7 +1,7 @@
 // The live demo reads Supplier replies with ILMU when the server has ILMU_API_KEY (review 2026-12-04
 // r1, B4): the sample reader is only the fallback, and the badge names the reader actually used.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { openDemoStore } from "../index.js";
+import { openDemoStore } from "../demo-store.js";
 
 afterEach(() => {
   vi.unstubAllGlobals();

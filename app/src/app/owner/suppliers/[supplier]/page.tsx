@@ -25,10 +25,9 @@ export default async function SupplierConversationPage({ params }: { params: Pro
     if (e instanceof Error && e.message === "No such Supplier") notFound();
     throw e;
   });
-  const { supplier: s, messages } = conversation;
-  // In the real shop, the agent's notes between the messages (what it read and decided).
-  const loop = await shopNegotiation();
-  const agent = loop ? await loop.conversation(id) : null;
+  const { supplier: s } = conversation;
+  // The agent's notes between the messages (what it read and decided).
+  const agent = await (await shopNegotiation()).conversation(id);
   const channel = s.telegram === "connected" ? "Telegram" : "WhatsApp";
   return (
     <main>
@@ -41,7 +40,7 @@ export default async function SupplierConversationPage({ params }: { params: Pro
               : t("{supplier} has not tapped your Telegram link yet: messages are prepared for you to send on WhatsApp.", { supplier: s.name })}
           </p>
         )}
-        <SupplierThread messages={agent?.messages ?? messages} supplier={s.name} locale={locale} notes={agent?.notes ?? []} reader={agent?.reader ?? "stand-in"} />
+        <SupplierThread messages={agent.messages} supplier={s.name} locale={locale} notes={agent.notes} reader={agent.reader} />
         <p className="demo-note">{t("Every message is kept here. Nothing is ordered until you tap Yes.")}</p>
         <SupplierComposer supplier={s.id} send={sendToSupplier} />
       </div>

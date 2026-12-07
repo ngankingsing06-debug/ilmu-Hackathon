@@ -27,15 +27,6 @@ export default async function OwnerShopPage({ searchParams }: { searchParams: Pr
   await requireRole("owner");
   const [query, locale, online] = await Promise.all([searchParams, currentLanguage(), shopOnline()]);
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
-  if (!online) {
-    return (
-      <main>
-        <PageHeader title="Shop page" back="/owner/workspace" />
-        <div className="page"><p className="caption">{t("The shop page is in the real shop.")}</p></div>
-        <TabBar role="owner" active="/owner/shop" ready={OWNER_READY} />
-      </main>
-    );
-  }
   const page = await online.owner().page();
   const s = page.settings;
   const hours = new Map(s.hours.map((h) => [h.weekday, h]));
