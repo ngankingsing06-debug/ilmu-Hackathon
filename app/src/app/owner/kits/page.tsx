@@ -71,7 +71,7 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
 
   return (
     <main>
-      <PageHeader title="Festival Kits" subtitle={festival ? t("{festival} · {date}", { festival: t(festival.name), date: date(festival.day1) }) : undefined} back={draft ? `/owner/kits?f=${festival!.id}` : "/owner"} />
+      <PageHeader title="Festival promotion" subtitle={festival ? t("{festival} · {date}", { festival: t(festival.name), date: date(festival.day1) }) : undefined} back={draft ? `/owner/kits?f=${festival!.id}` : "/owner"} />
       <div className="page sets-page kits-page">
         {problem && <p className="card amber" role="alert">{t(problem)}</p>}
         {one("published") && <p className="card white" role="status">{t("Published. Customers see the kit on the shop page.")}</p>}

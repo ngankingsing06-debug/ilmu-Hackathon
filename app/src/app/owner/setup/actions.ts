@@ -65,20 +65,24 @@ export async function importSheet(_previous: SheetResult, form: FormData): Promi
   try {
     const s = await setup();
     const file = await fileOf(form);
-    if (!file) return { error: "Pick the sheet (CSV) first." };
-    const csv = text(file.bytes);
+    if (!file) return { error: "Choose the CSV file first." };
+    const b = file.bytes;
+    if ((b[0] === 0x50 && b[1] === 0x4b) || (b[0] === 0xd0 && b[1] === 0xcf) || /\.xlsx?$/i.test(file.name)) {
+      return { error: "That is an Excel file. In Excel choose File › Save As › CSV UTF-8 (in Google Sheets: File › Download › CSV), then choose the .csv file here." };
+    }
+    const csv = text(b);
     const day = String(form.get("day") ?? "");
     const kind = form.get("kind");
     let result: SheetResult;
     if (kind === "suppliers") {
       const r = await s.suppliersSheet(csv);
-      result = { done: "{added} Suppliers added, {updated} updated.", values: r };
+      result = { done: "Saved: {added} new Suppliers, {updated} updated.", values: r };
     } else if (kind === "items") {
       const r = await s.itemsSheet(csv, day);
-      result = { done: "{linked} items now managed for reorder; {supplierItems} Supplier packs saved.", values: r };
+      result = { done: "Saved: {linked} items to reorder, {supplierItems} Supplier packs.", values: r };
     } else if (kind === "stock") {
       const r = await s.openingStock(csv, day);
-      result = { done: "Opening count in for {items} items.", values: r };
+      result = { done: "Saved: the count of {items} items.", values: r };
     } else return { error: "Unknown sheet" };
     refresh();
     return result;

@@ -8,7 +8,9 @@ import { PageHeader } from "../../../../ui/page-header";
 import { TabBar } from "../../../../ui/tabbar";
 import { currentLanguage } from "../../../language";
 import { requireRole } from "../../../session";
-import { shopFulfilment } from "../../../store";
+import { shopFulfilment, shopManualPurchases } from "../../../store";
+import { PAYMENT_WORDS, TRANSPORT_WORDS } from "../../../../ui/owner/manual-purchase-words";
+import { setManualTerms } from "../../buy/manual/actions";
 import { OWNER_READY } from "../../tabs";
 import { arrivedAsOrdered, arrivedWithDifferences, bookedByHand, decideExtra, markPaid, saveBankAccount } from "./actions";
 import "../../ready/ready.css";
@@ -38,6 +40,14 @@ export default async function OrderPage({ params }: { params: Promise<{ order: s
   } catch {
     notFound();
   }
+  // A purchase the Owner made by hand (user 2026-12-08): what was agreed, each "to be confirmed" until filled in.
+  const manual = await (await shopManualPurchases()).ofOrder(j.orderId).catch(() => null);
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kuala_Lumpur" });
+  // A line priced by the case is worth its agreed amount for the share accepted, as what is owed is (review r2, 4).
+  const amountOf = (ingredientId: number, quantity: number, unitPrice: number) => {
+    const line = manual?.lines.find((x) => x.ingredientId === ingredientId);
+    return line && line.units > 0 ? Math.round((line.amount * quantity / line.units) * 100) / 100 : quantity * unitPrice;
+  };
   const when = (at: string | null) => (at ? `${dayWeek(new Date(at).toLocaleDateString("en-CA", { timeZone: "Asia/Kuala_Lumpur" }), locale)} ${timeOf(at, locale)}` : "");
   const step = (name: string) => j.steps.find((s) => s.step === name)!;
   const tr = j.transport;
@@ -52,6 +62,8 @@ export default async function OrderPage({ params }: { params: Promise<{ order: s
   ));
 
   const transportLine = () => {
+    // A purchase made by hand says how it travels itself (review D10): never "the Supplier delivers" beside "We collect".
+    if (manual && (!tr || tr.status === "not_needed")) return <p className="caption">{manual.transport ? t(TRANSPORT_WORDS[manual.transport]) : t("To be confirmed")}</p>;
     if (!tr) return <p className="caption">{t(j.supplierDelivers ? "{supplier} delivers: nothing to book" : "Transport is arranged after the order", { supplier: j.supplier })}</p>;
     switch (tr.status) {
       case "not_needed": return <p className="caption">{t("{supplier} delivers: nothing to book", { supplier: j.supplier })}</p>;
@@ -95,7 +107,7 @@ export default async function OrderPage({ params }: { params: Promise<{ order: s
 
   return (
     <main>
-      <PageHeader title={t("{supplier} · order {number}", { supplier: j.supplier, number: j.number })} back="/owner/orders" />
+      <PageHeader title={t("{supplier} · order {number}", { supplier: j.supplier, number: j.number })} back="/owner/orders?view=suppliers" />
       <div className="page ready-page order-page">
         {/* The delivery check against their words (ticket real-shop/19, screen 53): once it is booked in (review r1, I-2). */}
         {signed && j.status !== "cancelled" && <a className="btn sm" href={`/owner/orders/${j.orderId}/check`}>{t("Check the delivery against their words ›")}</a>}
@@ -107,6 +119,43 @@ export default async function OrderPage({ params }: { params: Promise<{ order: s
             </li>
           ))}
         </ol>
+
+        {manual && (
+          <section className="card white order-manual">
+            <b>{t(manual.placedAs === "telegram" ? "Manual purchase: sent on Telegram, waiting for the Supplier to confirm" : "Manual purchase: recorded as already ordered, no message sent")}</b>
+            {open ? (
+              // Keyed by what is saved: after a save the form is built again with the new values. Without it the
+              // browser reset the selects to their old defaults, and the next save cleared them (review D2).
+              <ActForm key={[manual.expectedOn, manual.transport, manual.payment, manual.note].join("|")} action={setManualTerms} label="Save details" busy="Saving…" className="btn sm" hidden={{ order: j.orderId }} formClass="order-manual-form">
+                <label>{t("Expected arrival")}{!manual.expectedOn && <small>{t("To be confirmed")}</small>}
+                  <input className="field" type="date" name="expectedOn" min={manual.expectedOn && manual.expectedOn < today ? manual.expectedOn : today} defaultValue={manual.expectedOn ?? ""} />
+                </label>
+                <label>{t("Transport")}
+                  <select className="field" name="transport" defaultValue={manual.transport ?? ""}>
+                    <option value="">{t("To be confirmed")}</option>
+                    {Object.entries(TRANSPORT_WORDS).map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}
+                  </select>
+                </label>
+                <label>{t("Payment method")}
+                  <select className="field" name="payment" defaultValue={manual.payment ?? ""}>
+                    <option value="">{t("To be confirmed")}</option>
+                    {Object.entries(PAYMENT_WORDS).map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}
+                  </select>
+                </label>
+                <label>{t("Note")}
+                  <textarea className="field" name="note" rows={2} maxLength={500} defaultValue={manual.note ?? ""} />
+                </label>
+                {!manual.expectedOn && <p className="caption">{t("No arrival day is agreed yet: the day shown above is an estimate from this Supplier's usual lead time.")}</p>}
+                <p className="caption">{t("The payment method is only what you agreed. It does not mark the order as paid.")}</p>
+              </ActForm>
+            ) : (
+              <p className="caption">
+                {t("Transport")}: {manual.transport ? t(TRANSPORT_WORDS[manual.transport]) : t("To be confirmed")} · {t("Payment method")}: {manual.payment ? t(PAYMENT_WORDS[manual.payment]) : t("To be confirmed")}
+                {manual.note ? ` · ${manual.note}` : ""}
+              </p>
+            )}
+          </section>
+        )}
 
         {open && j.delivery?.status === "open" && <p className="demo-note">{t("Staff are receiving this delivery now: they finish it on their screen.")}</p>}
 
@@ -146,7 +195,7 @@ export default async function OrderPage({ params }: { params: Promise<{ order: s
               {j.lines.map((l) => (
                 <li key={l.ingredientId}>
                   <span>{t("{item} · {accepted} of {ordered}", { item: l.item, accepted: l.accepted ?? 0, ordered: l.ordered })}</span>
-                  <span>{rm((l.accepted ?? 0) * l.unitPrice)}</span>
+                  <span>{rm(amountOf(l.ingredientId, l.accepted ?? 0, l.unitPrice))}</span>
                 </li>
               ))}
             </ul>

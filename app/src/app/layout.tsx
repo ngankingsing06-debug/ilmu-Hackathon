@@ -11,6 +11,7 @@ import "./globals.css";
 import "./workspace.css";
 import "./manage.css";
 import "./quotes.css";
+import "./polish.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 

@@ -76,40 +76,69 @@ async function migrate(pg: PGliteInterface): Promise<void> {
   }
 }
 
-/** Sessions over any engine: `run` opens a transaction, runs `fn` in it, commits or rolls back. */
-export function sessionOn(run: <T>(fn: (tx: SqlTx) => Promise<T>) => Promise<T>, actor: Actor): Session {
-  const enter = async (tx: SqlTx) => {
-    await tx.exec(`set local role ${DB_ROLE[actor.role]}`);
-    // Times written without an offset (a POS export, a typed delivery time) are bakery time.
-    await tx.exec(`set local timezone = '${BAKERY_TIME_ZONE}'`);
-    await tx.rows(`select set_config('app.actor_name', $1, true)`, [actor.name]);
+/**
+ * What a Session's transaction runs first and last, as SQL without parameters, so the Postgres adapter sends
+ * `enter` with its BEGIN and `leave` with its COMMIT: one round trip each (diagnosis 2026-12-07: 7 round trips
+ * per query made the Owner's home page take 1.5–2 s on Supabase).
+ */
+export interface SessionFrame {
+  /** The Actor's role, bakery time, and the Actor's name for audit columns. */
+  enter: string;
+  /** Raises when a statement changed the role, so the transaction rolls back instead of committing. */
+  leave: string;
+}
+
+/** Runs `fn` in one transaction framed by `frame`: commits, or rolls back on any error (including `leave`'s). */
+export type RunSession = <T>(fn: (tx: SqlTx) => Promise<T>, frame: SessionFrame) => Promise<T>;
+
+const ROLE_CHANGED = "A statement changed the Session's role: not allowed in a Session";
+
+/** A SQL string literal (standard_conforming_strings is on in Postgres and PGlite: only quotes are doubled). */
+function literal(text: string): string {
+  if (text.includes("\0")) throw new Error("A name cannot contain a NUL character");
+  return `'${text.replace(/'/g, "''")}'`;
+}
+
+function frameFor(actor: Actor): SessionFrame {
+  const role = DB_ROLE[actor.role];
+  return {
+    // set_config(…, true) is SET LOCAL. Times written without an offset (a POS export, a typed delivery time) are bakery time.
+    enter: `select set_config('role', '${role}', true), set_config('timezone', '${BAKERY_TIME_ZONE}', true), set_config('app.actor_name', ${literal(actor.name)}, true)`,
+    leave: `do $$ begin if current_user <> '${role}' then raise exception '${ROLE_CHANGED.replace(/'/g, "''")}'; end if; end $$`,
   };
-  const ask = async <T>(tx: SqlTx, sql: string, params: unknown[]) => {
+}
+
+/** Sessions over any engine: `run` opens a transaction framed for the Actor, runs `fn` in it, commits or rolls back. */
+export function sessionOn(run: RunSession, actor: Actor): Session {
+  const frame = frameFor(actor);
+  const refuse = (sql: string) => {
     if (ROLE_ESCAPE.test(sql)) throw new Error("Changing role or session identity is not allowed in a Session");
+  };
+  // In a transaction a later statement could use a role an earlier one took, then put it back before the end:
+  // so each statement is followed by a check. No pattern catches every spelling (set_config('ro' || 'le', …)).
+  const checked = async <T>(tx: SqlTx, sql: string, params: unknown[]) => {
+    refuse(sql);
     const rows = await tx.rows<T>(sql, params);
-    // No pattern catches every spelling (set_config('ro' || 'le', …)), so check who we are after
-    // each statement; throwing here rolls the whole transaction back.
     const [me] = await tx.rows<{ who: string }>(`select current_user as who`, []);
-    if (me?.who !== DB_ROLE[actor.role]) throw new Error("A statement changed the Session's role: not allowed in a Session");
+    if (me?.who !== DB_ROLE[actor.role]) throw new Error(ROLE_CHANGED);
     return rows;
   };
   return {
     actor,
-    query: <T>(sql: string, params: unknown[] = []) =>
-      run(async (tx) => {
-        await enter(tx);
-        return ask<T>(tx, sql, params);
-      }),
+    // One statement: the frame's `leave` checks the role after it, before anything is committed or returned.
+    query: async <T>(sql: string, params: unknown[] = []) => {
+      refuse(sql);
+      return run((tx) => tx.rows<T>(sql, params), frame);
+    },
     transaction: <T>(fn: (s: Session) => Promise<T>) =>
       run(async (tx) => {
-        await enter(tx);
         const inner: Session = {
           actor,
-          query: <R>(sql: string, params: unknown[] = []) => ask<R>(tx, sql, params),
+          query: <R>(sql: string, params: unknown[] = []) => checked<R>(tx, sql, params),
           transaction: (f) => f(inner),
         };
         return fn(inner);
-      }),
+      }, frame),
   };
 }
 
@@ -138,7 +167,15 @@ function onPglite(pg: PGliteInterface, inMemory: boolean): Db {
     exec: (sql) => tx.exec(sql),
     rows: async <T>(sql: string, params: unknown[]) => (await tx.query<T>(sql, params, { parsers })).rows,
   });
-  const run = <T>(fn: (tx: SqlTx) => Promise<T>) => pg.transaction((tx) => fn(wrap(tx)));
+  // In-process: no round trips to save, so the frame's two parts run as their own statements.
+  const run: RunSession = (fn, frame) =>
+    pg.transaction(async (tx) => {
+      const sql = wrap(tx);
+      await sql.exec(frame.enter);
+      const result = await fn(sql);
+      await sql.exec(frame.leave);
+      return result;
+    });
   return {
     as: (actor) => sessionOn(run, actor),
     close: () => pg.close(),

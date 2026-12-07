@@ -108,7 +108,7 @@ export function PosConnect({ status, preview, previewError, actions }: {
     </ul>
   );
   const keyInput = (id: string) => (
-    <input id={id} className="pos-key" type="password" autoComplete="off" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)}
+    <input id={id} data-ilmu="pos.key" className="pos-key" type="password" autoComplete="off" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)}
       placeholder={t("Paste the key here")} aria-label={t("Loyverse access key")} />
   );
 
@@ -139,7 +139,7 @@ export function PosConnect({ status, preview, previewError, actions }: {
                 <p className="caption">{t("Each store is its own shop: connect another one later, on its own.")}</p>
               </fieldset>
             )}
-            <button type="submit" className="btn primary" disabled={busy || key.trim().length < 8 || (stores !== null && !store)}>{t(stores ? "Use this store" : "Check the key")}</button>
+            <button type="submit" data-ilmu="pos.check" className="btn primary" disabled={busy || key.trim().length < 8 || (stores !== null && !store)}>{t(stores ? "Use this store" : "Check the key")}</button>
           </form>
           {busyWords}{errorLine}
           <p className="caption pos-promise">{t("A key opens your whole Loyverse account. Stockvia reads receipts (with their items and refunds) and store names, adds one sale notification, changes nothing else, keeps no customers' names or phones, and stores the key encrypted.")}</p>
@@ -157,7 +157,7 @@ export function PosConnect({ status, preview, previewError, actions }: {
     return (
       <div className="pos-grid three">
         {chooser}
-        <section className="card white pos-panel" aria-labelledby="pos-key-title">
+        <section className="card white pos-panel" aria-labelledby="pos-key-title" data-ilmu="pos.accepted">
           <h2 className="heading" id="pos-key-title">{t("Loyverse access key")}</h2>
           <p className="pos-live"><span className="pos-dot" aria-hidden="true" /><b>{t("Accepted · {store}", { store: status.store ?? "Loyverse" })}</b></p>
           <p className="caption">{t("Access key · ends {last}", { last: status.keyEnds })}</p>
@@ -189,17 +189,17 @@ export function PosConnect({ status, preview, previewError, actions }: {
             )}
             {preview.sample && (
               <div className="pos-amber">
-                <b>{t("The sample data goes first")}</b>
+                <b>{t("The starter data goes first")}</b>
                 <p className="caption">{t("{products} sample products, {receipts} receipts, {suppliers} Suppliers, {prices} prices, {orders} orders and {events} log lines are removed. Nothing of yours is touched. Undo of the import does not bring them back.", {
                   products: n(preview.sample.products), receipts: n(preview.sample.receipts), suppliers: n(preview.sample.suppliers),
                   prices: n(preview.sample.prices), orders: n(preview.sample.orders), events: n(preview.sample.events) })}</p>
                 <label className="pos-check">
                   <input type="checkbox" checked={switchSample} onChange={(e) => setSwitchSample(e.target.checked)} />
-                  <span>{t("Remove the sample data and import")}</span>
+                  <span>{t("Remove the starter data and import")}</span>
                 </label>
               </div>
             )}
-            <button type="button" className="btn primary" disabled={busy || (preview.sample !== null && !switchSample)}
+            <button type="button" data-ilmu="pos.import" className="btn primary" disabled={busy || (preview.sample !== null && !switchSample)}
               onClick={() => act(() => actions.importFirst(form({ switch: switchSample ? "yes" : "no" })))}>
               {t("Import {lines} lines", { lines: n(preview.lines) })}
             </button>
@@ -215,7 +215,7 @@ export function PosConnect({ status, preview, previewError, actions }: {
   const trouble = status.state !== "connected";
   return (
     <div className="pos-grid two">
-      <section className="card white pos-panel" aria-labelledby="pos-status">
+      <section className="card white pos-panel" aria-labelledby="pos-status" data-ilmu="pos.connected">
         <div className="pos-head">
           <h2 className="heading" id="pos-status">{t("POS · Loyverse")}</h2>
           <span className={trouble ? "chip line-chip" : "chip solid"}>{t(status.state === "refused" ? "Key stopped working" : status.state === "retrying" ? "Trying again" : "Connected")}</span>

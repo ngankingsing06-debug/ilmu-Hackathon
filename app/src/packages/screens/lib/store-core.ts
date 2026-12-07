@@ -10,8 +10,8 @@ export const own = (map: Record<string, number>, name: unknown) => (typeof name 
 
 /**
  * What the retail Buy list is worked out from, as one word that changes when any of it does: the stock ledger,
- * and the Suppliers' prices, quotes and pack sizes (a chat import writes those without moving stock). The
- * Owner's memory keeps the Buy list until this changes (review r2 I-4: an import left it unpriced).
+ * the Suppliers' prices, quotes and pack sizes (a chat import writes those without moving stock), and the tracked
+ * festivals. The Owner's memory keeps the Buy list until this changes (review r2 I-4: an import left it unpriced).
  */
 export async function buyInputsVersion(db: Db): Promise<string> {
   const [row] = await db.as(OWNER).query<{ version: string }>(
@@ -20,7 +20,9 @@ export async function buyInputsVersion(db: Db): Promise<string> {
        (select coalesce(max(id), 0) || '/' || coalesce(sum(quantity), 0) from stock_movements),
        (select coalesce(max(id), 0) || '/' || count(*) from supplier_prices),
        (select coalesce(max(id), 0) || '/' || count(*) from supplier_quotes),
-       (select coalesce(max(id), 0) || '/' || count(*) from supplier_items)) as version`,
+       (select coalesce(max(id), 0) || '/' || count(*) from supplier_items),
+       -- The festivals tracked from the holiday list (festival-tracker): a new run or the Owner's tick on a date.
+       (select count(*) || '/' || coalesce(max(updated_at)::text, '') || '/' || coalesce(max(confirmed_at)::text, '') from tracked_festivals)) as version`,
   );
   return row!.version;
 }

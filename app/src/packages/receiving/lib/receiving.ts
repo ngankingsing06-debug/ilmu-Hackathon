@@ -2,6 +2,7 @@ import { BAKERY_TIME_ZONE, type Session } from "../../db/index.js";
 import { suggestVerdict } from "../../inspection/index.js";
 import type { Vision } from "../../vision/index.js";
 import type { DeliveryLineView, DeliveryView, InvoiceOutcome, Receiving } from "../index.js";
+import { closestLine, labelCheck } from "./label-check.js";
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9.]+/g, " ").replace(/(^|\s)\.|\.(\s|$)/g, " ").trim();
 
@@ -221,16 +222,30 @@ export function receivingOn(session: Session, vision: Vision): Receiving {
       return session.transaction(async (tx) => {
         const lines = await linesOf(tx, deliveryId);
         const ingredients = [...new Map(lines.map((l) => [l.ingredientId, { id: l.ingredientId, name: l.ingredient, aliases: l.aliases }])).values()];
-        const seen = new Map<number, { status: "fresh" | "questionable" | "spoiled"; defects: string[]; evidence: string; countDefective: number | null }>();
+        type Seen = { status: "fresh" | "questionable" | "spoiled"; defects: string[]; evidence: string; countDefective: number | null; label?: "wrong" | "unreadable"; labelText?: string | null };
+        const seen = new Map<number, Seen>();
         const unmatchedItems: string[] = [];
         for (const item of result.ok ? result.reading.items : []) {
-          const ingredient = matchPhotoItem(item.name, ingredients);
+          // An item the model lists but counts 0 of was not in the photo (it echoes the Delivery's list): skip it.
+          if (item.countVisible === 0) continue;
+          // "Right product?": a package whose label names another brand or size of a line's product stands for
+          // that line, as the wrong product. Only replies that read labels (labelText present) are checked.
+          let ingredient = matchPhotoItem(item.name, ingredients);
+          if (!ingredient && item.labelText) ingredient = closestLine(item.labelText, ingredients);
           if (!ingredient) {
-            unmatchedItems.push(item.name);
+            unmatchedItems.push(item.labelText || item.name);
             continue;
           }
+          const verdict = item.labelText === undefined ? "match" : labelCheck(ingredient.name, item.labelText);
+          if (verdict === "other") {
+            unmatchedItems.push(item.labelText || item.name);
+            continue;
+          }
+          const sighting: Seen = verdict === "match" ? item : { ...item, label: verdict, labelText: item.labelText };
           const earlier = seen.get(ingredient.id);
-          if (!earlier || SEVERITY[item.status] > SEVERITY[earlier.status]) seen.set(ingredient.id, item);
+          // A wrong product outranks any look; then the worse look wins.
+          const rank = (s: Seen) => (s.label === "wrong" ? 3 : SEVERITY[s.status]);
+          if (!earlier || rank(sighting) > rank(earlier)) seen.set(ingredient.id, sighting);
         }
 
         const worstSeen = result.ok
@@ -251,7 +266,23 @@ export function receivingOn(session: Session, vision: Vision): Receiving {
             }
             continue;
           }
+          if (item.label === "wrong") {
+            // The wrong product goes back whatever its look: a person confirms the return.
+            await tx.query(
+              `update delivery_lines set status = 'reject_suggested', ai_status = $2, ai_confidence = $3, ai_defects = $4, photo_ref = $5 where id = $1`,
+              [line.id, item.status, result.reading.confidence, `Wrong product: the label reads "${item.labelText}"`, photo.ref],
+            );
+            continue;
+          }
           if (line.aiStatus && SEVERITY[line.aiStatus] > SEVERITY[item.status]) continue;
+          if (item.label === "unreadable") {
+            await tx.query(
+              `update delivery_lines set status = case when status_before_expiry is not null then status else 'needs_inspection' end,
+                      ai_status = $2, ai_confidence = $3, ai_defects = $4, photo_ref = $5 where id = $1`,
+              [line.id, item.status, result.reading.confidence, "Label not readable: check it is the product ordered", photo.ref],
+            );
+            continue;
+          }
           const suggestion = suggestVerdict({
             status: item.status,
             confidence: result.reading.confidence,
@@ -274,6 +305,17 @@ export function receivingOn(session: Session, vision: Vision): Receiving {
         }
         return { unmatchedItems };
       });
+    },
+
+    async clearInspection(deliveryId) {
+      await session.query(
+        `update delivery_lines
+         set status = case when status_before_expiry is not null then status else 'pending' end,
+             status_before_expiry = case when status_before_expiry is not null then 'pending' else null end,
+             ai_status = null, ai_confidence = null, ai_defects = null, photo_ref = null
+         where delivery_id = $1 and status <> 'confirmed'`,
+        [deliveryId],
+      );
     },
 
     async confirmLine(lineId, { rejectedQuantity, deliveredQuantity }) {

@@ -1,0 +1,47 @@
+/* Pairs bought together, one row per pair (pic/pairs/01, the user's design, 2026-12-07). Tokens only. */
+.pair-legend { margin: 0; }
+.pair-block { padding: 0; min-width: 0; }
+.pair-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px 10px; }
+.pair-title { margin: 0; padding-inline-start: 14px; border-inline-start: 5px solid var(--gold); font-size: clamp(19px, 2vw, 24px); line-height: 1.2; font-weight: 800; color: var(--navy); letter-spacing: -.015em; }
+.pair-export { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--gray-100); background: var(--white); color: var(--navy); cursor: pointer; }
+.pair-export:hover { background: var(--gray-50); }
+.pair-empty { padding: 0 22px 18px; margin: 0; }
+.pair-block .report-scroll { border-top: 0; padding: 0 22px 12px; }
+.pair-table { width: 100%; border-collapse: collapse; min-width: 720px; }
+.pair-table th { text-align: start; font-size: 14px; font-weight: 600; color: var(--gray-600); padding: 10px 8px; border-bottom: 1px solid var(--gray-100); line-height: 1.25; }
+.pair-table td { padding: 8px 8px; border-bottom: 1px solid var(--gray-100); vertical-align: middle; font-size: 15px; }
+.pair-table tr:last-child td { border-bottom: 0; }
+.pair-table [data-numeric] { text-align: center; font-variant-numeric: tabular-nums; }
+.pair-items { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+.pair-chip { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; line-height: 1.3; font-size: 14px; border-radius: 999px; background: var(--gray-50); color: var(--black); font-weight: 500; }
+.pair-chip svg { flex: 0 0 auto; color: var(--navy); }
+.pair-arrow { color: var(--navy); font-size: 18px; }
+.pair-share { display: flex; align-items: center; gap: 8px; min-width: 120px; }
+.pair-bar { flex: 1; min-width: 50px; max-width: 120px; height: 9px; border-radius: 999px; background: var(--gray-100); overflow: hidden; }
+.pair-bar > span { display: block; height: 100%; border-radius: 999px; background: var(--gold); }
+.pair-share b { min-width: 3.2em; font-variant-numeric: tabular-nums; }
+.pair-num { display: inline-block; min-width: 44px; padding: 4px 10px; border-radius: 8px; background: var(--tile-blue); color: var(--navy); font-weight: 700; }
+.pair-lift { display: inline-block; min-width: 56px; padding: 4px 10px; border-radius: 8px; background: var(--status-good-bg); color: var(--status-good); font-weight: 800; }
+.pair-status { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+.pair-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.pair-status.stable { background: var(--status-good-bg); color: var(--status-good); }
+.pair-status.watch { background: var(--tile-gold); color: var(--tile-gold-ink); }
+.pair-status.new { background: var(--tile-blue); color: var(--tile-blue-ink); }
+/* A phone: each pair is a small card (chips, then the share bar, then the numbers with their names). */
+@media (max-width: 700px) {
+  .pair-head { padding: 14px 14px 6px; }
+  .pair-block .report-scroll { padding: 0 14px 6px; overflow: visible; }
+  .pair-table { min-width: 0; display: block; }
+  .pair-table thead { display: none; }
+  .pair-table tbody { display: grid; }
+  .pair-table tr { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 8px 10px; padding: 12px 0; border-bottom: 1px solid var(--gray-100); align-items: end; }
+  .pair-table tr:last-child { border-bottom: 0; }
+  .pair-table td { display: grid; gap: 3px; padding: 0; border: 0; font-size: 14px; text-align: start; }
+  .pair-table td[data-label]::before { content: attr(data-label); font-size: 12px; color: var(--gray-600); font-weight: 600; }
+  .pair-table .pair-cell, .pair-table td:nth-child(2) { grid-column: 1 / -1; }
+  .pair-items { flex-wrap: wrap; }
+  .pair-chip { white-space: normal; padding: 6px 12px; }
+  .pair-bar { max-width: none; }
+  .pair-num, .pair-lift { min-width: 0; justify-self: start; }
+  .pair-status-cell { align-self: end; }
+}

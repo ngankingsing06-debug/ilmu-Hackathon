@@ -5,9 +5,11 @@ import { useState } from "react";
 import { Icon } from "../icons";
 import { ProductPhoto } from "../product-photo";
 import type { Run } from "./flow";
-import { ErrorLine, ReceiveHeader } from "./parts";
+import { BackButton, ErrorLine, ReceiveHeader } from "./parts";
+import { PhotoAnalysis } from "./photo-analysis";
 import { PhotoPicker } from "./photo-picker";
-import { qty, type StaffDelivery } from "./types";
+import { PhotoView } from "./sample-photo";
+import { GOODS_PHOTO_LIMIT, qty, type StaffDelivery } from "./types";
 
 type StepProps = { d: StaffDelivery; run: Run; busy: boolean; error: string | null; next: () => void };
 
@@ -64,10 +66,6 @@ export function InvoiceStep({ d, run, busy, error, next }: StepProps) {
               if (await run({ kind: "readInvoice", photoRef: ref, dataUri })) setRetake(false);
             }}
           />
-          <p className="note">
-            <Icon name="info" size={14} />
-            The AI reads items and quantities. Prices are saved for the owner only.
-          </p>
           <ErrorLine error={error} />
           <div className="footer">
             {busy && <p className="caption" style={{ textAlign: "center" }}>Reading the invoice…</p>}
@@ -253,10 +251,12 @@ export function InvoiceStep({ d, run, busy, error, next }: StepProps) {
             Not matched to a known item: {d.invoice.unmatched.join(", ")}. If it arrived, add it above.
           </p>
         )}
-        <p className="note">
-          <Icon name="lock" size={14} />
-          {d.manual ? "Check the pack size and remove any item that did not arrive." : "Unit prices and the total were read too. Only the owner sees them."}
-        </p>
+        {d.manual && (
+          <p className="note">
+            <Icon name="lock" size={14} />
+            Check the pack size and remove any item that did not arrive.
+          </p>
+        )}
         <ErrorLine error={error} />
         <div className="footer">
           {missing.length > 0 && (
@@ -294,19 +294,27 @@ export function GoodsStep({ d, run, error, next }: StepProps) {
   const badge = (l: StaffDelivery["lines"][number]) => {
     if (checking && l.aiState === "waiting") return <span className="state"><Icon name="clock" size={14} /> Checking…</span>;
     if (l.aiState === "ready") return <span className="state"><Icon name="check" size={14} /><Text>{"Ready"}</Text></span>;
-    if (l.aiState === "failed" || timedOut) return <span className="state" style={{ color: "var(--amber)" }}><Icon name="excl" size={14} /><Text>{"Check by hand"}</Text></span>;
+    if (l.aiState === "failed" || timedOut) return <span className="state" style={{ color: "var(--amber)" }}><Icon name="excl" size={14} /><Text>{"Check yourself"}</Text></span>;
     return <span className="caption"><Text>{"Up next"}</Text></span>;
   };
+  async function removePhoto(ref: string) {
+    setChecking(true);
+    await run({ kind: "removeGoodsPhoto", photoRef: ref });
+    setChecking(false);
+  }
+  const room = GOODS_PHOTO_LIMIT - d.goodsPhotos.length;
+  const found = d.lines.filter((l) => l.aiState === "ready").length;
+
   const sub = (l: StaffDelivery["lines"][number]) =>
-    l.aiState === "ready" ? "result ready" : l.aiState === "failed" ? "the AI could not tell from the photo" : timedOut ? "the AI took too long" : "no photo yet";
+    l.aiState === "ready" ? "result ready" : l.aiState === "failed" ? "not found in the photos" : timedOut ? "the check took too long" : "no photo yet";
 
   return (
     <>
-      <ReceiveHeader title={d.manual ? "Inspect packaging" : "Photograph goods"} subtitle={d.manual ? "Check seals, damage and product condition" : "One photo for this delivery · retake if blurry"} step="goods" />
+      <ReceiveHeader title={d.manual ? "Inspect packaging" : "Photograph goods"} subtitle={d.manual ? "Check seals, damage and product condition" : "Photograph all the goods · up to 5 photos"} step="goods" />
       <div className="page">
         {checking && (
           <div className="checking" role="status">
-            <b><Text>{"AI is checking the photo"}</Text></b>
+            <b><Text>{"Checking the photo…"}</Text></b>
             Keep going: count or weigh the goods while you wait.
           </div>
         )}
@@ -326,21 +334,47 @@ export function GoodsStep({ d, run, error, next }: StepProps) {
             </li>
           ))}
         </ul>
-        <PhotoPicker what="goods" samples={d.samples.goods} selected={d.goodsPhotos.at(-1) ?? null} busy={checking} cameraAi={d.cameraAi} onPhoto={photograph} />
-        <p className="note">
-          <Icon name="info" size={14} />
-          {d.manual ? "Photos are optional. Set aside damaged packs and check the expiry labels." : "The AI only sees what is in the photo. You decide."}
-        </p>
+        {d.goodsPhotos.length > 0 && (
+          <section className="goods-shots" aria-label="Photos taken">
+            <p className="caption">
+              <Text values={{ count: d.goodsPhotos.length, limit: GOODS_PHOTO_LIMIT }}>{"Photos {count} of {limit}"}</Text>
+              {!d.manual && <> · <Text values={{ found, total: d.lines.length }}>{"{found} of {total} items found"}</Text></>}
+            </p>
+            <ul>
+              {d.goodsPhotos.map((ref, i) => (
+                <li key={ref} className="shot">
+                  <PhotoView photoRef={ref} />
+                  <button type="button" className="shot-remove" disabled={checking} onClick={() => void removePhoto(ref)} aria-label={`Remove photo ${i + 1}`}>
+                    <Icon name="x" size={14} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {!checking && <PhotoAnalysis readings={d.photoReadings} />}
+        {room > 0
+          ? <PhotoPicker what="goods" samples={d.samples.goods} selected={d.goodsPhotos.at(-1) ?? null} busy={checking} cameraAi={d.cameraAi} room={room} onPhoto={photograph} />
+          : <p className="note"><Icon name="info" size={14} /><Text>{"5 photos is the most. Remove one to add another."}</Text></p>}
+        {d.manual && (
+          <p className="note">
+            <Icon name="info" size={14} />
+            Photos are optional. Set aside damaged packs and check the expiry labels.
+          </p>
+        )}
         <ErrorLine error={error} />
         <div className="footer">
           {!d.manual && d.goodsPhotos.length === 0 && !timedOut && (
             <button type="button" className="btn quiet" onClick={next}>
-              No photo · check by hand
+              Skip photos
             </button>
           )}
-          <button type="button" className="btn primary receiving" disabled={!d.manual && (checking || (d.goodsPhotos.length === 0 && !timedOut))} onClick={next}>
-            <Text>{"Next · check each item"}</Text> <Icon name="right" />
-          </button>
+          <div className="step-buttons">
+            <BackButton step="goods" />
+            <button type="button" className="btn primary receiving" disabled={!d.manual && (checking || (d.goodsPhotos.length === 0 && !timedOut))} onClick={next}>
+              <Text>{"Next · check each item"}</Text> <Icon name="right" />
+            </button>
+          </div>
         </div>
       </div>
     </>

@@ -1,0 +1,144 @@
+/* Buy stock, drawn to the user's mockup (2026-12-07): Seasonal stock, Get best prices, Monthly plan. */
+.buy-page .season-stock, .buy-page .sales-to { grid-column: 1 / -1; }
+.season-stock { display: grid; gap: 10px; }
+.season-stock-title { margin: 0; font-size: 17px; font-weight: 700; color: var(--navy); }
+.season-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+.season-card { position: relative; overflow: hidden; display: grid; gap: 12px; grid-template-rows: auto 1fr auto; align-content: start; border-radius: 16px; }
+.season-card[data-tone] { background-image: linear-gradient(135deg, transparent 55%, var(--season-wash) 100%); }
+.season-card[data-tone="green"] { --season-ink: var(--status-good); --season-bg: var(--status-good-bg); --season-wash: var(--amber-bg); }
+.season-card[data-tone="red"] { --season-ink: var(--red-ink); --season-bg: var(--red-bg); --season-wash: var(--red-bg); }
+.season-card[data-tone="gold"] { --season-ink: var(--amber); --season-bg: var(--amber-bg); --season-wash: var(--amber-bg); }
+.season-card.amber { background: var(--amber-bg); box-shadow: inset 0 0 0 2px var(--amber-line); }
+.season-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--season-bg); color: var(--season-ink); }
+.season-deco { position: absolute; top: 14px; inset-inline-end: 14px; color: var(--season-ink); opacity: 0.22; pointer-events: none; }
+.season-text { display: grid; gap: 6px; align-content: start; }
+.season-name { margin: 0; font-size: 17px; line-height: 22px; font-weight: 700; color: var(--navy); }
+.season-text p { margin: 0; }
+.season-until { display: flex; align-items: center; gap: 6px; color: var(--navy); }
+.season-open { color: var(--navy); font-weight: 600; }
+.season-note { color: var(--amber); font-weight: 600; }
+.season-tick { grid-column: 1 / -1; }
+
+.season-btns { display: grid; gap: 8px; }
+.season-btns form { display: grid; }
+.season-btns .btn { width: 100%; }
+
+.prices-card { display: grid; gap: 12px; border-radius: 16px; }
+.prices-head { display: flex; gap: 12px; align-items: flex-start; }
+.prices-head p { margin: 2px 0 0; }
+.prices-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--amber-bg); color: var(--amber); }
+.prices-title { margin: 0; font-size: 17px; font-weight: 700; color: var(--navy); }
+.prices-limits { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: var(--gray-50); }
+.prices-limits b { color: var(--navy); }
+.prices-limit-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+.prices-limit-btns .btn, .prices-limit-btns .act-form { width: 100%; }
+.prices-card > .act-form .btn { width: 100%; }
+.prices-promise { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; }
+
+.month-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-decoration: none; color: inherit; border-radius: 16px; }
+.month-link > span { display: grid; gap: 2px; }
+.month-link b { color: var(--navy); font-size: 16px; }
+.month-link svg { flex: none; color: var(--navy); }
+
+/* Phones: two festivals side by side, as in the user's phone mockup. */
+@media (max-width: 639px) {
+  .season-grid { gap: 10px; }
+  .season-card { padding: 12px; gap: 10px; }
+  .season-icon { width: 36px; height: 36px; border-radius: 10px; }
+  .season-icon svg { width: 20px; height: 20px; }
+  .season-deco { top: 10px; inset-inline-end: 10px; }
+  .season-deco svg { width: 32px; height: 32px; }
+  .season-name { font-size: 15px; line-height: 20px; }
+  .season-text .caption { font-size: 12px; line-height: 16px; }
+  .season-btns .btn { font-size: 14px; min-height: 44px; padding-inline: 8px; white-space: normal; text-align: center; line-height: 18px; }
+}
+@media (min-width: 1024px) {
+  .season-card { grid-template-columns: 52px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 16px; padding: 20px; }
+  .season-icon { width: 52px; height: 52px; }
+  .season-deco { top: 18px; inset-inline-end: 18px; }
+  .season-text { padding-inline-end: 48px; }
+  .season-btns { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+  .prices-card { padding: 20px; }
+}
+
+/* Manual purchases (user 2026-12-08): the New purchase button, the drafts on Buy stock, the form and the review. */
+.header .right .new-purchase { width: auto; white-space: nowrap; padding-inline: 16px; text-decoration: none; }
+.buy-page .manual-drafts { grid-column: 1 / -1; display: grid; gap: 10px; border-radius: 16px; }
+.manual-drafts p { margin: 0; }
+.manual-drafts ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.manual-drafts li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-top: 1px solid var(--gray-100); }
+.manual-draft-text { display: grid; gap: 2px; min-width: 0; }
+.manual-draft-text b { color: var(--navy); }
+.manual-draft-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.manual-draft-btns .btn { width: auto; padding-inline: 14px; text-decoration: none; }
+.manual-draft-btns .act-form { display: contents; }
+.btn.manual-delete { color: var(--red-ink); }
+
+.manual-page { display: grid; gap: 14px; align-content: start; max-width: 860px; }
+.manual-form { display: grid; gap: 14px; }
+.manual-card { display: grid; gap: 10px; border-radius: 16px; }
+.manual-card p { margin: 0; }
+.manual-card label, .order-manual-form label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--gray-600); }
+.manual-label { font-size: 16px; font-weight: 700; color: var(--navy); }
+.manual-search { position: relative; }
+.manual-search svg { position: absolute; inset-inline-start: 12px; top: 50%; transform: translateY(-50%); color: var(--gray-500); pointer-events: none; }
+.manual-search .field { padding-inline-start: 38px; }
+.manual-results, .manual-lines { display: grid; margin: 0; padding: 0; list-style: none; }
+.manual-results { border: 1px solid var(--gray-100); border-radius: 12px; }
+.manual-results li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; }
+.manual-results li + li { border-top: 1px solid var(--gray-100); }
+.manual-results li > span { display: grid; min-width: 0; }
+.manual-results small { color: var(--gray-600); }
+.manual-results .btn { width: auto; padding-inline: 16px; }
+.manual-lines { gap: 10px; }
+.manual-line { display: grid; gap: 8px; padding: 12px; border-radius: 12px; background: var(--gray-50); }
+.manual-line-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--navy); }
+.manual-remove { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 99px; background: transparent; color: var(--gray-600); cursor: pointer; }
+.manual-remove:hover { background: var(--gray-100); }
+.manual-line-fields { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); align-items: end; }
+.manual-amount { display: grid; gap: 4px; margin: 0; font-size: 13px; font-weight: 600; color: var(--gray-600); }
+.manual-amount b { min-height: var(--touch-min); display: flex; align-items: center; font-size: 17px; color: var(--navy); }
+.manual-total { display: flex; align-items: baseline; justify-content: space-between; margin: 0; padding-top: 10px; border-top: 1px solid var(--gray-100); font-weight: 700; color: var(--navy); }
+.manual-total b { font-size: 20px; }
+.manual-terms { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.manual-actions, .manual-foot { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+.manual-foot .btn { text-decoration: none; }
+.manual-foot .act-form .btn { width: 100%; }
+
+.manual-alert { display: grid; gap: 4px; margin: 0; background: var(--amber-bg); box-shadow: inset 0 0 0 2px var(--amber-line); color: var(--navy); border-radius: 16px; }
+.manual-review-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.manual-review-head > div { display: grid; }
+.manual-review-head b { font-size: 18px; color: var(--navy); }
+.manual-chip { display: inline-block; justify-self: start; padding: 3px 10px; border-radius: 99px; background: var(--gray-50); color: var(--gray-600); font-size: 12px; font-weight: 700; }
+.manual-chip[data-on="true"] { background: var(--status-good-bg); color: var(--status-good); }
+.manual-chip[data-tone="bad"] { background: var(--amber-bg); color: var(--amber); }
+.manual-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.manual-table th { padding: 8px 6px; text-align: left; font-size: 12px; color: var(--gray-600); border-bottom: 1px solid var(--gray-100); }
+.manual-table td { padding: 10px 6px; vertical-align: top; border-bottom: 1px solid var(--gray-100); }
+.manual-table td small { display: block; color: var(--gray-600); }
+.manual-table th:nth-child(n+3), .manual-table td.num { text-align: right; white-space: nowrap; }
+.manual-table tfoot td { border-bottom: 0; font-weight: 700; color: var(--navy); font-size: 16px; }
+.manual-terms-list { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 0; }
+.manual-terms-list dt { font-size: 12px; font-weight: 600; color: var(--gray-600); }
+.manual-terms-list dd { margin: 0; font-weight: 600; color: var(--navy); }
+.manual-pending { color: var(--amber); }
+.manual-acts { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.manual-act { display: grid; gap: 10px; align-content: start; border-radius: 16px; }
+.manual-act p { margin: 0; }
+.manual-act > b { font-size: 16px; color: var(--navy); }
+.manual-confirm { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; font-weight: 600; color: var(--navy); }
+.manual-confirm input { flex: none; width: 22px; height: 22px; margin: 0; }
+.manual-off { padding: 10px 12px; border-radius: 10px; background: var(--gray-50); color: var(--gray-600); font-size: 14px; }
+
+/* Phones: the button stays in sight, as a short label beside the title; the review table stacks. */
+@media (max-width: 639px) {
+  .header .right .new-purchase { min-height: 44px; padding-inline: 12px; font-size: 14px; }
+  .manual-table thead { display: none; }
+  .manual-table, .manual-table tbody, .manual-table tfoot, .manual-table tr { display: block; }
+  .manual-table tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 0; border-bottom: 1px solid var(--gray-100); }
+  .manual-table td { padding: 0; border: 0; }
+  .manual-table tbody td:first-child { grid-column: 1 / -1; }
+  .manual-table tfoot td:first-child { grid-column: 1; }
+  .manual-draft-btns { width: 100%; }
+  .manual-draft-btns .btn { flex: 1; }
+}

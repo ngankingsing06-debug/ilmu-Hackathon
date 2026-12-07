@@ -26,6 +26,18 @@ export type TrendData = {
   covered: { from: string; to: string }[]; importedTo: string | null;
   /** The festival whose selling weeks the forecast's 7 days fall in (shown, not added: see `festivalLift`). */
   festival?: TrendFestival | null;
+  /** Next month on the week and month charts (pic/reports-trend/09); only for a long range that ends today. */
+  nextMonth?: TrendNextMonth | null;
+};
+/** The same shape as packages/screens/lib/trend-next-month.ts. */
+export type TrendNextMonth = {
+  month: string;
+  run: { asOf: string; wape: number | null } | null;
+  thisMonth: number | null; next: number | null; lastYear: number | null;
+  materials: {
+    cost: number; unpriced: number; packs: number; items: number; suppliers: number;
+    orderBy: string | null; supplier: string | null; leadDays: number | null; late: boolean;
+  } | null;
 };
 export type TrendFestival = {
   name: string; from: string; to: string; day1: string;
@@ -464,4 +476,62 @@ export function niceTop(max: number): number {
   if (max <= 0) return 4;
   const magnitude = Math.pow(10, Math.floor(Math.log10(max / 4)));
   return ([1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 8, 10].find((n) => n * magnitude >= max / 4) ?? 10) * magnitude * 4;
+}
+
+/**
+ * Next month's forecast (pic/reports-trend/09) spread over its days, and the rest of this month's: each day gets its
+ * month's RM × its weekday's share, the weekday shares from the 8 weeks up to `through` (the last imported day).
+ * Returns RM per day index, from the day after `through` to the last day of `month`. Empty without a forecast.
+ */
+export function monthForecastDays(values: Series, date: (i: number) => string, through: number, nm: TrendNextMonth): Map<number, number> {
+  const out = new Map<number, number>();
+  if (!nm.run || nm.next === null || nm.thisMonth === null) return out;
+  const byWeekday = Array.from({ length: 7 }, () => [] as number[]);
+  for (let i = Math.max(0, through - WEEKS * 7 + 1); i <= through; i++) {
+    const v = values[i];
+    if (v !== null && v !== undefined) byWeekday[weekdayOf(date(i))]!.push(v);
+  }
+  const all = byWeekday.flat();
+  const overall = all.length ? mean(all) : 0;
+  // A weekday never seen takes the overall mean; nothing sold at all spreads evenly.
+  const weight = byWeekday.map((g) => overall === 0 ? 1 : g.length ? mean(g) : overall);
+  const end = `${nm.month}-${String(daysBetween(`${nm.month}-01`, nextMonth(`${nm.month}-01`))).padStart(2, "0")}`;
+  const from = through + 1;
+  // This month: the one before next month. Imports that stopped before it began leave the gap unforecast: none drawn.
+  const [y, m] = nm.month.split("-").map(Number) as [number, number];
+  const current = m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, "0")}`;
+  if (date(from).slice(0, 7) < current || date(from) > end) return out;
+  const last = from + daysBetween(date(from), end);
+  for (const [month, amount] of [[current, nm.thisMonth], [nm.month, nm.next]] as const) {
+    const first = `${month}-01`, days = daysBetween(first, nextMonth(first));
+    let sum = 0;
+    for (let d = 0; d < days; d++) sum += weight[weekdayOf(shiftDate(first, d))]!;
+    for (let i = from; i <= last; i++) if (date(i).slice(0, 7) === month) out.set(i, sum > 0 ? (amount * weight[weekdayOf(date(i))]!) / sum : 0);
+  }
+  return out;
+}
+
+/** One week or month of the forecast: its days, what it is expected to sell in all, and what it sold already. */
+export type ForecastBucket = { first: number; last: number; value: number; sold: number | null };
+
+/**
+ * The forecast days by week (Monday first) or calendar month. A week or month that has begun counts what it sold
+ * so far (`actual` before the first forecast day) plus the forecast of its other days.
+ */
+export function forecastBuckets(days: Map<number, number>, actual: Series, unit: "week" | "month", date: (i: number) => string): ForecastBucket[] {
+  const keys = [...days.keys()].sort((a, b) => a - b);
+  if (!keys.length) return [];
+  const startOf = (i: number) => {
+    const d = date(i);
+    return i - (unit === "month" ? +d.slice(8, 10) - 1 : (weekdayOf(d) + 6) % 7);
+  };
+  const out: ForecastBucket[] = [];
+  for (const i of keys) {
+    const s = startOf(i), last = out.at(-1);
+    if (last && last.first === s) { last.last = i; last.value += days.get(i)!; continue; }
+    let sold: number | null = null;
+    for (let j = s; j < i; j++) { const v = actual[j]; if (v !== null && v !== undefined) sold = (sold ?? 0) + v; }
+    out.push({ first: s, last: i, value: (sold ?? 0) + days.get(i)!, sold });
+  }
+  return out;
 }

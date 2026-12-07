@@ -5,7 +5,7 @@
  */
 export { BAKERY_TIME_ZONE, openDb } from "./lib/open.js";
 /** The same database on a Postgres server (Supabase): `openPostgres({ url: process.env.DATABASE_URL })`. */
-export { openPostgres } from "./lib/postgres.js";
+export { onPool, openPostgres, type PoolLike } from "./lib/postgres.js";
 /** Every migration as text, in order (generated from migrations/*.sql by `npm run migrations:bundle`). */
 export { MIGRATIONS } from "./migrations/bundle.generated.js";
 export type { Actor, Db, Role, Session } from "./lib/open.js";

@@ -45,7 +45,7 @@ export default async function PosterPage({ searchParams }: { searchParams: Promi
   const qr = qrModules(address.url);
   const name = shopName(info);
   // One short line, read from a step away (the pages themselves say it in full).
-  const sampleText = sample ? "Sample shop: orders are not real" : null;
+  const sampleText = sample ? "Trial mode: orders are not real" : null;
   const code = (className: string) => (
     <svg className={`poster-qr ${className}`} viewBox={`0 0 ${qr.size} ${qr.size}`} role="img" aria-label={t("QR code for {address}", { address: address.shown })} shapeRendering="crispEdges">
       <rect className="light" width={qr.size} height={qr.size} />

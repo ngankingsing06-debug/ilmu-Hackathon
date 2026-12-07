@@ -1,6 +1,6 @@
 // Build review round 1 nit: a courier option names its carrier, not only the service ("J&T Express · Standard").
 import { describe, expect, it } from "vitest";
-import { serviceName } from "./delivery-options";
+import { serviceName } from "./format";
 
 const t = (text: string) => text;
 

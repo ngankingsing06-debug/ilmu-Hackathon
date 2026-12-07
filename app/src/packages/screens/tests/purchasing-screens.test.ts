@@ -16,7 +16,7 @@ const flour = "Mill House Cake Flour 1 kg";
 let store: DemoStore;
 beforeEach(async () => {
   store = await openDemoStore({ retail: true });
-  // The evening as the demo tells it: today's sales are in (Today → "Use the sample shop's export").
+  // The evening as the demo tells it: today's sales are in (Today → "Use the starter shop's export").
   await store.owner().importSamplePos();
 }, 60_000);
 

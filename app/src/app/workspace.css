@@ -2,7 +2,8 @@
 :root {
   --gutter: 16px;
   --workspace-gap: 16px;
-  --top-offset: calc(var(--touch-min) + env(safe-area-inset-top));
+  /* The top bar: 12px taller than a touch target, so the language picker and the bell have air (user 2026-12-08). */
+  --top-offset: calc(var(--touch-min) + 12px + env(safe-area-inset-top));
   color-scheme: light;
   scroll-padding-block: calc(var(--top-offset) + 12px) calc(144px + env(safe-area-inset-bottom));
 }

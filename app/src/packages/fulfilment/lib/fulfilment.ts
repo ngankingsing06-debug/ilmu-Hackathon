@@ -216,7 +216,11 @@ export function fulfilmentOn(session: Session, o: FulfilmentOptions): Fulfilment
   async function dueOf(s: Session, orderId: number): Promise<number | null> {
     const [row] = await s.query<{ closed: boolean; due: string | null }>(
       `select d.status = 'closed' as closed,
-              (select coalesce(sum(dl.accepted_quantity * pl.unit_price), 0)::text from delivery_lines dl
+              -- A line with its own agreed amount (a manual purchase priced by the case) is owed that amount for
+              -- the share accepted; the unit price there is rounded to sen and would drift (review 2026-12-08, D1).
+              (select coalesce(sum(case when pl.line_total is not null and pl.quantity > 0
+                                        then round(pl.line_total * dl.accepted_quantity / pl.quantity, 2)
+                                        else dl.accepted_quantity * pl.unit_price end), 0)::text from delivery_lines dl
                join purchase_order_lines pl on pl.order_id = d.purchase_order_id and pl.ingredient_id = dl.ingredient_id
                where dl.delivery_id = d.id) as due
        from deliveries d where d.purchase_order_id = $1`,
@@ -608,20 +612,56 @@ export function fulfilmentOn(session: Session, o: FulfilmentOptions): Fulfilment
       };
     },
 
-    async journeys(): Promise<JourneySummary[]> {
-      const rows = await session.query<{ id: number; supplier: string; deliver_on: string; total: string | null; status: string; transport: TransportStatus | null; payment: PaymentStatus | null; signed: boolean }>(
-        `select o.id, s.name as supplier, o.deliver_on::text as deliver_on, o.total::text as total, o.status, t.status as transport, p.status as payment,
-                exists (select 1 from deliveries d where d.purchase_order_id = o.id and d.status = 'closed') as signed
+    async journeys(page): Promise<JourneySummary[]> {
+      const rows = await session.query<{
+        id: number; supplier: string; deliver_on: string; total: string | null; status: OrderJourney["status"];
+        delivers: boolean; transport: TransportStatus | null; payment: PaymentStatus | null; method: PaymentView["method"] | null;
+        payment_status: "unpaid" | "paid" | "monthly_terms"; payment_due_on: string | null; received_at: unknown;
+        lines: JourneySummary["lines"];
+      }>(
+        `select o.id, s.name as supplier, s.delivers, o.deliver_on::text, o.total::text, o.status, t.status as transport,
+                p.status as payment, p.method, o.payment_status, o.payment_due_on::text,
+                (select max(d.received_at) from deliveries d where d.purchase_order_id = o.id and d.status = 'closed') as received_at,
+                (select coalesce(jsonb_agg(jsonb_build_object('id', l.id::text, 'item', i.name, 'quantity', l.quantity, 'unit', i.unit)
+                                           order by l.id), '[]'::jsonb)
+                 from purchase_order_lines l join ingredients i on i.id = l.ingredient_id where l.order_id = o.id) as lines
          from purchase_orders o join suppliers s on s.id = o.supplier_id
          left join order_transport t on t.order_id = o.id left join supplier_payments p on p.order_id = o.id
-         where o.status in ('confirmed', 'sent', 'received') and (o.confirmed_at is null or o.confirmed_at > now() - interval '60 days')
-           and (p.status is null or p.status <> 'paid' or p.paid_at > now() - interval '7 days')
-         order by o.deliver_on desc, o.id desc limit 50`,
+         where o.status <> 'draft'
+           and ($3::boolean or (o.status <> 'cancelled' and (o.confirmed_at is null or o.confirmed_at > now() - interval '60 days')
+                and (p.status is null or p.status <> 'paid' or p.paid_at > now() - interval '7 days')))
+           and ($5::int = 0 or (coalesce(o.sent_at, o.confirmed_at) at time zone 'Asia/Kuala_Lumpur')::date >= $7::date - greatest($5::int - 1, 0))
+           and ($4 = '' or position(lower($4) in lower(s.name)) > 0
+             or position(lower($4) in 'po-' || lpad(o.id::text, greatest(4, length(o.id::text)), '0')) > 0
+             or exists (select 1 from purchase_order_lines l join ingredients i on i.id = l.ingredient_id
+                        where l.order_id = o.id and position(lower($4) in lower(i.name)) > 0))
+           and ($6 = 'all'
+             or ($6 = 'incoming' and o.status in ('confirmed', 'sent'))
+             or ($6 = 'active' and o.status <> 'cancelled' and coalesce(p.status, o.payment_status) <> 'paid')
+             or ($6 = 'closed' and (o.status = 'cancelled' or coalesce(p.status, o.payment_status) = 'paid')))
+         order by o.deliver_on desc, o.id desc limit $1 offset $2`,
+        [page?.limit ?? 50, page?.offset ?? 0, page !== undefined, page?.search ?? "", page?.days ?? 0, page?.status ?? "all", o.today()],
       );
       return rows.map((r) => ({
         orderId: Number(r.id), number: orderNumber(Number(r.id)), supplier: r.supplier, deliverOn: r.deliver_on, total: Number(r.total ?? 0),
-        stage: r.payment === "paid" ? "paid" : r.signed ? "signed" : r.transport === "to_book" || r.transport === "waiting" || r.transport === "cancelled" ? "transport_to_book" : r.status === "confirmed" ? "ordered" : "on_its_way",
+        receivedAt: iso(r.received_at), supplierDelivers: r.transport ? r.transport === "not_needed" : r.delivers,
+        lines: r.lines, paymentMethod: r.method ?? (r.payment_status === "monthly_terms" ? "monthly_terms" : null), paymentDueOn: r.payment_due_on,
+        stage: r.status === "cancelled" ? "cancelled" : (r.payment ?? r.payment_status) === "paid" ? "paid"
+          : r.received_at != null || r.status === "received" ? "signed"
+          : r.transport === "to_book" || r.transport === "waiting" || r.transport === "cancelled" ? "transport_to_book" : r.status === "confirmed" ? "ordered" : "on_its_way",
       }));
+    },
+
+    async orderCounts() {
+      const [counts] = await session.query<{ total: number; today: number; incoming: number; next: string | null }>(
+        `select count(*)::int as total,
+                count(*) filter (where (coalesce(sent_at, confirmed_at) at time zone 'Asia/Kuala_Lumpur')::date = $1::date)::int as today,
+                count(*) filter (where status in ('confirmed', 'sent'))::int as incoming,
+                (min(deliver_on) filter (where status in ('confirmed', 'sent') and deliver_on >= $1::date))::text as next
+         from purchase_orders where status <> 'draft'`,
+        [o.today()],
+      );
+      return counts!;
     },
 
     async expectedBy(day): Promise<ExpectedOrder[]> {

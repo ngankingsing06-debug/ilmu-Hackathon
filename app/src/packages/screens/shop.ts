@@ -12,6 +12,7 @@
  *   progress (lib/staff-memory-store.ts); the Owner reads those, never writes them.
  * - What only the demo has is refused: there is no reset, and the sample POS export does not exist.
  */
+import { manualPurchasesFor, type ManualPurchases } from "../manual-purchase/index.js";
 import { createHash } from "node:crypto";
 import type { Auth } from "../auth/index.js";
 import { connectionsFromEnv, loyverseFeed, whatsappChallenge, type PosFeed, type CarrierQuotes, type CustomerPayment, type Geocoder, type SupplierMessaging, type SupplierPayout, type Transport, type WebhookRequest } from "../connections/index.js";
@@ -24,7 +25,10 @@ import type { QuoteReader } from "../quote-reader/index.js";
 import { standInQuoteReader } from "../quote-reader/mock.js";
 import { chatQuoteReader } from "../setup/reply-reader.js";
 import { DEFAULT_QUOTE_MODEL, quoteReaderFromEnv } from "../quote-reader/ilmu.js";
+import { supplierAnswersFor, type AnswerModel } from "../supplier-answer/index.js";
+import { answerModelFromEnv } from "../supplier-answer/ilmu.js";
 import { mockVision } from "../vision/mock.js";
+import { visionFromEnv } from "../vision/ilmu.js";
 import { forgetSampleMemory, loadOwnerMemory } from "./lib/owner-memory-store.js";
 import type { OwnerPosFormat } from "./lib/types.js";
 import { sampleDataFor } from "../sample-data/index.js";
@@ -43,6 +47,8 @@ import { supplierScreens, type OwnerSuppliers } from "./lib/suppliers.js";
 import { workspaceFor, type Workspace } from "./lib/workspace.js";
 import { setsScreens, type OwnerSets } from "./lib/sets.js";
 import { monthlyPlanScreens, type OwnerMonthlyPlan } from "./lib/monthly-plan.js";
+import { festivalScreens, type ShopFestivals } from "./lib/festivals.js";
+import type { FestivalPicker, HolidayFeed } from "../festival-tracker/index.js";
 import { kitFront, kitsScreens, type OwnerKits, type ShopKit } from "./lib/kits.js";
 import { negotiationScreens, type OwnerNegotiationLoop } from "./lib/negotiation-loop.js";
 import { fulfilmentScreens, type OwnerFulfilment } from "./lib/fulfilment.js";
@@ -60,6 +66,8 @@ export type { FoundSet, OwnerSets, OwnerSetsPage, PublishedSet } from "./lib/set
 export type { MonthlyPlanLine, MonthlyPlanPage, MonthlyPlanSupplier, OwnerMonthlyPlan } from "./lib/monthly-plan.js";
 export type { FestivalAlert, FestivalDay, KitDraft, KitPlan, KitSuggestion, OwnerKits, OwnerKitsPage, PublishedKit, Recipe, ShopKit } from "./lib/kits.js";
 export type { OnlineShop, OwnerOnlineHome, OwnerOnlineScreens } from "./lib/online.js";
+export type { OnlineOrderRow, OnlineOrdersQuery } from "../customer-shop/index.js";
+export type { OwnerJourneySummary } from "./lib/fulfilment.js";
 export type { OwnerPos, PosPreview, PosStatus, PosSyncResult } from "./lib/pos.js";
 export type {
   ColumnAnswers, ColumnField, ColumnGuess, ConnectStatus, OwnerChatReading, OwnerImport, OwnerImported, OwnerImportPreview, OwnerPosFile,
@@ -90,6 +98,8 @@ export interface ShopStore {
    * Owner's Yes / No, the conversations with the agent's notes, and the "Automatic sending" switch. Owner only.
    */
   negotiation(): OwnerNegotiationLoop;
+  /** Purchases the Owner builds by hand (user 2026-12-08). */
+  manualPurchases(): Promise<ManualPurchases>;
   /**
    * An order after the Owner's Yes (ticket real-shop/07): transport, "Arrived as ordered / Differences",
    * payment, the timeline. Owner only.
@@ -122,13 +132,15 @@ export interface ShopStore {
   kits(): OwnerKits;
   /** The month's buy plan from the saved monthly forecast (result/demand-forecast/README.md §9). Owner only. */
   monthlyPlan(): OwnerMonthlyPlan;
+  /** Festivals ILMU tracks from the holiday list (festival-tracker, user 2026-12-07). Owner only. */
+  festivals(): ShopFestivals;
   /** The customer page's Festival Kits (no session; as the customer role). */
   readonly kitFront: { kits(): Promise<ShopKit[]>; kit(id: number): Promise<ShopKit | null> };
   /** The POS computer's upload-only page (no session: the link's token is the key). */
   readonly upload: UploadPage;
   /**
    * Whether the shop still shows the sample shop (ticket real-shop/18): every screen then carries the
-   * "Sample data" label until the Owner switches to the shop's own data. Says nothing else.
+   * "Starter data" label until the Owner switches to the shop's own data. Says nothing else.
    */
   hasSampleData(): Promise<boolean>;
   /** The sample shop's names (products, Suppliers, items), each with its SMP- prefix; none once the shop has switched to its own data. */
@@ -296,8 +308,12 @@ export async function openShopStore(
     env?: Env; db?: Db; now?: () => Date; expectedDeliveries?: DemoDelivery[]; messaging?: SupplierMessaging; replyReader?: QuoteReader;
     /** Tests: the model reader (an ILMU reader on a fake fetch), combined with the code reader as ILMU is. */
     replyModel?: QuoteReader;
+    /** Tests: who writes Stockvia's answers to a Supplier's questions; otherwise ILMU when its key is set, else nobody. */
+    answerModel?: AnswerModel;
     /** Transport and payout ports (tests: the in-memory ones); otherwise from the environment (ADR-0012). */
     transport?: Transport; payout?: SupplierPayout; geocoder?: Geocoder;
+    /** Tests: the holiday list and ILMU's festival picker; otherwise Google's calendar and ILMU from the environment. */
+    festivalFeed?: HolidayFeed; festivalPicker?: FestivalPicker;
     /** Customer payment and courier quotes (ticket 12; tests: the in-memory ones), and HitPay's Connections state then. */
     payment?: CustomerPayment; carriers?: CarrierQuotes; hitpayState?: "connected" | "test" | "not-yet" | "incomplete";
     /** Billplz payouts are on (tests); otherwise when Billplz's keys are set. */
@@ -312,8 +328,11 @@ export async function openShopStore(
   const clock = options.now ?? (() => new Date());
   const db = options.db ?? (await openShopDb(env));
   const name = env.STOCKVIA_SHOP_NAME?.trim() || "Stockvia";
-  // Receiving is by hand in the shop (no sample photos); own camera photos go to no model yet.
-  const vision = rememberingVision(routedVision(mockVision({}), null));
+  // Receiving: Staff photos go to ILMU when ILMU_API_KEY is set (the camera check, at most CAMERA_READS_PER_HOUR an
+  // hour); without a key it stays by hand. The shop has no sample photos.
+  const live = visionFromEnv(env, mockVision({}));
+  const cameraAi = live.using === "ilmu";
+  const vision = rememberingVision(routedVision(mockVision({}), cameraAi ? live.vision : null));
   // Telegram when its keys are set (ADR-0012), else the stand-in: every message prepared for WhatsApp.
   const ports = connectionsFromEnv(env);
   const messaging = options.messaging ?? ports.messaging;
@@ -354,6 +373,8 @@ export async function openShopStore(
     : { reader: chatQuoteReader(db.as(OWNER)), using: "code" as const };
   // Holding replies that do not say SST in or out is the spec's rule; a shop whose Suppliers' prices are all
   // SST-inclusive or exempt switches it off (STOCKVIA_SST_HOLD=off).
+  // A Supplier's question is answered by ILMU from the shop's records (supplier-answer); without its key, by nobody.
+  const answerModel = options.answerModel ?? answerModelFromEnv(env);
   const sstHold = env.STOCKVIA_SST_HOLD?.trim().toLowerCase() !== "off";
   const replyModel = replies.using === "ilmu" ? env.ILMU_TEXT_MODEL?.trim() || DEFAULT_QUOTE_MODEL : null;
 
@@ -380,8 +401,8 @@ export async function openShopStore(
       shop: name,
       reader: loopReader,
       sstHold,
-      // A Supplier on WhatsApp counts as a channel Stockvia sends on itself only with the Business keys (ticket 19).
-      whatsappBusiness: !options.messaging && ["connected", "test"].includes(ports.status.find((s) => s.service === "whatsapp")?.state ?? ""),
+      // Suppliers are on Telegram only (user 2026-12-07): Stockvia sends nothing on WhatsApp, Business keys or not.
+      whatsappBusiness: false,
       // A bound Telegram chat counts only while the bot is connected (a test's own messaging port is) (review r1, N-4).
       telegram: Boolean(options.messaging) || ["connected", "test"].includes(ports.status.find((s) => s.service === "telegram")?.state ?? ""),
       language: async () => (await loadOwnerMemory(db)).memory.language,
@@ -536,10 +557,10 @@ export async function openShopStore(
         shelf: [],
         receiving: {
           deliveries: expected,
-          manual: true,
+          manual: !cameraAi,
           memory: deliveries,
           vision,
-          cameraAi: false,
+          cameraAi,
           today,
           now,
           supplierId: (n) => own(names.supplierIds, n),
@@ -570,6 +591,8 @@ export async function openShopStore(
     staffWaste: (staffName) => lessWaste().staff(staffName),
 
     monthlyPlan: () => monthlyPlanScreens(db, { today: () => dayIn(clock()) }),
+
+    festivals: () => festivalScreens(db, { env, now: () => clock().toISOString(), feed: options.festivalFeed, picker: options.festivalPicker }),
 
     kits: () => kitsScreens(bakery, db, { now: () => clockIn(clock()), today: () => dayIn(clock()), env, shopLink: shopPageLink(env), refresh: () => store.online.front.catalogue() }),
 
@@ -611,6 +634,11 @@ export async function openShopStore(
     },
 
     negotiation,
+    /** Purchases the Owner builds by hand (user 2026-12-08): drafts, Send on Telegram, or record as already ordered. */
+    manualPurchases: async (): Promise<ManualPurchases> => {
+      const language = (await loadOwnerMemory(db)).memory.language;
+      return manualPurchasesFor(db.as(OWNER), { chat: bakery.supplierChat(OWNER, () => clockIn(clock())), now: () => clockIn(clock()), today: () => dayIn(clock()), shop: name, language: () => language });
+    },
 
     telegram: {
       async receive(request, options = {}) {
@@ -620,15 +648,26 @@ export async function openShopStore(
         // A batch (WhatsApp) may hold replies from several Suppliers: each one is read (review r1, I-5).
         const repliedBy = !received.ok ? [] : received.supplierIds ?? (received.outcome === "message" && received.supplierId !== null ? [received.supplierId] : []);
         for (const supplierId of repliedBy) {
-          const work = () => negotiation().replied(supplierId).catch(async (error: unknown) => {
+          const failed = (what: string) => async (error: unknown) => {
             await bakery.events(OWNER).record({
               kind: "held", by: "agent", at: clockIn(clock()),
-              reason: `Could not act on the reply: ${error instanceof Error ? error.message : "unknown error"}`.slice(0, 500),
+              reason: `${what}: ${error instanceof Error ? error.message : "unknown error"}`.slice(0, 500),
               subject: { supplierId },
             }).catch(() => undefined);
-          });
+          };
+          const work = async () => {
+            await negotiation().replied(supplierId).catch(failed("Could not act on the reply"));
+            // After the loop read it (prices are the loop's): a question is answered from the shop's records, unless
+            // the loop already wrote back. Only Telegram: a WhatsApp reply the Owner pasted has no chat to answer in.
+            if (!answerModel) return;
+            const at = () => clockIn(clock());
+            await supplierAnswersFor(db.as(OWNER), { chat: bakery.supplierChat(OWNER, at), model: answerModel, now: at, today: () => dayIn(clock()), shop: name })
+              .answer(supplierId).catch(failed("Could not answer their message"));
+          };
           await (options.defer ? options.defer(work) : work());
         }
+        // A tap sends what waited for the Supplier's link (supplier-chat): an order message among it marks its order sent.
+        if (received.ok && received.outcome === "bound") await negotiation().tapped();
         return received;
       },
       setWebhook: (url) => messaging.setWebhook(url),

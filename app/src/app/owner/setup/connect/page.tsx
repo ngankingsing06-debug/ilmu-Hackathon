@@ -24,12 +24,12 @@ export default async function ConnectPage() {
   const day = (iso: string) => new Intl.DateTimeFormat(localeTags[locale], { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
   const stepCards = [
     {
-      href: "/owner/setup/connect/pos", title: t("Sales history from your POS"),
+      href: "/owner/setup/connect/pos", mark: "connect.pos", title: t("Sales history from your POS"),
       done: s.sales.imports > 0 && !s.sample,
       line: s.sales.imports > 0 && !s.sample && s.sales.to ? t("{lines} lines · sales up to {day}", { lines: n(s.sales.lines), day: day(s.sales.to) }) : t("Loyverse key, or your POS export file"),
     },
     {
-      href: "/owner/setup/connect/items", title: t("Items you reorder and today's count"),
+      href: "/owner/setup/connect/items", mark: "connect.items", title: t("Items you reorder and today's count"),
       done: s.managed > 0 && s.counted > 0 && !s.sample,
       line: s.managed > 0 && !s.sample ? t("{managed} items managed · {counted} counted", { managed: n(s.managed), counted: n(s.counted) }) : t("Two short sheets; the templates are here"),
     },
@@ -39,26 +39,26 @@ export default async function ConnectPage() {
       line: s.chats > 0 && !s.sample ? t("{count} chat exports read", { count: n(s.chats) }) : t("WhatsApp or Telegram export, one Supplier at a time"),
     },
     {
-      href: "/owner/setup/connect/switch", title: t("Switch from sample data"),
+      href: "/owner/setup/connect/switch", title: t("Switch from starter data"),
       done: !s.sample,
-      line: s.sample ? t("Removes all the sample data. Happens before your first import is saved.") : t("Your shop shows only its own data ✓"),
+      line: s.sample ? t("Removes all the starter data. Happens before your first import is saved.") : t("Your shop shows only its own data ✓"),
     },
   ];
   return (
     <main>
-      <PageHeader title="Connect your shop's data" subtitle={t("Setup")} back="/owner/setup" />
+      <PageHeader title="Connect your shop's data" subtitle={t("Settings")} back="/owner/setup" />
       <div className="page setup-page connect">
         <p className="caption">{t("About 30 minutes, on your own. Each step shows what it will do before it saves anything.")}</p>
         <ol className="card white list connect-steps">
           {stepCards.map((step, i) => (
             <li key={step.href} className="row-item">
-              <Link href={step.href} className="connect-step">
+              <Link href={step.href} className="connect-step" data-ilmu={step.mark}>
                 <span className={`connect-num${step.done ? " done" : ""}`} aria-hidden="true">{step.done ? "✓" : i + 1}</span>
                 <span className="connect-step-text">
                   <span className="strong">{step.title}</span>
                   <span className="caption">{step.line}</span>
                 </span>
-                {i === 3 && s.sample ? <span className="chip-sample">{t("Sample data")}</span> : <span aria-hidden="true">›</span>}
+                {i === 3 && s.sample ? <span className="chip-sample">{t("Starter data")}</span> : <span aria-hidden="true">›</span>}
               </Link>
             </li>
           ))}

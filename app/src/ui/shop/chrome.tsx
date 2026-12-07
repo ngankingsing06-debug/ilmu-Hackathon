@@ -17,7 +17,7 @@ export type SampleShop = false | "look" | "orders";
 /** The line every customer page shows while the shop still shows the sample shop; null for the shop's own. */
 export function sampleLine(sample: SampleShop): string | null {
   if (!sample) return null;
-  return sample === "orders" ? "Sample shop: you can try ordering, but nothing is charged or delivered" : "Sample data: a generated baking-supplies shop, not a real one";
+  return sample === "orders" ? "Trial mode: you can try ordering, but nothing is charged or delivered" : "A generated baking-supplies shop, not a real one";
 }
 
 /** The shop's name on the page: the registered business name, else the deployment's shop name. */
@@ -25,7 +25,7 @@ export const shopName = (info: ShopInfo) => info.businessName.replace(/\s+sdn\.?
 
 /**
  * The frame of every customer page (pic/v3-customer, grilling-log Q55): the three languages, the page's title
- * (with a back button below the top level), the "Sample data" line while the shop still shows the sample shop, the
+ * (with a back button below the top level), the "Starter data" line while the shop still shows the sample shop, the
  * seller's disclosures in the footer, and the bottom tabs Home · Shop · Cart · My order with the cart's count.
  * Nobody is signed in here.
  */

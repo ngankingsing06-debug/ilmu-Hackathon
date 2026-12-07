@@ -8,7 +8,7 @@ import type { QuoteReader, QuoteReading } from "../../quote-reader/index.js";
 import type { SentMessage, SupplierChat } from "../../supplier-chat/index.js";
 import { mayOrderAlone, roundClosed, trustLadderFor } from "../../trust-ladder/index.js";
 import { decideOffer, type Decision } from "./decide.js";
-import type { HoldKind, NegotiationLoop, OfferLine, OfferStatus, ReadyToOrder, RoundNote, StartResult, SupplierOrder, SupplierOrderStatus } from "./types.js";
+import type { HoldKind, NegotiationLoop, OfferLine, OfferStatus, ReadyToOrder, RoundInput, RoundNote, StartResult, SupplierOrder, SupplierOrderStatus } from "./types.js";
 
 export interface LoopOptions {
   /** The Supplier chat on the shop's channel (its `send` is where the stop switch is checked). */
@@ -361,7 +361,7 @@ export function loopOn(session: Session, o: LoopOptions): NegotiationLoop {
    * items and may be asked; items without the Owner's limit or nobody free to ask are skipped with the reason.
    * `empty`: what to do when the list has no item to buy (start refuses; the preview says none).
    */
-  async function planRound({ needBy, lines }: { needBy: string; lines: { ingredientId: number; quantity: number; neededBy?: string }[] }, empty: "refuse" | "none") {
+  async function planRound({ needBy, lines, suppliers }: RoundInput, empty: "refuse" | "none") {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(needBy) || needBy < o.today()) throw new Error("Pick the day you need the goods: today or later");
     const wanted = new Map<number, number>();
     const neededBy = new Map<number, string>();
@@ -399,7 +399,8 @@ export function loopOn(session: Session, o: LoopOptions): NegotiationLoop {
         skipped.push({ item: item.name, reason: `Set the most you would pay for ${item.name} first` });
         continue;
       }
-      const who = sellers.filter((x) => Number(x.ingredient_id) === Number(item.id));
+      // `suppliers`: the Owner asked only these (ILMU "buy from Alat Bakeri", grilling-log Q63); the rest are not asked.
+      const who = sellers.filter((x) => Number(x.ingredient_id) === Number(item.id) && (!suppliers || suppliers.includes(Number(x.supplier_id))));
       const free = who.filter((x) => !x.busy);
       for (const b of who.filter((x) => x.busy)) busy.add(b.name);
       if (!free.length) {
@@ -495,7 +496,7 @@ export function loopOn(session: Session, o: LoopOptions): NegotiationLoop {
       await session.transaction(async (tx) => {
         await tx.query(`update round_suppliers set order_message_id = $2, order_paused_id = $3 where id = $1`, [rs.id, message.status === "paused" ? null : message.id, message.status === "paused" ? message.id : null]);
         if (message.status === "sent") await ordersFor(tx).markSent(orderId, { at: o.now() });
-        await note(tx, rs.id, "ordered", { orderId, total: money(lines.reduce((s, x) => s + Number(x.offer) * Number(x.quantity), 0)), message: message.status, anyway: options.anyway === true, by: options.by });
+        await note(tx, rs.id, "ordered", { orderId, total: money(lines.reduce((s, x) => s + Number(x.offer) * Number(x.quantity), 0)), message: message.status, waitsFor: message.waitsFor ?? null, anyway: options.anyway === true, by: options.by });
       });
       // The ladder (ADR-0014): the Owner's Yes to a reading unchanged counts it, and starts the Yes check again.
       if (options.by === "person") {
@@ -550,7 +551,7 @@ export function loopOn(session: Session, o: LoopOptions): NegotiationLoop {
           items: p.items.map((i) => ({ item: i.name, quantity: wanted.get(Number(i.id))!, unit: i.unit })),
         }).text;
         const sent = await o.chat.send(supplierId, text, "agent");
-        asked.push({ supplierId, supplier: p.name, items: p.items.map((i) => i.name), status: sent.status, link: sent.link });
+        asked.push({ supplierId, supplier: p.name, items: p.items.map((i) => i.name), status: sent.status, link: sent.link, waitsFor: sent.waitsFor ?? null });
       }
       return { roundId: made.roundId, asked, skipped, busy: [...busy] };
     },

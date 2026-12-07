@@ -10,6 +10,7 @@ import { defineConfig, devices } from "@playwright/test";
  *   npm run migrate && npm run sample-shop -- load-judges && npm run build && npx next start -p 3994
  *
  * and point E2E_SHOP_URL at it (default http://localhost:3994). Each test places a real sample order (never charged).
+ * Delete the copy's .env.production.local first: `next start` reads it, and its DATABASE_URL is the live Supabase.
  */
 export default defineConfig({
   testDir: "e2e",

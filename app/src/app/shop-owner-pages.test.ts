@@ -20,10 +20,10 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
-vi.mock("./session", async (original) => ({ ...(await original<typeof import("./session")>()), requireRole: async () => undefined }));
+vi.mock("./session", async (original) => ({ ...(await original<typeof import("./session")>()), requireRole: vi.fn(async () => undefined) }));
 
 const DEMO_STRINGS = [
-  "Use the sample shop's export",
+  "Use the starter shop's export",
   "The morning hasn't happened yet",
   "Play the staff's morning for me",
   "Do it myself as staff",
@@ -79,8 +79,8 @@ async function render(page: () => Promise<unknown>): Promise<string> {
 describe("the shop's Owner pages show no demo or bakery parts", () => {
   it.each([
     ["Today", async () => (await import("./owner/page")).default({ searchParams: Promise.resolve({}) })],
-    ["Orders & returns", async () => (await import("./owner/orders/page")).default()],
-    ["Replenishment", async () => (await import("./owner/replenishment/page")).default()],
+    ["Orders & returns", async () => (await import("./owner/orders/page")).default({ searchParams: Promise.resolve({}) })],
+    ["Replenishment", async () => (await import("./owner/replenishment/page")).default({ searchParams: Promise.resolve({}) })],
     ["What to buy", async () => (await import("./owner/buy/page")).default()],
     ["Quote limits", async () => (await import("./owner/quotes/limits/page")).default()],
     ["Messages", async () => (await import("./owner/messages/page")).default()],
@@ -90,6 +90,74 @@ describe("the shop's Owner pages show no demo or bakery parts", () => {
     expect(html.length).toBeGreaterThan(500);
     for (const text of DEMO_STRINGS) expect(html, text).not.toContain(text.replace(/'/g, "&#x27;"));
   });
+});
+
+it("Orders shows purchases with the supplier, ordered quantity, ETA, transport and payment, and filters incoming orders", async () => {
+  const { default: Orders } = await import("./owner/orders/page");
+  const searchParams = Promise.resolve({ view: "suppliers", q: "PO-0001", status: "incoming" });
+  const html = await render(() => Orders({ searchParams }));
+  for (const text of ["PO-0001", "RM 120.00", "Expected delivery", "Pay after receiving", "Incoming deliveries", "Ordered items"]) {
+    expect(html).toContain(text);
+  }
+  expect(html).toMatch(/Lalamove car|Supplier delivery/);
+  expect(html).toContain('href="/owner/orders/1"');
+  const empty = await render(() => Orders({ searchParams: Promise.resolve({ view: "suppliers", q: "PO-99999999" }) }));
+  expect(empty).toContain("No orders match these filters.");
+  expect(empty).not.toContain('href="/owner/orders/1"');
+  const returns = await render(() => Orders({ searchParams: Promise.resolve({ view: "returns" }) }));
+  expect(returns).toContain("Supplier returns");
+  expect(returns).toContain("Customer refunds");
+});
+
+it("Catalog shows the brand above the product and its retail packaging once", async () => {
+  const { default: Workspace } = await import("./owner/workspace/page");
+  const html = (await render(() => Workspace({ searchParams: Promise.resolve({ view: "catalog" }) }))).replaceAll("<!-- -->", "");
+  expect(html).toContain('<p class="caption catalog-brand">Bintang Gandum</p><h2 class="heading">Plain flour <span class="catalog-pack">· 25 kg sack</span></h2>');
+  expect(html).toContain('<p class="caption catalog-brand">Ceria</p><h2 class="heading">Cake board round <span class="catalog-pack">· 8-inch</span></h2>');
+});
+
+it("plans a multi-page ILMU task and previews real restock changes before applying them", async () => {
+  const { planWithIlmu, runIlmuStep, applyIlmuChange } = await import("./owner/ilmu-actions");
+  vi.stubEnv("ILMU_API_KEY", "test-key");
+  const model = vi.spyOn(globalThis, "fetch");
+  const steps = [
+    { action: "orders", view: "suppliers", status: "incoming" },
+    { action: "order", number: "PO-0001" },
+    { action: "catalog", query: "Ceria Cake board round 8-inch" },
+    { action: "adjust_restock", query: "Ceria Cake board round 8-inch", delta: 2 },
+    { action: "navigate", page: "buy" },
+  ];
+  for (const plan of [{ type: "task", steps }, { type: "task", steps: [{ action: "navigate", page: "javascript:alert(1)" }] }]) {
+    model.mockResolvedValueOnce(Response.json({ choices: [{ message: { content: JSON.stringify(plan) } }] }));
+  }
+  const ask = (content: string) => planWithIlmu([{ role: "user", content }], "/owner");
+  try {
+    expect(await ask("Find incoming orders, open PO-0001, look up the cake board and add two packs tomorrow, then open Buy")).toEqual({ ok: true, plan: { say: "", steps, promised: false } });
+    expect(await runIlmuStep(steps[0])).toMatchObject({ ok: true, href: expect.stringContaining("status=incoming"), message: expect.stringMatching(/^Matching orders: 1\nPO-\d+ · \S/) });
+    expect(await runIlmuStep(steps[1])).toMatchObject({ ok: true, href: "/owner/orders/1" });
+    expect(await runIlmuStep(steps[2])).toMatchObject({
+      ok: true, href: expect.stringContaining("/owner/workspace?q="), message: expect.stringContaining("Cake board round 8-inch"),
+    });
+    const result = await runIlmuStep(steps[3]);
+    expect(result).toMatchObject({ ok: true, href: expect.stringContaining("/owner/replenishment?focus="), proposal: { action: "restock", product: expect.stringContaining("Cake board round 8-inch") } });
+    if (!result.ok || result.proposal?.action !== "restock") throw new Error("Expected a restock preview");
+    const { proposal } = result;
+    expect(proposal.planned).toBe(proposal.previous + 2);
+    const store = (await holder.stockviaShop)!;
+    expect((await store.owner().tomorrowPlan()).items.find((item) => item.product === proposal.product)?.planned).toBe(proposal.previous);
+    expect(await applyIlmuChange(proposal)).toMatchObject({ ok: true, href: expect.stringContaining("/owner/replenishment") });
+    expect(await applyIlmuChange(proposal)).toEqual({ ok: false, message: "The restock plan changed. Ask ILMU for a fresh preview." });
+    expect((await store.owner().tomorrowPlan()).items.find((item) => item.product === proposal.product)?.planned).toBe(proposal.planned);
+    expect(await runIlmuStep(steps[4])).toMatchObject({ ok: true, href: "/owner/buy" });
+    expect(await runIlmuStep({ action: "order", number: "PO-99999" })).toMatchObject({ ok: false });
+    expect(await ask("Open an unknown location")).toEqual({ ok: false, message: "ILMU could not answer. Try again." });
+    vi.mocked((await import("./session")).requireRole).mockRejectedValueOnce(new Error("Owner required"));
+    await expect(ask("Open Orders as staff")).rejects.toThrow("Owner required");
+    // The plan, then the unreadable answer and one more ask with the reason (review 2026-12-08, D4); Staff never reaches ILMU.
+    expect(model).toHaveBeenCalledTimes(3);
+  } finally {
+    model.mockRestore();
+  }
 });
 
 // Build review round 3, important 3: the demo's purchasing path stood beside Ready to order, so the Owner could
@@ -110,11 +178,18 @@ describe("the shop has one purchasing path: Ready to order", () => {
 });
 
 describe("the shop's Owner steps and old tabs", () => {
-  it("shows the shop's own evening steps: Replenish, Buy, Ready to order", async () => {
+  // User 2026-12-07: "不要用 replenishment 改成 restock，字改成简单明白点" (the Buy page redrawn to their mockup).
+  it("shows the shop's own evening steps in plain words: Restock, Buy, Review order", async () => {
     const html = (await render(async () => (await import("./owner/buy/page")).default())).replace(/<!-- -->/g, "");
-    expect(html).toContain("1 · Replenish");
-    expect(html).toContain("2 · Buy");
-    expect(html).toContain("3 · Ready to order");
+    const steps = /<ol class="steps[^"]*"[^>]*>([\s\S]*?)<\/ol>/.exec(html)?.[1] ?? "";
+    expect([...steps.matchAll(/class="step-label">([^<]+)</g)].map((m) => m[1])).toEqual(["Restock", "Buy", "Review order"]);
+    expect(html).not.toMatch(/Replenish/);
+  });
+
+  it("the Buy page uses the plain words of the user's mockup", async () => {
+    const html = (await render(async () => (await import("./owner/buy/page")).default())).replace(/<!-- -->/g, "");
+    for (const words of ["Buy stock", "Get best prices", "Get quotes", "No orders without your approval.", "Monthly plan", "Next: Review order"]) expect(html).toContain(words);
+    for (const old of [">What to buy<", "Let Stockvia get the prices", "Ask Suppliers for quotes", "Next · Ready to order"]) expect(html).not.toContain(old);
   });
 
   it("sends the old Integrations tab to the POS import on Today", async () => {

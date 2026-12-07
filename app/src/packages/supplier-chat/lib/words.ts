@@ -12,6 +12,8 @@ export function words(shop: string) {
     stranger: `Hi! This chat is for ${shop}'s Suppliers. Please tap the link ${shop} sent you to connect.`,
     /** A plain /start: the link opened the chat but lost its code on the way (seen from WhatsApp on a phone). */
     startWithoutCode: `Hi! The link opened this chat but did not bring its code. Please send /start and the code from ${shop}'s message, like this: /start AbC123 (the code is the part of the link after start=).`,
+    /** The log's note for a message kept until the Supplier taps their link. */
+    waitsForLink: (supplier: string) => `Waiting for ${supplier} to tap their Telegram link`,
     whyRefused: "A wrong or used Telegram link",
     whyStranger: "Not a Supplier: no link tapped",
     tooLarge: (size: string, max: string) => `The file is ${size}, more than the ${max} Stockvia keeps.`,

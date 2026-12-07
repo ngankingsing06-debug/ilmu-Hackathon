@@ -13,6 +13,8 @@ const hook = (body: object) => ({ headers: new Headers({ "x-memory-secret": "mem
 async function shop() {
   const db = await openDb();
   const [b] = await db.as(OWNER).query<{ id: number }>(`insert into suppliers (name, whatsapp) values ('Bake Mart KL', '60111000005') returning id`);
+  // They tapped their Telegram link already: until then every message waits for the tap (telegram-only.test.ts).
+  await db.as(OWNER).query(`insert into supplier_chats (supplier_id, chat_id, tapped_by, bound_at) values ($1, '41', 'Ah Seng', $2)`, [b!.id, NOW]);
   const ports = memoryConnections();
   const chat = supplierChatFor(db.as(OWNER), { messaging: ports.messaging, now: () => NOW, shop: "Kedai Ah Hock" });
   return { db, b: Number(b!.id), ports, chat, sends: () => ports.calls.filter((c) => c.method === "send") };

@@ -8,6 +8,20 @@ import { explain, isTranslated, translate } from "./locale";
 const ROOT = join(import.meta.dirname, "..");
 const FILES = [
   "ui/owner/buy-form.tsx",
+  // Manual purchases (user 2026-12-08): the form, the review, the drafts on Buy stock and the order's details.
+  "ui/owner/manual-purchase-form.tsx",
+  "ui/owner/manual-purchase-actions.tsx",
+  "ui/owner/manual-purchase-words.ts",
+  "app/owner/buy/manual/actions.ts",
+  "app/owner/buy/manual/new/page.tsx",
+  "app/owner/buy/manual/[id]/page.tsx",
+  "app/owner/buy/manual/[id]/review/page.tsx",
+  "packages/manual-purchase/lib/purchases.ts",
+  // The ILMU agent: recipes, the cursor and the run card (grilling-log Q60, Q61).
+  "ui/owner/ilmu-assistant.tsx",
+  "ui/owner/ilmu-recipes.ts",
+  "ui/owner/ilmu-cursor.tsx",
+  "app/owner/ilmu-actions.ts",
   "ui/owner/evening-steps.tsx",
   "ui/owner/messages-flow.tsx",
   "ui/owner/limits-panel.tsx",
@@ -57,6 +71,7 @@ const FILES = [
   "app/owner/setup/connect/switch/page.tsx",
   // Pairs bought together and "New set found" (ticket real-shop/10).
   "ui/owner/pairs.tsx",
+  "ui/owner/pair-table.tsx",
   "app/owner/sets/page.tsx",
   // Phone alerts and the morning line (ticket real-shop/13).
   "ui/push-alerts.tsx",

@@ -1,5 +1,6 @@
 // WhatsApp Business behind the Supplier chat (ticket real-shop/19): a signed webhook from a Supplier's number is
-// their message; a forged one keeps nothing; Stockvia's messages go to their number (template first, then text).
+// their message; a forged one keeps nothing. Stockvia no longer sends on WhatsApp (user 2026-12-07: Suppliers on
+// Telegram only): what it sends a Supplier who has not tapped their Telegram link waits for the tap.
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { connectionsFromEnv } from "../../connections/index.js";
@@ -44,13 +45,11 @@ describe("WhatsApp Business in the Supplier chat", () => {
     expect(http.calls).toHaveLength(0);
   });
 
-  it("Stockvia's first message goes as the template; after they write, as text", async () => {
+  it("Stockvia sends nothing on WhatsApp, even after they wrote there: the message waits for their Telegram link", async () => {
     const { chat, c, http } = await shop();
-    expect(await chat.send(c, "Hello Supplier C,\n\nCould you quote us?", "agent")).toMatchObject({ status: "sent", channel: "whatsapp" });
-    expect(JSON.parse(http.calls[0]!.body).type).toBe("template");
     await chat.receive(signed(body("wamid.IN1", "ok boss")));
-    await chat.send(c, "Butter 24?", "agent");
-    expect(JSON.parse(http.calls[1]!.body)).toMatchObject({ type: "text", text: { body: "Butter 24?" } });
+    expect(await chat.send(c, "Butter 24?", "agent")).toMatchObject({ status: "paused", waitsFor: "link", channel: "telegram" });
+    expect(http.calls).toHaveLength(0);
   });
 
   it("a signed batch of two messages keeps both, once each (review r1, I-5)", async () => {

@@ -109,7 +109,9 @@ describe("POST /api/hooks/telegram in the real shop", () => {
     const made = await makeSupplierLink(null, form({ supplier: String(bakeMart.id) }));
     if (!made || !("link" in made)) throw new Error(`no link: ${JSON.stringify(made)}`);
     expect(made.link).toMatch(/^https:\/\/t\.me\/kedai_bot\?start=/);
-    expect(made.whatsapp).toMatch(/^https:\/\/wa\.me\/60111000005\?text=/);
+    // Shared face to face as a QR code, or any way the Owner likes (pic/suppliers-telegram/).
+    expect(made.invite).toContain(made.link);
+    expect(made.qr.size).toBeGreaterThan(20);
 
     const { POST } = await import("./api/hooks/telegram/route");
     const code = new URL(made.link).searchParams.get("start")!;

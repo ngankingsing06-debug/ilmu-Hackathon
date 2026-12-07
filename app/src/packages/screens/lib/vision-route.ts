@@ -5,7 +5,7 @@ export const CAMERA_REF = /^camera-\d{1,15}\.jpg$/;
 /** What a phone sends after shrinking its photo (about 100–300 kB); more is refused. Under the 1 MB Server Action limit. */
 export const MAX_DATA_URI = 900_000;
 /** The most own-camera photos one sample bakery sends to the model per hour (each costs API credit). */
-export const CAMERA_READS_PER_HOUR = 30;
+export const CAMERA_READS_PER_HOUR = 120;
 
 /**
  * Which Vision reads which photo in the demo store:

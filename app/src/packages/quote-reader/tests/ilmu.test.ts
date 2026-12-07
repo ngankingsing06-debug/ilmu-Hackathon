@@ -81,6 +81,6 @@ describe("reading a Supplier's reply with ILMU", () => {
   test("the sample reader answers the replies it knows, and leaves any other text to the Owner", async () => {
     const reader = sampleQuoteReader({ [TEXT]: GOOD });
     expect(await reader.read(TEXT, CONTEXT)).toMatchObject({ ok: true, reading: { unitPrice: 9.6 } });
-    expect(await reader.read("Boss, call me", CONTEXT)).toEqual({ ok: false, reason: "The sample reader only knows the demo replies: read this one yourself" });
+    expect(await reader.read("Boss, call me", CONTEXT)).toEqual({ ok: false, reason: "The built-in reader only knows its own example replies: read this one yourself" });
   });
 });

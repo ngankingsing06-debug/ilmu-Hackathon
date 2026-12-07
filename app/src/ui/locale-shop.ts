@@ -6,8 +6,8 @@
 export const shopStrings: Record<string, [string, string]> = {
   // ---- the frame of every customer page
   "Cart {count}": ["购物车 {count}", "Troli {count}"],
-  "Sample shop: you can try ordering, but nothing is charged or delivered": ["样例商店：可以试着下单，但不会真的收款或发货", "Kedai contoh: anda boleh cuba membuat pesanan, tetapi tiada bayaran dikutip dan tiada barang dihantar"],
-  "Sample data: a generated baking-supplies shop, not a real one": ["样本数据：这是生成的烘焙用品店，不是真实店铺", "Data contoh: kedai bekalan bakeri yang dijana, bukan kedai sebenar"],
+  "Trial mode: you can try ordering, but nothing is charged or delivered": ["试用模式：可以试着下单，但不会真的收款或发货", "Mod percubaan: anda boleh cuba memesan, tetapi tiada caj atau penghantaran"],
+  "A generated baking-supplies shop, not a real one": ["这是生成的烘焙用品店，不是真实店铺", "Kedai bekalan bakeri yang dijana, bukan kedai sebenar"],
   "SSM {number}": ["SSM {number}", "SSM {number}"],
   "Open": ["营业时间", "Waktu buka"],
   "Prices are in ringgit and include all charges. You pay in person: at the counter for pickup, or at the door for the shop's own delivery.": ["价格以令吉计，已含所有费用。当面付款：自取在柜台付，本店送货在收货时付。", "Harga dalam ringgit dan termasuk semua caj. Bayar secara bersemuka: di kaunter untuk ambil sendiri, atau di pintu untuk penghantaran kedai."],

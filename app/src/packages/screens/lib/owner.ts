@@ -9,6 +9,7 @@ import { applyComparison, draftLines, orderCode, outstanding, pinned, placedOrde
 import type { DeliveryMemory } from "./receiving.js";
 import {
   MAX_MESSAGE_LENGTH,
+  MAX_PLANNED,
   POS_COLUMNS,
   RETURN_OUTCOMES,
   SUPPLIER_REPLIES,
@@ -173,7 +174,6 @@ export interface OwnerContext {
 const OPEN_MINUTE = 8 * 60;
 const CLOSE_MINUTE = 20 * 60;
 const RECENT_DAYS = 7;
-const MAX_PLANNED = 10_000;
 const MAX_ORDER_QUANTITY = 100_000;
 const MAX_CSV_LENGTH = 5_000_000;
 
@@ -415,10 +415,13 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
   async function whatToBuy(): Promise<OwnerBuy> {
     const items = await ensurePlan();
     const stockVersion = (await ctx.retailStockVersion?.()) ?? null;
-    if (memory.buyVersion !== memory.planVersion || memory.buyStockVersion !== stockVersion) {
+    // Drafts suggested for an earlier day (the shop was last opened before midnight) are not today's list: without
+    // this they were filtered away below and the list came back nearly empty (production, 2026-12-08 01:50).
+    const fromEarlierDay = retail && (await orders().list({ status: "draft" })).some((o) => o.neededFrom < tomorrow);
+    if (memory.buyVersion !== memory.planVersion || memory.buyStockVersion !== stockVersion || fromEarlierDay) {
       // Keyed by item: after the Quotes step an item may sit on another Supplier's draft.
       const edits = new Map<string, number>();
-      if (retail && memory.buyVersion === memory.planVersion) {
+      if (retail && memory.buyVersion === memory.planVersion && !fromEarlierDay) {
         for (const order of await orders().list({ status: "draft" })) {
           for (const line of order.lines) {
             if (memory.buySuggested.get(line.id) !== line.quantity) edits.set(line.ingredient, line.quantity);
@@ -798,12 +801,16 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
 
     tomorrowPlan,
 
-    async setPlanned(product, planned) {
+    async setPlanned(product, planned, expected) {
       if (typeof planned !== "number" || !Number.isInteger(planned) || planned < 0 || planned > MAX_PLANNED) {
         throw new Error(`Plan a whole number from 0 to ${MAX_PLANNED}`);
       }
       const items = await ensurePlan();
-      if (typeof product !== "string" || !items.some((i) => i.product === product)) throw new Error("That product is not on tomorrow's plan");
+      const item = items.find((i) => i.product === product);
+      if (!item) throw new Error("That product is not on tomorrow's plan");
+      if (expected && (expected.date !== tomorrow || expected.planned !== item.planned)) {
+        throw new Error("The restock plan changed. Ask ILMU for a fresh preview.");
+      }
       if (retail) {
         memory.retailPlan = memory.retailPlan.map((i) => i.product === product ? { ...i, planned } : i);
       } else {

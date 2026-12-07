@@ -1,5 +1,5 @@
 import pg from "pg";
-import { migrationFiles, sessionOn, type Db, type SqlTx } from "./open.js";
+import { migrationFiles, sessionOn, type Db, type RunSession, type SqlTx } from "./open.js";
 
 /**
  * The same database on a Postgres server (Supabase in production, ADR-0004). The connection's user
@@ -62,15 +62,31 @@ export async function openPostgres(options: { url: string; maxConnections?: numb
       throw error;
     }
   }
-  const run = async <T>(fn: (tx: SqlTx) => Promise<T>): Promise<T> => {
+  return onPool(pool);
+}
+
+/** The part of a pg.Pool the Sessions use (a test passes a fake that records what is sent). */
+export interface PoolLike {
+  connect(): Promise<{ query(sql: string, params?: unknown[]): Promise<{ rows: unknown[] }>; release(): void }>;
+  end(): Promise<void>;
+}
+
+/**
+ * Sessions over a pool. Each statement is a round trip to the server, so the frame rides with BEGIN and COMMIT
+ * (simple-query strings of two statements): a Session's query is 3 round trips, not 7 (diagnosis 2026-12-07).
+ * When `leave` raises, the COMMIT after it never runs and the transaction is rolled back.
+ */
+export function onPool(pool: PoolLike): Db {
+  const run: RunSession = async (fn, frame) => {
     const client = await pool.connect();
     try {
-      await client.query("begin");
-      const result = await fn({
+      await client.query(`begin; ${frame.enter}`);
+      const tx: SqlTx = {
         exec: (sql) => client.query(sql),
         rows: async <R>(sql: string, params: unknown[]) => (await client.query(sql, params)).rows as R[],
-      });
-      await client.query("commit");
+      };
+      const result = await fn(tx);
+      await client.query(`${frame.leave}; commit`);
       return result;
     } catch (error) {
       await client.query("rollback").catch(() => undefined);

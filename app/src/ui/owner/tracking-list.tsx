@@ -34,10 +34,7 @@ function Track({ stops, label }: { stops: Stop[]; label: string }) {
 export function TrackingList({
   initial,
   outcome,
-  otherOrders = 0,
 }: {
-  /** Orders the page lists elsewhere ("From Yes to paid"): no "No orders" card then. */
-  otherOrders?: number;
   initial: Tracking;
   outcome: (returnId: number, outcome: Outcome) => Promise<Result<Tracking>>;
 }) {
@@ -65,14 +62,7 @@ export function TrackingList({
           {explain(locale, error)}
         </p>
       )}
-      {t.returns.length === 0 && otherOrders === 0 && (
-        <section className="card">
-          <p className="body-text"><Text>{"No orders or returns yet."}</Text></p>
-          <Link href="/owner/replenishment" className="btn sm" style={{ marginTop: 12 }}>
-            <Text>{"Plan tomorrow"}</Text> <Icon name="right" />
-          </Link>
-        </section>
-      )}
+      {t.returns.length === 0 && <p className="card white"><Text>{"No supplier returns yet."}</Text></p>}
 
       {claims.map((r) => {
         const answered = ["replied", "refused", "credited", "replaced", "refunded"].includes(r.status);

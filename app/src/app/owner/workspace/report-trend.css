@@ -38,6 +38,16 @@
 .trend-kpis.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .trend-kpis .trend-fc { background: color-mix(in srgb, var(--gold) 10%, var(--white)); }
 .trend-fc a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
+/* Next month under the week and month chart (pic/reports-trend/09): forecast sales and the materials to buy. */
+.trend-month-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.trend-month-tile { display: grid; gap: 4px; align-content: start; padding: 14px 16px; border-radius: 12px; background: color-mix(in srgb, var(--gold) 10%, var(--white)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 35%, var(--white)); }
+.trend-month-tile .caption { margin: 0; line-height: 19px; }
+.trend-month-label { margin: 0; color: var(--chart-forecast-ink); font-size: 13px; font-weight: 700; }
+.trend-month-big { margin: 0; color: var(--navy); font-size: clamp(21px, 2.3vw, 29px); font-weight: 760; letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.trend-month-big small { font-size: .55em; font-weight: 700; }
+.trend-month-none { margin: 4px 0; color: var(--gray-800); font-size: 15px; font-weight: 600; }
+.trend-month-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--navy); font-size: 14px; font-weight: 700; text-underline-offset: 3px; }
+@media (max-width: 600px) { .trend-month-tiles { grid-template-columns: 1fr; } }
 
 .trend-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--gray-600); }
 .trend-legend li { display: inline-flex; align-items: center; gap: 6px; }

@@ -59,6 +59,45 @@
   /* Compare: the previous period's line (user 2026-12-07, pic/reports-trend/07). Not the spoiled/reject red. */
   --chart-previous: #D64545;
 
+  /* Setup sheets (pic/setup-sheets/01, user 2026-12-07): the soft tiles behind each sheet's icon. Not status colours. */
+  --tile-gold: #FFF3CF;
+  --tile-gold-ink: #8A5A00;
+  --tile-blue: #E6EEF8;
+  --tile-blue-ink: #3B5B85;
+  --tile-mint: #E8F3EE;
+  --tile-mint-ink: #2F6B52;
+
+  /* ILMU's sidebar and run card (the user's design, 2026-12-07): ILMU's own purple. Not a status colour. */
+  --ilmu: #6D4AE0;
+  --ilmu-ink: #5B3CC4;
+  --ilmu-bg: #F1EDFE;
+  --ilmu-line: #E2DBFB;
+
+  /* Owner Orders page (orders.css, 2026-12-08): values moved here as drawn. Summary icons, status pills, table rows. */
+  --ord-nav-current: #FFF3C4;
+  --ord-shadow: #172A430B;
+  --ord-blue: #1454CF;
+  --ord-blue-bg: #EAF2FF;
+  --ord-gold: #915E00;
+  --ord-gold-bg: #FFF4D2;
+  --ord-red: #AD2831;
+  --ord-red-bg: #FFECED;
+  --ord-violet: #5840C9;
+  --ord-violet-bg: #F0EDFF;
+  --ord-violet-ink: #483792;
+  --ord-up: #126739;
+  --ord-up-bg: #EAF7EE;
+  --ord-head: #EDF1F7;
+  --ord-row-open: #F3F6FC;
+  --ord-expanded: #F8FAFF;
+  --ord-status-bg: #EDF0F5;
+  --ord-good: #14643B;
+  --ord-good-bg: #DAF3E3;
+  --ord-status-blue: #164CB0;
+  --ord-status-blue-bg: #E3EFFF;
+  --ord-amber: #754900;
+  --ord-amber-bg: #FFF1CD;
+
   --radius-card: 16px;
   --radius-photo: 8px;
   --h-primary-receiving: 72px;

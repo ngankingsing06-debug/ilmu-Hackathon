@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { DeliveryOption, QuoteAnswer } from "../../packages/customer-shop/index";
 import { translate, type Locale } from "../locale";
-import { dayOf, rm, timeOf } from "./format";
+import { arrivesWords, rm, serviceName, timeOf } from "./format";
 
 export interface ChosenDelivery {
   key: string;
@@ -31,24 +31,6 @@ const REFUSED_WORDS = {
   no_cart: "Your cart is empty",
   closed: "Online payment is not open yet. Reserve for pickup, or choose the shop's own delivery.",
 } as const;
-
-/** "Lalamove motorcycle", "J&T Express": the service as the customer reads it. */
-export function serviceName(o: { kind: string; carrier?: string; service: string }, t: (text: string) => string): string {
-  if (o.kind !== "lalamove") {
-    // The carrier's name, unless the service already says it (build review round 1).
-    const carrier = o.carrier?.trim() ?? "";
-    return carrier && !o.service.toLowerCase().includes(carrier.toLowerCase()) ? `${carrier} · ${o.service}` : o.service;
-  }
-  return t(o.service === "CAR" ? "Lalamove car" : o.service === "MOTORCYCLE" ? "Lalamove motorcycle" : "Lalamove");
-}
-
-/** "Arrives today, about 3:00 pm" / "Usually 2–3 working days": a template from the facts, never a model's words. */
-export function arrivesWords(arrives: DeliveryOption["arrives"], locale: Locale, now: Date): string {
-  const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
-  if (arrives.kind === "days") return t("Usually {min}–{max} working days", { min: arrives.min, max: arrives.max });
-  if (arrives.kind === "today") return t("Arrives today, about {time}", { time: timeOf(arrives.at, locale) });
-  return t("Arrives {day}, about {time}", { day: dayOf(arrives.at, now, locale), time: timeOf(arrives.at, locale) });
-}
 
 /**
  * Delivery with online payment on (pic/stockvia-shop-1-customer.png, 3): postcode, then courier prices at once;

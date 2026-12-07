@@ -4,9 +4,9 @@ import { describe, expect, it } from "vitest";
 import { translate } from "../locale";
 import { trendStrings } from "../locale-trend";
 import {
-  bucketHighLow, buckets, compareShift, dayReason, linePath, festivalLift, forecast, join, predictionNotes, niceTop, highLow, labelWidth, matched, shiftDate,
+  bucketHighLow, buckets, compareShift, dayReason, daysBetween, linePath, festivalLift, forecast, forecastBuckets, join, monthForecastDays, predictionNotes, niceTop, highLow, labelWidth, matched, shiftDate,
   summarize, summaryText, ticks, trendIndex, unitFor, weekdayOf,
-  type Bucket, type Segment, type TrendCategoryDay, type TrendData, type TrendDay, type Words,
+  type Bucket, type Segment, type TrendCategoryDay, type TrendData, type TrendDay, type TrendNextMonth, type Words,
 } from "./sales-trend-model";
 
 const TODAY = "2026-12-07"; // a Monday
@@ -385,5 +385,43 @@ describe("6 months and 1 year, one point per week (user 2026-12-07, pic/reports-
     expect(bucketHighLow([b(9999, false), b(5, true), b(9, true), b(1, true), b(0.5, false)])).toEqual({ high: 2, low: 3 });
     expect(bucketHighLow([b(5, true), b(9, true), b(1, false)])).toBeNull();
     expect(bucketHighLow([b(5, true), b(5, true), b(5, true)])).toBeNull();
+  });
+});
+
+describe("next month on the week and month charts (pic/reports-trend/09)", () => {
+  // 8 weeks to Fri 4 Dec 2026: Saturdays sell 200, other days 100.
+  const from = "2026-10-10", date = (i: number) => shiftDate(from, i), through = daysBetween(from, "2026-12-04");
+  const values = Array.from({ length: through + 1 }, (_, i) => (weekdayOf(date(i)) === 6 ? 200 : 100));
+  const nm: TrendNextMonth = { month: "2027-01", run: { asOf: "2026-12-04", wape: 0.24 }, thisMonth: 3500, next: 3800, lastYear: 3600, materials: null };
+  const at = (d: string) => daysBetween(from, d);
+
+  it("spreads each month's RM over its days by weekday share, from the day after the last import to the end of next month", () => {
+    const days = monthForecastDays(values, date, through, nm);
+    expect(Math.min(...days.keys())).toBe(at("2026-12-05"));
+    expect(Math.max(...days.keys())).toBe(at("2027-01-31"));
+    const jan = [...days].filter(([i]) => date(i).startsWith("2027-01")).reduce((s, [, v]) => s + v, 0);
+    expect(jan).toBeCloseTo(3800, 6);
+    // A Saturday is twice a weekday.
+    expect(days.get(at("2027-01-02"))! / days.get(at("2027-01-04"))!).toBeCloseTo(2, 6);
+    // December's rest is December's share of its days: 27 of 31 days, 4 of its 4 Saturdays fall after the 4th.
+    const dec = [...days].filter(([i]) => date(i).startsWith("2026-12")).reduce((s, [, v]) => s + v, 0);
+    expect(dec).toBeCloseTo((3500 * (23 * 100 + 4 * 200)) / (27 * 100 + 4 * 200), 6);
+  });
+
+  it("no forecast run, or imports that stopped before this month began: nothing to draw", () => {
+    expect(monthForecastDays(values, date, through, { ...nm, run: null }).size).toBe(0);
+    expect(monthForecastDays(values, date, at("2026-11-20"), nm).size).toBe(0);
+  });
+
+  it("a week or month that has begun counts what it sold so far plus the forecast of its other days", () => {
+    const days = monthForecastDays(values, date, through, nm);
+    const weeks = forecastBuckets(days, values, "week", date);
+    expect(date(weeks[0]!.first)).toBe("2026-11-30");
+    expect(weeks[0]!.sold).toBe(500);
+    expect(weeks[0]!.value).toBeCloseTo(500 + days.get(at("2026-12-05"))! + days.get(at("2026-12-06"))!, 6);
+    expect(date(weeks.at(-1)!.first)).toBe("2027-01-25");
+    const months = forecastBuckets(days, values, "month", date);
+    expect(months.map((b) => [date(b.first), b.sold])).toEqual([["2026-12-01", 400], ["2027-01-01", null]]);
+    expect(months[1]!.value).toBeCloseTo(3800, 6);
   });
 });

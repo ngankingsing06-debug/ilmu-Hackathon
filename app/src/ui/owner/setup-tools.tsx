@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
+import { Icon, type IconName } from "../icons";
 import { useLanguage } from "../language";
 import { translate } from "../locale";
 
@@ -104,27 +105,117 @@ export function SetupCheckForm({ check }: { check: (previous: CheckResult, form:
   );
 }
 
-/** One setup sheet (Suppliers, items with their Supplier packs, opening count). */
-export function SheetForm({ kind, title, help, day, action }: {
-  kind: "suppliers" | "items" | "stock"; title: string; help: string; day: string | null;
+/**
+ * One setup sheet (pic/setup-sheets/01, the user's design, 2026-12-07): what it is in plain words, its template,
+ * what each column means, a drop zone for the CSV file, the day when it needs one, and Read sheet.
+ */
+const SHEETS = {
+  suppliers: {
+    icon: "users", title: "Suppliers",
+    about: "Who you buy from: their name, phone number, how many days they take to deliver, and how often you order.",
+    day: null,
+    columns: [
+      ["supplier", "The Supplier's name"],
+      ["whatsapp", "Their phone number, like 60123456789"],
+      ["telegram", "Their Telegram username, like @kedaiborong (leave empty if none)"],
+      ["lead_days", "Days from your order to delivery"],
+      ["order_cycle_days", "How often you order, in days (7 = once a week)"],
+      ["delivers", "yes if they deliver to you, no if you collect"],
+    ],
+  },
+  items: {
+    icon: "cube", title: "Items you reorder",
+    about: "Each item you buy in: who sells it, and how many come in one pack.",
+    day: "Track stock from",
+    columns: [
+      ["product", "The item's name, exactly as on your POS"],
+      ["unit", "kg, l or pcs"],
+      ["pack_size", "The smallest amount you buy at once, in that unit"],
+      ["supplier", "Who you buy it from (the name on the Suppliers sheet)"],
+      ["supplier_names", "What the Supplier calls it in chats; put | between several"],
+      ["supplier_code", "Their code for it (can be empty)"],
+      ["units_per_pack", "How many come in one pack of theirs"],
+      ["pack_label", "What the pack is, like carton 12 × 1 kg"],
+      ["contract", "yes if you have a fixed price with them"],
+      ["needs_expiry", "yes if it has an expiry date"],
+      ["shelf_days", "How many days it keeps (can be empty)"],
+      ["safety_stock", "How many to always keep spare (can be empty)"],
+    ],
+  },
+  stock: {
+    icon: "clipboard", title: "Today's count",
+    about: "How many of each item are on your shelf now, and the expiry date if it has one.",
+    day: "Day you counted",
+    columns: [
+      ["product", "The item's name, as on the items sheet"],
+      ["quantity", "How many are on the shelf"],
+      ["expiry", "The expiry date, like 2027-04-19 (can be empty)"],
+    ],
+  },
+} as const satisfies Record<string, { icon: IconName; title: string; about: string; day: string | null; columns: readonly (readonly [string, string])[] }>;
+
+export function SheetForm({ kind, day, action, template = true }: {
+  kind: "suppliers" | "items" | "stock"; day: string | null; template?: boolean;
   action: (previous: SheetResult, form: FormData) => Promise<SheetResult>;
 }) {
   const [result, submit, pending] = useActionState(action, null);
+  const [file, setFile] = useState<string | null>(null);
+  const [over, setOver] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
   const t = useT();
+  const sheet = SHEETS[kind];
   return (
-    <form action={submit} className="card white setup-sheet">
+    <form action={submit} className={`card white sheet-card sheet-${kind}`}>
       <input type="hidden" name="kind" value={kind} />
-      <b>{t(title)}</b>
-      <p className="caption">{t(help)}</p>
-      <input type="file" name="file" accept=".csv,text/csv" className="field" required />
-      {day !== null && (
-        <label className="caption">{t(kind === "stock" ? "Counted on" : "Stock counting starts on")}{" "}
-          <input type="date" name="day" className="field" defaultValue={day} required />
+      <div className="sheet-about">
+        <span className="sheet-icon" aria-hidden="true"><Icon name={sheet.icon} size={30} stroke={1.8} /></span>
+        <div className="sheet-words">
+          <h3 className="sheet-title">{t(sheet.title)}</h3>
+          <p className="caption">{t(sheet.about)}</p>
+          {template && <a className="sheet-template" href={`/owner/setup/connect/template/${kind}`} download>{t("Download the template")} ↓</a>}
+        </div>
+      </div>
+      <div className="sheet-inputs">
+        <label
+          className={`sheet-drop${over ? " over" : ""}${file ? " has-file" : ""}`}
+          onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+          onDragLeave={() => setOver(false)}
+          onDrop={(e) => {
+            e.preventDefault(); setOver(false);
+            const dropped = e.dataTransfer.files;
+            if (input.current && dropped.length > 0) { input.current.files = dropped; setFile(dropped[0]!.name); }
+          }}
+        >
+          <span className="sheet-drop-line">
+            <Icon name={file ? "check" : "upload"} size={26} stroke={1.8} />
+            {file ? <span>{file}</span> : <span className="sheet-drag">{t("Drag the file here, or")}</span>}
+            <span className="btn sm sheet-choose">{t(file ? "Choose another" : "Choose file")}</span>
+          </span>
+          <span className="caption">{t("CSV file (.csv), up to 4 MB")}</span>
+          <input ref={input} type="file" name="file" accept=".csv,text/csv" className="visually-hidden" required
+            onChange={(e) => setFile(e.currentTarget.files?.[0]?.name ?? null)} />
         </label>
-      )}
-      {result && "error" in result && <p className="merchant-form-error" role="alert">{t(result.error)}</p>}
-      {result && "done" in result && <p className="caption" role="status">✓ {t(result.done, result.values)}</p>}
-      <button type="submit" className="btn sm" disabled={pending} aria-busy={pending}>{t(pending ? "Reading…" : "Read the sheet")}</button>
+        {day !== null && sheet.day !== null && (
+          <label className="sheet-date">
+            <span className="caption strong">{t(sheet.day)}</span>
+            <span className="sheet-date-field">
+              <Icon name="calendar" size={18} />
+              <input type="date" name="day" className="field" defaultValue={day} required />
+            </span>
+          </label>
+        )}
+      </div>
+      <button type="submit" className="btn primary sheet-read" disabled={pending} aria-busy={pending}>
+        <Icon name="file" size={20} /> {t(pending ? "Reading…" : "Read sheet")}
+      </button>
+      {result && "error" in result && <p className="merchant-form-error sheet-wide" role="alert">{t(result.error)}</p>}
+      {result && "done" in result && <p className="caption sheet-wide sheet-done" role="status">✓ {t(result.done, result.values)}</p>}
+      <details className="sheet-wide sheet-columns">
+        <summary>{t("What goes in each column?")}</summary>
+        <dl>
+          {sheet.columns.map(([column, meaning]) => <div key={column}><dt><code>{column}</code></dt><dd>{t(meaning)}</dd></div>)}
+        </dl>
+      </details>
     </form>
   );
 }

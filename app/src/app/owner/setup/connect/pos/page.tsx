@@ -43,10 +43,10 @@ export default async function ConnectPosPage() {
       <PageHeader title="Connect the shop's POS" subtitle={t("Connect · {step} of 4", { step: 1 })} back="/owner/setup/connect" />
       <div className="page setup-page pos-page">
         <div className="pos-crumbs">
-          <Link href="/owner/workspace?view=connections" className="caption">{t("‹ Connections")}</Link>
+          <Link href="/owner/workspace?view=connections" className="caption">{t("‹ Import data")}</Link>
         </div>
         <ol className="pos-steps" aria-label={t("Connect · {step} of 4", { step: 1 })}>
-          {["Sales history from your POS", "Items you reorder and today's count", "Supplier chats", "Switch from sample data"].map((step, i) => (
+          {["Sales history from your POS", "Items you reorder and today's count", "Supplier chats", "Switch from starter data"].map((step, i) => (
             <li key={step} className={i === 0 ? "on" : undefined} aria-current={i === 0 ? "step" : undefined}><span aria-hidden="true" /><span><b>{i + 1}</b> {t(step)}</span></li>
           ))}
         </ol>

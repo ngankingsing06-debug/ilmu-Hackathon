@@ -7,7 +7,7 @@ import { connectionsPage, registerTelegramWebhook } from "../connections.js";
 describe("the Connections page", () => {
   test("with no keys, every service is not connected yet and says what happens until then", () => {
     expect(connectionsPage({}).map((row) => [row.label, row.state, row.until])).toEqual([
-      ["Telegram (Suppliers)", "not-yet", "Until then: Stockvia prepares each message and you send it on WhatsApp."],
+      ["Telegram (Suppliers)", "not-yet", "Until then: messages to Suppliers wait here, and none goes on WhatsApp."],
       ["ILMU (reading replies)", "not-yet", "Until then: you type the prices from each reply."],
       ["WhatsApp Business (Suppliers)", "not-yet", "Until then: Stockvia cannot send on WhatsApp itself; you send the prepared message."],
       ["Lalamove (transport)", "not-yet", "Until then: you book Lalamove in its app and tap Booked."],

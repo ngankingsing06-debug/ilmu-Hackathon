@@ -47,7 +47,7 @@ const HINT_WORDS: Record<Question["field"], string> = {
   product: "The name the POS sells it under.",
   quantity: "How many, or how much by weight.",
   price: "Price of one item, or the total of the line.",
-  dates: "Pick how the first sample reads.",
+  dates: "Pick how the first one reads.",
 };
 const FOUND_WORDS: Record<string, string> = {
   receipt_id: "Receipt number", sold_at: "Date and time", time: "Time", product: "Product", quantity: "Quantity",
@@ -171,12 +171,12 @@ export function ConnectSales({ actions }: { actions: ConnectSalesActions }) {
         ) : imported.importId !== null && imported.undoUntil ? (
           <>
             <button type="button" className="btn sm" onClick={undo} disabled={busy} aria-busy={busy}>{t("Undo this import")}</button>
-            <p className="caption connect-center">{t("Until {when}.", { when: when(imported.undoUntil) })}{imported.switched ? ` ${t("The sample data stays removed.")}` : ""}</p>
+            <p className="caption connect-center">{t("Until {when}.", { when: when(imported.undoUntil) })}{imported.switched ? ` ${t("The starter data stays removed.")}` : ""}</p>
           </>
         ) : null}
         {imported.switched && (
           <p className="setup-note connect-note">
-            {t("Sample data removed ✓ · {products} products, {receipts} receipts, {suppliers} Suppliers, {prices} prices. The “Sample data” label is gone.", {
+            {t("Starter data removed ✓ · {products} products, {receipts} receipts, {suppliers} Suppliers, {prices} prices.", {
               products: n(imported.switched.products), receipts: n(imported.switched.receipts), suppliers: n(imported.switched.suppliers), prices: n(imported.switched.prices),
             })}
           </p>
@@ -263,13 +263,13 @@ export function ConnectSales({ actions }: { actions: ConnectSalesActions }) {
           </div>
           {sample && (
             <div className="card amber connect-switch">
-              <p className="heading">{t("The sample data goes first")}</p>
-              <p className="body-text">{t("{products} sample products, {receipts} receipts, {suppliers} Suppliers and {prices} prices are removed, then your file is imported. Nothing of yours is touched.", {
+              <p className="heading">{t("The starter data goes first")}</p>
+              <p className="body-text">{t("{products} starter products, {receipts} receipts, {suppliers} Suppliers and {prices} prices are removed, then your file is imported. Nothing of yours is touched.", {
                 products: n(sample.products), receipts: n(sample.receipts), suppliers: n(sample.suppliers), prices: n(sample.prices),
               })}</p>
               <label className="connect-check">
                 <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} />
-                <span>{t("Remove the sample data and import my file")}</span>
+                <span>{t("Remove the starter data and import my file")}</span>
               </label>
             </div>
           )}

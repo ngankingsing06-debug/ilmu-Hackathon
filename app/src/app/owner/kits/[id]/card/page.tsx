@@ -28,7 +28,7 @@ export default async function ShelfCard({ params }: { params: Promise<{ id: stri
   return (
     <main className="page">
       <p className="kits-no-print kits-actions">
-        <Link className="chip-select line" href="/owner/kits">‹ {t("Festival Kits")}</Link>
+        <Link className="chip-select line" href="/owner/kits">‹ {t("Festival promotion")}</Link>
         <span className="caption">{t("Print this page (Ctrl+P) and put the card by the items.")}</span>
       </p>
       <article className="kits-shelf" aria-label={t("Shelf card")}>

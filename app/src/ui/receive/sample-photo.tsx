@@ -33,8 +33,11 @@ export async function shrinkPhoto(file: File, maxSide = 1280): Promise<string | 
   }
 }
 
+let lastTaken = 0;
 export function keepTakenPhoto(file: File): string {
-  const ref = `camera-${Date.now()}.jpg`;
+  // Several photos picked at once still get a ref each.
+  lastTaken = Math.max(Date.now(), lastTaken + 1);
+  const ref = `camera-${lastTaken}.jpg`;
   taken.set(ref, URL.createObjectURL(file));
   listeners.forEach((l) => l());
   return ref;

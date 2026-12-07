@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { translate } from "../../../ui/locale";
 import { ActForm } from "../../../ui/owner/ready-actions";
 import { SupplierOrderCard, type SupplierOrderView } from "../../../ui/owner/ready-to-order";
@@ -7,7 +8,7 @@ import { currentLanguage } from "../../language";
 import { requireRole } from "../../session";
 import { shopNegotiation } from "../../store";
 import { OWNER_READY } from "../tabs";
-import { enterPrices, markOrderSent, pasteReply, sayNo, sayYes } from "./actions";
+import { enterPrices, markOrderSent, sayNo, sayYes } from "./actions";
 import "../suppliers/suppliers.css";
 import "./ready.css";
 
@@ -50,7 +51,7 @@ export default async function ReadyToOrderPage() {
   const nothing = !board.ready.length && !board.held.length && !board.waiting.length && !board.done.length;
   return (
     <main>
-      <PageHeader title="Ready to order" subtitle={t("Nothing is ordered until you tap Yes.")} back="/owner/buy" />
+      <PageHeader title="Review order" subtitle={t("Nothing is ordered until you tap Yes.")} back="/owner/buy" />
       <div className="page ready-page">
         {!board.automatic && <p className="demo-note">{t("Automatic sending is off: Stockvia keeps every message waiting. Turn it on in Suppliers.")}</p>}
         {board.reader === "code" && (
@@ -66,7 +67,7 @@ export default async function ReadyToOrderPage() {
             {board.ready.map((o) => (
               <SupplierOrderCard key={o.id} o={o} locale={locale} tone="gold" actions={
                 <div className="ready-taps">
-                  <ActForm action={sayYes} label="Yes, order" busy="Ordering…" className="btn ready-yes sm" hidden={{ id: o.id }} />
+                  <ActForm action={sayYes} label="Yes, order" busy="Ordering…" className="btn ready-yes sm" hidden={{ id: o.id }} mark="ready.yes" />
                   <ActForm action={sayNo} label="No" busy="…" className="btn sm" hidden={{ id: o.id }} />
                 </div>
               } />
@@ -102,10 +103,10 @@ export default async function ReadyToOrderPage() {
               {board.waiting.map((o) => (
                 <SupplierOrderCard key={o.id} o={o} locale={locale} tone="white" actions={
                   <>
-                    {o.lastOut?.status === "prepared" ? (
+                    {o.channel !== "telegram" && o.lastOut?.status !== "sent" ? (
                       <>
-                        <p className="caption">{t(o.status === "countered" ? "Counter-offer ready: send it from WhatsApp, then paste their answer here." : "Request ready: send it from WhatsApp, then paste their prices here.")}</p>
-                        {o.lastOut.link && <a className="btn primary sm" href={o.lastOut.link} target="_blank" rel="noreferrer">{t("Send it from WhatsApp ›")}</a>}
+                        <p className="caption">{t("Waiting for {supplier} to tap their Telegram link. It goes out on Telegram by itself after that, and their reply shows here.", { supplier: o.supplier })}</p>
+                        <Link className="btn primary sm" href={`/owner/suppliers#supplier-${o.supplierId}`}>{t("Show their link ›")}</Link>
                       </>
                     ) : o.lastOut?.status === "paused" ? (
                       <p className="caption">{t("Waiting: automatic sending is off. It goes out when you turn it on.")}</p>
@@ -114,13 +115,7 @@ export default async function ReadyToOrderPage() {
                     ) : (
                       <p className="caption">{t(o.status === "countered" ? "Counter-offer sent: waiting for their answer." : "Request sent: waiting for their prices.")}</p>
                     )}
-                    {o.channel === "whatsapp" && (
-                      <ActForm action={pasteReply} label="Read this reply" busy="Reading…" className="btn sm" hidden={{ id: o.id }} formClass="act-form ready-paste">
-                        <label className="caption" htmlFor={`paste-${o.id}`}>{t("They answer on WhatsApp: paste their reply here")}</label>
-                        <textarea id={`paste-${o.id}`} className="field" name="text" rows={3} maxLength={4000} required />
-                      </ActForm>
-                    )}
-                    <div className="ready-taps"><span /><ActForm action={sayNo} label="Stop asking" busy="…" className="btn sm" hidden={{ id: o.id }} /></div>
+                    <div className="ready-taps"><span /><ActForm action={sayNo} label={o.channel !== "telegram" ? "Cancel request" : "Stop asking"} busy="…" className="btn sm" hidden={{ id: o.id }} /></div>
                   </>
                 } />
               ))}
@@ -138,6 +133,7 @@ export default async function ReadyToOrderPage() {
                     <>
                       <p className="caption">
                         {t(o.order?.status === "sent" ? "Ordered · the order went out"
+                          : o.order?.message === "paused" && o.channel !== "telegram" ? "Ordered · it goes out on Telegram when they tap their link"
                           : o.order?.message === "paused" ? "Ordered · the message waits: automatic sending is off"
                           : o.order?.message === "prepared" ? "Ordered · send it from WhatsApp, then tap I sent it"
                           : o.order?.message === "failed" ? "Ordered · the message could not be sent: open the conversation"

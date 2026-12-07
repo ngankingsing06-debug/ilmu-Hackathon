@@ -22,7 +22,7 @@ export default async function StaffPage() {
   const [staff, devices] = await Promise.all([auth.staff(actor!), auth.devices(actor!)]);
   return (
     <main>
-      <PageHeader title="Staff" back="/owner/workspace" />
+      <PageHeader title="Staff" subtitle={t("Settings")} back="/owner/workspace" />
       <div className="page staff-access">
         <section aria-labelledby="staff-people">
           <h2 id="staff-people" className="heading">{t("Staff")}</h2>
@@ -70,7 +70,7 @@ export default async function StaffPage() {
           <p className="caption">{t("Lost a phone? Sign out every device, then sign in again on yours.")}</p>
         </section>
       </div>
-      <TabBar role="owner" active="/owner/workspace" ready={OWNER_READY} />
+      <TabBar role="owner" active="/owner/staff" ready={OWNER_READY} />
     </main>
   );
 }

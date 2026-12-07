@@ -56,7 +56,7 @@ export function posScreens(bakery: Bakery, db: Db, options: {
     },
     async importFirst({ switchFromSample }) {
       if (await sample().present()) {
-        if (!switchFromSample) throw new Error("The sample data goes first: tick “Remove the sample data and import”");
+        if (!switchFromSample) throw new Error("The starter data goes first: tick “Remove the starter data and import”");
         await options.switchFromSample();
       }
       const done = await pos().importFirst();

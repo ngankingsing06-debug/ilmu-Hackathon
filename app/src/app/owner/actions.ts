@@ -10,7 +10,7 @@ import {
   type OwnerPosImport,
   type OwnerTracking,
 } from "../../packages/screens/index";
-import { appStore } from "../store";
+import { appStore, shopFestivals } from "../store";
 import { currentLanguage } from "../language";
 import { asResult, requireRole } from "../session";
 
@@ -57,6 +57,14 @@ export async function setBuyQuantity(lineId: unknown, quantity: unknown): Promis
 export async function setSeasonBuy(festival: string | null): Promise<void> {
   if (festival !== null && !isText(festival)) return;
   await run((o) => o.setSeasonBuy(festival));
+}
+
+/** The Owner's tick that a festival date from the holiday list is right (festival-tracker, user 2026-12-07). */
+export async function confirmFestival(key: string, year: number): Promise<void> {
+  if (!isText(key) || !Number.isInteger(year)) return;
+  await requireRole("owner");
+  await (await shopFestivals()).confirm(key, year);
+  revalidatePath("/owner/buy");
 }
 
 export async function editMessage(id: unknown, text: unknown): Promise<Result<OwnerMessages>> {

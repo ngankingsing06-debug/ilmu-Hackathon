@@ -1,0 +1,395 @@
+<!doctype html>
+<!-- Design boards: the ILMU agent with recipes, a progress bar and a visible cursor (user 2026-12-07, plan C).
+     Colours and the ILMU panel come from the app itself (tokens.css, ilmu.css); the pages behind are drawn here.
+     Pick a board with #1 … #5; shot.py screenshots them into pic/ilmu-agent/. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../../app/src/app/tokens.css">
+<link rel="stylesheet" href="../../../app/src/app/owner/ilmu.css">
+<style>
+@font-face { font-family: Inter; src: url(../reports-trend/inter-latin.woff2) format("woff2"); font-weight: 100 900; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font-family: Inter, "Microsoft YaHei", system-ui, sans-serif; color: var(--black); background: var(--gray-50); }
+h1, h2, h3, p { margin: 0; }
+.board { display: none; height: 100vh; }
+.board.on { display: grid; grid-template-columns: 230px 1fr auto; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* The Owner rail and top bar, drawn like the live app. */
+.rail { background: var(--navy); color: var(--white); padding: 22px 14px; display: flex; flex-direction: column; gap: 4px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 750; font-size: 22px; letter-spacing: -.035em; padding: 0 8px; }
+.brand i { width: 32px; height: 32px; border-radius: 9px; background: var(--gold); display: inline-block; position: relative; }
+.brand i::after { content: ""; position: absolute; left: 9px; bottom: 8px; width: 4px; height: 8px; background: var(--navy); box-shadow: 6px -4px 0 var(--navy), 12px -8px 0 var(--navy); }
+.rail small { color: var(--gray-400); font-size: 13px; padding: 4px 8px 18px; }
+.rail a { color: var(--white); text-decoration: none; font-weight: 650; font-size: 14px; padding: 12px 12px; border-radius: 10px; }
+.rail a.on { background: #263a56; box-shadow: inset 3px 0 var(--gold); }
+.rail a.ilmu { background: #263a56; box-shadow: inset 3px 0 var(--gold); }
+.rail .sec { color: var(--gray-400); font-size: 12px; padding: 14px 12px 4px; }
+.main { display: grid; grid-template-rows: 46px 1fr; min-width: 0; }
+.top { background: var(--navy); color: var(--white); display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 0 22px; font-size: 12px; font-weight: 700; }
+.top a { color: var(--gold); }
+.top .lang { border: 1px solid var(--gray-800); border-radius: 8px; padding: 6px 12px; }
+.content { padding: 26px 40px; display: flex; flex-direction: column; gap: 14px; overflow: hidden; position: relative; }
+.title { font-size: 32px; letter-spacing: -.04em; font-weight: 750; color: var(--navy); }
+.sub { color: var(--gray-600); font-size: 13px; }
+.card { background: var(--white); border: 1px solid var(--gray-100); border-radius: 14px; padding: 16px 18px; }
+.caption { font-size: 13px; color: var(--gray-600); line-height: 1.45; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 20px; border-radius: 10px; border: 1px solid var(--gray-100); background: var(--white); color: var(--navy); font: inherit; font-weight: 700; font-size: 14px; }
+.btn.primary { background: var(--gold); border-color: var(--gold); }
+.btn.sm { min-height: 36px; padding: 6px 14px; font-size: 13px; }
+.steps4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.steps4 .card { display: grid; gap: 6px; min-height: 104px; }
+.steps4 b { color: var(--navy); font-size: 15px; }
+.steps4 .n { width: 26px; height: 26px; border-radius: 99px; background: var(--gray-50); display: grid; place-items: center; font-weight: 750; font-size: 13px; color: var(--navy); }
+.field { display: grid; gap: 6px; }
+.field label { font-weight: 700; font-size: 14px; color: var(--navy); }
+.field .input { height: 46px; border: 1.5px solid var(--gray-400); border-radius: 10px; background: var(--white); padding: 0 12px; display: flex; align-items: center; color: var(--gray-500); font-size: 14px; }
+.buy-row { display: grid; grid-template-columns: 1fr 160px 120px 110px; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--gray-100); font-size: 14px; }
+.buy-row:first-of-type { border-top: 0; }
+.buy-row b { color: var(--navy); }
+.num { font-variant-numeric: tabular-nums; }
+.chip { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; box-shadow: inset 0 0 0 1px var(--gray-100); color: var(--gray-600); background: var(--white); }
+.chip.good { background: var(--status-good-bg); color: var(--status-good); box-shadow: inset 0 0 0 1px var(--status-good); }
+.quote { display: grid; grid-template-columns: 1fr auto; gap: 6px 18px; align-items: center; }
+.quote .lines { font-size: 13px; color: var(--gray-600); }
+.quote .total { font-size: 20px; font-weight: 750; color: var(--navy); }
+
+/* ---- New: what ILMU does, where you can see it ---- */
+/* The target: a gold ring around the real button the cursor is on. */
+.ilmu-target { position: relative; outline: 3px solid var(--gold); outline-offset: 4px; border-radius: 12px; box-shadow: 0 0 0 9px rgba(255, 217, 90, .28); }
+/* The cursor: an arrow with ILMU's name, the dotted way it came, and a ripple where it clicks. */
+.ilmu-cursor { position: absolute; z-index: 30; pointer-events: none; }
+.ilmu-cursor svg { display: block; filter: drop-shadow(0 3px 6px rgba(23, 42, 67, .35)); }
+.ilmu-cursor .tag { position: absolute; left: 24px; top: 22px; white-space: nowrap; background: var(--navy); color: var(--white); font-size: 12px; font-weight: 700; padding: 4px 9px 4px 7px; border-radius: 7px; display: flex; align-items: center; gap: 6px; }
+.ilmu-cursor .tag i { width: 14px; height: 14px; border-radius: 4px; background: var(--gold); display: inline-block; }
+.ilmu-trail { position: absolute; z-index: 29; pointer-events: none; overflow: visible; }
+.ilmu-ripple { position: absolute; z-index: 28; width: 44px; height: 44px; border-radius: 99px; border: 3px solid var(--gold); background: rgba(255, 217, 90, .25); transform: translate(-50%, -50%); pointer-events: none; }
+/* When ILMU waits for the Owner: a callout next to the field or button. */
+.ilmu-callout { position: absolute; z-index: 31; width: 300px; background: var(--navy); color: var(--white); border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.5; box-shadow: 0 10px 30px rgba(23, 42, 67, .3); display: grid; gap: 8px; }
+.ilmu-callout b { color: var(--gold); font-size: 12px; letter-spacing: .02em; }
+.ilmu-callout a { color: var(--gold); font-weight: 700; }
+.ilmu-callout::before { content: ""; position: absolute; width: 14px; height: 14px; background: var(--navy); transform: rotate(45deg); }
+.ilmu-callout.left::before { left: -6px; top: 22px; }
+.ilmu-callout.up::before { top: -6px; left: 28px; }
+.ilmu-callout.right::before { right: -6px; top: 22px; }
+
+/* The panel: the live ilmu.css panel, kept in the page instead of fixed for the board. */
+.ilmu-panel { position: relative; inset: auto; height: 100vh; inline-size: 400px; }
+/* The run card: pinned under the panel's head, so it stays in sight while the log scrolls. */
+.ilmu-run { margin: 0 0 10px; padding: 12px 14px; background: var(--black); border: 1px solid var(--gray-800); border-radius: 14px; display: grid; gap: 9px; }
+.ilmu-run-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.ilmu-run-head b { font-size: 14px; }
+.ilmu-run-head span { color: var(--gray-400); font-size: 12px; font-variant-numeric: tabular-nums; }
+.ilmu-bar { height: 8px; border-radius: 99px; background: var(--gray-800); overflow: hidden; }
+.ilmu-bar > i { display: block; height: 100%; border-radius: 99px; background: var(--gold); }
+.ilmu-bar.wait > i { background: repeating-linear-gradient(-45deg, var(--gold) 0 8px, var(--gold-pressed) 8px 16px); }
+.ilmu-now { font-size: 13px; color: var(--white); display: flex; gap: 8px; align-items: center; }
+.ilmu-now .dot { width: 8px; height: 8px; border-radius: 99px; background: var(--gold); box-shadow: 0 0 0 4px rgba(255, 217, 90, .25); flex: none; }
+.ilmu-now.wait { color: var(--gold); font-weight: 700; }
+.ilmu-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 13px; }
+.ilmu-steps li { display: grid; grid-template-columns: 20px 1fr auto; gap: 8px; align-items: center; padding: 5px 0; color: var(--gray-400); }
+.ilmu-steps li .m { width: 16px; height: 16px; border-radius: 99px; border: 1.5px solid var(--gray-500); display: grid; place-items: center; font-size: 10px; }
+.ilmu-steps li.done { color: var(--gray-100); }
+.ilmu-steps li.done .m { background: var(--status-good-bg); border-color: var(--status-good-bg); color: var(--status-good); font-weight: 900; }
+.ilmu-steps li.now { color: var(--white); font-weight: 700; }
+.ilmu-steps li.now .m { border-color: var(--gold); background: var(--gold); }
+.ilmu-steps li.you { color: var(--gold); font-weight: 700; }
+.ilmu-steps li.you .m { border-color: var(--gold); border-style: dashed; }
+.ilmu-steps small { font-size: 11px; color: var(--gray-500); font-weight: 600; }
+.ilmu-steps li.you small { color: var(--gold); }
+.ilmu-run .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.ilmu-run .btn.sm { min-height: 34px; }
+.ilmu-run .btn.quiet { background: transparent; border-color: var(--gray-800); color: var(--gray-400); }
+.ilmu-ask { display: grid; gap: 8px; padding: 12px; border-radius: 11px; background: var(--amber-bg); color: var(--navy); font-size: 13px; border: 1px solid var(--amber-line); }
+.ilmu-ask ul { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
+.ilmu-ask .row { display: flex; gap: 8px; }
+.ilmu-done-line { font-size: 12px; color: var(--gray-400); display: flex; gap: 6px; align-items: center; }
+.ilmu-done-line::before { content: "✓"; color: var(--status-good-bg); font-weight: 900; }
+.composer { padding: 8px 12px 12px; background: var(--black); border: 1px solid var(--gray-800); border-top: 0; border-radius: 0 0 16px 16px; }
+.composer div { border: 1px solid var(--gray-800); border-radius: 14px; background: var(--navy); padding: 10px 12px; color: var(--gray-400); font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+.composer .btn { min-height: 36px; background: var(--gold); border: 0; }
+/* Panel closed: the run keeps going in a pill above the page. */
+.ilmu-pill { position: absolute; right: 26px; bottom: 26px; z-index: 32; width: 360px; background: var(--navy); color: var(--white); border-radius: 14px; padding: 12px 14px; display: grid; gap: 8px; box-shadow: 0 12px 30px rgba(23, 42, 67, .35); }
+.ilmu-pill .ilmu-run-head b { display: flex; gap: 8px; align-items: center; }
+.ilmu-pill .ilmu-run-head b i { width: 18px; height: 18px; border-radius: 5px; background: var(--gold); display: inline-block; }
+
+/* The phone board. */
+.phone-wrap { display: none; height: 100vh; place-items: center; background: #e9edf2; gap: 40px; grid-auto-flow: column; justify-content: center; }
+.phone-wrap.on { display: grid; }
+.phone { width: 390px; height: 800px; border-radius: 44px; background: var(--gray-50); border: 10px solid #111; overflow: hidden; position: relative; display: grid; grid-template-rows: 54px 1fr; }
+.phone .top { justify-content: space-between; padding: 0 16px; font-size: 13px; }
+.phone .content { padding: 18px 16px; }
+.phone .title { font-size: 24px; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--navy); color: var(--white); border-radius: 22px 22px 0 0; padding: 10px 12px 14px; display: grid; gap: 10px; box-shadow: 0 -10px 30px rgba(23, 42, 67, .3); }
+.sheet .grab { width: 40px; height: 5px; border-radius: 99px; background: var(--gray-500); justify-self: center; }
+.sheet .ilmu-run { margin: 0; }
+.tap { position: absolute; z-index: 30; width: 46px; height: 46px; border-radius: 99px; background: rgba(23, 42, 67, .22); border: 3px solid var(--navy); box-shadow: 0 0 0 3px var(--white); transform: translate(-50%, -50%); }
+.tap::after { content: ""; position: absolute; inset: 11px; border-radius: 99px; background: var(--gold); }
+.note-under { font-size: 13px; color: var(--gray-600); max-width: 300px; line-height: 1.5; }
+.note-under b { color: var(--navy); }
+</style>
+</head>
+<body>
+
+<!-- The cursor, reused by each board. -->
+<template id="cursor">
+  <svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><path d="M2 2 L2 24 L8 18.5 L12.5 28 L17 26 L12.7 16.8 L21 16.5 Z" fill="#172A43" stroke="#FFD95A" stroke-width="2.2" stroke-linejoin="round"/></svg>
+  <span class="tag"><i></i>ILMU</span>
+</template>
+
+<!-- ===== Board 1: "帮忙 connect pos system 和店铺的数据": the recipe runs, the cursor goes to the POS step. ===== -->
+<section class="board" id="b1">
+  <nav class="rail">
+    <div class="brand"><i></i>Stockvia</div><small>Owner workspace</small>
+    <a>Today</a><a>Restock</a><a>Orders</a>
+    <p class="sec">Management</p>
+    <a>Catalog</a><a class="ilmu">✦ ILMU</a><a>Actions</a><a>Reports</a><a>Connections</a><a>Suppliers</a><a>Staff</a><a class="on">Setup</a>
+  </nav>
+  <div class="main">
+    <div class="top">Sample data · <a>Connect your shop's data</a><span class="lang">English ▾</span></div>
+    <div class="content">
+      <p class="sub">Setup</p>
+      <h1 class="title">Connect your shop's data</h1>
+      <p class="caption">Four steps. Your own data replaces the sample shop.</p>
+      <div class="steps4">
+        <div class="card ilmu-target" id="b1-target"><span class="n">1</span><b>Sales history from your POS</b><span class="caption">Loyverse key, or your POS export file</span></div>
+        <div class="card"><span class="n">2</span><b>Items you reorder and today's count</b><span class="caption">Two short sheets; the templates are here</span></div>
+        <div class="card"><span class="n">3</span><b>Supplier chats</b><span class="caption">WhatsApp or Telegram export, one Supplier at a time</span></div>
+        <div class="card"><span class="n">4</span><b>Switch from sample data</b><span class="caption">Removes all the sample data. Happens before your first import is saved.</span></div>
+      </div>
+      <div class="card"><b style="color:var(--navy)">What happens to the sample shop</b><p class="caption">Nothing changes until step 4. Stockvia shows you what it will remove first.</p></div>
+      <svg class="ilmu-trail" style="left:0;top:0" width="1200" height="700"><path d="M 900 520 C 700 470, 420 380, 212 262" fill="none" stroke="#172A43" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round" opacity=".55"/></svg>
+      <div class="ilmu-cursor" data-cursor style="left:200px;top:250px"></div>
+    </div>
+  </div>
+  <aside class="ilmu-panel">
+    <header class="ilmu-panel-head"><span class="ilmu-mark">✦</span><h2>ILMU</h2><button class="round-btn">✕</button></header>
+    <div class="ilmu-log" style="border-radius:16px 16px 0 0">
+      <div class="ilmu-message ilmu-user">帮忙 connect pos system 和店铺的数据</div>
+      <div class="ilmu-message">好的，我按「连接店铺数据」来做，一共 6 步。需要你的密钥和文件时，我会停下来等你。</div>
+      <div class="ilmu-run">
+        <div class="ilmu-run-head"><b>连接店铺数据</b><span>第 2 步，共 6 步</span></div>
+        <div class="ilmu-bar"><i style="width:25%"></i></div>
+        <p class="ilmu-now"><span class="dot"></span>正在打开「POS 销售记录」</p>
+        <ol class="ilmu-steps">
+          <li class="done"><span class="m">✓</span>打开 Setup › Connect<small></small></li>
+          <li class="now"><span class="m"></span>打开「POS 销售记录」<small>进行中</small></li>
+          <li class="you"><span class="m"></span>贴上你的 Loyverse 密钥<small>要你来</small></li>
+          <li><span class="m"></span>检查密钥，预览最近 31 天<small></small></li>
+          <li class="you"><span class="m"></span>确认导入<small>要你来</small></li>
+          <li><span class="m"></span>下一件：补货材料表<small></small></li>
+        </ol>
+        <div class="row"><button class="btn sm quiet">停止</button></div>
+      </div>
+    </div>
+    <div class="composer"><div>Ask ILMU<span class="btn sm">Send</span></div></div>
+  </aside>
+</section>
+
+<!-- ===== Board 2: it stops and waits: the Owner pastes their Loyverse key. ===== -->
+<section class="board" id="b2">
+  <nav class="rail">
+    <div class="brand"><i></i>Stockvia</div><small>Owner workspace</small>
+    <a>Today</a><a>Restock</a><a>Orders</a>
+    <p class="sec">Management</p>
+    <a>Catalog</a><a class="ilmu">✦ ILMU</a><a>Actions</a><a>Reports</a><a>Connections</a><a>Suppliers</a><a>Staff</a><a class="on">Setup</a>
+  </nav>
+  <div class="main">
+    <div class="top">Sample data · <a>Connect your shop's data</a><span class="lang">English ▾</span></div>
+    <div class="content">
+      <p class="sub">Connect · 1 of 4</p>
+      <h1 class="title">Connect the shop's POS</h1>
+      <div class="card" style="display:grid;gap:14px;max-width:640px">
+        <b style="color:var(--navy);font-size:16px">Loyverse</b>
+        <p class="caption">Back Office → Access Tokens → Add access token. Stockvia keeps it sealed and only reads receipts.</p>
+        <div class="field"><label>Access token</label><div class="input ilmu-target">Paste the token here</div></div>
+        <div><span class="btn primary">Check the key</span></div>
+        <p class="caption">No Loyverse? Upload your POS export file instead.</p>
+      </div>
+      <div class="ilmu-cursor" data-cursor style="left:560px;top:250px"></div>
+      <div class="ilmu-callout up" style="left:410px;top:312px">
+        <b>ILMU 等你</b>
+        <span>把 Loyverse 的 Access token 贴在这里。密钥只有你有，我不会替你填。</span>
+        <span>贴好后，我会接着点「Check the key」。</span>
+        <a>在 Loyverse 哪里找？</a>
+      </div>
+    </div>
+  </div>
+  <aside class="ilmu-panel">
+    <header class="ilmu-panel-head"><span class="ilmu-mark">✦</span><h2>ILMU</h2><button class="round-btn">✕</button></header>
+    <div class="ilmu-log" style="border-radius:16px 16px 0 0">
+      <div class="ilmu-message ilmu-user">帮忙 connect pos system 和店铺的数据</div>
+      <div class="ilmu-message">好的，我按「连接店铺数据」来做，一共 6 步。需要你的密钥和文件时，我会停下来等你。</div>
+      <p class="ilmu-done-line">打开了 Setup › Connect</p>
+      <p class="ilmu-done-line">打开了「POS 销售记录」</p>
+      <div class="ilmu-run">
+        <div class="ilmu-run-head"><b>连接店铺数据</b><span>第 3 步，共 6 步 · 暂停</span></div>
+        <div class="ilmu-bar wait"><i style="width:42%"></i></div>
+        <p class="ilmu-now wait">等你：贴上你的 Loyverse 密钥</p>
+        <ol class="ilmu-steps">
+          <li class="done"><span class="m">✓</span>打开 Setup › Connect<small></small></li>
+          <li class="done"><span class="m">✓</span>打开「POS 销售记录」<small></small></li>
+          <li class="you"><span class="m"></span>贴上你的 Loyverse 密钥<small>等你</small></li>
+          <li><span class="m"></span>检查密钥，预览最近 31 天<small></small></li>
+          <li class="you"><span class="m"></span>确认导入<small>要你来</small></li>
+          <li><span class="m"></span>下一件：补货材料表<small></small></li>
+        </ol>
+        <div class="row"><button class="btn sm primary">我贴好了，继续</button><button class="btn sm quiet">停止</button></div>
+      </div>
+    </div>
+    <div class="composer"><div>Ask ILMU<span class="btn sm">Send</span></div></div>
+  </aside>
+</section>
+
+<!-- ===== Board 3: "帮我安排明天的订单": before Ask Suppliers, ILMU asks once. ===== -->
+<section class="board" id="b3">
+  <nav class="rail">
+    <div class="brand"><i></i>Stockvia</div><small>Owner workspace</small>
+    <a>Today</a><a class="on">Restock</a><a>Orders</a>
+    <p class="sec">Management</p>
+    <a>Catalog</a><a class="ilmu">✦ ILMU</a><a>Actions</a><a>Reports</a><a>Connections</a><a>Suppliers</a><a>Staff</a><a>Setup</a>
+  </nav>
+  <div class="main">
+    <div class="top">Sample data · <a>Connect your shop's data</a><span class="lang">English ▾</span></div>
+    <div class="content">
+      <p class="sub">Restock</p>
+      <h1 class="title">What to buy</h1>
+      <div class="card">
+        <div class="buy-row caption"><span>Item</span><span>Supplier</span><span>Buy</span><span>Usual price</span></div>
+        <div class="buy-row"><b>Mawar Bread flour 1 kg</b><span class="caption">Kilang Tepung Seri Jaya</span><span class="num">40 packs</span><span class="num">RM 3.90</span></div>
+        <div class="buy-row"><b>Kakao Mas Cocoa powder 1 kg</b><span class="caption">Kakao Prima Trading</span><span class="num">6 packs</span><span class="num">RM 28.00</span></div>
+        <div class="buy-row"><b>Lembu Emas Unsalted butter 250 g</b><span class="caption">Sejuk Dairy Supplies</span><span class="num">24 packs</span><span class="num">RM 9.50</span></div>
+        <div class="buy-row"><b>Mak Teh Pineapple jam 500 g tub</b><span class="caption">Jem Nanas Mak Teh</span><span class="num">10 tubs</span><span class="num">RM 12.00</span></div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center"><span class="btn primary ilmu-target" style="padding-inline:28px">Ask Suppliers for quotes</span><span class="caption">One message to each Supplier, on Telegram.</span></div>
+      <div class="ilmu-cursor" data-cursor style="left:240px;top:455px"></div>
+      <span class="ilmu-ripple" style="left:236px;top:452px;opacity:.0"></span>
+    </div>
+  </div>
+  <aside class="ilmu-panel">
+    <header class="ilmu-panel-head"><span class="ilmu-mark">✦</span><h2>ILMU</h2><button class="round-btn">✕</button></header>
+    <div class="ilmu-log" style="border-radius:16px 16px 0 0">
+      <div class="ilmu-message ilmu-user">帮我一键安排明天要跟供应商下的订单</div>
+      <div class="ilmu-message">好的，我按「订明天的货」来做。发询价之前会先问你；下单的 Yes 由你来点。</div>
+      <p class="ilmu-done-line">打开了 Restock › What to buy（4 样要买）</p>
+      <div class="ilmu-run">
+        <div class="ilmu-run-head"><b>订明天的货</b><span>第 2 步，共 5 步 · 等你确认</span></div>
+        <div class="ilmu-bar wait"><i style="width:30%"></i></div>
+        <div class="ilmu-ask">
+          <b>要向这 4 家供应商发询价吗？</b>
+          <ul><li>Kilang Tepung Seri Jaya：面包粉 40 包</li><li>Kakao Prima Trading：可可粉 6 包</li><li>Sejuk Dairy Supplies：无盐牛油 24 包</li><li>Jem Nanas Mak Teh：凤梨酱 10 罐</li></ul>
+          <span>会在 Telegram 上各发一条。还没点过链接的 1 家，消息先等着。</span>
+          <div class="row"><button class="btn sm primary">发送询价</button><button class="btn sm">先不要</button></div>
+        </div>
+        <ol class="ilmu-steps">
+          <li class="done"><span class="m">✓</span>打开 What to buy<small></small></li>
+          <li class="you"><span class="m"></span>你确认后，点「Ask Suppliers」<small>等你</small></li>
+          <li><span class="m"></span>等供应商回复<small>几分钟到几小时</small></li>
+          <li><span class="m"></span>整理报价到 Review order<small></small></li>
+          <li class="you"><span class="m"></span>你点 Yes 下单<small>要你来</small></li>
+        </ol>
+      </div>
+    </div>
+    <div class="composer"><div>Ask ILMU<span class="btn sm">Send</span></div></div>
+  </aside>
+</section>
+
+<!-- ===== Board 4: replies in; the panel is closed, the run waits in a pill; the cursor rests on Yes. ===== -->
+<section class="board" id="b4" style="grid-template-columns:230px 1fr">
+  <nav class="rail">
+    <div class="brand"><i></i>Stockvia</div><small>Owner workspace</small>
+    <a class="on">Today</a><a>Restock</a><a>Orders</a>
+    <p class="sec">Management</p>
+    <a>Catalog</a><a>✦ ILMU</a><a>Actions</a><a>Reports</a><a>Connections</a><a>Suppliers</a><a>Staff</a><a>Setup</a>
+  </nav>
+  <div class="main">
+    <div class="top">Sample data · <a>Connect your shop's data</a><span class="lang">English ▾</span></div>
+    <div class="content">
+      <p class="sub">Nothing is ordered until you tap Yes.</p>
+      <h1 class="title">Review order</h1>
+      <div class="card quote">
+        <div><b style="color:var(--navy);font-size:16px">Kilang Tepung Seri Jaya</b> <span class="chip good">Cheapest</span><p class="lines">Mawar Bread flour 1 kg × 40 · RM 3.80 each · delivers Thu</p></div>
+        <div style="display:flex;gap:10px;align-items:center"><span class="total num">RM 152.00</span><span class="btn primary sm ilmu-target">Yes, order</span><span class="btn sm">No</span></div>
+      </div>
+      <div class="card quote">
+        <div><b style="color:var(--navy);font-size:16px">Sejuk Dairy Supplies</b><p class="lines">Lembu Emas Unsalted butter 250 g × 24 · RM 9.20 each · delivers Wed</p></div>
+        <div style="display:flex;gap:10px;align-items:center"><span class="total num">RM 220.80</span><span class="btn primary sm">Yes, order</span><span class="btn sm">No</span></div>
+      </div>
+      <div class="card quote">
+        <div><b style="color:var(--navy);font-size:16px">Kakao Prima Trading</b><p class="lines">Kakao Mas Cocoa powder 1 kg × 6 · RM 27.50 each · delivers Fri</p></div>
+        <div style="display:flex;gap:10px;align-items:center"><span class="total num">RM 165.00</span><span class="btn primary sm">Yes, order</span><span class="btn sm">No</span></div>
+      </div>
+      <p class="caption">Jem Nanas Mak Teh has not replied yet.</p>
+      <div class="ilmu-cursor" data-cursor style="left:1222px;top:146px"></div>
+      <div class="ilmu-callout right" style="left:700px;top:104px">
+        <b>ILMU 等你</b>
+        <span>3 家回复了。这家最便宜，比平时每包少 RM 0.10。下单由你点 Yes。</span>
+      </div>
+      <div class="ilmu-pill">
+        <div class="ilmu-run-head"><b><i></i>订明天的货</b><span>第 5 步，共 5 步</span></div>
+        <div class="ilmu-bar wait"><i style="width:88%"></i></div>
+        <p class="ilmu-now wait">等你：每份报价点 Yes 或 No</p>
+        <div class="row" style="display:flex;gap:8px"><button class="btn sm" style="background:transparent;color:var(--white);border-color:var(--gray-800)">打开 ILMU</button><button class="btn sm" style="background:transparent;color:var(--gray-400);border-color:var(--gray-800)">停止</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Board 5: on a phone, the panel is a sheet; the cursor is a gold tap mark; an honest "not yet". ===== -->
+<section class="phone-wrap" id="b5">
+  <div style="display:grid;gap:14px;justify-items:center">
+    <div class="phone">
+      <div class="top"><span style="font-weight:750;font-size:16px">Stockvia</span><span class="lang">English ▾</span></div>
+      <div class="content">
+        <p class="sub">Restock</p>
+        <h1 class="title">What to buy</h1>
+        <div class="card" style="display:grid;gap:6px"><b style="color:var(--navy)">Mawar Bread flour 1 kg</b><span class="caption">Kilang Tepung Seri Jaya · 40 packs</span></div>
+        <div class="card" style="display:grid;gap:6px"><b style="color:var(--navy)">Kakao Mas Cocoa powder 1 kg</b><span class="caption">Kakao Prima Trading · 6 packs</span></div>
+        <span class="btn primary ilmu-target" style="width:100%">Ask Suppliers for quotes</span>
+        <span class="tap" style="left:330px;top:312px"></span>
+      </div>
+      <div class="sheet">
+        <span class="grab"></span>
+        <div class="ilmu-run">
+          <div class="ilmu-run-head"><b>订明天的货</b><span>第 2 步，共 5 步</span></div>
+          <div class="ilmu-bar wait"><i style="width:30%"></i></div>
+          <p class="ilmu-now wait">等你：要向 4 家供应商发询价吗？</p>
+          <div class="row" style="display:flex;gap:8px"><button class="btn sm primary">发送询价</button><button class="btn sm" style="background:transparent;color:var(--white);border-color:var(--gray-800)">看清单</button><button class="btn sm" style="background:transparent;color:var(--gray-400);border-color:var(--gray-800)">停止</button></div>
+        </div>
+      </div>
+    </div>
+    <p class="note-under"><b>手机</b>：没有鼠标，用金色的点按标记显示 ILMU 正在按哪里；面板缩成底部一条，只留进度和要你做的事。</p>
+  </div>
+  <div style="display:grid;gap:14px;justify-items:center">
+    <div class="phone" style="background:var(--navy);color:var(--white)">
+      <div class="top" style="border-bottom:1px solid var(--gray-800)"><span style="font-weight:750;font-size:16px">✦ ILMU</span><span>✕</span></div>
+      <div class="ilmu-log" style="border-radius:0;border:0">
+        <div class="ilmu-message ilmu-user">帮我把上个月的报表发给会计</div>
+        <div class="ilmu-message">这件我还不会：我不能替你发消息或文件给别人。我可以做的是打开 Reports，选好上个月，你再自己下载发出去。要我这样做吗？</div>
+        <div class="ilmu-message ilmu-user">好</div>
+        <div class="ilmu-run">
+          <div class="ilmu-run-head"><b>打开上个月的报表</b><span>完成</span></div>
+          <div class="ilmu-bar"><i style="width:100%"></i></div>
+          <ol class="ilmu-steps">
+            <li class="done"><span class="m">✓</span>打开 Reports<small></small></li>
+            <li class="done"><span class="m">✓</span>选「上个月」<small></small></li>
+          </ol>
+        </div>
+        <div class="ilmu-message">好了，这是 11 月的报表。下载按钮在右上角。</div>
+      </div>
+    </div>
+    <p class="note-under"><b>做不到的事</b>：直接说「这件我还不会」，再给能做的那一部分；不再说「我来帮你」然后没有动作。</p>
+  </div>
+</section>
+
+<script>
+  const which = (location.hash || "#1").slice(1);
+  document.getElementById("b" + which)?.classList.add("on");
+  const tpl = document.getElementById("cursor");
+  for (const c of document.querySelectorAll("[data-cursor]")) c.append(tpl.content.cloneNode(true));
+</script>
+</body>
+</html>

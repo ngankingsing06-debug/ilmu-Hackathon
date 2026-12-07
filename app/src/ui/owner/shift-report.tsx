@@ -32,12 +32,6 @@ export function ShiftReport({ shift, locale, saveBaseline, trust = null }: { shi
     { label: t("Supplier chased (no reply 12 h)"), value: shift.chased, show: true },
     { label: t("Messages and orders sent"), value: shift.sent, show: shift.sent > 0 },
   ];
-  const outside = week.estimatedMinutes === null ? t("only time in Stockvia; outside steps not timed yet") : t("outside steps estimated");
-  const versus = week.baseline === null || week.saved === null
-    ? null
-    : week.saved >= 0
-      ? t("About {saved} min less than your usual {baseline} ({outside})", { saved: week.saved, baseline: week.baseline, outside })
-      : t("About {more} min more than your usual {baseline} ({outside})", { more: -week.saved, baseline: week.baseline, outside });
 
   return (
     <section className="shift-report" aria-labelledby="shift-title">
@@ -73,6 +67,23 @@ export function ShiftReport({ shift, locale, saveBaseline, trust = null }: { shi
           ))}
         </div>
         <hr className="shift-sep" />
+        <TimeThisWeek week={week} locale={locale} saveBaseline={saveBaseline} />
+        {trust && trust.suppliers.length > 0 && <><hr className="trust-sep" /><TrackRecords suppliers={trust.suppliers} locale={locale} /></>}
+      </div>
+    </section>
+  );
+}
+
+/** "Your time this week" against the Owner's own usual minutes (Settings since 2026-12-08, user). */
+export function TimeThisWeek({ week, locale, saveBaseline }: { week: OwnerShift["week"]; locale: Locale; saveBaseline: (form: FormData) => Promise<void> }) {
+  const t = (key: string, values?: Record<string, string | number>) => translate(locale, key, values);
+  const outside = week.estimatedMinutes === null ? t("only time in Stockvia; outside steps not timed yet") : t("outside steps estimated");
+  const versus = week.baseline === null || week.saved === null
+    ? null
+    : week.saved >= 0
+      ? t("About {saved} min less than your usual {baseline} ({outside})", { saved: week.saved, baseline: week.baseline, outside })
+      : t("About {more} min more than your usual {baseline} ({outside})", { more: -week.saved, baseline: week.baseline, outside });
+  return (
         <div className="shift-col">
           <p className="shift-row">
             <span>{t("Your time this week")}</span>
@@ -101,8 +112,5 @@ export function ShiftReport({ shift, locale, saveBaseline, trust = null }: { shi
             </details>
           )}
         </div>
-        {trust && trust.suppliers.length > 0 && <><hr className="trust-sep" /><TrackRecords suppliers={trust.suppliers} locale={locale} /></>}
-      </div>
-    </section>
   );
 }

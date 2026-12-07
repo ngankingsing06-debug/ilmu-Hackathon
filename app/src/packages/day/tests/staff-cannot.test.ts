@@ -76,6 +76,8 @@ describe("what Staff cannot do (review findings 1–5)", () => {
     await expect(readRecipesAfter(`select set_config('role', 'rotipilot_owner', true)`)).rejects.toThrow(/not allowed/);
     // No pattern can list every spelling, so the Session also checks who it is after each statement.
     await expect(readRecipesAfter(`select set_config('ro' || 'le', 'rotipilot_owner', true)`)).rejects.toThrow(/not allowed/);
+    // A single query is checked too (since 2026-12-07 the check is sent with its commit, not after it).
+    await expect(db.as(STAFF).query(`select set_config('ro' || 'le', 'rotipilot_owner', true)`)).rejects.toThrow(/not allowed/);
   });
 
   test("Staff cannot write Returns or stock rows directly", async () => {

@@ -27,7 +27,12 @@ export function parseSuppliersSheet(csv: string): SupplierRow[] {
     const whatsapp = get("whatsapp").replace(/[\s+()-]/g, "").replace(/^0/, "60");
     if (!/^[0-9]{8,15}$/.test(whatsapp)) throw new Error(`Line ${line}: WhatsApp number "${get("whatsapp")}" should be 8 to 15 digits, like 60123456789`);
     if (!get("supplier")) throw new Error(`Line ${line}: no Supplier name`);
-    return { name: get("supplier"), whatsapp, leadDays: number(get("lead_days"), "lead_days", line), orderCycleDays: number(get("order_cycle_days"), "order_cycle_days", line, 1), delivers: yes(get("delivers"), true) };
+    // Optional: their Telegram username, as typed ("@kedai", "t.me/kedai"), kept as Telegram writes it ("kedai").
+    const telegram = get("telegram").replace(/^(?:https?:\/\/)?t\.me\//i, "").replace(/^@/, "") || null;
+    if (telegram !== null && !/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(telegram)) {
+      throw new Error(`Line ${line}: Telegram username "${get("telegram")}" should be 5 to 32 letters, digits or _, like @kedaiborong (leave it empty if they have none)`);
+    }
+    return { name: get("supplier"), whatsapp, telegram, leadDays: number(get("lead_days"), "lead_days", line), orderCycleDays: number(get("order_cycle_days"), "order_cycle_days", line, 1), delivers: yes(get("delivers"), true) };
   });
 }
 

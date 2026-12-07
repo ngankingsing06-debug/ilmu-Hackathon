@@ -31,6 +31,8 @@ export async function receiveAct(key: string, op: ReceiveOp): Promise<ReceiveRes
         return { delivery: await r.addItem(k, { ingredient: str(op.ingredient), quantity: num(op.quantity) }) };
       case "photographGoods":
         return { delivery: await r.photographGoods(k, str(op.photoRef), pic(op.dataUri)) };
+      case "removeGoodsPhoto":
+        return { delivery: await r.removeGoodsPhoto(k, str(op.photoRef)) };
       case "decide":
         return { delivery: await r.decide(k, num(op.lineId), num(op.rejected)) };
       case "readLabel": {

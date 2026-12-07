@@ -89,6 +89,11 @@ export async function shopSetup(): Promise<ReturnType<ShopStore["setup"]>> {
   return (await shopStore()).setup();
 }
 
+/** Festivals ILMU tracks from the holiday list (festival-tracker, user 2026-12-07). */
+export async function shopFestivals(): Promise<ReturnType<ShopStore["festivals"]>> {
+  return (await shopStore()).festivals();
+}
+
 /** The month's buy plan from the saved monthly forecast. */
 export async function shopMonthlyPlan(): Promise<ReturnType<ShopStore["monthlyPlan"]>> {
   return (await shopStore()).monthlyPlan();
@@ -103,7 +108,7 @@ export async function shopSets(): Promise<ReturnType<ShopStore["sets"]>> {
 
 /**
  * Whether the real shop still shows the sample shop (ticket real-shop/18): the bar on every screen then says
- * "Sample data". false when the shop's store cannot open.
+ * "Starter data". false when the shop's store cannot open.
  */
 export async function shopHasSampleData(): Promise<boolean> {
   try {
@@ -188,4 +193,9 @@ export async function shopWaste(): Promise<ReturnType<ShopStore["waste"]>> {
 /** Staff's tasks from Less waste (design 52): dates and names only. */
 export async function shopStaffWaste(name: string): Promise<ReturnType<ShopStore["staffWaste"]>> {
   return (await shopStore()).staffWaste(name);
+}
+
+/** Purchases the Owner builds by hand (user 2026-12-08). */
+export async function shopManualPurchases(): Promise<Awaited<ReturnType<ShopStore["manualPurchases"]>>> {
+  return (await shopStore()).manualPurchases();
 }

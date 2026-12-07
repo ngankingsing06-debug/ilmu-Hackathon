@@ -136,7 +136,7 @@ export function LimitsPanel({
         <ul className="limit-suppliers">
           {suppliers.map((s) => (
             <li key={s.id}>
-              <span>{s.name} {s.sample && <span className="tag sample">{t("SAMPLE")}</span>}</span>
+              <span>{s.name} {s.sample && <span className="tag sample">{t("STARTER")}</span>}</span>
               {s.contract ? (
                 <span className="caption">{t("contract: never negotiated")}</span>
               ) : (

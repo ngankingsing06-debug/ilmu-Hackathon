@@ -42,7 +42,7 @@ describe("orders in the sample shop (STOCKVIA_SAMPLE_ORDERS)", () => {
     const [item] = await orderable(store);
     expect(item).toBeDefined();
     await expect(store.online.front.place({ kind: "pickup", cart: { items: [{ productId: item!.id, quantity: 1 }], sets: [] }, name: "Juri", phone: "012-345 6789", device: "d", ip: "i" }))
-      .rejects.toThrow("This is a sample shop");
+      .rejects.toThrow("You can look around, but orders open once the shop's own data is in.");
   });
 
   it("with it: pickup and door orders go through, marked sample; online payment stays shut; the switch removes them", async () => {
@@ -66,7 +66,7 @@ describe("orders in the sample shop (STOCKVIA_SAMPLE_ORDERS)", () => {
     await expect(store.online.checkout.placeAndPay({
       cart: { items: [{ productId: a!.id, quantity: 1 }], sets: [] }, name: "Juri Tiga", phone: "012-345 6791", quoteId: "x", postcode: "46400",
       address: "8, Jalan 17/29, Petaling Jaya", device: "d3", ip: "203.0.113.3", origin: "https://judges.example",
-    })).rejects.toThrow("This is a sample shop");
+    })).rejects.toThrow("You can look around, but orders open once the shop's own data is in.");
 
     const orders = await db.as(OWNER).query<{ order_number: string; sample: boolean }>(`select order_number, sample from online_orders order by id`);
     expect(orders).toEqual([{ order_number: pickup.orderNumber, sample: true }, { order_number: door.orderNumber, sample: true }]);

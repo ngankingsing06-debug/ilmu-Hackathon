@@ -116,7 +116,7 @@ export function SupplierOrderCard({ o, locale, actions, tone }: { o: SupplierOrd
   const counted = o.lines.filter((l) => l.orderedFrom === null);
   const facts = [
     o.arrivesOn ? t("arrives {day}", { day: dayWeek(o.arrivesOn, locale) }) : null,
-    o.channel === "telegram" ? t("on Telegram") : t("on WhatsApp (you send)"),
+    o.channel === "telegram" ? t("on Telegram") : t("Link not tapped"),
   ].filter(Boolean).join(" · ");
   const why = [
     o.saved > 0 ? t("{amount} less than their first offer", { amount: rm(o.saved) }) : o.status === "proposed" ? t("Same as their first offer") : null,
@@ -184,7 +184,7 @@ export function noteWords(n: RoundNoteView, locale: Locale, reader: "ilmu" | "co
       return `${t("For you to decide")} · ${holdWords({ kind: String(d.kind ?? ""), reason: String(d.reason ?? ""), values: (d.values ?? {}) as Record<string, string | number> }, locale)}`;
     case "ordered":
       if (d.by === "agent") return t(d.message === "paused" ? "Ordered by Stockvia, no Yes needed · order {total} · waiting: automatic sending is off" : "Ordered by Stockvia, no Yes needed · order {total} sent", { total: money(d.total) });
-      return t(d.message === "paused" ? "You said Yes · order {total} · waiting: automatic sending is off" : d.message === "prepared" ? "You said Yes · order {total} · prepared for WhatsApp" : "You said Yes · order {total} sent", { total: money(d.total) });
+      return t(d.waitsFor === "link" ? "You said Yes · order {total} · goes out on Telegram when they tap their link" : d.message === "paused" ? "You said Yes · order {total} · waiting: automatic sending is off" : d.message === "prepared" ? "You said Yes · order {total} · prepared for WhatsApp" : "You said Yes · order {total} sent", { total: money(d.total) });
     case "declined":
       return t("You said No · nothing ordered");
   }

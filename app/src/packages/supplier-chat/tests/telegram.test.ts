@@ -49,9 +49,8 @@ describe("binding a Supplier's chat with their one-time link", () => {
     const { chat, http } = chatOn(db, SENT_OK(70));
     const made = await chat.makeLink(b);
     expect(made.link).toMatch(/^https:\/\/t\.me\/kedai_bot\?start=[A-Za-z0-9_-]{24}$/);
-    // The Owner sends it once by WhatsApp, to the Supplier's own number.
-    expect(made.whatsapp).toMatch(/^https:\/\/wa\.me\/60111000005\?text=/);
-    expect(decodeURIComponent(made.whatsapp!.split("text=")[1]!)).toContain(made.link);
+    // The Owner shares the invitation any way they like (a QR face to face, the phone's share sheet).
+    expect(made.invite).toContain(made.link);
     expect((await chat.suppliers()).find((s) => s.id === b)).toMatchObject({ telegram: "link-made", linkMadeAt: expect.any(String) });
 
     expect(await chat.receive(start(9001, codeOf(made.link)))).toEqual({ ok: true, outcome: "bound", supplierId: b });
@@ -161,21 +160,18 @@ describe("messages in and out", () => {
     expect((await chat.conversation(b)).messages.find((m) => m.text === "Sent while you were down")).toMatchObject({ at: "2026-12-05T00:30:00.000Z" });
   });
 
-  it("a Supplier who has not tapped the link gets the prepared WhatsApp message, stored as prepared", async () => {
+  it("a Supplier who has not tapped the link gets nothing yet: the message waits, and the hold is logged (telegram-only.test.ts)", async () => {
     const { db, c, chat, http } = await bound();
     const calls = http.calls.length;
-    const result = await chat.send(c, "Price for 10 × flour 1 kg?", "person");
-    expect(result).toMatchObject({ status: "prepared", channel: "whatsapp", link: expect.stringMatching(/^https:\/\/wa\.me\/60111000006\?text=/) });
+    expect(await chat.send(c, "Price for 10 × flour 1 kg?", "person")).toMatchObject({ status: "paused", waitsFor: "link", link: null });
     expect(http.calls).toHaveLength(calls);
-    expect((await chat.conversation(c)).messages).toMatchObject([{ direction: "out", status: "prepared", by: "owner", link: result.link }]);
-    expect((await events(db)).at(-1)).toMatchObject({ kind: "drafted", actor: "owner", counts: { messages: 1 } });
+    expect((await events(db)).at(-1)).toMatchObject({ kind: "held", actor: "owner", reason: "Waiting for Kedai Tepung to tap their Telegram link" });
   });
 
-  it("without a bot token the stand-in prepares the message with a wa.me link, and no link can be made", async () => {
+  it("without a bot token no link can be made, and every Supplier shows as off", async () => {
     const { db, b } = await shop();
     const chat = supplierChatFor(db.as(OWNER), { messaging: connectionsFromEnv({}).messaging, now: () => NOW, shop: "Kedai Ah Hock" });
     expect(chat.telegram).toBe(false);
-    expect(await chat.send(b, "Hi", "person")).toMatchObject({ status: "prepared", link: "https://wa.me/60111000005?text=Hi" });
     await expect(chat.makeLink(b)).rejects.toThrow("Telegram is not connected");
     expect((await chat.suppliers())[0]).toMatchObject({ telegram: "off" });
   });

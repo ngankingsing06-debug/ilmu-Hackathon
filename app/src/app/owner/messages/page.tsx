@@ -29,12 +29,12 @@ export default async function OwnerMessagesPage() {
 
   return (
     <main className="owner-planning">
-      <PageHeader title="Messages to send" subtitle={subtitle} back="/owner/orders" />
+      <PageHeader title="Messages to send" subtitle={subtitle} back="/owner/orders?view=returns" />
       <EveningSteps at={4} />
       <div className="page detail-messages">
         <MessagesFlow initial={messages} maxLength={MAX_MESSAGE_LENGTH} edit={editMessage} toggle={switchMessage} markSent={markSent} skip={skipMessage} />
       </div>
-      <TabBar role="owner" active="/owner/replenishment" ready={OWNER_READY} />
+      <TabBar role="owner" active="/owner/orders" ready={OWNER_READY} />
     </main>
   );
 }

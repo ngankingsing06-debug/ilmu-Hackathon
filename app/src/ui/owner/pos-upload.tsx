@@ -272,6 +272,8 @@ export function PosUpload({
   return (
     <>
       <section className="dashboard-pos" id="pos" aria-label={translate(locale, "POS import")}>
+        <h3><Text>{"POS sales"}</Text></h3>
+        <p className="caption"><Text>{"Upload today's sales file from your POS."}</Text></p>
         {synced && <p className="dashboard-pos-status"><span className="dashboard-status" data-status="synced"><Text>POS synced</Text></span></p>}
         <div className="throw-away dashboard-upload">
           {forDay && (

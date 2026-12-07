@@ -138,7 +138,7 @@ export const shopV3Strings: Record<string, [string, string]> = {
   "We deliver too": ["也可以送货", "Kami juga menghantar"],
   "Scan to order": ["扫码下单", "Imbas untuk buat pesanan"],
   "Print the counter QR": ["打印柜台二维码", "Cetak kod QR kaunter"],
-  "Sample shop: orders are not real": ["样例商店：订单不是真的", "Kedai contoh: pesanan bukan sebenar"],
+  "Trial mode: orders are not real": ["试用模式：订单不是真的", "Mod percubaan: pesanan bukan sebenar"],
   // Customer order alerts (grilling-log Q56).
   "Order alerts": ["订单提醒", "Makluman pesanan"],
   "Tell me when it is ready": ["备好了通知我", "Beritahu saya bila siap"],

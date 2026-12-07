@@ -57,7 +57,8 @@ export default async function StaffHomePage({ searchParams }: { searchParams: Pr
           <Link href="/staff/online" className="btn sm" style={{ marginTop: 12 }}><Text>{"Open online orders"}</Text> <Icon name="right" /></Link>
         </section>
         <WasteTasks locale={locale} tasks={tasks} done={wasteTaskDone} />
-        <section className="card black">
+        {/* Nothing to count (a retail shop has no bake plan): no empty card (UI polish). */}
+        {home.bakePlan.products > 0 && <section className="card black">
           <div className="card-head">
             <h2 className="heading with-icon">
               <Icon name="check" size={18} />
@@ -72,7 +73,7 @@ export default async function StaffHomePage({ searchParams }: { searchParams: Pr
           <Link href="/staff/shelf-check" className="btn inverse sm" style={{ marginTop: 14 }}>
             <Text>{home.bakePlan.confirmed ? "See recorded counts" : "Open shelf check"}</Text> <Icon name="right" />
           </Link>
-        </section>
+        </section>}
 
         <section className="card">
           <div className="card-head">
@@ -90,7 +91,7 @@ export default async function StaffHomePage({ searchParams }: { searchParams: Pr
                   <span className="row-name">
                     {d.supplier}
                     <span className="caption" style={{ display: "block" }}>
-                      {d.items.map((i) => i.ingredient).join(", ")}
+                      {d.items.length > 2 ? <Text values={{ count: d.items.length }}>{"{count} items"}</Text> : d.items.map((i) => i.ingredient).join(", ")}
                     </span>
                   </span>
                   <span className={d.state === "in_progress" ? "chip solid" : "chip"}>

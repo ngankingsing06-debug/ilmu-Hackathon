@@ -297,32 +297,26 @@ describe("the stop switch and the Owner's Yes", () => {
   });
 });
 
-describe("a Supplier on the stand-in (no Telegram)", () => {
-  it("gets prepared messages; the Owner pastes the reply and types the prices the stand-in reader cannot read", async () => {
-    const { db, store, butter, choc, supplier } = await shopWith({ standIn: true, reader: standInQuoteReader() });
+describe("a Supplier who has not tapped their Telegram link (Telegram only, user 2026-12-07)", () => {
+  it("the request waits, reaches no port, and goes out on Telegram the moment they tap; then the round goes on", async () => {
+    const { store, butter, choc, bind, says, sent } = await shopWith();
     const loop = store.negotiation();
     const started = await loop.start({ needBy: NEED_BY, lines: [{ ingredientId: butter, quantity: 24 }, { ingredientId: choc, quantity: 8 }] });
-    expect(started.asked[0]).toMatchObject({ status: "prepared", link: expect.stringMatching(/^https:\/\/wa\.me\/60111000002\?text=/) });
-    const id = (await loop.board()).waiting[0]!.id;
+    expect(started.asked[0]).toMatchObject({ status: "paused", waitsFor: "link", link: null });
+    expect(sent()).toEqual([]);
+    expect((await loop.board()).waiting[0]).toMatchObject({ channel: "whatsapp", lastOut: { status: "paused" } });
 
-    await loop.paste(id, REPLY_1);
-    let card = (await loop.board()).held[0]!;
-    expect(card.lines.map((l) => l.hold?.kind)).toEqual(["unread", "unread"]);
-    expect((await loop.conversation(supplier)).messages.at(-1)).toMatchObject({ direction: "in", channel: "whatsapp", text: REPLY_1 });
+    await bind();
+    expect(sent()).toEqual([expect.stringContaining("Connected."), expect.stringContaining("Butter 250 g")]);
+    expect((await loop.board()).waiting[0]).toMatchObject({ channel: "telegram", lastOut: { status: "sent" } });
+    await says(REPLY_1);
+    expect(sent().at(-1)).toContain("at RM 9.00 each");
+  });
 
-    await loop.enter(id, { prices: [{ ingredientId: butter, unitPrice: 9.2 }, { ingredientId: choc, unitPrice: 17.6 }], arrivesOn: NEED_BY });
-    // The counter-offer is prepared for the Owner to send from WhatsApp.
-    const thread = (await loop.conversation(supplier)).messages;
-    expect(thread.at(-1)).toMatchObject({ direction: "out", status: "prepared", text: expect.stringContaining("at RM 9.00 each") });
-    await loop.paste(id, REPLY_2);
-    await loop.enter(id, { prices: [{ ingredientId: butter, unitPrice: 8.9 }, { ingredientId: choc, unitPrice: 17.3 }], arrivesOn: null });
-    card = (await loop.board()).ready[0]!;
-    expect(card).toMatchObject({ total: 352, channel: "whatsapp" });
-    const yes = await loop.yes(card.id);
-    expect(yes.message.status).toBe("prepared");
-    expect(await orders(db)).toMatchObject([{ status: "confirmed" }]);
-    await loop.markOrderSent(card.id);
-    expect(await orders(db)).toMatchObject([{ status: "sent" }]);
+  it("with no bot at all, the request waits and nothing is prepared for WhatsApp", async () => {
+    const { store, butter } = await shopWith({ standIn: true, reader: standInQuoteReader() });
+    const started = await store.negotiation().start({ needBy: NEED_BY, lines: [{ ingredientId: butter, quantity: 24 }] });
+    expect(started.asked[0]).toMatchObject({ status: "paused", waitsFor: "link", link: null });
   });
 });
 

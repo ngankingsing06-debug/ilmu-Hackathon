@@ -1,7 +1,7 @@
 /**
  * The sample shop's names on screen (user 2026-12-07). In the database every sample name starts with `SMP-`:
  * that is how the switch to the shop's own data finds and removes them (migrations 0029, 0039), so the data
- * keeps it. The screens show the names without it; the bar on every screen already says "Sample data".
+ * keeps it. The screens show the names without it; the bar on every screen already says "Starter data".
  *
  * `withoutSamplePrefix(store, display)` wraps the store the pages use: what comes out has `SMP-` taken off,
  * and a name that goes back in (a link's product, a form's item) gets it back, so a lookup by name still

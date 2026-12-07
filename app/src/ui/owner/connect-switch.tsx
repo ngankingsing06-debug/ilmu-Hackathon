@@ -7,7 +7,7 @@ import { localeTags, translate } from "../locale";
 
 type Counts = { products: number; receipts: number; lines: number; suppliers: number; items: number; prices: number; orders: number; events: number; rows: number };
 const ROW_WORDS = {
-  products: "Sample products", receipts: "Sales receipts", suppliers: "Suppliers", items: "Stock items",
+  products: "Starter products", receipts: "Sales receipts", suppliers: "Suppliers", items: "Stock items",
   prices: "Prices and quotes", orders: "Orders", events: "Agent log lines about them",
 } as const;
 export type SwitchState = { removed: Counts } | { error: string } | null;
@@ -26,8 +26,8 @@ export function ConnectSwitch({ counts, action }: { counts: Counts; action: (pre
     return (
       <div className="setup-sheet">
         <div className="card setup-result" role="status">
-          <span className="strong">{t("Sample data removed ✓")}</span>
-          <span className="caption">{t("{rows} rows in all. Your shop now shows only its own data; the “Sample data” label is gone.", { rows: n(state.removed.rows) })}</span>
+          <span className="strong">{t("Starter data removed ✓")}</span>
+          <span className="caption">{t("{rows} rows in all. Your shop now shows only its own data.", { rows: n(state.removed.rows) })}</span>
         </div>
         <Link className="btn primary" href="/owner/setup/connect/sales">{t("Import your sales file ›")}</Link>
       </div>
@@ -41,15 +41,15 @@ export function ConnectSwitch({ counts, action }: { counts: Counts; action: (pre
         <dl className="setup-rows">
           {rows.map(([label, value]) => <div key={label}><dt>{t(label)}</dt><dd>{n(value)}</dd></div>)}
         </dl>
-        <p className="caption ink">{t("Only the sample data and what was made from it ({rows} rows in all). Your sign-in, Staff, phones, upload links and language stay.", { rows: n(counts.rows) })}</p>
+        <p className="caption ink">{t("Only the starter data and what was made from it ({rows} rows in all). Your sign-in, Staff, phones, upload links and language stay.", { rows: n(counts.rows) })}</p>
       </div>
       <label className="connect-check">
         <input type="checkbox" name="confirm" value="yes" checked={ticked} onChange={(e) => setTicked(e.target.checked)} />
-        <span>{t("I understand the sample data cannot be brought back")}</span>
+        <span>{t("I understand the starter data cannot be brought back")}</span>
       </label>
       {state && "error" in state && <p className="merchant-form-error" role="alert">{t(state.error)}</p>}
-      <button type="submit" className="btn primary" disabled={!ticked || pending} aria-busy={pending}>{t(pending ? "Removing…" : "Remove the sample data")}</button>
-      <p className="setup-note connect-note">{t("Real and sample data never mix: your own files are refused until this is done, and the sample shop is refused once your data is in.")}</p>
+      <button type="submit" className="btn primary" disabled={!ticked || pending} aria-busy={pending}>{t(pending ? "Removing…" : "Remove the starter data")}</button>
+      <p className="setup-note connect-note">{t("Your own data and the starter data never mix: your own files are refused until this is done, and the starter shop is refused once your data is in.")}</p>
     </form>
   );
 }

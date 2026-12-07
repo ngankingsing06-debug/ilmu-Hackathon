@@ -55,7 +55,7 @@ export const posStrings: Record<string, [string, string]> = {
     "要去年春节和开斋节的数据：上传旧的 POS 导出文件，或开通 Loyverse 的无限历史（每月 5 美元，付给 Loyverse）。",
     "Untuk CNY dan Raya tahun lepas: muat naik eksport POS lama, atau sejarah tanpa had Loyverse (USD 5 sebulan bagi setiap kedai, kepada Loyverse).",
   ],
-  "Remove the sample data and import": ["删除样例数据并导入", "Buang data contoh dan import"],
+  "Remove the starter data and import": ["删除初始数据并导入", "Buang data permulaan dan import"],
   "Undo works for 24 hours after importing.": ["导入后 24 小时内可以撤销。", "Buat asal boleh dalam 24 jam selepas import."],
   "POS · Loyverse": ["POS · Loyverse", "POS · Loyverse"],
   Store: ["门店", "Kedai"],
@@ -92,7 +92,7 @@ export const posStrings: Record<string, [string, string]> = {
   ],
   "That does not look like a Loyverse key: copy it again from Access Tokens": ["这看起来不像 Loyverse 密钥：请从 Access Tokens 重新复制", "Itu tidak kelihatan seperti kunci Loyverse: salin semula dari Access Tokens"],
   "A POS is already connected: disconnect it first": ["已经连接了一个 POS：请先断开", "POS sudah disambungkan: putuskan dahulu"],
-  "The sample data goes first: tick “Remove the sample data and import”": ["要先删除样例数据：请勾选“删除样例数据并导入”", "Data contoh perlu dibuang dahulu: tandakan “Buang data contoh dan import”"],
+  "The starter data goes first: tick “Remove the starter data and import”": ["要先删除初始数据：请勾选“删除初始数据并导入”", "Data permulaan dibuang dahulu: tandakan “Buang data permulaan dan import”"],
   "daily upload for now": ["暂时每天上传", "muat naik harian buat masa ini"],
   "A key opens your whole Loyverse account. Stockvia reads receipts (with their items and refunds) and store names, adds one sale notification, changes nothing else, keeps no customers' names or phones, and stores the key encrypted.": [
     "密钥能打开你整个 Loyverse 账户。Stockvia 只读取收据（连同商品和退款）和门店名称，加一个销售通知，不改别的，不保存顾客姓名或电话，密钥加密保存。",

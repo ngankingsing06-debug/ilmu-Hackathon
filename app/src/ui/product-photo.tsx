@@ -5,6 +5,7 @@ import { Icon } from "./icons";
 import { useLanguage } from "./language";
 import { translate } from "./locale";
 import { thumb } from "./thumbs";
+import { productPhoto } from "./product-photos";
 
 export const catalogStorageKey = "stockvia-demo-catalog-details-v1";
 export const catalogPhotoChanged = "stockvia:catalog-photo";
@@ -18,6 +19,9 @@ const ingredientPhotos = new Map([
   ["Dairy Segar Unsalted Butter 250 g", "butter"],
   ["Dairy Segar Whipping Cream 1 L", "cream"],
 ]);
+
+/** A bundled stock photo (with credits in /ingredient-photos/credits.txt) shows for this product. */
+export const hasCreditedPhoto = (name: string) => ingredientPhotos.has(name);
 
 function subscribe(listener: () => void) {
   const onStorage = (event: StorageEvent) => { if (!event.key || event.key === catalogStorageKey) listener(); };
@@ -39,13 +43,14 @@ function findUpload(name: string): string | undefined {
 
 const noUpload = () => undefined;
 
-function PhotoSource({ name, upload, fallback, catalog }: { name: string; upload?: string; fallback?: string; catalog: boolean }) {
+function PhotoSource({ name, upload, fallback, illustrative = false, catalog }: { name: string; upload?: string; fallback?: string; illustrative?: boolean; catalog: boolean }) {
   const locale = useLanguage();
   const [failedUpload, setFailedUpload] = useState<string>();
   const [failedDefault, setFailedDefault] = useState(false);
   const image = useRef<HTMLImageElement>(null);
   const useUpload = Boolean(upload && upload !== failedUpload);
   const src = useUpload ? upload : failedDefault ? undefined : fallback;
+  const alt = useUpload || !illustrative ? name : translate(locale, "Illustrative ingredient photo for {product}", { product: name });
   useEffect(() => {
     // A failed local asset can finish before React attaches its image error handler.
     if (image.current?.complete && image.current.naturalWidth === 0) {
@@ -53,13 +58,14 @@ function PhotoSource({ name, upload, fallback, catalog }: { name: string; upload
       else setFailedDefault(true);
     }
   }, [src, upload, useUpload]);
-  if (!src && !catalog && !fallback) return <>{thumb(name)}</>;
+  // No picture: a blank that keeps grid columns in place (UI polish: a lone "•" read as a stray bullet).
+  if (!src && !catalog && !fallback) { const picture = thumb(name); return picture === "•" ? <span className="product-photo none" aria-hidden="true" /> : <>{picture}</>; }
   return (
     <span className="product-photo" aria-hidden={catalog ? undefined : true}>
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element -- small local WebP or browser-local data URL
         <img ref={image} src={src} width={catalog ? 72 : 34} height={catalog ? 72 : 34} loading="lazy" decoding="async"
-          alt={catalog ? useUpload ? name : translate(locale, "Illustrative ingredient photo for {product}", { product: name }) : ""}
+          alt={catalog ? alt : ""}
           onError={() => useUpload ? setFailedUpload(upload) : setFailedDefault(true)} />
       ) : <span role={catalog ? "img" : undefined} aria-label={catalog ? translate(locale, "No product photo") : undefined}><Icon name="box" size={catalog ? 25 : 16} /></span>}
     </span>
@@ -71,10 +77,11 @@ export function ProductPhoto({ name, upload, catalog = false, knownOnly = false 
 }) {
   const shared = useSyncExternalStore(subscribe, () => catalog ? undefined : findUpload(name), noUpload);
   const local = catalog ? upload : shared;
+  const photo = productPhoto(name);
   const kind = ingredientPhotos.get(name);
-  if (knownOnly && !kind && !local) return null;
+  if (knownOnly && !photo && !kind && !local) return null;
   return <PhotoSource key={name} name={name} upload={local}
-    fallback={kind ? `/ingredient-photos/${kind}.webp` : undefined} catalog={catalog} />;
+    fallback={photo ?? (kind ? `/ingredient-photos/${kind}.webp` : undefined)} illustrative={!photo && !!kind} catalog={catalog} />;
 }
 
 export function ProductLabel({ name }: { name: string }) {

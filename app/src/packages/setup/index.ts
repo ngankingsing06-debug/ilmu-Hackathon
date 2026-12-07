@@ -8,7 +8,7 @@
  * then do it.
  *
  * Sheets (CSV, header row; `|` separates several names):
- * - Suppliers: `supplier, whatsapp, lead_days, order_cycle_days[, delivers]`
+ * - Suppliers: `supplier, whatsapp, lead_days, order_cycle_days[, delivers][, telegram]`
  * - Items: `product, unit, pack_size, supplier, supplier_names, supplier_code, units_per_pack, pack_label,
  *   contract, needs_expiry, shelf_days, safety_stock` (one row per item and Supplier; the first row of an
  *   item makes that Supplier its default)
@@ -22,6 +22,8 @@ import { parseSheet } from "./lib/sheet.js";
 export interface SupplierRow {
   name: string;
   whatsapp: string;
+  /** Their Telegram username without "@"; null or absent: none given (one already on record is kept). */
+  telegram?: string | null;
   leadDays: number;
   orderCycleDays: number;
   delivers?: boolean;
@@ -102,11 +104,12 @@ export function setupFor(session: Session): Setup {
         let added = 0, updated = 0;
         for (const r of rows) {
           const [row] = await tx.query<{ inserted: boolean }>(
-            `insert into suppliers (name, whatsapp, lead_days, order_cycle_days, delivers) values ($1, $2, $3, $4, $5)
+            `insert into suppliers (name, whatsapp, lead_days, order_cycle_days, delivers, telegram) values ($1, $2, $3, $4, $5, $6)
              on conflict (name) do update set whatsapp = excluded.whatsapp, lead_days = excluded.lead_days,
-               order_cycle_days = excluded.order_cycle_days, delivers = excluded.delivers
+               order_cycle_days = excluded.order_cycle_days, delivers = excluded.delivers,
+               telegram = coalesce(excluded.telegram, suppliers.telegram)
              returning (xmax = 0) as inserted`,
-            [r.name.trim(), r.whatsapp, r.leadDays, r.orderCycleDays, r.delivers ?? true],
+            [r.name.trim(), r.whatsapp, r.leadDays, r.orderCycleDays, r.delivers ?? true, r.telegram ?? null],
           );
           if (row!.inserted) added++;
           else updated++;

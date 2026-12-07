@@ -74,7 +74,7 @@ function CountBar({ count, locale }: { count: number; locale: Locale }) {
  */
 export function TrustCard({ s, locale, stop }: { s: TrustSupplierView; locale: Locale; stop: ReactNode }) {
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
-  const channel = s.channel === "telegram" ? t("Telegram ✓") : s.channel === "whatsapp_business" ? t("WhatsApp Business ✓") : t("WhatsApp (you send): cannot be allowed");
+  const channel = s.channel === "telegram" ? t("Telegram ✓") : t("Not on Telegram yet: cannot be allowed");
   // Allowed but now sent by hand: "cannot be allowed" would contradict the chip; the reason is said once below.
   const facts: string[] = waitingForTelegram(s) ? [] : [channel];
   if (s.items.length) facts.push(s.items.slice(0, 3).join(", ") + (s.items.length > 3 ? "…" : ""));
@@ -246,7 +246,7 @@ export function AutoOrderedCard({ orders, locale, readWrong, cancel }: {
             </p>
             <p className="caption">
               {t(o.replies > 1 ? "The round closed: best of {count} replies." : "The round closed: the only reply.", { count: o.replies })}{" "}
-              {t(o.order?.message === "sent" ? "Sent." : o.order?.message === "paused" ? "Waiting: automatic sending is off." : o.order?.message === "prepared" ? "Prepared: send it from WhatsApp." : "Not sent")}
+              {t(o.order?.message === "sent" ? "Sent." : o.order?.message === "paused" ? "Waiting: automatic sending is off." : "Not sent")}
             </p>
             <div className="trust-actions">{readWrong(o.id)}{cancel(o.id)}</div>
             {o.order && <Link className="caption" href={`/owner/orders/${o.order.id}/check`}>{t("Check the delivery against their words ›")}</Link>}

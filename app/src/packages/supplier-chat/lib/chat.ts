@@ -1,10 +1,9 @@
 import { createHash, randomBytes } from "node:crypto";
 import { agentEventsFor } from "../../agent-events/index.js";
-import { whatsappLink } from "../../agent/index.js";
 import type { InboundFile, InboundMessage, SendResult, SupplierMessaging, WebhookRequest } from "../../connections/index.js";
 import type { Session } from "../../db/index.js";
 import { PAUSED_REASON, stopSwitchFor } from "../../stop-switch/index.js";
-import type { ChatFile, ChatMessage, ChatSupplier, KeptFile, Received, SentMessage, SupplierChat } from "./types.js";
+import type { ChatFile, ChatMessage, ChatSupplier, KeptFile, Received, SentMessage, SupplierChat, WaitsFor } from "./types.js";
 import { words } from "./words.js";
 
 /**
@@ -70,7 +69,7 @@ export function chatOn(session: Session, { messaging, now, shop }: Options): Sup
   async function suppliers(onlyId?: number): Promise<ChatSupplier[]> {
     const rows = await session.query<{
       id: number; name: string; whatsapp: string | null; lead_days: number; items: string[] | null;
-      chat_id: string | null; tapped_by: string | null; bound_at: string | null; link_made_at: string | null; last_at: string | null;
+      chat_id: string | null; tapped_by: string | null; bound_at: string | null; link_made_at: string | null; last_at: string | null; waiting: number;
     }>(
       `select s.id, s.name, s.whatsapp, s.lead_days,
               (select array_agg(distinct i.name order by i.name) from ingredients i
@@ -79,7 +78,8 @@ export function chatOn(session: Session, { messaging, now, shop }: Options): Sup
                    or exists (select 1 from supplier_quotes q where q.supplier_id = s.id and q.ingredient_id = i.id and q.source <> 'sample')) as items,
               c.chat_id, c.tapped_by, c.bound_at,
               (select max(l.created_at) from supplier_link_codes l where l.supplier_id = s.id and l.used_at is null and l.revoked_at is null) as link_made_at,
-              (select max(m.at) from supplier_messages m where m.supplier_id = s.id) as last_at
+              (select max(m.at) from supplier_messages m where m.supplier_id = s.id) as last_at,
+              (select count(*) from paused_messages p where p.supplier_id = s.id and p.released_at is null and p.waits_for = 'link') as waiting
        from suppliers s left join supplier_chats c on c.supplier_id = s.id
        where $1::bigint is null or s.id = $1
        order by s.name`,
@@ -96,6 +96,7 @@ export function chatOn(session: Session, { messaging, now, shop }: Options): Sup
       boundAt: r.bound_at ? iso(r.bound_at) : null,
       linkMadeAt: r.link_made_at ? iso(r.link_made_at) : null,
       lastMessageAt: r.last_at ? iso(r.last_at) : null,
+      waiting: Number(r.waiting),
     }));
   }
 
@@ -228,8 +229,7 @@ export function chatOn(session: Session, { messaging, now, shop }: Options): Sup
         await log(tx).record({ kind: "owner_tap", by: "person", at, reason: "Made a Telegram link", subject: { supplierId } });
         return s;
       });
-      const invite = say.invite(supplier.name, link, code);
-      return { link, invite, whatsapp: supplier.whatsapp ? whatsappLink(supplier.whatsapp, invite) : null };
+      return { link, invite: say.invite(supplier.name, link, code) };
     },
 
     async cancelLink(supplierId) {
@@ -240,13 +240,19 @@ export function chatOn(session: Session, { messaging, now, shop }: Options): Sup
       const body = text.trim();
       if (!body || body.length > MAX_TEXT) throw new Error(`A message is 1 to ${MAX_TEXT} characters`);
       const s = await supplierRow(session, supplierId);
-      // The stop switch, checked here, right before the port: the agent's message waits while it is off.
-      if (by === "agent" && !(await stopSwitchFor(session).automatic())) {
+      // Telegram only: until they tap their link there is no chat to send to, so the message waits for the tap.
+      const waitsFor: WaitsFor | null = !s.chat_id ? "link"
+        // The stop switch, checked here, right before the port: the agent's message waits while it is off.
+        : by === "agent" && !(await stopSwitchFor(session).automatic()) ? "switch" : null;
+      if (waitsFor) {
         return session.transaction(async (tx) => {
           const at = now();
-          const [row] = await tx.query<{ id: number }>(`insert into paused_messages (supplier_id, body, at) values ($1, $2, $3) returning id`, [supplierId, body, at]);
-          await log(tx).record({ kind: "held", by: "agent", at, reason: PAUSED_REASON, subject: { supplierId } });
-          return { id: Number(row!.id), status: "paused" as const, channel: s.chat_id ? "telegram" as const : "whatsapp" as const, link: null, failure: null };
+          const [row] = await tx.query<{ id: number }>(
+            `insert into paused_messages (supplier_id, body, at, waits_for, sent_by) values ($1, $2, $3, $4, $5) returning id`,
+            [supplierId, body, at, waitsFor, by === "agent" ? "agent" : "owner"],
+          );
+          await log(tx).record({ kind: "held", by, at, reason: waitsFor === "link" ? say.waitsForLink(s.name) : PAUSED_REASON, subject: { supplierId } });
+          return { id: Number(row!.id), status: "paused" as const, channel: "telegram" as const, link: null, failure: null, waitsFor };
         });
       }
       const result = await messaging.send(contactOf(s), body);
@@ -255,7 +261,8 @@ export function chatOn(session: Session, { messaging, now, shop }: Options): Sup
 
     async waiting() {
       const rows = await session.query<{ id: number; supplier_id: number; name: string; body: string; at: string }>(
-        `select p.id, p.supplier_id, s.name, p.body, p.at from paused_messages p join suppliers s on s.id = p.supplier_id where p.released_at is null order by p.id`,
+        `select p.id, p.supplier_id, s.name, p.body, p.at from paused_messages p join suppliers s on s.id = p.supplier_id
+         where p.released_at is null and p.waits_for = 'switch' order by p.id`,
       );
       return rows.map((r) => ({ id: Number(r.id), supplierId: Number(r.supplier_id), supplier: r.name, text: r.body, at: iso(r.at) }));
     },
@@ -263,18 +270,13 @@ export function chatOn(session: Session, { messaging, now, shop }: Options): Sup
     async releasePaused(pausedId) {
       if (!(await stopSwitchFor(session).automatic())) throw new Error("Automatic sending is off: turn it on first, then send");
       // Claimed before it is sent, so two taps at once send it once.
-      const [claimed] = await session.query<{ id: number; supplier_id: number; body: string }>(
-        `update paused_messages set released_at = $2 where id = $1 and released_at is null returning id, supplier_id, body`,
+      // Claimed before it is sent, so two taps at once send it once. A message waiting for the Supplier's tap is not the Owner's to send.
+      const [claimed] = await session.query<Claimed>(
+        `update paused_messages set released_at = $2 where id = $1 and released_at is null and waits_for = 'switch' returning id, supplier_id, body, sent_by`,
         [pausedId, now()],
       );
       if (!claimed) throw new Error("That message is no longer waiting");
-      const s = await supplierRow(session, Number(claimed.supplier_id));
-      const result = await messaging.send(contactOf(s), claimed.body);
-      return session.transaction(async (tx) => {
-        const kept = await keepOutgoing(tx, s.id, claimed.body, result, "agent", "sent", s.chat_id !== null);
-        await tx.query(`update paused_messages set message_id = $2 where id = $1`, [claimed.id, kept.id]);
-        return kept;
-      });
+      return sendClaimed(claimed);
     },
 
     async cancelPaused(pausedId) {
@@ -314,8 +316,8 @@ export function chatOn(session: Session, { messaging, now, shop }: Options): Sup
         `select id, direction, channel, status, body, at, sent_by, link, failure from supplier_messages where supplier_id = $1 order by at, id`,
         [supplierId],
       );
-      const waiting = await session.query<{ id: number; body: string; at: string }>(
-        `select id, body, at from paused_messages where supplier_id = $1 and released_at is null order by id`,
+      const waiting = await session.query<{ id: number; body: string; at: string; waits_for: WaitsFor; sent_by: "agent" | "owner" }>(
+        `select id, body, at, waits_for, sent_by from paused_messages where supplier_id = $1 and released_at is null order by id`,
         [supplierId],
       );
       const files = await session.query<{ id: number; message_id: number; kind: ChatFile["kind"]; file_name: string | null; mime_type: string | null; size_bytes: number | null; kept: boolean; note: string | null }>(
@@ -341,11 +343,12 @@ export function chatOn(session: Session, { messaging, now, shop }: Options): Sup
         })).concat(waiting.map((w): ChatMessage => ({
           id: -Number(w.id),
           direction: "out",
-          channel: supplier.telegram === "connected" ? "telegram" : "whatsapp",
+          channel: "telegram",
           status: "paused",
+          waitsFor: w.waits_for,
           text: w.body,
           at: iso(w.at),
-          by: "agent",
+          by: w.sent_by,
           link: null,
           failure: null,
           files: [],
@@ -408,7 +411,44 @@ export function chatOn(session: Session, { messaging, now, shop }: Options): Sup
             : { kind: "answered", by: "agent", at: now(), counts: { messages: 1 } });
         }
       }
+      if (done.outcome === "bound" && done.answer === say.welcome) await afterTap(done.supplierId!);
       return { ok: true, outcome: done.outcome, supplierId: done.supplierId };
+    }
+  }
+
+  type Claimed = { id: number; supplier_id: number; body: string; sent_by: "agent" | "owner" };
+
+  /** Sends a waiting message already claimed (released_at set), keeps it and links the two. */
+  async function sendClaimed(claimed: Claimed): Promise<SentMessage> {
+    const s = await supplierRow(session, Number(claimed.supplier_id));
+    const result = await messaging.send(contactOf(s), claimed.body);
+    return session.transaction(async (tx) => {
+      const kept = await keepOutgoing(tx, s.id, claimed.body, result, claimed.sent_by === "agent" ? "agent" : "person", "sent", s.chat_id !== null);
+      await tx.query(`update paused_messages set message_id = $2 where id = $1`, [claimed.id, kept.id]);
+      return kept;
+    });
+  }
+
+  /**
+   * A Supplier just tapped their link: what waited for the tap goes out on Telegram, oldest first. Sending it is
+   * automatic, so while automatic sending is off it joins the Owner's Send-or-Cancel list instead (ADR-0014).
+   */
+  async function afterTap(supplierId: number) {
+    if (!(await stopSwitchFor(session).automatic())) {
+      await session.query(`update paused_messages set waits_for = 'switch' where supplier_id = $1 and released_at is null and waits_for = 'link'`, [supplierId]);
+      return;
+    }
+    // Claimed one at a time, so a second webhook for the same tap cannot send one twice.
+    for (;;) {
+      const [claimed] = await session.query<Claimed>(
+        `update paused_messages set released_at = $2
+         where id = (select id from paused_messages where supplier_id = $1 and released_at is null and waits_for = 'link' order by id limit 1)
+           and released_at is null
+         returning id, supplier_id, body, sent_by`,
+        [supplierId, now()],
+      );
+      if (!claimed) return;
+      await sendClaimed(claimed);
     }
   }
   return chat;

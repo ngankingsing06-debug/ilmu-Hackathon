@@ -12,11 +12,11 @@ const validLocalRecord = (data: unknown): data is Details =>
   !!data && typeof data === "object" && "sku" in data && typeof data.sku === "string" && "barcode" in data && typeof data.barcode === "string" &&
   (!("image" in data) || (typeof data.image === "string" && localImagePattern.test(data.image)));
 
-export function Catalog({ items }: { items: CatalogRow[] }) {
+export function Catalog({ items, initialSearch = "" }: { items: CatalogRow[]; initialSearch?: string }) {
   const locale = useLanguage();
   const t = (text: string) => translate(locale, text);
   const [details, setDetails] = useState<Record<number, Details>>({});
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch);
   const [category, setCategory] = useState("");
   const [stock, setStock] = useState("");
   const [edit, setEdit] = useState<number | null>(null);
@@ -83,10 +83,12 @@ export function Catalog({ items }: { items: CatalogRow[] }) {
     }
   }
 
+  const searchTerms = search.trim().toLowerCase().split(/\s+/);
   const filtered = items.filter((item) => {
     const local = details[item.id] ?? empty;
     const text = [item.name, item.brand, item.variant, item.packaging, item.category, local.sku, local.barcode].join(" ").toLowerCase();
-    return text.includes(search.trim().toLowerCase()) && (!category || item.category === category) &&
+    const searchable = text.replace(/\s+/g, "");
+    return searchTerms.every((term) => searchable.includes(term)) && (!category || item.category === category) &&
       (!stock || (stock === "out" ? item.available <= 0 : stock === "low" ? item.available > 0 && item.available <= item.safety : item.available > item.safety));
   });
 
@@ -110,14 +112,16 @@ export function Catalog({ items }: { items: CatalogRow[] }) {
       <ul className="list catalog-grid">
         {filtered.map((item) => {
           const local = details[item.id] ?? empty;
-          const showsPackInName = item.packaging && item.name.endsWith(` ${item.packaging}`);
           return (
             <li className="card catalog-item" id={`product-${item.id}`} key={item.id}>
               <div className="catalog-heading">
                 <div className="catalog-image"><ProductPhoto name={item.name} upload={local.image} catalog /></div>
-                <div>
-                  <h2 className="heading">{showsPackInName ? <>{item.name.slice(0, -item.packaging.length)}<span className="catalog-pack">{item.packaging}</span></> : item.name}</h2>
-                  <p className="caption">{[item.brand, item.variant, item.packaging].filter(Boolean).join(" · ")}</p>
+                <div className="catalog-product-name">
+                  {item.brand && <p className="caption catalog-brand">{item.brand}</p>}
+                  <h2 className="heading">
+                    {item.variant || item.name}
+                    {item.packaging && <> <span className="catalog-pack">· {item.packaging}</span></>}
+                  </h2>
                 </div>
               </div>
               <dl className="catalog-facts">

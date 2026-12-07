@@ -84,7 +84,7 @@ export async function undoSalesImport(id: number): Promise<{ undone: true } | { 
 
 export async function switchFromSample(_previous: SwitchResult, form: FormData): Promise<SwitchResult> {
   try {
-    if (form.get("confirm") !== "yes") return { error: "Tick the box first: the sample data cannot be brought back." };
+    if (form.get("confirm") !== "yes") return { error: "Tick the box first: the starter data cannot be brought back." };
     const removed = await (await setup()).switchToOwnData();
     refresh();
     return { removed };

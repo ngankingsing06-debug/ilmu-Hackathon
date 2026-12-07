@@ -163,7 +163,7 @@ export function MessagesFlow({
     const tally = { sent: done.sent + (kind === "sent" ? 1 : 0), skipped: done.skipped + (kind === "skip" ? 1 : 0) };
     setDone(tally);
     if (step.index + 1 < queue.length) setStep({ at: "message", index: step.index + 1 });
-    else router.push("/owner/orders");
+    else router.push("/owner/orders?view=returns");
   }
 
   // Saved once the Owner stops typing for a second (r5 nit 6), not only when the box loses focus.
@@ -197,7 +197,7 @@ export function MessagesFlow({
   return (
     <>
       {value.demo && value.messages.length > 0 && (
-        <p className="demo-note"><b>{t("Demo store:")}</b> {t("the WhatsApp numbers are made up, so nothing opens. You see each message in full and mark it as sent. In a real shop each one opens your WhatsApp with the message ready.")}</p>
+        <p className="demo-note"><b>{t("Practice store:")}</b> {t("the WhatsApp numbers are made up, so nothing opens. You see each message in full and mark it as sent. In a real shop each one opens your WhatsApp with the message ready.")}</p>
       )}
       {value.messages.length === 0 && (
         <section className="card">
@@ -278,7 +278,7 @@ export function MessagesFlow({
             {t(queue.length === 1 ? "Send {count} message?" : "Send {count} messages?", { count: queue.length })}
           </h2>
           <p className="body-text muted">
-            <Text>{value.demo ? "Demo messages stay in Stockvia." : "Review and send each draft in WhatsApp."}</Text>
+            <Text>{value.demo ? "These messages stay in Stockvia." : "Review and send each draft in WhatsApp."}</Text>
           </p>
           <ol className="list sheet-list">
             {queue.map((m, i) => (
@@ -331,7 +331,7 @@ export function MessagesFlow({
                 <Text>{"Skip this one"}</Text>
               </button>
               <details className="caption">
-                <summary><Text>{"The WhatsApp link (not opened in the demo)"}</Text></summary>
+                <summary><Text>{"The WhatsApp link (not opened here)"}</Text></summary>
                 <code className="link-text">{current.link}</code>
               </details>
             </>

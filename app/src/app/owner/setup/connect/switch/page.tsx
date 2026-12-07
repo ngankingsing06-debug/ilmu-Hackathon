@@ -25,7 +25,7 @@ export default async function ConnectSwitchPage() {
       <div className="page setup-page">
         {counts ? <ConnectSwitch counts={counts} action={switchFromSample} /> : (
           <>
-            <p className="card setup-result" role="status">{t("Your shop shows only its own data ✓ There is no sample data to remove.")}</p>
+            <p className="card setup-result" role="status">{t("Your shop shows only its own data ✓ There is no starter data to remove.")}</p>
             <Link className="btn" href="/owner/setup/connect">{t("Back to the steps")}</Link>
           </>
         )}

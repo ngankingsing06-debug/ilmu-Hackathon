@@ -204,9 +204,9 @@ export async function runShopStory(options: { log?: (line: string) => void } = {
     const confirmed = await owner.purchasing.confirmSuggestedLimits();
     log(`  Confirm all: ${confirmed.set} limits at the last price + 10%`);
 
-    // The Supplier with the most on the Buy list taps the shop's Telegram link (the others are reached through the
-    // in-memory messaging port, which stands in for Telegram here).
-    const bySupplier = [...buy.orders].filter((x) => !x.contract).sort((a, b) => b.lines.length - a.lines.length).slice(0, 1).map((x) => x.supplier);
+    // Every Supplier on the Buy list taps the shop's Telegram link once (Suppliers are on Telegram only: a message to
+    // one who has not tapped waits). The in-memory messaging port stands in for Telegram; the one with most lines answers first.
+    const bySupplier = [...buy.orders].filter((x) => !x.contract).sort((a, b) => b.lines.length - a.lines.length).map((x) => x.supplier);
     const ids = new Map<string, { id: number; chat: string }>();
     let update = 1000;
     for (const [k, name] of bySupplier.entries()) {

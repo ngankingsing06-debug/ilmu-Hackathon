@@ -32,7 +32,7 @@ export function SeasonBanner({ season, locale, setSeasonBuy }: {
   );
 }
 
-/** "Based on sales to Tue 1 Dec": sales after it are projected (ticket real-shop/08). */
+/** "Sales data through 4 Dec": sales after it are forecasts (ticket real-shop/08; plain words, user 2026-12-07). */
 export function SalesTo({ date, locale }: { date: string; locale: Locale }) {
-  return <p className="caption">{translate(locale, "Based on sales to {date}; later days are projected.", { date: dayLabel(date, locale) })}</p>;
+  return <p className="caption sales-to">{translate(locale, "Sales data through {date}. Later dates are forecasts.", { date: dayLabel(date, locale) })}</p>;
 }

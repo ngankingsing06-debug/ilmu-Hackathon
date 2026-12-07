@@ -1,5 +1,5 @@
-// Manage → Suppliers and a Supplier's conversation at the store seam (ticket real-shop/05). The demo has no
-// bot: every Supplier shows as WhatsApp and a message is prepared with a wa.me link, as before. The shop
+// Manage → Suppliers and a Supplier's conversation at the store seam (ticket real-shop/05). Without a bot no
+// Supplier is reachable: a message waits (Telegram only since 2026-12-07, never a WhatsApp draft). The shop
 // with a bot (in-memory messaging here) binds a tapped link and shows the conversation, kept across a restart.
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -17,7 +17,7 @@ afterEach(() => {
 const memoryHook = (body: object) => ({ headers: new Headers({ "x-memory-secret": "memory-secret" }), rawBody: JSON.stringify(body) });
 
 describe("the Suppliers screens", () => {
-  it("in the demo (no bot) every Supplier is on WhatsApp and a message is prepared, never sent", async () => {
+  it("with no bot every Supplier is off Telegram and a message waits, never sent and never a WhatsApp draft", async () => {
     const store = await openDemoStore({ retail: true });
     const { telegram, suppliers } = await store.owner().suppliers.list();
     expect(telegram).toBe(false);
@@ -25,8 +25,9 @@ describe("the Suppliers screens", () => {
     expect(suppliers.every((s) => s.telegram === "off")).toBe(true);
     const first = suppliers[0]!;
     const sent = await store.owner().suppliers.send(first.id, "Price for flour?");
-    expect(sent).toMatchObject({ status: "prepared", channel: "whatsapp", link: expect.stringMatching(/^https:\/\/wa\.me\/\d+\?text=Price%20for%20flour%3F$/) });
-    expect((await store.owner().suppliers.conversation(first.id)).messages).toMatchObject([{ status: "prepared", by: "owner", text: "Price for flour?" }]);
+    expect(sent).toMatchObject({ status: "paused", waitsFor: "link", link: null });
+    expect((await store.owner().suppliers.conversation(first.id)).messages).toMatchObject([{ status: "paused", waitsFor: "link", by: "owner", text: "Price for flour?" }]);
+    expect((await store.owner().suppliers.list()).suppliers[0]).toMatchObject({ waiting: 1 });
     await expect(store.owner().suppliers.makeLink(first.id)).rejects.toThrow("Telegram is not connected");
     await store.close();
   });

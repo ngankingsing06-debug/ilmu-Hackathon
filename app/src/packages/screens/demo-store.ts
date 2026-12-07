@@ -69,7 +69,7 @@ async function bakeChanges(db: Db, date: string): Promise<OwnerStaffChange[]> {
 /**
  * The retail demo shop as a judge finds it in the evening (review 2026-12-04 r3, I1): today's sales are
  * already in, so Today → Replenishment → Buy → Quotes tells the whole story without importing first.
- * "Use the sample shop's export" stays harmless: its receipts are already in, so nothing changes.
+ * "Use the starter shop's export" stays harmless: its receipts are already in, so nothing changes.
  */
 async function seedRetailShop(db: Db): Promise<DemoBakeryIds> {
   const ids = await seedRetailDemo(db);

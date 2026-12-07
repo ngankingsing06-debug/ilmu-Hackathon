@@ -89,7 +89,7 @@ describe("the Owner connects the shop's own data", () => {
     const { preview } = await setup.readPosFile(own);
     expect(preview!.sample).toMatchObject({ suppliers: 6, products: expect.any(Number), receipts: expect.any(Number) });
     expect(preview!.sample!.receipts).toBeGreaterThan(10);
-    await expect(setup.importPosFile(own, {}, { switchFromSample: false })).rejects.toThrow(/still shows the sample data/);
+    await expect(setup.importPosFile(own, {}, { switchFromSample: false })).rejects.toThrow(/still shows the starter data/);
     expect(await store.hasSampleData()).toBe(true);
 
     const done = await setup.importPosFile(own, {}, { switchFromSample: true });
@@ -114,6 +114,6 @@ describe("the Owner connects the shop's own data", () => {
     expect(preview).toMatchObject({ suppliers: 6 });
     expect(await setup.switchToOwnData()).toEqual(preview);
     expect(await setup.sampleData()).toBeNull();
-    await expect(setup.switchToOwnData()).rejects.toThrow(/no sample data/);
+    await expect(setup.switchToOwnData()).rejects.toThrow(/no starter data/);
   });
 });

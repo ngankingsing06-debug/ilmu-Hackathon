@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { explainShop, translate } from "../../../ui/locale";
 import { PageHeader } from "../../../ui/page-header";
-import { bandWords, clockOf, rm, timeOf, weekdayOf } from "../../../ui/shop/format";
+import { bandWords, rm, weekdayOf } from "../../../ui/shop/format";
 import { TabBar } from "../../../ui/tabbar";
 import { currentLanguage } from "../../language";
 import { requireRole } from "../../session";
@@ -13,10 +13,6 @@ import "../../shop/shop.css";
 export const dynamic = "force-dynamic";
 
 const SAVED_WORDS = { details: "Shop details saved.", hours: "Opening hours saved.", delivery: "Delivery area and slot saved.", items: "Items on the page updated." } as const;
-const STATUS_WORDS = {
-  awaiting_payment_at_pickup: "Waiting for pickup", awaiting_payment_at_door: "Waiting for the run", on_run: "On the run", handed_over: "Delivered", picked_up: "Collected",
-  not_home: "Nobody was home", cancelled: "Cancelled",
-} as const;
 
 /**
  * The Owner's settings for the customer shop page (ticket real-shop/11): the seller's details shown on every
@@ -38,7 +34,7 @@ export default async function OwnerShopPage({ searchParams }: { searchParams: Pr
 
   return (
     <main>
-      <PageHeader title="Shop page" subtitle={t("What customers see, and how they can order")} back="/owner/workspace" />
+      <PageHeader title="Shop profile" subtitle={t("What customers see, and how they can order")} back="/owner/workspace" />
       <div className="page">
         {query.problem && <p className="card amber" role="alert">{explainShop(locale, query.problem)}</p>}
         {saved && <p className="card white" role="status">{t(saved)}</p>}
@@ -135,19 +131,9 @@ export default async function OwnerShopPage({ searchParams }: { searchParams: Pr
 
         <section className="card white stack">
           <div className="card-head">
-            <h2 className="heading">{t("Latest online orders")}</h2>
-            <Link href="/staff/online" className="chip-select line">{t("Work on orders")}</Link>
+            <h2 className="heading">{t("Customer orders")}</h2>
+            <Link href="/owner/orders" className="chip-select line">{t("Open online orders")}</Link>
           </div>
-          {page.orders.length === 0 && <p className="caption">{t("No online orders yet.")}</p>}
-          <ul className="list">
-            {page.orders.map((o) => (
-              <li key={o.orderNumber} className="row-item shop-row">
-                <span>{o.orderNumber} · {t(o.kind === "pickup" ? "Pickup" : "Shop delivery")}<span className="caption" style={{ display: "block" }}>{timeOf(o.placedAt, locale)} · {t(STATUS_WORDS[o.status as keyof typeof STATUS_WORDS] ?? "Cancelled")}</span></span>
-                <span className="strong">{rm(o.total)}</span>
-              </li>
-            ))}
-          </ul>
-          {slot && <p className="caption">{t("Delivery slot")}: {clockOf(slot.starts, locale)}–{clockOf(slot.ends, locale)}</p>}
         </section>
       </div>
       <TabBar role="owner" active="/owner/shop" ready={OWNER_READY} />

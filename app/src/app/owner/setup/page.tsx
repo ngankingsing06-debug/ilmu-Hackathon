@@ -5,7 +5,9 @@ import { PageHeader } from "../../../ui/page-header";
 import { TabBar } from "../../../ui/tabbar";
 import { currentLanguage } from "../../language";
 import { requireRole } from "../../session";
-import { shopSetup } from "../../store";
+import { appStore, shopSetup } from "../../store";
+import { TimeThisWeek } from "../../../ui/owner/shift-report";
+import { saveBaseline } from "../actions";
 import { OWNER_READY } from "../tabs";
 import { checkPosExport, importSheet, makeUploadLink, revokeUploadLink } from "./actions";
 import "../staff/staff.css";
@@ -23,13 +25,15 @@ export default async function SetupPage() {
   const [locale, setup] = await Promise.all([currentLanguage(), shopSetup()]);
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
   const links = await setup.links();
+  // Your time this week against your own usual minutes (moved here from Today, 2026-12-08).
+  const { week } = await (await appStore()).owner().shift();
   const when = new Intl.DateTimeFormat(localeTags[locale], { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kuala_Lumpur" });
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuala_Lumpur" }).format(new Date());
   return (
     <main>
-      <PageHeader title="Setup" subtitle={t("Manage")} back="/owner/workspace" />
+      <PageHeader title="Settings" back="/owner/workspace" />
       <div className="page setup-page">
-        <Link className="card white ready-home" href="/owner/setup/connect">
+        <Link className="card white ready-home" href="/owner/setup/connect" data-ilmu="setup.connect">
           <b>{t("Connect your shop's data")}</b>
           <span className="caption">{t("Sales history, items, today's count and Supplier chats, step by step, on your own.")} ›</span>
         </Link>
@@ -69,11 +73,17 @@ export default async function SetupPage() {
           </Link>
         </section>
 
+        <section aria-labelledby="setup-time">
+          <h2 id="setup-time" className="heading">{t("Time saved")}</h2>
+          <div className="card white shift-card setup-time"><TimeThisWeek week={week} locale={locale} saveBaseline={saveBaseline} /></div>
+        </section>
+
         <section aria-labelledby="setup-sheets">
           <h2 id="setup-sheets" className="heading">{t("Setup sheets")}</h2>
-          <SheetForm kind="suppliers" title="Suppliers" help="Columns: supplier, whatsapp, lead_days, order_cycle_days, delivers" day={null} action={importSheet} />
-          <SheetForm kind="items" title="Items and Supplier packs" help="Columns: product, unit, pack_size, supplier, supplier_names (a|b), supplier_code, units_per_pack, pack_label, contract, needs_expiry, shelf_days, safety_stock" day={today} action={importSheet} />
-          <SheetForm kind="stock" title="Opening count" help="Columns: product, quantity, expiry" day={today} action={importSheet} />
+          <p className="caption">{t("Fill in each sheet in Excel or Google Sheets, save it as a CSV file, and upload it here. Do them in this order.")}</p>
+          <SheetForm kind="suppliers" day={null} action={importSheet} />
+          <SheetForm kind="items" day={today} action={importSheet} />
+          <SheetForm kind="stock" day={today} action={importSheet} />
         </section>
       </div>
       <TabBar role="owner" active="/owner/setup" ready={OWNER_READY} />

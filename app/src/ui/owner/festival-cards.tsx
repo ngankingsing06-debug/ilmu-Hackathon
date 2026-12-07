@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { OwnerFestival, OwnerFestivalItem, OwnerFestivalStock } from "../../packages/screens/index";
 import { translate, type Locale } from "../locale";
 import { dayLabel } from "../thumbs";
+import { Icon, type IconName } from "../icons";
 
 type T = (key: string, values?: Record<string, string | number>) => string;
 const tFor = (locale: Locale): T => (key, values) => translate(locale, key, values);
@@ -13,44 +14,78 @@ const change = (ratio: number) => {
 };
 const num = (x: number) => (Math.abs(x) >= 10 ? String(Math.round(x)) : String(Math.round(x * 10) / 10));
 
+/** How a tracked festival's icon (chosen by ILMU from the holiday list) is drawn: its tint and the faint corner mark. */
+const DRAW: Record<string, { deco: IconName; tone: "green" | "red" | "gold" }> = {
+  tree: { deco: "snow", tone: "green" }, lantern: { deco: "burst", tone: "red" }, moon: { deco: "sparkle", tone: "green" },
+  lamp: { deco: "burst", tone: "gold" }, heart: { deco: "sparkle", tone: "red" }, cake: { deco: "sparkle", tone: "gold" },
+  gift: { deco: "star", tone: "red" }, star: { deco: "sparkle", tone: "gold" }, calendar: { deco: "sparkle", tone: "gold" },
+};
+const iconOf = (name: string | undefined): IconName => (name && name in DRAW ? (name as IconName) : "calendar");
+const KNOWN = ["cny", "raya", "haji", "mid-autumn", "deepavali", "christmas"];
+
 /**
- * The Buy list's festival cards (ticket real-shop/16): each festival coming up links to its "what to stock"
- * list and opens or closes the season buy. A season from the sales history says so; one that is not in it
- * names the Owner's uplift (ticket 08's banner words).
+ * The Buy page's "Seasonal stock" (ticket real-shop/16, redrawn to the user's mockup 2026-12-07 in plain words):
+ * one card per festival coming up, with its last selling day, "View items" (its what-to-stock list) and
+ * "Buy for {festival}" (opens or closes the season buy). The icon and the line under the name are what ILMU wrote
+ * from the holiday list (festival-tracker, user 2026-12-07: nothing hard-coded); a date the list may still move
+ * says so, and a new or moved one waits for the Owner's "Date is right". A season not in the sales history names
+ * the Owner's uplift (ticket 08's banner) and is drawn amber.
  */
-export function FestivalCards({ festivals, locale, setSeasonBuy }: {
+export function FestivalCards({ festivals, locale, setSeasonBuy, confirmFestival }: {
   festivals: OwnerFestival[];
   locale: Locale;
   setSeasonBuy: (festival: string | null) => Promise<void>;
+  confirmFestival: (key: string, year: number) => Promise<void>;
 }) {
   const t = tFor(locale);
+  const shown = festivals.filter((f) => f.key !== null);
+  if (!shown.length) return null;
   return (
-    <>
-      {festivals.filter((f) => f.key !== null).map((f) => {
-        const values = { festival: f.festival, date: dayLabel(f.until, locale), categories: f.categories.join(", "), factor: f.factors.length === 1 ? `×${f.factors[0]}` : `×${f.factors[0]}–×${f.factors.at(-1)}` };
-        return (
-          <section key={f.festival} className={f.inHistory ? "card white ready-card gold" : "card amber"} aria-label={t("{festival}: what to stock", values)}>
-            <h2 className="heading">{t("{festival}: what to stock", values)}</h2>
-            <p className="caption">
-              {f.inHistory
-                ? t("From last {festival}'s sales and this year's trend. Selling weeks to {date}.", values)
-                : f.categories.length
-                  ? t("{festival} is not in your sales history: your {factor} uplift for {categories}.", values)
-                  : t("{festival} is not in your sales history and has no uplift yet: set one in Setup.", values)}
-            </p>
-            {f.open && <p className="caption">{t("Season buy open: the Buy list orders these quantities.")}</p>}
-            <div className="card-btns">
-              <Link className="btn sm" href={`/owner/buy/festival/${encodeURIComponent(f.key!)}`}>{t("See what to stock")}</Link>
-              <form action={setSeasonBuy.bind(null, f.open ? null : f.festival)}>
-                <button type="submit" className={f.open ? "btn sm" : "btn sm ready-yes"}>
-                  {f.open ? t("Back to the usual order") : t("Buy for the whole season, up to {date}", values)}
-                </button>
-              </form>
-            </div>
-          </section>
-        );
-      })}
-    </>
+    <section className="season-stock" aria-labelledby="season-stock-title">
+      <h2 id="season-stock-title" className="season-stock-title">{t("Seasonal stock")}</h2>
+      <div className="season-grid">
+        {shown.map((f) => {
+          // The name in the reader's language when ILMU wrote it; f.festival stays the season buy's own name.
+          const values = { festival: f.look?.names[locale] ?? f.festival, date: dayLabel(f.until, locale), categories: f.categories.join(", "), factor: f.factors.length === 1 ? `×${f.factors[0]}` : `×${f.factors[0]}–×${f.factors.at(-1)}` };
+          const icon = iconOf(f.look?.icon);
+          const look = f.look;
+          const needsTick = look !== null && !look.confirmed && (look.tentative || look.movedFrom !== null || !KNOWN.includes(f.key!));
+          const blurb = look ? look.blurb[locale] : null;
+          return (
+            <article key={f.festival} className={`card white season-card${f.inHistory ? "" : " amber"}`} data-tone={DRAW[icon]!.tone} aria-label={t("{festival} stock", values)}>
+              <span className="season-deco" aria-hidden="true"><Icon name={DRAW[icon]!.deco} size={44} stroke={1.4} /></span>
+              <span className="season-icon" aria-hidden="true"><Icon name={icon} size={24} stroke={1.8} /></span>
+              <div className="season-text">
+                <h3 className="season-name">{t("{festival} stock", values)}</h3>
+                <p className="caption">
+                  {!f.inHistory && f.categories.length
+                    ? t("No past sales for {festival}: uses your {factor} for {categories}.", values)
+                    : blurb ?? (f.inHistory ? t("Based on past sales and current trends.") : t("No past sales for {festival}. Set an increase in Setup.", values))}
+                </p>
+                <p className="caption season-until"><Icon name="calendar" size={15} />{t("Until {date}", values)}</p>
+                {look?.movedFrom && <p className="caption season-note">{t("Date moved from {date}", { date: dayLabel(look.movedFrom, locale) })}</p>}
+                {look && !look.movedFrom && look.tentative && !look.confirmed && <p className="caption season-note">{t("Date may change")}</p>}
+                {look && !KNOWN.includes(f.key!) && !look.confirmed && <p className="caption season-note">{t("New on the holiday list")}</p>}
+                {f.open && <p className="caption season-open">{t("Buying for {festival}: the list below uses these amounts.", values)}</p>}
+              </div>
+              <div className="season-btns">
+                <Link className="btn sm" href={`/owner/buy/festival/${encodeURIComponent(f.key!)}`}>{t("View items")}</Link>
+                <form action={setSeasonBuy.bind(null, f.open ? null : f.festival)}>
+                  <button type="submit" className={f.open ? "btn sm" : "btn sm ready-yes"}>
+                    {f.open ? t("Back to the usual order") : t("Buy for {festival}", values)}
+                  </button>
+                </form>
+                {needsTick && f.day1 && (
+                  <form className="season-tick" action={confirmFestival.bind(null, f.key!, Number(f.day1.slice(0, 4)))}>
+                    <button type="submit" className="btn sm quiet"><Icon name="check" size={16} />{t("Date is right")}</button>
+                  </form>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 

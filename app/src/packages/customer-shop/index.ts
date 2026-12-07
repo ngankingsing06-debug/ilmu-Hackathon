@@ -11,7 +11,7 @@
  */
 export { shopFrontFor, type ShopFront } from "./lib/front.js";
 export { staffOnlineFor, type StaffOnline } from "./lib/staff.js";
-export { ownerOnlineFor, type AvailabilityRow, type OnlineOrderRow, type OwnerOnline } from "./lib/owner.js";
+export { ownerOnlineFor, type AvailabilityRow, type OnlineOrderRow, type OnlineOrdersQuery, type OwnerOnline } from "./lib/owner.js";
 export { countingFor, type CountCheck, type Counting, type MatchRun } from "./lib/counting.js";
 export { ORDER_TOKEN, pickupCode } from "./lib/token.js";
 export { shareMessage, type ShareLocale, type ShareMessage } from "./lib/share.js";

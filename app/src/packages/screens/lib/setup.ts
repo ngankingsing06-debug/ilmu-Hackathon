@@ -231,7 +231,7 @@ export function setupScreens(bakery: Bakery, db: Db, options: {
     sampleData: sampleCounts,
     async sheetTemplate(kind) {
       const csv = (rows: string[][]) => rows.map((r) => r.map((c) => (/[",\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(",")).join("\n") + "\n";
-      if (kind === "suppliers") return csv([["supplier", "whatsapp", "lead_days", "order_cycle_days", "delivers"], ["Kedai Borong Contoh", "60123456789", "2", "7", "yes"]]);
+      if (kind === "suppliers") return csv([["supplier", "whatsapp", "telegram", "lead_days", "order_cycle_days", "delivers"], ["Kedai Borong Contoh", "60123456789", "@kedaiborong", "2", "7", "yes"]]);
       if (kind === "items") {
         return csv([
           ["product", "unit", "pack_size", "supplier", "supplier_names", "supplier_code", "units_per_pack", "pack_label", "contract", "needs_expiry", "shelf_days", "safety_stock"],
@@ -242,7 +242,7 @@ export function setupScreens(bakery: Bakery, db: Db, options: {
       return csv([["product", "quantity", "expiry"], ...items.map((i) => [i.name, "", ""])]);
     },
     async switchToOwnData() {
-      if (!(await sample().present())) throw new Error("There is no sample data to remove: the shop already shows its own data");
+      if (!(await sample().present())) throw new Error("There is no starter data to remove: the shop already shows its own data");
       return switchNow();
     },
     previewChat: (input) => chatImportsFor(owner, options).preview(input),

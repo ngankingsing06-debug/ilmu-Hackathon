@@ -6,9 +6,27 @@
 .supplier-card .connection-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .supplier-card .connection-head b { color: var(--navy); font-size: 16px; }
 .supplier-card .chip { flex: none; }
+/* A connected Supplier: a green "Connected" beside "Telegram ✓". */
+.supplier-pills { display: flex; flex: none; gap: 6px; }
+.supplier-card .chip.status-good { background: var(--status-good-bg); color: var(--status-good); box-shadow: inset 0 0 0 1px var(--status-good); }
 .supplier-card-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .supplier-card-foot .chip-select { text-decoration: none; }
 .supplier-link { display: grid; gap: 8px; margin-top: 4px; }
+/* The Supplier's one-time Telegram link (pic/suppliers-telegram/01, 02): the QR beside the link; above it on a phone. */
+.tg-link { grid-template-columns: 168px 1fr; gap: 18px; align-items: start; padding: 14px; border-radius: 12px; background: var(--white); box-shadow: inset 0 0 0 1px var(--gray-100); }
+.tg-qr { width: 168px; height: 168px; }
+.tg-qr-paper { fill: var(--white); }
+.tg-qr-ink { fill: var(--navy); }
+.tg-link-body { display: grid; gap: 8px; min-width: 0; }
+.tg-link-body b { font-size: 15px; color: var(--navy); }
+.tg-link-body .enrol-link { margin: 0; font-family: ui-monospace, monospace; font-size: 13px; word-break: break-all; }
+.tg-link-body .caption { margin: 0; }
+.tg-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.tg-row .btn { width: auto; padding-inline: 22px; }
+@media (max-width: 600px) {
+  .tg-link { grid-template-columns: 1fr; }
+  .tg-qr { justify-self: center; }
+}
 
 .supplier-thread-item { display: grid; gap: 6px; }
 .supplier-thread-day { justify-self: center; font-size: 12px; font-weight: 600; color: var(--gray-600); }
@@ -24,3 +42,5 @@
 .supplier-composer { display: grid; gap: 8px; }
 .supplier-composer textarea { min-height: 88px; resize: vertical; font: inherit; padding: 10px 12px; }
 .supplier-composer .btn { width: auto; justify-self: end; padding-inline: 24px; }
+/* "Show their link ›" sits in the line of the note (pic/suppliers-telegram/03). */
+.suppliers-page .demo-note .btn { display: inline-flex; width: auto; margin-inline-start: 8px; padding-inline: 16px; }

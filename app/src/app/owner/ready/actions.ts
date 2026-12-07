@@ -57,7 +57,7 @@ export async function askForQuotes(_previous: ActResult, _form: FormData): Promi
     const lines = [
       ...started.skipped.map((s) => ({ text: "{item}: not asked. {reason}", values: { item: s.item, reason: s.reason } })),
       ...started.asked.filter((a) => a.status !== "sent").map((a) => ({
-        text: a.status === "prepared" ? "{supplier} is not on Telegram: send the request from WhatsApp" : a.status === "paused" ? "{supplier}: waiting, automatic sending is off" : "{supplier}: the request could not be sent",
+        text: a.waitsFor === "link" ? "{supplier}: waiting for them to tap their Telegram link" : a.status === "paused" ? "{supplier}: waiting, automatic sending is off" : "{supplier}: the request could not be sent",
         values: { supplier: a.supplier },
       })),
     ];
@@ -76,7 +76,7 @@ export async function sayYes(_previous: ActResult, form: FormData): Promise<ActR
       : transport.status === "waiting" ? [{ text: "Transport waits: automatic sending is off", values: {} }]
       : [{ text: "The Supplier delivers: no transport to book", values: {} }];
     if (message.status === "sent") return { done: "Ordered. The order went to them on Telegram.", lines };
-    if (message.status === "prepared") return { done: "Ordered. Send the order from WhatsApp, then tap I sent it.", link: message.link, lines };
+    if (message.waitsFor === "link") return { done: "Ordered. The order goes out on Telegram when they tap their link.", lines };
     if (message.status === "paused") return { done: "Ordered. The message waits: automatic sending is off.", lines };
     return { done: "Ordered, but the message could not be sent: open the conversation.", lines };
   });

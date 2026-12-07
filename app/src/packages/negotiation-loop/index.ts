@@ -23,7 +23,7 @@ import type { Session } from "../db/index.js";
 import { loopOn, type LoopOptions } from "./lib/loop.js";
 import type { NegotiationLoop } from "./lib/types.js";
 
-export type { HoldKind, NegotiationLoop, OfferLine, OfferStatus, ReadyToOrder, RoundNote, RoundPreview, StartResult, SupplierOrder, SupplierOrderStatus } from "./lib/types.js";
+export type { HoldKind, NegotiationLoop, OfferLine, OfferStatus, ReadyToOrder, RoundInput, RoundNote, RoundPreview, StartResult, SupplierOrder, SupplierOrderStatus } from "./lib/types.js";
 export type { LoopOptions } from "./lib/loop.js";
 export { BASELINE_BAND, ROUNDS } from "./lib/decide.js";
 

@@ -150,6 +150,7 @@ _Avoid_: recipe (a Recipe is the bakery's secret product formula), bundle (the s
 
 **Festival Calendar (节日日历)**:
 The year's festivals with dates: lunar festivals computed, others from the official gazetted list, confirmed by the Owner once; drives kit suggestions and festival stock prediction.
+On the Buy page (2026-12-07) the calendar is tracked once a week: ILMU picks the festivals a baking shop stocks for from Google's "Holidays in Malaysia" list and writes each card's name and line; code takes every date from that list (Mid-Autumn from the lunar calendar) and the Owner ticks "Date is right" on a new or moved one. Festival Kits still read the built-in calendar.
 
 **Trade Order (批发单)**:
 A bulk order from a business customer: many lines of 6–48 units each. Marked by the POS on only part of them; the forecast also counts a receipt with 16 or more lines, or 12–15 lines whose middle line quantity is 6 or more. About 84% of the sample shop's units, and the main source of forecast error: a few bulk orders a day, so one month can be 30% above the next by chance. Festival seasons bring more of them (about +22% in the Chinese New Year window on the sample shop), not the 2–6× that some retail items get.

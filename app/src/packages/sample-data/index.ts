@@ -105,11 +105,11 @@ export function sampleDataFor(session: Session): SampleData {
 export async function refuseMixing(session: Session, names: string[]): Promise<void> {
   const sample = names.some(isSampleName);
   const own = names.some((n) => !isSampleName(n));
-  if (sample && own) throw new Error("This file mixes sample rows (names starting with SMP-) with your own. Take the SMP- rows out of it.");
+  if (sample && own) throw new Error("This file mixes starter rows (names starting with SMP-) with your own. Take the SMP- rows out of it.");
   if (own && (await session.query<{ present: boolean }>(PRESENT))[0]?.present) {
-    throw new Error("Your shop still shows the sample data. Switch to your own data first (Manage › Setup › Connect your shop's data): sample and real data are never mixed.");
+    throw new Error("Your shop still shows the starter data. Switch to your own data first (Manage › Setup › Connect your shop's data): the two are never mixed.");
   }
   if (sample && (await session.query<{ present: boolean }>(OWN))[0]?.present) {
-    throw new Error("This is sample data and the shop already has its own data: sample data is never mixed with a shop's own.");
+    throw new Error("This is starter data and the shop already has its own data: the two are never mixed.");
   }
 }

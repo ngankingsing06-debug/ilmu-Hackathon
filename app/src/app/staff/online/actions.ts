@@ -27,13 +27,16 @@ export async function staffOnlineAct(form: FormData): Promise<void> {
   const order = field("order");
   const event = field("event") as StaffEvent;
   const back = /^\/staff\/online(\/run)?$/.test(field("back")) ? field("back") : null;
+  let ownerReturns = false;
   let problem: string | null = null;
   try {
     const worker = await onlineWorker();
+    ownerReturns = worker.role === "owner" && event === "put_back" && field("returnTo") === "returns";
     if (!/^SV-[0-9]{1,8}$/.test(order) || !EVENTS.includes(event)) throw new Error("That cannot be done from here.");
     await worker.staff.act(order, event, { tender: (field("tender") || undefined) as Tender | undefined, rungUp: field("rungUp") === "true", item: field("item") || undefined, tracking: field("tracking").slice(0, 60) || undefined });
     try {
       revalidatePath("/staff", "layout");
+      revalidatePath("/owner/orders");
     } catch {
       // Outside a request (tests) there is no page cache to refresh.
     }
@@ -41,6 +44,7 @@ export async function staffOnlineAct(form: FormData): Promise<void> {
     unstable_rethrow(e); // not signed in: the redirect to the entry screen goes through
     problem = wordsFor(e);
   }
+  if (ownerReturns) redirect(problem ? `/owner/orders?view=returns&problem=${encodeURIComponent(problem)}` : "/owner/orders?view=returns");
   const done = event === "hand_over" || event === "put_back" || event === "staff_cancel" || event === "hand_to_carrier";
   const safeOrder = /^SV-[0-9]{1,8}$/.test(order) ? order : "";
   const to = back ?? (done && !problem ? "/staff/online" : `/staff/online/${safeOrder}`);

@@ -1,0 +1,201 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face { font-family: Inter; src: url(inter-latin.woff2) format('woff2'); font-weight: 100 900; }
+body { font-family: Inter, system-ui, sans-serif; background: #F3F4F6; color: #172A43; margin: 0; padding: 32px; width: 1180px; }
+h1 { font-size: 26px; margin: 0 0 4px; } .sub { color: #6B7280; margin: 0 0 22px; font-size: 14px; }
+.frame { background: #fff; border: 1px solid #E5E8EE; border-radius: 16px; padding: 20px 22px; margin-bottom: 26px; }
+.tag { display: inline-block; background: #172A43; color: #fff; border-radius: 999px; padding: 3px 12px; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+.seg { display: inline-flex; background: #EEF0F4; border: 1px solid #E1E4EA; border-radius: 12px; padding: 4px; gap: 2px; font-size: 14px; }
+.seg span { padding: 8px 14px; border-radius: 9px; color: #4B5563; } .seg .on { background: #fff; border: 1.5px solid #172A43; color: #172A43; font-weight: 700; }
+.legend { display: flex; gap: 18px; font-size: 14px; color: #374151; margin: 12px 0 4px; align-items: center; }
+.l-line { display: inline-block; width: 22px; height: 3px; background: #172A43; vertical-align: middle; margin-right: 6px; }
+.l-part { display: inline-block; width: 9px; height: 9px; border: 2px solid #172A43; border-radius: 50%; vertical-align: middle; margin-right: 6px; }
+.l-fc { display: inline-block; width: 22px; border-top: 3px dashed #C99A06; vertical-align: middle; margin-right: 6px; }
+.readout { background: #F7F8FA; border: 1px solid #E5E8EE; border-radius: 12px; padding: 12px 16px; font-size: 15px; margin-top: 6px; }
+.readout b { font-weight: 700; }
+.next { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+.tile { border: 1px solid #E5E8EE; border-radius: 14px; padding: 16px 18px; }
+.tile.dark { background: #172A43; color: #fff; border: 0; }
+.tile .k { font-size: 13px; color: #6B7280; } .tile.dark .k { color: #C7CEDA; }
+.tile .v { font-size: 28px; font-weight: 800; margin: 4px 0 2px; } .tile.dark .v { color: #FFD95A; }
+.tile .c { font-size: 13px; color: #6B7280; line-height: 1.45; } .tile.dark .c { color: #DCE1EA; }
+.btn { display: inline-block; margin-top: 12px; background: #FFD95A; color: #172A43; font-weight: 700; border-radius: 10px; padding: 10px 16px; font-size: 14px; }
+.note { font-size: 13px; color: #6B7280; margin: 10px 0 0; }
+.callouts { font-size: 14px; line-height: 1.6; margin: 0; padding-left: 20px; }
+.warn { background: #FFF7DA; border: 1px dashed #C99A06; border-radius: 10px; padding: 10px 14px; font-size: 13px; margin-bottom: 18px; }
+</style></head><body>
+<h1>Design 09 · Next month on the week and month charts</h1>
+<p class="sub">Reports · 1 year. Actual weeks and months: the live sample shop (Export CSV, sales to Fri 4 Dec 2026). </p>
+<div class="warn"><b>Forecast numbers on this board are illustrative.</b> The live site has no monthly forecast saved yet; the real ones come from the same forecast as the Monthly buy plan, so the chart and the plan always agree.</div>
+
+<div class="frame"><span class="tag">A · Each week</span>
+<div class="seg"><span>Each day</span><span class="on">Each week</span><span>Each month</span></div>
+<div class="legend"><span><i class="l-line"></i>Each week</span><span><i class="l-part"></i>Part week</span><span><i class="l-fc"></i>Forecast to the end of January</span></div>
+<svg viewBox="0 0 1080 330" width="1080" height="330" xmlns="http://www.w3.org/2000/svg" font-size="12">
+<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD95A" stop-opacity=".45"/><stop offset="1" stop-color="#FFD95A" stop-opacity=".05"/></linearGradient><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#FFD95A" stroke-opacity=".35" stroke-width="2"/></pattern></defs>
+<rect x="911.1" y="40" width="150.9" height="244" fill="#FFF7DA"/>
+<text x="919.1" y="54" fill="#C99A06" font-weight="700">Forecast</text>
+<line x1="56" x2="1062" y1="284.0" y2="284.0" stroke="#E5E8EE"/>
+<text x="48" y="288.0" text-anchor="end" fill="#6B7280">0</text>
+<line x1="56" x2="1062" y1="223.0" y2="223.0" stroke="#E5E8EE"/>
+<text x="48" y="227.0" text-anchor="end" fill="#6B7280">10k</text>
+<line x1="56" x2="1062" y1="162.0" y2="162.0" stroke="#E5E8EE"/>
+<text x="48" y="166.0" text-anchor="end" fill="#6B7280">20k</text>
+<line x1="56" x2="1062" y1="101.0" y2="101.0" stroke="#E5E8EE"/>
+<text x="48" y="105.0" text-anchor="end" fill="#6B7280">30k</text>
+<line x1="56" x2="1062" y1="40.0" y2="40.0" stroke="#E5E8EE"/>
+<text x="48" y="44.0" text-anchor="end" fill="#6B7280">40k</text>
+<text x="114.7" y="306" text-anchor="middle" fill="#6B7280">Jan 2026</text>
+<text x="181.8" y="306" text-anchor="middle" fill="#6B7280">Feb</text>
+<text x="248.8" y="306" text-anchor="middle" fill="#6B7280">Mar</text>
+<text x="332.6" y="306" text-anchor="middle" fill="#6B7280">Apr</text>
+<text x="399.7" y="306" text-anchor="middle" fill="#6B7280">May</text>
+<text x="483.6" y="306" text-anchor="middle" fill="#6B7280">Jun</text>
+<text x="550.6" y="306" text-anchor="middle" fill="#6B7280">Jul</text>
+<text x="617.7" y="306" text-anchor="middle" fill="#6B7280">Aug</text>
+<text x="701.5" y="306" text-anchor="middle" fill="#6B7280">Sep</text>
+<text x="768.6" y="306" text-anchor="middle" fill="#6B7280">Oct</text>
+<text x="835.6" y="306" text-anchor="middle" fill="#6B7280">Nov</text>
+<text x="919.5" y="306" text-anchor="middle" fill="#6B7280">Dec</text>
+<text x="986.5" y="306" text-anchor="middle" fill="#6B7280">Jan 2027</text>
+<path d="M64.4,284.0 L64.4,137.6 L81.2,111.1 L97.9,133.9 L114.7,169.2 L131.4,123.5 L148.2,94.2 L165.0,76.7 L181.8,63.0 L198.5,84.3 L215.3,113.6 L232.1,176.1 L248.8,102.6 L265.6,125.8 L282.4,119.5 L299.1,130.0 L315.9,133.2 L332.6,178.5 L349.4,133.9 L366.2,143.5 L382.9,183.1 L399.7,152.9 L416.5,184.4 L433.2,164.0 L450.0,148.8 L466.8,164.2 L483.6,132.8 L500.3,158.6 L517.1,171.0 L533.9,174.2 L550.6,156.0 L567.4,158.1 L584.1,152.3 L600.9,158.6 L617.7,134.0 L634.5,179.9 L651.2,134.6 L668.0,149.9 L684.8,160.7 L701.5,141.2 L718.3,136.8 L735.0,128.0 L751.8,134.4 L768.6,157.8 L785.4,130.3 L802.1,98.7 L818.9,107.7 L835.6,124.0 L852.4,133.3 L869.2,168.3 L886.0,144.7 L902.7,144.2 L902.7,284.0 Z" fill="url(#ga)"/>
+<path d="M64.4,137.6 L81.2,111.1 L97.9,133.9 L114.7,169.2 L131.4,123.5 L148.2,94.2 L165.0,76.7 L181.8,63.0 L198.5,84.3 L215.3,113.6 L232.1,176.1 L248.8,102.6 L265.6,125.8 L282.4,119.5 L299.1,130.0 L315.9,133.2 L332.6,178.5 L349.4,133.9 L366.2,143.5 L382.9,183.1 L399.7,152.9 L416.5,184.4 L433.2,164.0 L450.0,148.8 L466.8,164.2 L483.6,132.8 L500.3,158.6 L517.1,171.0 L533.9,174.2 L550.6,156.0 L567.4,158.1 L584.1,152.3 L600.9,158.6 L617.7,134.0 L634.5,179.9 L651.2,134.6 L668.0,149.9 L684.8,160.7 L701.5,141.2 L718.3,136.8 L735.0,128.0 L751.8,134.4 L768.6,157.8 L785.4,130.3 L802.1,98.7 L818.9,107.7 L835.6,124.0 L852.4,133.3 L869.2,168.3 L886.0,144.7 L902.7,144.2" fill="none" stroke="#172A43" stroke-width="2.2"/>
+<circle cx="64.4" cy="137.6" r="3" fill="#172A43"/>
+<circle cx="81.2" cy="111.1" r="3" fill="#172A43"/>
+<circle cx="97.9" cy="133.9" r="3" fill="#172A43"/>
+<circle cx="114.7" cy="169.2" r="3" fill="#172A43"/>
+<circle cx="131.4" cy="123.5" r="3" fill="#172A43"/>
+<circle cx="148.2" cy="94.2" r="3" fill="#172A43"/>
+<circle cx="165.0" cy="76.7" r="3" fill="#172A43"/>
+<circle cx="181.8" cy="63.0" r="3" fill="#172A43"/>
+<circle cx="198.5" cy="84.3" r="3" fill="#172A43"/>
+<circle cx="215.3" cy="113.6" r="3" fill="#172A43"/>
+<circle cx="232.1" cy="176.1" r="3" fill="#172A43"/>
+<circle cx="248.8" cy="102.6" r="3" fill="#172A43"/>
+<circle cx="265.6" cy="125.8" r="3" fill="#172A43"/>
+<circle cx="282.4" cy="119.5" r="3" fill="#172A43"/>
+<circle cx="299.1" cy="130.0" r="3" fill="#172A43"/>
+<circle cx="315.9" cy="133.2" r="3" fill="#172A43"/>
+<circle cx="332.6" cy="178.5" r="3" fill="#172A43"/>
+<circle cx="349.4" cy="133.9" r="3" fill="#172A43"/>
+<circle cx="366.2" cy="143.5" r="3" fill="#172A43"/>
+<circle cx="382.9" cy="183.1" r="3" fill="#172A43"/>
+<circle cx="399.7" cy="152.9" r="3" fill="#172A43"/>
+<circle cx="416.5" cy="184.4" r="3" fill="#172A43"/>
+<circle cx="433.2" cy="164.0" r="3" fill="#172A43"/>
+<circle cx="450.0" cy="148.8" r="3" fill="#172A43"/>
+<circle cx="466.8" cy="164.2" r="3" fill="#172A43"/>
+<circle cx="483.6" cy="132.8" r="3" fill="#172A43"/>
+<circle cx="500.3" cy="158.6" r="3" fill="#172A43"/>
+<circle cx="517.1" cy="171.0" r="3" fill="#172A43"/>
+<circle cx="533.9" cy="174.2" r="3" fill="#172A43"/>
+<circle cx="550.6" cy="156.0" r="3" fill="#172A43"/>
+<circle cx="567.4" cy="158.1" r="3" fill="#172A43"/>
+<circle cx="584.1" cy="152.3" r="3" fill="#172A43"/>
+<circle cx="600.9" cy="158.6" r="3" fill="#172A43"/>
+<circle cx="617.7" cy="134.0" r="3" fill="#172A43"/>
+<circle cx="634.5" cy="179.9" r="3" fill="#172A43"/>
+<circle cx="651.2" cy="134.6" r="3" fill="#172A43"/>
+<circle cx="668.0" cy="149.9" r="3" fill="#172A43"/>
+<circle cx="684.8" cy="160.7" r="3" fill="#172A43"/>
+<circle cx="701.5" cy="141.2" r="3" fill="#172A43"/>
+<circle cx="718.3" cy="136.8" r="3" fill="#172A43"/>
+<circle cx="735.0" cy="128.0" r="3" fill="#172A43"/>
+<circle cx="751.8" cy="134.4" r="3" fill="#172A43"/>
+<circle cx="768.6" cy="157.8" r="3" fill="#172A43"/>
+<circle cx="785.4" cy="130.3" r="3" fill="#172A43"/>
+<circle cx="802.1" cy="98.7" r="3" fill="#172A43"/>
+<circle cx="818.9" cy="107.7" r="3" fill="#172A43"/>
+<circle cx="835.6" cy="124.0" r="3" fill="#172A43"/>
+<circle cx="852.4" cy="133.3" r="3" fill="#172A43"/>
+<circle cx="869.2" cy="168.3" r="3" fill="#172A43"/>
+<circle cx="886.0" cy="144.7" r="3" fill="#172A43"/>
+<circle cx="902.7" cy="144.2" r="3" fill="#172A43"/>
+<line x1="902.7" y1="144.2" x2="919.5" y2="140.9" stroke="#172A43" stroke-width="1.6" stroke-dasharray="3 3"/>
+<circle cx="919.5" cy="140.9" r="4.5" fill="#fff" stroke="#172A43" stroke-width="2"/>
+<path d="M902.7,144.2 L919.5,89.4 L936.2,132.7 L953.0,115.6 L969.8,130.9 L986.5,159.6 L1003.3,119.9 L1020.1,99.8 L1036.8,77.8 L1053.6,69.9" fill="none" stroke="#C99A06" stroke-width="2.4" stroke-dasharray="6 5"/>
+<circle cx="919.5" cy="89.4" r="4" fill="#fff" stroke="#C99A06" stroke-width="2"/>
+<circle cx="936.2" cy="132.7" r="4" fill="#fff" stroke="#C99A06" stroke-width="2"/>
+<circle cx="953.0" cy="115.6" r="4" fill="#fff" stroke="#C99A06" stroke-width="2"/>
+<circle cx="969.8" cy="130.9" r="4" fill="#fff" stroke="#C99A06" stroke-width="2"/>
+<circle cx="986.5" cy="159.6" r="4" fill="#fff" stroke="#C99A06" stroke-width="2"/>
+<circle cx="1003.3" cy="119.9" r="4" fill="#fff" stroke="#C99A06" stroke-width="2"/>
+<circle cx="1020.1" cy="99.8" r="4" fill="#fff" stroke="#C99A06" stroke-width="2"/>
+<circle cx="1036.8" cy="77.8" r="4" fill="#fff" stroke="#C99A06" stroke-width="2"/>
+<circle cx="1053.6" cy="69.9" r="4" fill="#fff" stroke="#C99A06" stroke-width="2"/>
+<path d="M994.9,312 V318 H1062.0 V312" fill="none" stroke="#C99A06" stroke-width="1.5"/>
+<line x1="1036.8" x2="1036.8" y1="40" y2="284" stroke="#172A43" stroke-opacity=".35"/>
+<circle cx="1036.8" cy="77.8" r="7" fill="none" stroke="#C99A06" stroke-width="2"/>
+</svg>
+<div class="readout"><b>Forecast · 18–24 Jan 2027 · RM 33,800</b> · from the monthly forecast of Fri 4 Dec · past months were off by about 24% of sales</div>
+<div class="next">
+  <div class="tile"><div class="k">Next month · January 2027 · forecast sales</div><div class="v">RM 134.7k</div>
+  <div class="c">Same month last year: RM 133.9k. Usually within ±24% (how far past months were off). Christmas week and the run-up to Chinese New Year (Sat 6 Feb) are counted in.</div></div>
+  <div class="tile dark"><div class="k">Materials to buy for January 2027</div><div class="v">RM 52.3k</div>
+  <div class="c">1,240 packs · 96 items · 6 Suppliers. First orders by Tue 22 Dec (Alat Bakeri Global needs 10 days).</div>
+  <span class="btn">Monthly buy plan ›</span></div>
+</div>
+</div>
+
+<div class="frame"><span class="tag">B · Each month</span>
+<div class="seg"><span>Each day</span><span>Each week</span><span class="on">Each month</span></div>
+<div class="legend"><span><i class="l-line"></i>Each month</span><span><i class="l-fc"></i>Forecast: rest of December, then January</span></div>
+<svg viewBox="0 0 1080 300" width="1080" height="300" xmlns="http://www.w3.org/2000/svg" font-size="12">
+<defs><linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD95A" stop-opacity=".45"/><stop offset="1" stop-color="#FFD95A" stop-opacity=".05"/></linearGradient></defs>
+<rect x="907.2" y="40" width="154.8" height="220" fill="#FFF7DA"/>
+<text x="915.2" y="54" fill="#C99A06" font-weight="700">Forecast</text>
+<line x1="56" x2="1062" y1="260.0" y2="260.0" stroke="#E5E8EE"/>
+<text x="48" y="264.0" text-anchor="end" fill="#6B7280">0</text>
+<line x1="56" x2="1062" y1="205.0" y2="205.0" stroke="#E5E8EE"/>
+<text x="48" y="209.0" text-anchor="end" fill="#6B7280">37.5k</text>
+<line x1="56" x2="1062" y1="150.0" y2="150.0" stroke="#E5E8EE"/>
+<text x="48" y="154.0" text-anchor="end" fill="#6B7280">75k</text>
+<line x1="56" x2="1062" y1="95.0" y2="95.0" stroke="#E5E8EE"/>
+<text x="48" y="99.0" text-anchor="end" fill="#6B7280">112.5k</text>
+<line x1="56" x2="1062" y1="40.0" y2="40.0" stroke="#E5E8EE"/>
+<text x="48" y="44.0" text-anchor="end" fill="#6B7280">150k</text>
+<text x="94.7" y="282" text-anchor="middle" fill="#6B7280">Jan</text>
+<text x="172.1" y="282" text-anchor="middle" fill="#6B7280">Feb</text>
+<text x="249.5" y="282" text-anchor="middle" fill="#6B7280">Mar</text>
+<text x="326.8" y="282" text-anchor="middle" fill="#6B7280">Apr</text>
+<text x="404.2" y="282" text-anchor="middle" fill="#6B7280">May</text>
+<text x="481.6" y="282" text-anchor="middle" fill="#6B7280">Jun</text>
+<text x="559.0" y="282" text-anchor="middle" fill="#6B7280">Jul</text>
+<text x="636.4" y="282" text-anchor="middle" fill="#6B7280">Aug</text>
+<text x="713.8" y="282" text-anchor="middle" fill="#6B7280">Sep</text>
+<text x="791.2" y="282" text-anchor="middle" fill="#6B7280">Oct</text>
+<text x="868.5" y="282" text-anchor="middle" fill="#6B7280">Nov</text>
+<text x="945.9" y="282" text-anchor="middle" fill="#6B7280">Dec</text>
+<text x="1023.3" y="282" text-anchor="middle" fill="#6B7280">Jan 2027</text>
+<path d="M94.7,260.0 L94.7,63.6 L172.1,101.5 L249.5,96.8 L326.8,125.2 L404.2,135.0 L481.6,132.2 L559.0,117.1 L636.4,126.7 L713.8,107.0 L791.2,82.6 L868.5,117.2 L868.5,260.0 Z" fill="url(#gm)"/>
+<path d="M94.7,63.6 L172.1,101.5 L249.5,96.8 L326.8,125.2 L404.2,135.0 L481.6,132.2 L559.0,117.1 L636.4,126.7 L713.8,107.0 L791.2,82.6 L868.5,117.2" fill="none" stroke="#172A43" stroke-width="2.2"/>
+<circle cx="94.7" cy="63.6" r="3.5" fill="#172A43"/>
+<circle cx="172.1" cy="101.5" r="3.5" fill="#172A43"/>
+<circle cx="249.5" cy="96.8" r="3.5" fill="#172A43"/>
+<circle cx="326.8" cy="125.2" r="3.5" fill="#172A43"/>
+<circle cx="404.2" cy="135.0" r="3.5" fill="#172A43"/>
+<circle cx="481.6" cy="132.2" r="3.5" fill="#172A43"/>
+<circle cx="559.0" cy="117.1" r="3.5" fill="#172A43"/>
+<circle cx="636.4" cy="126.7" r="3.5" fill="#172A43"/>
+<circle cx="713.8" cy="107.0" r="3.5" fill="#172A43"/>
+<circle cx="791.2" cy="82.6" r="3.5" fill="#172A43"/>
+<circle cx="868.5" cy="117.2" r="3.5" fill="#172A43"/>
+<path d="M868.5,117.2 L945.9,89.7 L1023.3,62.4" fill="none" stroke="#C99A06" stroke-width="2.4" stroke-dasharray="6 5"/>
+<circle cx="945.9" cy="89.7" r="4.5" fill="#fff" stroke="#C99A06" stroke-width="2"/>
+<circle cx="1023.3" cy="62.4" r="4.5" fill="#fff" stroke="#C99A06" stroke-width="2"/>
+<line x1="945.9" x2="945.9" y1="260.0" y2="233.8" stroke="#172A43" stroke-width="10" stroke-opacity=".85"/>
+<text x="954.9" y="229.8" fill="#172A43" font-size="11">sold so far</text>
+</svg>
+<div class="readout"><b>December 2026 · RM 17.8k sold so far · RM 116.1k expected for the month</b> · January 2027 forecast RM 134.7k</div>
+</div>
+
+<div class="frame"><span class="tag">How it works</span>
+<ul class="callouts">
+<li><b>Where the forecast comes from:</b> the newest monthly forecast (the one the Monthly buy plan uses), turned into RM with today's selling prices, spread over the days by each weekday's share of sales. December's rest uses the same days the plan counts as "sells before the 1st".</li>
+<li><b>How far it goes:</b> to the end of next month. In Each week the forecast takes the part week and the weeks to the end of January (a bracket marks January); in Each month, the rest of this month and next month.</li>
+<li><b>Drawn apart from the actual:</b> a pale "Forecast" area, a dashed gold line and hollow gold points; the actual stays navy. Pointing at a forecast point says it is a forecast, from which run, and how far past months were off.</li>
+<li><b>Under the chart, two tiles:</b> next month's forecast sales, and the materials to buy for it (the plan's total, packs, items, Suppliers and the first order day) with "Monthly buy plan ›".</li>
+<li><b>When there is no forecast for next month:</b> no dashed line; the right tile says "No forecast for January 2027 yet" and still links to the plan.</li>
+<li><b>Compare (last year in red)</b> stays as it is; with Compare on, the forecast is hidden, as in the day view.</li>
+<li><b>Scope:</b> All products, a category or one product (the forecast is per product, so a category adds up its products).</li>
+</ul></div>
+</body></html>

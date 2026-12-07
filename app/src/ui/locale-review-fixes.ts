@@ -47,5 +47,5 @@ export const reviewFixStrings: Record<string, [string, string]> = {
   "{time} · asked 1 Supplier for {items}": ["{time} · 向 1 家供应商询价：{items}", "{time} · bertanya 1 pembekal untuk {items}"],
   "Asked 1 Supplier. Replies are read as they come in.": ["已向 1 家供应商询价。回复一到就会读取。", "Bertanya 1 pembekal. Balasan dibaca sebaik sahaja tiba."],
   // ---- the sample shop's page
-  "This is a sample shop: you can look around, but orders open once the shop's own data is in.": ["这是示例商店：可以浏览，但要等商店自己的数据导入后才接受订单。", "Ini kedai contoh: anda boleh melihat-lihat, tetapi pesanan dibuka setelah data kedai sendiri dimasukkan."],
+  "You can look around, but orders open once the shop's own data is in.": ["可以浏览，但要等商店自己的数据导入后才接受订单。", "Anda boleh melihat-lihat, tetapi pesanan dibuka selepas data kedai sendiri dimasukkan."],
 };

@@ -1,0 +1,147 @@
+/* UI polish (2026-12-07): fewer words, one spacing scale (4/8/12/16/24/32/48), compact rows, one meaning per icon.
+   Loaded last, so it refines the earlier sheets without editing them. Colours come from tokens.css only. */
+
+/* Top bar: one small "Demo" chip instead of a sentence. */
+.demo-chip {
+  display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; margin-inline-start: auto;
+  border-radius: 999px; background: var(--gold); color: var(--navy); font-size: 12px; font-weight: 700; text-decoration: none;
+}
+a.demo-chip:hover { background: var(--gold-pressed); }
+@media (max-width: 639px) {
+  .demo-banner { grid-template-columns: minmax(0, 1fr) auto auto auto; }
+  .demo-banner:has(.notify-trigger) { grid-template-columns: minmax(0, 1fr) auto auto 44px auto; }
+  .demo-banner .demo-status.demo-chip { grid-row: auto; grid-column: auto; padding-bottom: 0; }
+  :root { --top-offset: calc(52px + env(safe-area-inset-top)); }
+}
+
+/* A product with no picture shows nothing: no stray bullet, no empty box. */
+.thumb:empty, .plan-photo:empty, .action-photo:empty { display: none; }
+
+/* Loading: a quiet skeleton the moment a link is tapped, instead of a frozen page. */
+.skeleton-page { display: grid; gap: 16px; padding: 24px; max-width: 1180px; }
+.skeleton { border-radius: 12px; background: linear-gradient(90deg, var(--gray-100) 0%, var(--gray-50) 50%, var(--gray-100) 100%);
+  background-size: 200% 100%; animation: skeleton-shine 1.2s ease-in-out infinite; }
+.skeleton.title { height: 36px; width: min(320px, 60%); }
+.skeleton.tiles { height: 96px; }
+.skeleton.block { height: 240px; }
+@keyframes skeleton-shine { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+/* Status pills: 1–2 words, the same colours everywhere (red = act now, amber = soon, green = fine). */
+.pill { display: inline-flex; align-items: center; min-height: 20px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.pill[data-tone="red"] { background: var(--red-bg); color: var(--red-ink); }
+.pill[data-tone="amber"] { background: var(--amber-bg); color: var(--amber); }
+.pill[data-tone="green"] { background: var(--status-good-bg); color: var(--status-good); }
+.pill[data-tone="grey"] { background: var(--gray-50); color: var(--gray-600); box-shadow: inset 0 0 0 1px var(--gray-100); }
+
+/* Catalog: one compact table, headers once. */
+.shell .catalog-filters { display: grid; grid-template-columns: minmax(0, 1fr) 200px 160px; gap: 8px; padding: 8px; }
+.shell .catalog-filters .field { min-height: 44px; }
+.shell .catalog-table { padding: 0; overflow: hidden; }
+.catalog-row { display: grid; grid-template-columns: minmax(0, 1fr) 96px 88px 120px 88px; align-items: center; gap: 12px; padding: 8px 16px; min-height: 56px; }
+.catalog-head { min-height: 40px; font-size: 12px; font-weight: 600; color: var(--gray-600); background: var(--gray-50); }
+.catalog-entry { border-top: 1px solid var(--gray-100); }
+.catalog-entry.open { background: var(--gray-50); }
+.catalog-name { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.catalog-name > span:last-child { display: grid; min-width: 0; }
+.catalog-name b { font-weight: 600; overflow-wrap: anywhere; }
+.catalog-row .num { text-align: right; font-variant-numeric: tabular-nums; }
+.catalog-stock { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+.catalog-col-expiry { font-size: 14px; color: var(--gray-600); white-space: nowrap; }
+.catalog-col-expiry[data-soon="soon"], .catalog-batches li[data-soon="soon"] { color: var(--amber); font-weight: 600; }
+.catalog-col-expiry[data-soon="past"], .catalog-batches li[data-soon="past"] { color: var(--red-ink); font-weight: 600; }
+.catalog-edit { display: flex; justify-content: flex-end; }
+.catalog-edit .btn { width: auto; min-height: 36px; padding: 0 12px; }
+.catalog-more { display: grid; gap: 16px; padding: 0 16px 16px; }
+.catalog-more .catalog-facts { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+.catalog-batches .list { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.catalog-more .catalog-form { max-width: 480px; }
+.catalog-more .catalog-form .pair .btn { width: auto; padding: 0 16px; }
+.catalog-credits { text-align: right; }
+@media (max-width: 767px) {
+  .shell .catalog-filters { grid-template-columns: 1fr 1fr; }
+  .shell .catalog-filters input { grid-column: 1 / -1; }
+  /* Phone: name and expiry on the left, stock and Edit on the right. */
+  .catalog-row { grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 12px; padding: 12px 16px; }
+  .catalog-head, .catalog-col-pack { display: none; }
+  .catalog-name { grid-column: 1; grid-row: 1; }
+  .catalog-stock { grid-column: 2; grid-row: 1 / span 2; }
+  .catalog-edit { grid-column: 3; grid-row: 1 / span 2; }
+  .catalog-row .catalog-col-expiry { grid-column: 1; grid-row: 2; font-size: 13px; padding-left: 52px; }
+  .catalog-row .catalog-col-expiry:empty { display: none; }
+}
+
+.catalog-head .catalog-col-expiry { font-size: 12px; color: var(--gray-600); }
+
+/* Manage's section tabs repeat the sidebar on a wide screen: shown only where there is no sidebar (phones and
+   tablets), as one row that scrolls sideways instead of three wrapped rows. */
+@media (min-width: 1024px) { .shell .manage-nav { display: none; } }
+@media (max-width: 1023px) {
+  .shell .manage-nav { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 4px; scrollbar-width: none; }
+  .shell .manage-nav::-webkit-scrollbar { display: none; }
+  .shell .manage-nav a { flex: none; padding-inline: 12px; font-size: 14px; white-space: nowrap; }
+}
+@media (max-width: 767px) { .catalog-row .catalog-col-expiry { padding-left: 0; } }
+
+/* A product without a picture: an invisible placeholder in grids, and no empty thumbnail box in rows. */
+.product-photo.none { background: none; border: 0; box-shadow: none; }
+.thumb:has(> .product-photo.none), .plan-photo:has(> .product-photo.none), .action-photo:has(> .product-photo.none) { display: none; }
+
+/* Catalog labels and columns (UI polish r2): brand on its own muted line; "Product · size" with the size muted;
+   32px between columns so numbers and dates never touch. */
+.catalog-brand { font-size: 12px; color: var(--gray-600); line-height: 1.3; }
+.catalog-size { font-weight: 400; color: var(--gray-600); }
+@media (min-width: 768px) {
+  .catalog-row { grid-template-columns: minmax(0, 1fr) 80px 80px 112px 72px; column-gap: 32px; padding-inline: 24px; }
+  .catalog-row .catalog-col-expiry { padding-left: 0; }
+}
+
+/* Sidebar groups (UI polish r3): DAILY, SHOP, SETTINGS as small capital headings; on a phone the groups vanish. */
+.rail-group { display: contents; }
+@media (min-width: 1024px) {
+  .tabbar .rail-section { text-transform: uppercase; letter-spacing: .08em; font-size: 11px; font-weight: 600; padding: 16px 12px 4px; }
+  .tabbar .rail-brand + .rail-section { padding-top: 0; }
+  .tabbar .tab .tab-badge { margin-inline-start: auto; }
+}
+
+/* Goods photos taken for one Delivery (2026-12-08): a row of thumbnails, each with a remove button. */
+.goods-shots { display: grid; gap: 8px; }
+.goods-shots ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.goods-shots .shot { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--gray-100); background: var(--gray-50); }
+.shot-remove { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 999px; border: 0; padding: 0; display: grid; place-items: center; background: var(--black); color: var(--white); opacity: .85; cursor: pointer; }
+.shot-remove:disabled { opacity: .4; cursor: default; }
+
+/* What the goods photos counted for a line (2026-12-08): green when it agrees, amber when not. */
+.count-line { display: flex; align-items: center; gap: 4px; margin: 0; font-size: 14px; color: var(--status-good); }
+.count-line.off { color: var(--amber); }
+
+/* What the AI saw in each goods photo (2026-12-08): one photo at a time, arrows and dots to slide. */
+.photo-analysis { display: grid; gap: 12px; }
+.analysis-slide { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.analysis-slide > .analysis-shot:only-child { grid-column: 1 / -1; }
+.analysis-shot { aspect-ratio: 4 / 3; max-height: 320px; width: 100%; border-radius: 12px; overflow: hidden; background: var(--gray-50); box-shadow: inset 0 0 0 1px var(--gray-100); justify-self: center; }
+.analysis-shot img, .analysis-shot svg { width: 100%; height: 100%; object-fit: contain; display: block; }
+.slide-arrow { width: 40px; height: 40px; border-radius: 999px; border: 0; padding: 0; display: grid; place-items: center; background: var(--gray-50); color: var(--black); box-shadow: inset 0 0 0 1px var(--gray-100); cursor: pointer; }
+.slide-dots { display: flex; justify-content: center; gap: 8px; }
+.slide-dot { width: 8px; height: 8px; border-radius: 999px; border: 0; padding: 0; background: var(--gray-400); cursor: pointer; }
+.slide-dot[aria-selected="true"] { background: var(--black); width: 24px; }
+.analysis-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.analysis-items li { display: grid; gap: 4px; padding-top: 12px; border-top: 1px solid var(--gray-100); }
+.analysis-counts { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; font-size: 14px; font-weight: 600; }
+.analysis-counts .bad { color: var(--red-ink); }
+.analysis-counts .off { color: var(--amber); }
+
+/* Receiving steps (2026-12-08): a step already passed is a button back to it. */
+.steps .step-back { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.steps .step-back:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Back beside Next at the foot of a receiving step (2026-12-08): Back on the left, Next on the right. */
+.step-buttons { display: flex; gap: 8px; align-items: stretch; }
+.step-buttons > .btn.primary { flex: 1; }
+.step-buttons > .step-prev { width: auto; flex: none; padding-inline: 16px; }
+@media (min-width: 1024px) {
+  .step-buttons { justify-content: space-between; }
+  .step-buttons > .btn.primary { flex: none; width: auto; margin-inline-start: auto; }
+}
+/* The language picker sits at the right end of the top bar, with or without the brand beside it. */
+.demo-banner .language-picker { margin-inline-start: auto; }

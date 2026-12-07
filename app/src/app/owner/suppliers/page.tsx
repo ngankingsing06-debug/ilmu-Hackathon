@@ -31,11 +31,11 @@ export default async function SuppliersPage() {
   const [trust, waiting] = await Promise.all([loop.trust(), loop.waiting()]);
   return (
     <main>
-      <PageHeader title="Suppliers" subtitle={t("Manage")} back="/owner/workspace" />
+      <PageHeader title="Suppliers" subtitle={t("Shop")} back="/owner/workspace" />
       <div className="page suppliers-page">
-        <p className="caption">{t("Stockvia talks to a Supplier on Telegram once they tap your shop's link one time.")}</p>
+        <p className="caption">{t("Stockvia talks to Suppliers on Telegram only. Each Supplier taps their own link once; until then, what you send them waits here.")}</p>
         {!telegram && (
-          <p className="demo-note">{t("Telegram is not connected yet. Until then: Stockvia prepares each message and you send it on WhatsApp.")}</p>
+          <p className="demo-note">{t("Telegram is not connected yet: messages to Suppliers wait until it is.")}</p>
         )}
         {suppliers.length ? (
           <ul className="supplier-list">
@@ -44,7 +44,7 @@ export default async function SuppliersPage() {
                 key={s.id}
                 s={s}
                 locale={locale}
-                linkForm={<SupplierLinkForm supplier={s.id} again={s.telegram === "link-made"} make={makeSupplierLink} />}
+                linkForm={<SupplierLinkForm supplier={s.id} name={s.name} again={s.telegram === "link-made"} waiting={s.waiting} make={makeSupplierLink} />}
                 cancel={
                   <form action={cancelSupplierLink.bind(null, s.id)}>
                     <button type="submit" className="chip-select line">{t("Cancel the link")}</button>

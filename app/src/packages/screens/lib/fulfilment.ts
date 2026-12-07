@@ -4,7 +4,7 @@
  * "Differences", "Paid", and a Supplier's bank details once Billplz payouts are on. Every rule is the
  * fulfilment package's; this file checks what a form sends. Owner only.
  */
-import type { BookInInput, Fulfilment, JourneySummary, OrderJourney, PaymentView } from "../../fulfilment/index.js";
+import type { BookInInput, Fulfilment, OrderJourney, PaymentView } from "../../fulfilment/index.js";
 import { realDay, wholeId } from "./purchasing-checks.js";
 
 export type {
@@ -22,7 +22,8 @@ export interface OwnerBookedIn {
 
 export interface OwnerFulfilment {
   journey(orderId: unknown): Promise<OrderJourney>;
-  journeys(): Promise<JourneySummary[]>;
+  journeys: Fulfilment["journeys"];
+  orderCounts: Fulfilment["orderCounts"];
   bookedByHand(orderId: unknown): Promise<void>;
   /** `expiry`: use-by dates by item id, as the form sends them ("" = the pre-filled date). */
   arrivedAsOrdered(orderId: unknown, expiry?: Record<string, unknown>): Promise<OwnerBookedIn>;
@@ -57,7 +58,8 @@ export function fulfilmentScreens(f: () => Fulfilment): OwnerFulfilment {
   };
   return {
     journey: (orderId) => f().journey(wholeId(orderId, "order")),
-    journeys: () => f().journeys(),
+    journeys: (page) => f().journeys(page),
+    orderCounts: () => f().orderCounts(),
     bookedByHand: (orderId) => f().bookedByHand(wholeId(orderId, "order")),
     arrivedAsOrdered: (orderId, expiry) => bookIn(orderId, { expiry: dates(expiry) }),
     differences(orderId, input) {

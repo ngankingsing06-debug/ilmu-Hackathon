@@ -21,7 +21,7 @@ describe("with no keys set", () => {
       ["geocoder", "not-yet"],
     ]);
     expect(c.status.find((s) => s.service === "billplz")!.until).toBe("Until then: you pay in your bank app and tap Paid.");
-    expect(c.status.find((s) => s.service === "telegram")!.until).toBe("Until then: Stockvia prepares each message and you send it on WhatsApp.");
+    expect(c.status.find((s) => s.service === "telegram")!.until).toBe("Until then: messages to Suppliers wait here, and none goes on WhatsApp.");
     for (const s of c.status) expect(s.missing).toEqual([]);
   });
 

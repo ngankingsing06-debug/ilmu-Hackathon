@@ -23,7 +23,13 @@
 .order-diff-line legend { font-size: 14px; font-weight: 600; color: var(--navy); padding: 0 0 4px; }
 .order-due { display: flex; justify-content: space-between; gap: 8px; margin: 0; padding-top: 8px; border-top: 1px solid var(--gray-100); color: var(--navy); }
 .order-bank summary { cursor: pointer; color: var(--navy); }
-.order-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.order-list a { display: flex; justify-content: space-between; gap: 8px; text-decoration: none; color: inherit; }
-.order-list b { color: var(--navy); }
-.order-list-title { font-size: 15px; font-weight: 700; color: var(--navy); margin: 0 0 8px; }
+
+/* A purchase made by hand (user 2026-12-08): what was agreed, filled in or changed while it is on the way. */
+.order-manual { display: grid; gap: 10px; }
+.order-manual p { margin: 0; }
+.order-manual-form { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items: end; }
+.order-manual-form label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--gray-600); }
+.order-manual-form label { position: relative; }
+.order-manual-form label small { position: absolute; inset-inline-end: 2px; top: 0; color: var(--amber); font-weight: 600; }
+.order-manual-form label:has(textarea), .order-manual-form .caption, .order-manual-form .act-done, .order-manual-form .merchant-form-error { grid-column: 1 / -1; }
+.order-manual-form .btn { width: auto; justify-self: start; padding-inline: 20px; }

@@ -1,6 +1,6 @@
 // Replenishment shows a sample item's brand on its own line above the item (user, 2026-12-07).
 import { describe, expect, it } from "vitest";
-import { generateSampleShop, splitSampleName } from "../index.js";
+import { generateSampleShop, sampleCatalogDetails, splitSampleName } from "../index.js";
 
 describe("splitSampleName", () => {
   it("splits a two-word brand from the item and its size", () => {
@@ -22,4 +22,13 @@ describe("splitSampleName", () => {
     expect(names.length).toBeGreaterThan(20);
     for (const name of names) expect(splitSampleName(name), name).not.toBeNull();
   });
+});
+
+it.each([
+  ["SMP-Awan Putih Full cream milk powder 500 g", "Awan Putih", "Full cream milk powder", "500 g"],
+  ["SMP-Bintang Gandum Plain flour 25 kg sack", "Bintang Gandum", "Plain flour", "25 kg sack"],
+  ["SMP-Ceria Cake board round 8-inch", "Ceria", "Cake board round", "8-inch"],
+  ["SMP-Ceria Mooncake box 4 pcs", "Ceria", "Mooncake box", "4 pcs"],
+])("reads the retail label for %s", (name, brand, variant, packaging) => {
+  expect(sampleCatalogDetails(name)).toEqual({ brand, variant, packaging });
 });

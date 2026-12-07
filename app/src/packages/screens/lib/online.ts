@@ -14,7 +14,7 @@ import type { ConnectionStatus, WebhookRequest } from "../../connections/index.j
 import {
   bookRider, onlineCheckoutFor, ownerPaymentsFor, type CheckoutPorts, type OnlineCheckout, type OwnerPayments, type RiderResult, type ShopOrigin,
   countingFor, ownerOnlineFor, shareMessage, shopFrontFor, staffOnlineFor,
-  type CountCheck, type DoorPayment, type MatchRun, type OnlineOrderRow, type OwnerOnline, type ShareLocale, type ShareMessage, type ShopFront, type ShopProduct, type ShopSettings, type StaffOnline, type StaffEvent, type StaffOrder,
+  type CountCheck, type DoorPayment, type MatchRun, type OnlineOrderRow, type OnlineOrdersQuery, type OwnerOnline, type ShareLocale, type ShareMessage, type ShopFront, type ShopProduct, type ShopSettings, type StaffOnline, type StaffEvent, type StaffOrder,
 } from "../../customer-shop/index.js";
 
 export interface OwnerOnlineHome {
@@ -34,8 +34,10 @@ export interface OwnerOnlineHome {
 export interface OwnerOnlineScreens {
   /** The cards on the Owner's home page. */
   home(locale: ShareLocale): Promise<OwnerOnlineHome>;
-  /** The shop page's settings screen: the settings, what is on the page with its band, the latest orders. */
-  page(): Promise<{ settings: ShopSettings; products: ShopProduct[]; unlisted: { id: number; name: string }[]; orders: OnlineOrderRow[]; link: string }>;
+  /** The shop page's settings screen: the settings and what is on the page with its availability band. */
+  page(): Promise<{ settings: ShopSettings; products: ShopProduct[]; unlisted: { id: number; name: string }[]; link: string }>;
+  orders(query: OnlineOrdersQuery): Promise<OnlineOrderRow[]>;
+  orderCounts(): ReturnType<OwnerOnline["orderCounts"]>;
   saveSettings: OwnerOnline["saveSettings"];
   setHours: OwnerOnline["setHours"];
   setZones: OwnerOnline["setZones"];
@@ -147,7 +149,7 @@ export function onlineShop(
    */
   const realShopOnly = async (what: "order" | "payment") => {
     if ((what === "payment" || !options.sampleOrders) && (await isSample())) {
-      throw new Error("This is a sample shop: you can look around, but orders open once the shop's own data is in.");
+      throw new Error("You can look around, but orders open once the shop's own data is in.");
     }
   };
 
@@ -390,9 +392,11 @@ export function onlineShop(
         },
         async page() {
           await fresh();
-          const [settings, { products }, unlisted, orders] = await Promise.all([o.settings(), front.catalogue(), o.unlisted(), o.recentOrders(15)]);
-          return { settings, products, unlisted, orders, link: options.link };
+          const [settings, { products }, unlisted] = await Promise.all([o.settings(), front.catalogue(), o.unlisted()]);
+          return { settings, products, unlisted, link: options.link };
         },
+        orders: (query) => o.recentOrders(query, options.now()),
+        orderCounts: () => o.orderCounts(options.today()),
         saveSettings: (input) => o.saveSettings(input),
         setHours: (rows) => o.setHours(rows),
         setZones: (rows) => o.setZones(rows),

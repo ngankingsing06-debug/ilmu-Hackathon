@@ -12,7 +12,7 @@ export interface ChatSupplier {
   leadDays: number;
   /**
    * connected: their chat is bound. link-made: a link is waiting for their tap. not-tapped: no link out.
-   * off: the shop has no bot, so every message is prepared for WhatsApp.
+   * off: the shop has no bot yet, so every message waits until it has one and they tap.
    */
   telegram: "connected" | "link-made" | "not-tapped" | "off";
   /** Who tapped, as Telegram named them. */
@@ -21,27 +21,35 @@ export interface ChatSupplier {
   linkMadeAt: string | null;
   /** The newest message in or out (ISO), or null. */
   lastMessageAt: string | null;
+  /** Messages waiting for them to tap their Telegram link. */
+  waiting: number;
 }
 
 export interface SupplierLink {
   /** `https://t.me/<bot>?start=<code>`: shown once, only its code's hash is kept. */
   link: string;
-  /** The invitation the Owner sends. */
+  /** The invitation the Owner shares, any way they like (the phone's share sheet). */
   invite: string;
-  /** wa.me to the Supplier's number with the invitation filled in; null without a number. */
-  whatsapp: string | null;
 }
 
 export interface SentMessage {
   /** The kept message; for `paused`, the waiting message's own id (paused_messages). */
   id: number;
-  /** paused: automatic sending is off (the stop switch), so it reached no port and waits. */
+  /**
+   * paused: it reached no port and waits (`waitsFor`). `prepared` is only in old history: a wa.me draft from
+   * before Suppliers moved to Telegram only.
+   */
   status: "sent" | "prepared" | "failed" | "paused";
   channel: "telegram" | "whatsapp";
   /** For `prepared`: the wa.me link the Owner taps to send it. */
   link: string | null;
   failure: string | null;
+  /** For `paused`: link, they have not tapped their Telegram link yet; switch, automatic sending is off. */
+  waitsFor?: WaitsFor;
 }
+
+/** What a waiting message waits for: the Supplier's tap on their link, or the Owner's Send (the stop switch). */
+export type WaitsFor = "link" | "switch";
 
 /** One of the agent's messages waiting since automatic sending was off. */
 export interface WaitingMessage {
@@ -70,8 +78,9 @@ export interface ChatMessage {
   id: number;
   direction: "in" | "out";
   channel: "telegram" | "whatsapp";
-  /** paused: Stockvia's message waiting for automatic sending to be on again (nothing reached the port). */
+  /** paused: our message waiting (`waitsFor`): nothing reached the port yet. */
   status: "sent" | "prepared" | "failed" | "received" | "paused";
+  waitsFor?: WaitsFor;
   text: string | null;
   /** ISO, UTC. */
   at: string;
@@ -114,13 +123,15 @@ export interface SupplierChat {
   /** The Supplier's waiting link stops working. */
   cancelLink(supplierId: number): Promise<void>;
   /**
-   * Sends through the port (Telegram when bound, else the prepared WhatsApp message), keeps and logs it.
-   * The agent's messages (`by: "agent"`) are the stop switch's: while automatic sending is off they reach
-   * no port and wait (`paused`) until `releasePaused`. The Owner's own (`person`) always go.
+   * Sends on Telegram, keeps and logs it. A Supplier who has not tapped their link gets nothing yet: the
+   * message waits (`paused`, waitsFor `link`) and goes out on Telegram when they tap. The agent's messages
+   * (`by: "agent"`) are also the stop switch's: while automatic sending is off they wait (waitsFor `switch`)
+   * until `releasePaused`. The Owner's own (`person`) to a bound chat always go.
    */
   send(supplierId: number, text: string, by: "agent" | "person"): Promise<SentMessage>;
   /**
-   * The agent's messages that waited while automatic sending was off, oldest first. Turning the switch on again
+   * The messages that wait for the Owner's Send (automatic sending was off), oldest first. Messages waiting
+   * for a Supplier's tap are not here: they go by themselves. Turning the switch on again
    * sends none of them by itself (ADR-0014): the Owner chooses Send or Cancel for each.
    */
   waiting(): Promise<WaitingMessage[]>;

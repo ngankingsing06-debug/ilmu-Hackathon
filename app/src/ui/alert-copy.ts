@@ -4,13 +4,13 @@ import { explain, localeTags, translate, type Locale } from "./locale";
 export const inventoryChanged = "stockvia:inventory-changed";
 
 const labels: Record<Alerts["kind"], [string, string]> = {
-  out: ["Out of stock", "Review replenishment"], low: ["Low stock", "Review replenishment"],
+  out: ["Out of stock", "Review restock"], low: ["Low stock", "Review restock"],
   expiry: ["Near expiry", "Review product stock"], expired: ["Expired", "Review product stock"],
   overstock: ["Overstock", "Review product stock"], slow: ["Slow-moving product", "Review sales evidence"],
   bundle: ["Bundle promotion", "Review sales evidence"], return: ["Supplier return", "Review return"],
   draft: ["Purchase draft", "Review purchase draft"], order: ["Order status", "Track order"],
   sync: ["POS import alert", "Review import"], supplier: ["Supplier message", "Read their message"],
-  pos: ["POS connection", "Open Connections"],
+  pos: ["POS connection", "Open Import data"],
 };
 
 export function alertKey(alert: Alerts) {
@@ -35,8 +35,8 @@ export function alertCopy(alert: Alerts, locale: Locale) {
     };
   }
   const details = {
-    out: () => t("No sellable packs remain. Review replenishment."),
-    low: () => `${t("Sellable packs / safety stock")} · ${alert.value} / ${alert.extra}. ${t("Review replenishment before the shelf runs empty.")}`,
+    out: () => t("None left in stock. Review restock."),
+    low: () => `${t("Sellable packs / safety stock")} · ${alert.value} / ${alert.extra}. ${t("Review restock before the shelf runs empty.")}`,
     expiry: () => `${alert.extra} · ${t("Packs affected")} ${alert.value}. ${t("Sell the earliest-expiring eligible batch first.")} ${t("Consider a time-limited promotion while the batch is still sellable.")}`,
     expired: () => `${alert.extra} · ${t("Packs affected")} ${alert.value}. ${t("Remove expired packs from sale and review waste handling.")}`,
     overstock: () => `${t("Sellable")} ${alert.value} · ${t("Demand forecast")} ${alert.extra}. ${t("Stock exceeds 14 forecast sales days plus safety stock. Review the next purchase before adding more.")}`,

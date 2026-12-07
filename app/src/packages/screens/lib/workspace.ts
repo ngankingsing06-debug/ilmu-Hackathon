@@ -1,11 +1,15 @@
 import { addDays, type Bakery, type SalesEvidence } from "../../day/index.js";
 import { BAKERY_TIME_ZONE, OWNER, type Db } from "../../db/index.js";
 import { sellingWindows, SHORT_NAME } from "../../festival-dates/index.js";
+import { sampleCatalogDetails } from "../../sample-shop/index.js";
 import type { OwnerReturnToSend } from "./types.js";
 import type { OwnerMemory } from "./owner.js";
 import { reportDays, reportPeriod, reportScope, type ReportPeriod, type ReportProduct, type ReportQuery, type ReportScope } from "./report-query.js";
 import { reportResult, reportSalesEvidence, reportSnapshot, reportVersion as reportVersionOf, salesSnapshot } from "./report-cache.js";
 import { retailCatalog } from "./retail-demo.js";
+import { trendNextMonth } from "./trend-next-month.js";
+/** Over this many days the trend has its week and month charts (LONG_RANGE in src/ui/owner/sales-trend-model.ts). */
+const TREND_LONG_RANGE = 92;
 
 export type Alerts = {
   kind: "out" | "low" | "expiry" | "expired" | "overstock" | "slow" | "bundle" | "return" | "order" | "draft" | "sync" | "supplier" | "pos";
@@ -88,7 +92,7 @@ export function workspaceFor(db: Db, bakery: Bakery, today: string, memory: Owne
       batches.set(lot.ingredient, dates);
     }
     return products.map((product) => {
-      const details = retailCatalog(product.name);
+      const details = sampleCatalogDetails(product.name) ?? retailCatalog(product.name);
       const batchesForItem = [...(batches.get(product.item) ?? [])].map(([date, count]) => ({ date, count })).sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
       const available = batchesForItem.filter((batch) => !batch.date || batch.date >= today).reduce((sum, batch) => sum + batch.count, 0);
       return { ...product, ...details, onHand: onHand[product.item] ?? 0, available, batches: batchesForItem };
@@ -205,13 +209,17 @@ export function workspaceFor(db: Db, bakery: Bakery, today: string, memory: Owne
       snapshot.days("trend categories", trendWindow, trendCategories),
     ]);
     const cover = await snapshot.result(`trend cover:${trendWindow.from}:${trendWindow.to}`, () => trendCover(trendWindow));
+    // Next month on the week and month charts (pic/reports-trend/09): only a range long enough to have them that ends
+    // today. Not kept in the snapshot: a forecast run saved later is not a report input that moves its version.
+    const nextMonth = period.to === today && reportDays(period) > TREND_LONG_RANGE
+      ? await trendNextMonth(db, today, { productId: scope.productId, category: scope.category }) : null;
     const descendingTotals = totals.reverse();
     const daily = descendingTotals.filter(({ date }) => date >= period.from);
     const previous = descendingTotals.filter(({ date }) => date < period.from);
     const { items, tracked, insights, forecast, evidenceDays } = core;
     return {
       today, period, daily, previous, previousPeriod, products, scope, selection, items, waste, insights, evidenceDays: evidenceDays.length,
-      trend: { from: trendWindow.from, today, days: trendRows.map(numbers), categories: categoryRows.map(numbers), ...cover, festival },
+      trend: { from: trendWindow.from, today, days: trendRows.map(numbers), categories: categoryRows.map(numbers), ...cover, festival, nextMonth },
       forecast: forecast.map(({ product, planned, forecast }) => ({
         product, planned, evidence: forecast.earlySellOuts.of, early: forecast.earlySellOuts.count,
         typical: forecast.baseMedian, trend: forecast.trendFactor, festive: forecast.festiveFactor,
@@ -262,7 +270,7 @@ export function workspaceFor(db: Db, bakery: Bakery, today: string, memory: Owne
     }
     for (const order of purchaseOrders) {
       if (order.status === "draft" && order.lines.some((line) => line.quantity > 0)) alerts.push({ kind: "draft", subject: order.supplier, extra: order.deliverOn, href: "/owner/buy" });
-      if (order.status === "confirmed" || order.status === "sent" || (order.status === "received" && order.deliverOn >= addDays(today, -7))) alerts.push({ kind: "order", id: order.id, subject: order.supplier, extra: order.deliverOn, related: order.status === "confirmed" ? "Confirmed" : order.status === "sent" ? "Sent" : "Received", href: "/owner/orders" });
+      if (order.status === "confirmed" || order.status === "sent" || (order.status === "received" && order.deliverOn >= addDays(today, -7))) alerts.push({ kind: "order", id: order.id, subject: order.supplier, extra: order.deliverOn, related: order.status === "confirmed" ? "Confirmed" : order.status === "sent" ? "Sent" : "Received", href: `/owner/orders/${order.id}` });
     }
     // A Supplier who wrote after their order was placed (in the last 7 days) and no later order of theirs read it
     // ("tak dapat hantar"): the Owner reads it (build review r3, important 2).
@@ -292,6 +300,21 @@ export function workspaceFor(db: Db, bakery: Bakery, today: string, memory: Owne
 
   return {
     catalog,
+    /**
+     * Units sold per product over the last 28 days that have sales (ending on the last day with a receipt, so a
+     * shop whose POS import is a few days behind still gets a rate). ILMU's facts (grilling-log Q63).
+     */
+    async sold() {
+      const [last] = await session.query<{ day: string | null }>(
+        `select max((sold_at at time zone '${BAKERY_TIME_ZONE}')::date)::text as day from sales_receipts`);
+      if (!last?.day) return { to: null, days: 0, products: [] as { product: string; units: number }[] };
+      const products = await session.query<{ product: string; units: number }>(
+        `select p.name as product, sum(l.quantity)::float as units
+         from sales_receipts r join sales_lines l on l.receipt_id = r.id join products p on p.id = l.product_id
+         where (r.sold_at at time zone '${BAKERY_TIME_ZONE}')::date between $1 and $2
+         group by p.name having sum(l.quantity) > 0 order by p.name`, [addDays(last.day, -27), last.day]);
+      return { to: last.day, days: 28, products: products.map((p) => ({ product: p.product, units: Number(p.units) })) };
+    },
     // Today's numbers (the week's sales, best sellers, stock risks, open orders) read only report inputs.
     overview: () => reportResult(db, today, "overview", async () => {
       const from = addDays(today, -6);

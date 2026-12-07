@@ -17,11 +17,14 @@
 .manage-filters .field { border-radius: 8px; box-shadow: inset 0 0 0 1px var(--gray-100); font-weight: 450; }
 .catalog-form label:has([type=checkbox]) { display: flex; align-items: center; min-height: 44px; }
 .catalog-heading { display: flex; align-items: flex-start; gap: 12px; }
+.catalog-product-name { min-width: 0; overflow-wrap: anywhere; }
+.catalog-brand { margin-bottom: 2px; }
 .catalog-image { display: grid; place-items: center; flex: none; width: 72px; height: 72px; color: var(--gray-600); }
 .product-photo { width: 29px; height: 29px; flex: none; display: inline-grid; place-items: center; vertical-align: middle; border-radius: 6px; overflow: hidden; background: var(--gray-50); color: var(--gray-600); }
 .product-photo img { width: 100%; height: 100%; display: block; object-fit: contain; }
 .catalog-image .product-photo { width: 72px; height: 72px; border-radius: 9px; }
-.catalog-pack, .catalog-photo-credits { white-space: nowrap; }
+.catalog-pack { display: inline-block; color: var(--gray-600); font-weight: 500; }
+.catalog-photo-credits { white-space: nowrap; }
 .catalog-photo-credits { color: var(--navy); text-underline-offset: 3px; }
 .product-label { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; }
 .product-label > span:last-child { min-width: 0; overflow-wrap: anywhere; }
@@ -32,7 +35,7 @@
 .catalog-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(85px, 1fr)); gap: 8px 12px; overflow-wrap: anywhere; }
 .catalog-facts dt { font-size: 13px; color: var(--gray-600); }
 .catalog-facts dd { font-weight: 600; }
-.tab-short, .report-scroll-hint { display: none; }
+.report-scroll-hint { display: none; }
 .report-periods {
   display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px;
   border: 1px solid var(--gray-100); border-radius: 8px; background: var(--gray-50);
@@ -95,8 +98,7 @@
   .demo-banner button { padding-inline: 8px; }
   :root { --top-offset: calc(74px + env(safe-area-inset-top)); }
   .tab { font-size: 11px; overflow-wrap: anywhere; }
-  .tab-full { display: none; }
-  .tab-short, .report-scroll-hint { display: block; }
+  .report-scroll-hint { display: block; }
   .manage-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
   .manage-nav a { padding-inline: 3px; font-size: 12px; }
   .report-block .heading { overflow-wrap: anywhere; }
@@ -141,4 +143,21 @@
 @media (min-width: 900px) {
   .shift-card { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 4px 24px; }
   .shift-sep { border-top: 0; border-left: 1px solid var(--gray-100); margin: 0; width: 0; height: auto; align-self: stretch; }
+}
+
+/* The Owner's evening steps as numbered circles joined by a line (user's mockup, 2026-12-07). */
+.steps.step-dots { display: flex; gap: 10px; align-items: center; padding-block: 4px 8px; }
+.steps.step-dots li { display: flex; align-items: center; gap: 8px; flex: 1 1 0; min-width: 0; border: 0; padding: 0; font-size: 14px; color: var(--gray-600); }
+.steps.step-dots li:not(:last-child)::after { content: ""; flex: 1; min-width: 12px; height: 2px; border-radius: 2px; background: var(--gray-100); }
+.steps.step-dots li.done::after, .steps.step-dots li[aria-current="step"]::after { background: var(--gold); }
+.steps.step-dots li.done::after { background: var(--gray-400); }
+.step-num { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--gray-50); box-shadow: inset 0 0 0 1px var(--gray-100); color: var(--gray-600); font-size: 13px; font-weight: 700; }
+.steps.step-dots li[aria-current="step"] { color: var(--navy); font-weight: 700; }
+.steps.step-dots li[aria-current="step"] .step-num { background: var(--gold); box-shadow: none; color: var(--navy); }
+.steps.step-dots li.done .step-num { background: var(--white); color: var(--navy); }
+.step-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 639px) {
+  .steps.step-dots { gap: 6px; }
+  .steps.step-dots li { font-size: 12px; gap: 6px; }
+  .step-num { width: 24px; height: 24px; font-size: 12px; }
 }

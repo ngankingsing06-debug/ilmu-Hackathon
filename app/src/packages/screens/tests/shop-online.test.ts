@@ -59,10 +59,10 @@ describe("availability on the shop page", () => {
     const s = await shop({ boxes: 20 });
     await s.db.as(OWNER).query(`insert into suppliers (name, whatsapp) values ('SMP-Kedai Contoh', '60100000101')`);
     expect((await s.store.online.front.catalogue()).products.map((p) => p.name)).toEqual(["Cake box 8in"]);
-    await expect(s.pickup(1)).rejects.toThrow("This is a sample shop");
+    await expect(s.pickup(1)).rejects.toThrow("You can look around, but orders open once the shop's own data is in.");
     await expect(s.store.online.checkout.placeAndPay({
       cart: { items: [{ productId: s.box.productId, quantity: 1 }], sets: [] }, name: "Mei Ling", phone: "016-222 1188", quoteId: "x", postcode: "46400", address: "8, Jalan 17/29", device: "d9", ip: "198.51.100.9", origin: "https://bakeware.example",
-    } as Parameters<typeof s.store.online.checkout.placeAndPay>[0])).rejects.toThrow("This is a sample shop");
+    } as Parameters<typeof s.store.online.checkout.placeAndPay>[0])).rejects.toThrow("You can look around, but orders open once the shop's own data is in.");
     expect(await s.db.as(OWNER).query(`select 1 from online_orders`)).toEqual([]);
     // The switch to the shop's own data opens the page for orders.
     await s.store.setup().switchToOwnData();

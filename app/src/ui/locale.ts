@@ -13,13 +13,27 @@ import { trendStrings } from "./locale-trend";
 import { wasteStrings } from "./locale-waste";
 import { monthlyStrings } from "./locale-monthly";
 import { trustStrings } from "./locale-trust";
+import { telegramStrings } from "./locale-telegram";
+import { setupSheetStrings } from "./locale-setup-sheets";
+import { buyPlainStrings } from "./locale-buy-plain";
+import { orderStrings } from "./locale-orders";
+import { ilmuStrings } from "./locale-ilmu";
+import { manualPurchasePatterns, manualPurchaseStrings } from "./locale-manual-purchase";
+import { polishStrings } from "./locale-polish";
 
 export const languages = ["en", "zh", "ms"] as const;
 export type Locale = (typeof languages)[number];
 export const languageCookie = "stockvia-language";
 export const localeFrom = (value: unknown): Locale => value === "zh" || value === "ms" ? value : "en";
 const strings: Record<string, [string, string]> = {
+  ...ilmuStrings,
+  ...manualPurchaseStrings,
+  ...orderStrings,
+  ...buyPlainStrings,
   ...trustStrings,
+  ...telegramStrings,
+  ...setupSheetStrings,
+  ...polishStrings,
   ...trendStrings,
   ...monthlyStrings,
   ...buildR3Strings,
@@ -69,7 +83,7 @@ const strings: Record<string, [string, string]> = {
   "Owner workspace": ["店主管理区","Ruang pemilik"],
   "Staff workspace": ["员工工作区","Ruang staf"],
   "Language": ["语言","Bahasa"],
-  "Demo store": ["演示店铺","Kedai demo"],
+  "Practice store": ["练习店铺", "Kedai latihan"],
   "Sample data · hourly reset": ["样本数据 · 每小时重置","Data contoh · set semula setiap jam"],
   "Reset now": ["立即重置","Set semula"],
   "Try Stockvia": ["体验 Stockvia","Cuba Stockvia"],
@@ -115,7 +129,7 @@ const strings: Record<string, [string, string]> = {
   "Include {type} for {supplier}": ["纳入发给 {supplier} 的{type}消息","Sertakan {type} untuk {supplier}"],
   "{type} draft for {supplier}": ["发给 {supplier} 的{type}草稿","Draf {type} untuk {supplier}"],
   "Draft context": ["草稿依据","Konteks draf"],
-  "Demo messages stay in Stockvia.": ["演示消息仅保存在 Stockvia。","Mesej demo kekal dalam Stockvia."],
+  "These messages stay in Stockvia.": ["这些消息仅保存在 Stockvia。", "Mesej ini kekal dalam Stockvia."],
   "Review and send each draft in WhatsApp.": ["请在 WhatsApp 中确认并发送每条草稿。","Semak dan hantar setiap draf dalam WhatsApp."],
   "Payment is recorded separately.": ["付款状态另行记录。","Bayaran direkodkan secara berasingan."],
   "Drafts ready to review": ["草稿待确认","Draf sedia disemak"],
@@ -245,7 +259,7 @@ const strings: Record<string, [string, string]> = {
   "Purchase draft": ["采购草稿","Draf pembelian"],
   "Order status": ["订单状态","Status pesanan"],
   "POS import alert": ["POS 导入提醒","Amaran import POS"],
-  "Review replenishment": ["查看补货","Semak isi semula"],
+  "Review restock": ["查看补货","Semak isi semula"],
   "Review product stock": ["查看商品库存","Semak stok produk"],
   "Review sales evidence": ["查看销售依据","Semak bukti jualan"],
   "Review return": ["查看退货","Semak pulangan"],
@@ -269,7 +283,7 @@ const strings: Record<string, [string, string]> = {
   "No matching products.": ["没有匹配的商品。","Tiada produk yang sepadan."],
   "Based on the current ledger, POS history and order records. Updates when you open this page.": ["依据当前库存流水、POS 历史和订单记录。打开页面时更新。","Berdasarkan lejar semasa, sejarah POS dan rekod pesanan. Dikemas kini apabila halaman dibuka."],
   "No current alerts.": ["暂无提醒。","Tiada amaran semasa."],
-  "No sellable packs remain. Review replenishment.": ["没有可售商品。请查看补货。","Tiada pek boleh dijual. Semak isi semula."],
+  "No sellable packs remain. Review restock.": ["没有可售商品。请查看补货。","Tiada pek boleh dijual. Semak isi semula."],
   "Sellable packs / safety stock": ["可售数量 / 安全库存","Pek boleh dijual / stok keselamatan"],
   "Packs affected": ["涉及件数","Pek terjejas"],
   "Sell the earliest-expiring eligible batch first.": ["优先销售最早到期且仍可售的批次。","Jual kelompok layak yang paling hampir luput dahulu."],
@@ -524,7 +538,7 @@ const strings: Record<string, [string, string]> = {
   "Undo": ["撤销","Buat asal"],
   "Mark as sent": ["标记已发送","Tandakan dihantar"],
   "Upload again": ["重新上传","Muat naik semula"],
-  "Use the sample shop's export": ["使用样本店铺的导出文件","Guna eksport kedai contoh"],
+  "Use the starter shop's export": ["使用初始店铺的导出文件", "Gunakan eksport kedai permulaan"],
   "Shelf check · today": ["今日货架检查","Semakan rak · hari ini"],
   "Staff": ["员工","Staf"],
   "Add another item": ["添加商品","Tambah produk"],
@@ -540,7 +554,7 @@ const strings: Record<string, [string, string]> = {
   "Delivery checked": ["到货已验收","Penghantaran diperiksa"],
   "Next delivery": ["下一笔到货","Penghantaran seterusnya"],
   "Today's checks": ["今日验收","Pemeriksaan hari ini"],
-  "Tomorrow’s replenishment": ["明日补货","Isi semula esok"],
+  "Tomorrow’s restock": ["明日补货","Isi semula esok"],
   "Order": ["订单","Pesanan"],
   "Return": ["退货","Pulangan"],
   "Price": ["价格","Harga"],
@@ -655,7 +669,7 @@ const strings: Record<string, [string, string]> = {
   "Selling packs · last 7 days": ["销售件数 · 最近 7 天", "Pek terjual · 7 hari lalu"],
   "No POS import": ["未导入 POS", "Tiada import POS"],
   "Missing POS days are shown as gaps.": ["缺少 POS 导入的日期以空缺显示。", "Hari tanpa import POS ditunjukkan sebagai jurang."],
-  "Sample data": ["样本数据", "Data contoh"],
+  "Starter data": ["初始数据", "Data permulaan"],
   "No product photo": ["暂无商品实拍", "Tiada foto produk"],
   "Management": ["经营管理", "Pengurusan"],
   "Main": ["主导航", "Navigasi utama"],
@@ -673,14 +687,14 @@ const strings: Record<string, [string, string]> = {
   "Mark all as read": ["全部标为已读", "Tandakan semua sebagai dibaca"],
   "New shop alert": ["新的经营提醒", "Amaran kedai baharu"],
   "View notifications": ["查看通知", "Lihat pemberitahuan"],
-  "Review replenishment before the shelf runs empty.": ["请在商品售罄前检查补货计划。", "Semak isi semula sebelum rak kehabisan stok."],
+  "Review restock before the shelf runs empty.": ["请在商品售罄前检查补货计划。", "Semak isi semula sebelum rak kehabisan stok."],
   "Consider a time-limited promotion while the batch is still sellable.": ["该批次仍可售时，可考虑限时促销。", "Pertimbangkan promosi terhad selagi kelompok masih boleh dijual."],
   "Review the pair before offering a bundle.": ["组合促销前请先核对这两款商品。", "Semak pasangan produk sebelum menawarkan kombo."],
   "Planned packs": ["计划件数", "Pek dirancang"],
   "Typical demand": ["通常需求", "Permintaan lazim"],
   "Trend factor": ["趋势系数", "Faktor trend"],
   "Holiday factor": ["节日系数", "Faktor perayaan"],
-  "Early sell-outs / sample days": ["提前售罄 / 样本天数", "Stok habis awal / hari sampel"],
+  "Early sell-outs / days counted": ["提前售罄 / 统计天数", "Habis awal / hari dikira"],
   "Basket evidence covers the last 56 days. At least 2% support and 1.5× lift qualify, with up to five pairs ranked by lift.": ["购物篮证据覆盖最近 56 天。入选条件为支持度至少 2%、提升度至少 1.5 倍，按提升度排序，最多显示 5 组。", "Bukti bakul meliputi 56 hari terakhir. Sokongan sekurang-kurangnya 2% dan lift 1.5× melayakkan sehingga lima pasangan mengikut lift."],
   "Product A": ["商品 A", "Produk A"],
   "Product B": ["商品 B", "Produk B"],
@@ -717,7 +731,7 @@ const strings: Record<string, [string, string]> = {
   "Why?": ["为什么？", "Mengapa?"],
   "contract price": ["合同价", "Harga kontrak"],
   "Wrong number": ["号码有误", "Nombor salah"],
-  "The WhatsApp link (not opened in the demo)": ["WhatsApp 链接（演示中不打开）", "Pautan WhatsApp (demo tidak membukanya)"],
+  "The WhatsApp link (not opened here)": ["WhatsApp 链接（这里不打开）", "Pautan WhatsApp (tidak dibuka di sini)"],
   "send it": ["发送", "Hantar"],
   "No reason given": ["未注明原因", "Tiada sebab diberikan"],
   "Could not save. Try again.": ["保存失败，请重试。", "Gagal menyimpan. Cuba lagi."],
@@ -923,7 +937,7 @@ const strings: Record<string, [string, string]> = {
   "price list · {date} · valid to {until}": ["价目表 · {date} · 有效至 {until}", "senarai harga · {date} · sah hingga {until}"],
   "must buy {quantity} (minimum order)": ["必须买 {quantity}（最低起订量）", "mesti beli {quantity} (pesanan minimum)"],
   "over your limit": ["超过你的上限", "melebihi had anda"],
-  "the sample reader": ["样本读取器", "pembaca contoh"],
+  "the built-in reader": ["内置读取器", "pembaca terbina dalam"],
   "Waiting for {supplier}'s reply": ["等待 {supplier} 回复", "Menunggu balasan {supplier}"],
   "Draft ready · send it from your WhatsApp": ["草稿已备好 · 请用你的 WhatsApp 发送", "Draf sedia · hantar dari WhatsApp anda"],
   "Agreed {price}": ["已谈定 {price}", "Dipersetujui {price}"],
@@ -961,7 +975,7 @@ const strings: Record<string, [string, string]> = {
   "Most for any one order": ["单张订单最多", "Paling banyak untuk satu pesanan"],
   "no limit": ["无上限", "tiada had"],
   "Suppliers the assistant may negotiate with": ["助手可以议价的供应商", "Pembekal yang boleh dirunding oleh pembantu"],
-  "SAMPLE": ["样本", "CONTOH"],
+  "STARTER": ["初始", "PERMULAAN"],
   "contract: never negotiated": ["合同供应商：从不议价", "kontrak: tidak pernah dirunding"],
   "Negotiate with {supplier}": ["与 {supplier} 议价", "Berunding dengan {supplier}"],
   "At most one counter-offer per quote. An item without a limit is never negotiated. Over a limit, or an order over {max}: it stops and asks you.": ["每个报价最多还价一次。没有设上限的商品从不议价。超过上限或订单超过 {max} 时，助手会停下来问你。", "Paling banyak satu tawaran balas bagi setiap sebut harga. Item tanpa had tidak pernah dirunding. Melebihi had, atau pesanan melebihi {max}: ia berhenti dan bertanya kepada anda."],
@@ -1043,7 +1057,7 @@ const strings: Record<string, [string, string]> = {
   "{items} had no quote: price on record": ["{items} 没有报价：按记录价", "{items} tiada sebut harga: harga dalam rekod"],
   "for {date}": ["{date} 到货", "untuk {date}"],
   "free delivery ({from}+)": ["免运费（满 {from}）", "penghantaran percuma ({from}+)"],
-  "Demo store:": ["演示店铺：", "Kedai demo:"],
+  "Practice store:": ["练习店铺：", "Kedai latihan:"],
   "the WhatsApp numbers are made up, so nothing opens. You see each message in full and mark it as sent. In a real shop each one opens your WhatsApp with the message ready.": ["WhatsApp 号码为虚构，不会打开任何应用。你可以查看每条完整消息并标为已发送。真实店铺中，每条消息都会在你的 WhatsApp 中打开并填好内容。", "nombor WhatsApp adalah rekaan, jadi tiada apa yang dibuka. Anda melihat setiap mesej penuh dan menandakannya dihantar. Di kedai sebenar setiap satu membuka WhatsApp anda dengan mesej sedia."],
   "Tonight's orders": ["今晚的订单", "Pesanan malam ini"],
   "each under your {max} limit (largest {largest})": ["每张都低于你的 {max} 上限（最大 {largest}）", "setiap satu di bawah had {max} anda (terbesar {largest})"],
@@ -1067,7 +1081,7 @@ const strings: Record<string, [string, string]> = {
   "Paste their reply first": ["请先粘贴对方回复", "Tampal balasan mereka dahulu"],
   "Unknown negotiation": ["找不到这个议价", "Rundingan tidak diketahui"],
   "This negotiation is already decided": ["这个议价已经有结果", "Rundingan ini sudah diputuskan"],
-  "The sample reader only knows the demo replies: read this one yourself": ["样本读取器只认识演示回复：请自己阅读这条", "Pembaca contoh hanya mengenali balasan demo: baca yang ini sendiri"],
+  "The built-in reader only knows its own example replies: read this one yourself": ["内置读取器只认识自带的例子：请自己阅读这条", "Pembaca terbina dalam hanya mengenali balasan contohnya sendiri: baca yang ini sendiri"],
   "Reading screenshots needs ILMU_API_KEY: paste the text instead": ["读取截图需要 ILMU_API_KEY：请改为粘贴文字", "Membaca tangkapan skrin memerlukan ILMU_API_KEY: tampal teks sebagai ganti"],
   "That screenshot could not be sent. Try again, or paste the text.": ["截图无法发送。请重试，或粘贴文字。", "Tangkapan skrin itu tidak dapat dihantar. Cuba lagi, atau tampal teks."],
   "Enter the unit price as an amount in RM": ["请以 RM 金额填写单价", "Masukkan harga seunit sebagai jumlah RM"],
@@ -1559,7 +1573,7 @@ export function explainShop(locale: Locale, text: string): string {
   if (locale === "en") return text;
   const whole = translate(locale, text);
   if (whole !== text) return whole;
-  for (const { pattern, key, names } of shopPatterns) {
+  for (const { pattern, key, names } of [...shopPatterns, ...manualPurchasePatterns]) {
     const m = pattern.exec(text);
     if (m) return translate(locale, key, Object.fromEntries(names.map((name, i) => [name, m[i + 1]!])));
   }

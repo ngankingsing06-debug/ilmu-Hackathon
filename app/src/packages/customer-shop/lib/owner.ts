@@ -1,6 +1,6 @@
 import type { Session } from "../../db/index.js";
-import { iso, json, money } from "./read.js";
-import type { DoorPayment, ShopSettings } from "./types.js";
+import { iso, json, money, orderDelivery } from "./read.js";
+import type { DoorPayment, OrderDelivery, OrderKind, OrderStatus, ShopSettings, StaffOrder, Tender } from "./types.js";
 
 const TIME = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
 const POSTCODE = /^[0-9]{5}$/;
@@ -13,11 +13,33 @@ export interface AvailabilityRow {
 
 export interface OnlineOrderRow {
   orderNumber: string;
-  kind: "pickup" | "door";
-  status: string;
+  kind: OrderKind;
+  status: OrderStatus;
+  customerName: string | null;
   placedAt: string;
+  holdUntil: string;
+  setAside: boolean;
+  closedAt: string | null;
+  slot: StaffOrder["slot"];
+  delivery: OrderDelivery | null;
+  tracking: string | null;
+  tender: Tender | null;
+  checkoutOnline: boolean;
+  paymentMethod: string | null;
+  paid: boolean;
+  refundDue: number;
+  refunded: number;
+  sample: boolean;
   total: number;
-  units: number;
+  lines: { id: string; name: string; quantity: number }[];
+}
+
+export interface OnlineOrdersQuery {
+  limit: number;
+  offset: number;
+  search: string;
+  days: number;
+  status: "all" | "active" | "closed" | "incoming";
 }
 
 /**
@@ -46,7 +68,8 @@ export interface OwnerOnline {
   tickDoorPayment(orderNumber: string, at: string): Promise<void>;
   /** Orders waiting more than 30 minutes with the shop open and nobody has set them aside. */
   notSetAside(now: string): Promise<{ orderNumber: string; placedAt: string }[]>;
-  recentOrders(limit?: number): Promise<OnlineOrderRow[]>;
+  recentOrders(query: OnlineOrdersQuery, now: string): Promise<OnlineOrderRow[]>;
+  orderCounts(today: string): Promise<{ total: number; today: number }>;
   /** The night job: holds that ended are closed as no-shows; customer data past its 30 days is deleted. */
   nightCleanup(now: string): Promise<{ closed: number; customersDeleted: number }>;
 }
@@ -227,15 +250,61 @@ export function ownerOnlineFor(session: Session): OwnerOnline {
       return rows.map((r) => ({ orderNumber: r.order_number, placedAt: iso(r.placed_at)! }));
     },
 
-    async recentOrders(limit = 20) {
+    async recentOrders({ limit, offset, search, days, status }, now) {
       ownerOnly();
-      const rows = await session.query<{ order_number: string; kind: "pickup" | "door"; status: string; placed_at: unknown; total: number; units: number }>(
-        `select o.order_number, o.kind, o.status, o.placed_at, o.total,
-                (select coalesce(sum(l.quantity), 0) from online_order_lines l where l.order_id = o.id)::int as units
-         from online_orders o order by o.placed_at desc, o.id desc limit $1`,
-        [limit],
+      const rows = await session.query<{
+        order_number: string; kind: OrderKind; status: OrderStatus; customer_name: string | null;
+        placed_at: unknown; hold_until: unknown; set_aside: boolean; closed_at: unknown;
+        slot_date: string | null; slot_starts: string | null; slot_ends: string | null; delivery: unknown; tracking: string | null;
+        tender: Tender | null; checkout_online: boolean; payment_method: string | null; paid: boolean;
+        refund_due: number; refunded_amount: number | null; sample: boolean; total: number; lines: unknown;
+      }>(
+        `with candidates as (
+           select o.*, case when o.hold_until <= $3::timestamptz and
+             (o.status in ('awaiting_payment', 'awaiting_payment_at_pickup', 'awaiting_payment_at_door')
+               or (o.status = 'paid' and o.kind = 'pickup'))
+           then 'cancelled' else o.status end as live_status
+           from online_orders o
+           where ($5::int = 0 or o.placed_at >=
+             (((($3::timestamptz at time zone 'Asia/Kuala_Lumpur')::date - greatest($5::int - 1, 0))::timestamp) at time zone 'Asia/Kuala_Lumpur'))
+         )
+         select o.order_number, o.kind, o.live_status as status,
+                c.name as customer_name, o.placed_at, o.hold_until, o.set_aside_at is not null as set_aside,
+                o.closed_at, o.slot_date::text, to_char(o.slot_starts, 'HH24:MI') as slot_starts,
+                to_char(o.slot_ends, 'HH24:MI') as slot_ends,
+                o.delivery, o.tracking, o.tender, (o.kind = 'delivery' or o.pickup_hold_until is not null) as checkout_online,
+                o.payment_method, o.paid_at is not null as paid,
+                o.refund_due, o.refunded_amount, o.sample, o.total,
+                (select coalesce(jsonb_agg(jsonb_build_object('id', l.id::text, 'name', p.name, 'quantity', l.quantity)
+                                           order by l.id), '[]'::jsonb)
+                 from online_order_lines l join products p on p.id = l.product_id where l.order_id = o.id) as lines
+         from candidates o
+         left join online_customers c on c.order_id = o.id
+         where ($6 = 'all' or (o.live_status in ('awaiting_payment', 'awaiting_payment_at_pickup', 'awaiting_payment_at_door', 'on_run', 'paid', 'packed')) = ($6 <> 'closed'))
+           and ($4 = '' or position(lower($4) in lower(o.order_number)) > 0 or position(lower($4) in lower(c.name)) > 0
+             or exists (select 1 from online_order_lines l join products p on p.id = l.product_id
+                        where l.order_id = o.id and position(lower($4) in lower(p.name)) > 0))
+         order by o.placed_at desc, o.id desc limit $1 offset $2`,
+        [limit, offset, now, search, days, status],
       );
-      return rows.map((r) => ({ orderNumber: r.order_number, kind: r.kind, status: r.status, placedAt: iso(r.placed_at)!, total: money(r.total), units: Number(r.units) }));
+      return rows.map((r) => ({
+        orderNumber: r.order_number, kind: r.kind, status: r.status, customerName: r.customer_name,
+        placedAt: iso(r.placed_at)!, holdUntil: iso(r.hold_until)!, setAside: r.set_aside, closedAt: iso(r.closed_at),
+        slot: r.slot_date && r.slot_starts && r.slot_ends ? { date: r.slot_date, starts: r.slot_starts, ends: r.slot_ends } : null,
+        delivery: orderDelivery(r.delivery), tracking: r.tracking, tender: r.tender, checkoutOnline: r.checkout_online, paymentMethod: r.payment_method,
+        paid: r.paid, refundDue: money(r.refund_due), refunded: money(r.refunded_amount), sample: r.sample, total: money(r.total),
+        lines: json<OnlineOrderRow["lines"]>(r.lines),
+      }));
+    },
+
+    async orderCounts(today) {
+      ownerOnly();
+      const [row] = await session.query<{ total: number; today: number }>(
+        `select count(*)::int as total,
+                count(*) filter (where (placed_at at time zone 'Asia/Kuala_Lumpur')::date = $1::date)::int as today
+         from online_orders`, [today],
+      );
+      return row!;
     },
 
     async nightCleanup(now) {

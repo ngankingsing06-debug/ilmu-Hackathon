@@ -16,6 +16,10 @@ export function rememberingVision(inner: Vision): VisionMemory {
   const labels = new Map<string, ExpiryReading>();
   return {
     async read<T extends VisionTask>(task: T, photo: Photo, hint?: ReadHint): Promise<ReadResult<T>> {
+      // A goods photo asked about again without its picture (another photo was taken off, the rest are
+      // applied again) answers from memory: no second call to the model (2026-12-08).
+      const known = task === "condition" && !photo.dataUri ? seen.get(photo.ref) : undefined;
+      if (known) return { ok: true, reading: known } as ReadResult<T>;
       const result = await inner.read(task, photo, hint);
       if (task === "condition" && result.ok) seen.set(photo.ref, result.reading as ConditionReading);
       if (task === "expiry" && result.ok) labels.set(photo.ref, result.reading as ExpiryReading);

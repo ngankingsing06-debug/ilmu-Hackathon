@@ -6,6 +6,7 @@ import { addDays, openBakery } from "../../day/index.js";
 import { openDb, OWNER } from "../../db/index.js";
 import { mockVision } from "../../vision/mock.js";
 import { openShopStore } from "../shop.js";
+import type { FestivalPicker, HolidayEvent, HolidayFeed } from "../../festival-tracker/index.js";
 
 const HEAD = "receipt_id,sold_at,product,quantity,unit_price\n";
 /** Saturday 5 Dec 2026, 9 pm in Malaysia: the Owner's evening. */
@@ -73,4 +74,52 @@ describe("CNY: what to stock, and the season buy it feeds", () => {
     await expect(owner.festivalStock(5)).rejects.toThrow(/Pick a festival/);
     await expect(owner.setSeasonBuy("Raya")).rejects.toThrow(/no season to buy for/);
   }, 120_000);
+});
+
+// User 2026-12-07: "这些都不要 hard code ... 要用 ilmu 的 ai 去追踪日期然后去生成". ILMU picks from the holiday list and
+// writes each card's line; the Buy page shows that, a festival the code never knew (here "Bakers' Day") gets a card
+// and a what-to-stock list, and its date waits for the Owner's tick. CNY, not tracked yet, stays on the built-in calendar.
+describe("festivals tracked from the holiday list reach the Buy page", () => {
+  const ev = (uid: string, name: string, day: string): HolidayEvent => ({ uid, name, day, tentative: false, kind: "public" });
+  const LIST = [
+    ev("xmas", "Christmas Day", "2026-12-25"), ev("bakers", "Bakers' Day", "2027-01-10"), ev("ny", "New Year's Day", "2027-01-01"),
+    ev("cny", "Chinese New Year's Day", "2027-02-06"), ev("thai", "Thaipusam", "2027-01-23"), ev("labour", "Labour Day", "2027-05-01"),
+    ev("wesak", "Wesak Day", "2027-05-20"), ev("king", "Agong's Birthday", "2027-06-07"), ev("merdeka", "Merdeka Day", "2027-08-31"),
+    ev("msia", "Malaysia Day", "2027-09-16"), ev("xmas27", "Christmas Day", "2027-12-25"),
+  ];
+  const feed: HolidayFeed = { source: "google-ics", async events(from, to) { return LIST.filter((e) => e.day >= from && e.day <= to); } };
+  const picker: FestivalPicker = {
+    model: "ilmu-mini-v3.3",
+    async pick() {
+      return { answer: { festivals: [
+        { event_uid: "xmas", name: "Christmas", name_zh: "圣诞节", name_ms: "Krismas", selling_weeks: 3, icon: "tree", blurb_en: "Log cakes and cookies.", blurb_zh: "树桩蛋糕和饼干。", blurb_ms: "Kek log dan biskut." },
+        { event_uid: "bakers", name: "Bakers' Day", selling_weeks: 2, icon: "cake", blurb_en: "Cake flour and cream.", blurb_zh: "蛋糕粉和奶油。", blurb_ms: "Tepung kek dan krim." },
+      ] } };
+    },
+  };
+
+  test("the cards carry ILMU's icon and line; a new festival waits for the Owner's tick; CNY stays on the calendar", async () => {
+    const s = await cnyShop();
+    const store = await openShopStore({ db: s.db, now: EVENING, festivalFeed: feed, festivalPicker: picker });
+    expect(await store.festivals().track()).toMatchObject({ ran: true, result: { outcome: "saved", saved: 2 } });
+    const festivals = (await store.owner().whatToBuy()).festivals!;
+    expect(festivals.map((f) => [f.festival, f.key, f.look?.icon ?? null, f.look?.blurb.zh ?? null, f.look?.confirmed ?? null])).toEqual([
+      ["Christmas", "christmas", "tree", "树桩蛋糕和饼干。", false],
+      ["Bakers' Day", "bakers-day", "cake", "蛋糕粉和奶油。", false],
+      ["CNY", "cny", null, null, null],
+    ]);
+    // The card's name in each language; one ILMU left out shows the English name.
+    expect(festivals.slice(0, 2).map((f) => f.look!.names)).toEqual([{ en: "Christmas", zh: "圣诞节", ms: "Krismas" }, { en: "Bakers' Day", zh: "Bakers' Day", ms: "Bakers' Day" }]);
+    expect((await store.owner().festivalStock("bakers-day"))!.window).toEqual({ from: "2026-12-27", to: "2027-01-09" });
+    await store.festivals().confirm("bakers-day", 2027);
+    expect((await store.owner().whatToBuy()).festivals!.find((f) => f.key === "bakers-day")!.look!.confirmed).toBe(true);
+    // Once a week: the next night skips it.
+    expect(await store.festivals().track()).toEqual({ ran: false, reason: "checked in the last week" });
+  });
+
+  test("without an ILMU key the run is skipped and says why", async () => {
+    const s = await cnyShop();
+    const store = await openShopStore({ db: s.db, now: EVENING, env: {} });
+    expect(await store.festivals().track({ force: true })).toEqual({ ran: false, reason: "ILMU_API_KEY is not set" });
+  });
 });

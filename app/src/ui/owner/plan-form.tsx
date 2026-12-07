@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { Icon } from "../icons";
 import { Stepper } from "../stepper";
 import { ProductPhoto } from "../product-photo";
@@ -18,8 +19,14 @@ function recommendation(reason: string) {
   return "Forecast details";
 }
 
-export function PlanForm({ plan, setPlanned }: { plan: Plan; setPlanned: (product: string, planned: number) => Promise<Result<Plan>> }) {
+export function PlanForm({ plan, focus, setPlanned }: { plan: Plan; focus?: string; setPlanned: (product: string, planned: number) => Promise<Result<Plan>> }) {
   const { value, setValue, error, saving, save } = useSaves(plan);
+  const highlighted = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (!highlighted.current) return;
+    const frame = requestAnimationFrame(() => highlighted.current?.scrollIntoView({ block: "start" }));
+    return () => cancelAnimationFrame(frame);
+  }, [focus]);
   const locale = useLanguage();
   const t = (key: string, params?: Record<string, number | string>) => translate(locale, key, params);
   function consequence(item: PlanItem) {
@@ -44,7 +51,7 @@ export function PlanForm({ plan, setPlanned }: { plan: Plan; setPlanned: (produc
           const delta = item.lastWeek === null ? null : item.suggested - item.lastWeek;
           const reason = recommendation(decision(item.reason));
           return (
-            <li key={item.product} className="plan-card">
+            <li key={item.product} className="plan-card" ref={item.product === focus ? highlighted : undefined} data-ilmu-focus={item.product === focus || undefined}>
               <div className="plan-product">
                 <span className="plan-photo" aria-hidden="true"><ProductPhoto name={item.product} /></span>
                 <div>
@@ -83,7 +90,7 @@ export function PlanForm({ plan, setPlanned }: { plan: Plan; setPlanned: (produc
             {explain(locale, error)}
           </p>
         )}
-        <Link href="/owner/buy" className="btn primary" aria-disabled={saving} onClick={(e) => saving && e.preventDefault()}>
+        <Link href="/owner/buy" data-ilmu="restock.next" className="btn primary" aria-disabled={saving} onClick={(e) => saving && e.preventDefault()}>
           <Text>{saving ? "Saving…" : "Next · what to buy"}</Text> <Icon name="right" />
         </Link>
       </div>

@@ -11,7 +11,7 @@ export function sampleQuoteReader(answers: Record<string, string>): QuoteReader 
   return {
     async read(text, context) {
       const answer = known.get(text.trim());
-      if (answer === undefined) return { ok: false, reason: "The sample reader only knows the demo replies: read this one yourself" };
+      if (answer === undefined) return { ok: false, reason: "The built-in reader only knows its own example replies: read this one yourself" };
       const reading = parseQuoteReading(answer, { text, today: context.today });
       return reading ? { ok: true, reading } : { ok: false, reason: "The sample answer is not a JSON object" };
     },

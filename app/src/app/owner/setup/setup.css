@@ -62,3 +62,51 @@ a.card.connect-step { padding: 12px 16px; }
 .connect-note { border: 1.5px dashed var(--gray-500); border-radius: 12px; padding: 8px 10px; }
 .connect-sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .connect-template { min-height: 36px; font-size: 13px; text-decoration: none; }
+
+/* Setup sheets (pic/setup-sheets/01, the user's design, 2026-12-07): about | drop zone and day | Read sheet. Tokens only. */
+.sheet-card { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 1.5fr) auto; gap: 14px 28px; align-items: center; padding: 22px 24px; }
+.sheet-about { display: flex; gap: 18px; align-items: flex-start; align-self: stretch; padding-inline-end: 24px; border-inline-end: 1px solid var(--gray-100); }
+.sheet-icon { flex: 0 0 64px; height: 64px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; }
+.sheet-suppliers .sheet-icon { background: var(--tile-gold); color: var(--tile-gold-ink); }
+.sheet-items .sheet-icon { background: var(--tile-blue); color: var(--tile-blue-ink); }
+.sheet-stock .sheet-icon { background: var(--tile-mint); color: var(--tile-mint-ink); }
+.sheet-words { display: grid; gap: 4px; min-width: 0; }
+.sheet-title { margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; color: var(--navy); }
+.sheet-words .caption { font-size: 14px; line-height: 20px; }
+.sheet-template { justify-self: start; margin-top: 4px; font-size: 14px; font-weight: 700; color: var(--navy); text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.sheet-inputs { display: grid; gap: 12px; min-width: 0; }
+.sheet-drop { display: grid; gap: 6px; justify-items: center; text-align: center; padding: 16px; border: 1.5px dashed var(--gray-400); border-radius: 14px; background: var(--white); cursor: pointer; }
+.sheet-drop.over, .sheet-drop:focus-within { border-color: var(--navy); background: var(--gray-50); }
+.sheet-drop.has-file { border-style: solid; border-color: var(--navy); }
+.sheet-drop-line { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; font-weight: 600; color: var(--black); overflow-wrap: anywhere; }
+.sheet-drop-line svg { color: var(--gray-600); flex: 0 0 auto; }
+.sheet-drop.has-file .sheet-drop-line svg { color: var(--navy); }
+.btn.sheet-choose { pointer-events: none; display: inline-flex; align-items: center; width: auto; min-height: 38px; padding-inline: 16px; }
+.sheet-date { display: grid; gap: 6px; }
+.sheet-date-field { position: relative; display: block; }
+.sheet-date-field svg { position: absolute; inset-inline-start: 14px; top: 50%; transform: translateY(-50%); color: var(--gray-600); pointer-events: none; }
+.sheet-date-field .field { width: 100%; padding-inline-start: 42px; min-height: 46px; }
+.btn.sheet-read { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding-inline: 26px; white-space: nowrap; font-weight: 800; width: auto; }
+.sheet-wide { grid-column: 1 / -1; margin: 0; }
+.sheet-done { font-weight: 700; color: var(--black); }
+.sheet-card .merchant-form-error { color: var(--red-ink); font-weight: 600; }
+.sheet-columns { border-top: 1px solid var(--gray-100); padding-top: 10px; }
+.sheet-columns summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--navy); min-height: 32px; display: flex; align-items: center; gap: 6px; list-style: none; }
+.sheet-columns summary::-webkit-details-marker { display: none; }
+.sheet-columns summary::after { content: "▾"; font-size: 12px; }
+.sheet-columns[open] summary::after { content: "▴"; }
+.sheet-columns dl { display: grid; gap: 6px; margin: 8px 0 0; }
+.sheet-columns dl > div { display: grid; grid-template-columns: minmax(130px, 180px) 1fr; gap: 12px; font-size: 14px; }
+.sheet-columns dd { margin: 0; color: var(--gray-600); }
+.sheet-columns code { font-size: 13px; background: var(--gray-50); padding: 1px 6px; border-radius: 6px; }
+/* A phone cannot drag a file: it only has the button. */
+@media (pointer: coarse) { .sheet-drag { display: none; } }
+@media (max-width: 900px) {
+  .sheet-card { grid-template-columns: 1fr; padding: 18px; }
+  .sheet-about { padding-inline-end: 0; border-inline-end: 0; }
+  .sheet-icon { flex-basis: 52px; height: 52px; }
+  .btn.sheet-read { width: 100%; justify-content: center; }
+  .sheet-columns dl > div { grid-template-columns: 1fr; gap: 0; }
+}
+/* Time saved (moved from Today, 2026-12-08): one column, not the shift report's three. */
+.setup-time.shift-card { grid-template-columns: minmax(0, 1fr); max-width: 480px; }

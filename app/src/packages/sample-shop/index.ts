@@ -2,7 +2,7 @@
  * The sample shop: a generated, labelled baking-supplies shop with known answers (ticket 17;
  * plan in result/research/2026-12-05-datasets.md). `generateSampleShop({ seed })` returns every file
  * as text (same seed → byte-identical files); `scripts/sample-shop.ts` writes them to a git-ignored
- * folder. Everything here is "Sample data": all names start "SMP-", all brands are invented. The
+ * folder. Everything here is "Starter data": all names start "SMP-", all brands are invented. The
  * shop's own data replaces it; it is never mixed in (see load.ts).
  */
 import type { PosFormat } from "../sales/index.js";
@@ -16,7 +16,7 @@ import { generateReceipts, type Receipt } from "./lib/receipts.js";
 import { buildTruth, type TruthItem } from "./lib/truth.js";
 
 export { GROUND_TRUTH_CHECKS } from "./lib/truth.js";
-export { splitSampleName } from "./lib/catalogue.js";
+export { sampleCatalogDetails, splitSampleName } from "./lib/catalogue.js";
 export type { CheckId, Ticket, TruthItem } from "./lib/truth.js";
 export type { QuoteTruth } from "./lib/chats.js";
 

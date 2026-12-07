@@ -24,7 +24,7 @@ export default async function ChatImportPage() {
   const suppliers = await setup.chatSuppliers();
   return (
     <main>
-      <PageHeader title="Supplier chat export" subtitle={t("Setup")} back="/owner/setup" />
+      <PageHeader title="Supplier chat export" subtitle={t("Settings")} back="/owner/setup" />
       <div className="page setup-page">
         <p className="caption">{t("Stockvia reads the prices the Supplier wrote next to the names on your items sheet. Anything unclear is held for you, never guessed.")}</p>
         {suppliers.length ? <ChatImportForm suppliers={suppliers} action={importChatExport} /> : <p className="caption">{t("No Suppliers yet. Read the Suppliers and items sheets first.")}</p>}

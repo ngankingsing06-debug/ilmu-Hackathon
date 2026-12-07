@@ -32,20 +32,20 @@ export default async function ConnectItemsPage() {
       <PageHeader title="Items and opening count" subtitle={t("Connect · {step} of 4", { step: 2 })} back="/owner/setup/connect" />
       <div className="page setup-page">
         <div className="connect-bar" aria-hidden="true"><span className="on" /><span className="on" /><span /><span /></div>
-        <section className="setup-sheet">
+        <section className="setup-sheet" data-ilmu="items.suppliers">
           <div className="connect-sheet-head"><h2 className="heading">{t("a · Your Suppliers")}</h2>{template("suppliers", "Template")}</div>
-          <SheetForm kind="suppliers" title="Suppliers" help="Name, WhatsApp, days to deliver, how often you order. Columns: supplier, whatsapp, lead_days, order_cycle_days, delivers" day={null} action={importSheet} />
+          <SheetForm kind="suppliers" day={null} template={false} action={importSheet} />
         </section>
         <section className="setup-sheet">
           <div className="connect-sheet-head"><h2 className="heading">{t("b · Items you reorder")}</h2>{template("items", "Template")}</div>
-          <SheetForm kind="items" title="Items and Supplier packs" help="One row per item and Supplier: the pack, and the Supplier's own word for it (the chat reader matches it)." day={today} action={importSheet} />
+          <SheetForm kind="items" day={today} template={false} action={importSheet} />
         </section>
         <section className="setup-sheet">
           <div className="connect-sheet-head"><h2 className="heading">{t("c · Today's count")}</h2>{s.managed > 0 && template("stock", "Your list")}</div>
           {s.managed > 0
             ? <p className="caption">{t("Your {count} items with an empty count column: count the shelf, fill it in, pick it here.", { count: n(s.managed) })}</p>
             : <p className="caption">{t("Read the items sheet first: the count list is made from it.")}</p>}
-          <SheetForm kind="stock" title="Opening count" help="Columns: product, quantity, expiry" day={today} action={importSheet} />
+          <SheetForm kind="stock" day={today} template={false} action={importSheet} />
         </section>
         <p className="setup-note connect-note">{t("Your other POS products stay on the list for sales; only the items on this sheet are reordered.")}</p>
       </div>

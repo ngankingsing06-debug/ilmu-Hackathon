@@ -56,6 +56,7 @@ export async function setOnlinePayment(form: FormData): Promise<void> {
 export async function refundOnline(form: FormData): Promise<void> {
   const order = String(form.get("order") ?? "");
   const amount = Number(form.get("amount") ?? "");
+  const inOrders = form.get("returnTo") === "returns";
   let problem: string | null = null;
   try {
     if (!/^SV-[0-9]{1,8}$/.test(order) || !(amount > 0)) throw new Error("That cannot be done from here.");
@@ -65,6 +66,7 @@ export async function refundOnline(form: FormData): Promise<void> {
     unstable_rethrow(e);
     problem = wordsFor(e);
   }
+  if (inOrders) redirect(problem ? `/owner/orders?view=returns&problem=${encodeURIComponent(problem)}` : "/owner/orders?view=returns");
   redirect(problem ? `/owner?problem=${encodeURIComponent(problem)}#online` : "/owner#online");
 }
 

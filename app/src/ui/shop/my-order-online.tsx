@@ -4,8 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { MyOrder } from "../../packages/customer-shop/index";
 import { explainShop, translate, type Locale } from "../locale";
-import { arrivesWords, serviceName } from "./delivery-options";
-import { rm, timeOf } from "./format";
+import { arrivesWords, rm, serviceName, timeOf } from "./format";
 import { orderSteps } from "./order-steps";
 
 type T = (text: string, values?: Record<string, string | number>) => string;
@@ -67,7 +66,7 @@ export function CheckingPayment({ locale, token, nonce, sandbox, onPaid }: { loc
       <p className="shop-price big">{t(state === "checking" ? "Checking payment…" : "Still checking payment")}</p>
       <p className="shop-note">{t("We're asking HitPay directly. This page updates by itself; you don't need to send a screenshot.")}</p>
       {state === "slow" && <button type="button" className="shop-btn line" onClick={() => { setState("checking"); setRound((n) => n + 1); }}>{t("Check again")}</button>}
-      {sandbox && <p className="shop-note">{t("Demo: payment uses HitPay's test card. The real shop uses DuitNow QR and FPX.")}</p>}
+      {sandbox && <p className="shop-note">{t("Payment uses HitPay's test card. The real shop uses DuitNow QR and FPX.")}</p>}
     </section>
   );
 }

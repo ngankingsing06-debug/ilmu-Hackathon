@@ -108,7 +108,13 @@ export interface StaffDeliveryLine {
   /** waiting: no goods photo yet · ready: the AI answered · failed: the photo did not tell (manual card). */
   aiState: "waiting" | "ready" | "failed";
   /** The AI's look and its words. `defective` is the AI's count of bad pieces, used to pre-fill a rejection. */
-  ai: { status: "fresh" | "questionable" | "spoiled"; defects: string[]; evidence: string; defective: number | null } | null;
+  /** `product`: the "Right product?" check, when the label was the wrong product or could not be read. */
+  ai: { status: "fresh" | "questionable" | "spoiled"; defects: string[]; evidence: string; defective: number | null; product?: "wrong" | "unreadable"; /** The goods photo that shows this look (the worst one). */ photo?: string } | null;
+  /**
+   * How many packs of this line the goods photos show, added up over the photos (2026-12-08). A sealed case
+   * whose label prints "12 x 1 kg" counts as 12 packs. Null: no photo counted it, or the line is not sold by the pack.
+   */
+  counted: { packs: number; cases: number | null; perCase: number | null } | null;
   suggestion: "accept" | "check" | "reject" | null;
   /** One fresh-looking item per Delivery: Staff open its photo before they may decide. */
   spotCheck: boolean;
@@ -128,6 +134,25 @@ export interface StaffDelivery {
   closed: boolean;
   invoice: { photoRef: string | null; skipped: boolean; unreadable: string | null; unmatched: string[] };
   goodsPhotos: string[];
+  /** What the AI saw in each goods photo, in the order taken (2026-12-08). `read` false: it could not read the photo. */
+  photoReadings: {
+    ref: string;
+    read: boolean;
+    /** What the AI could not see in this photo ("" when nothing). */
+    note: string;
+    items: {
+      name: string;
+      /** False: the photo shows a product this Delivery has no line for. */
+      onDelivery: boolean;
+      count: number | null;
+      defective: number | null;
+      status: "fresh" | "questionable" | "spoiled";
+      defects: string[];
+      evidence: string;
+      /** The package label as the AI read it; null when it read none. */
+      label: string | null;
+    }[];
+  }[];
   lines: StaffDeliveryLine[];
   samples: { invoice: SamplePhoto[]; goods: SamplePhoto[]; labels: Record<string, SamplePhoto[]> };
   /** Items in the shop's list Staff may add by hand ("Add item not on the invoice"). */
@@ -158,6 +183,8 @@ export interface StaffReceiving {
   removeLine(key: string, lineId: number): Promise<StaffDelivery>;
   addItem(key: string, input: { ingredient: string; quantity: number }): Promise<StaffDelivery>;
   photographGoods(key: string, photoRef: string, dataUri?: string): Promise<StaffDelivery>;
+  /** Take off one goods photo (blurred, the wrong pallet): the lines show only what the other photos show. */
+  removeGoodsPhoto(key: string, photoRef: string): Promise<StaffDelivery>;
   decide(key: string, lineId: number, rejected: number): Promise<StaffDelivery>;
   readLabel(key: string, lineId: number, photoRef: string, dataUri?: string): Promise<{ legible: boolean; delivery: StaffDelivery }>;
   setExpiry(key: string, lineId: number, date: string): Promise<StaffDelivery>;
@@ -286,6 +313,8 @@ export interface OwnerPlan {
   items: OwnerPlanItem[];
 }
 
+export const MAX_PLANNED = 10_000;
+
 export interface OwnerBuyLine {
   id: number;
   ingredient: string;
@@ -344,6 +373,12 @@ export interface OwnerFestival {
   factors: number[];
   /** The season buy is open for it. */
   open: boolean;
+  /**
+   * What ILMU wrote for it from the holiday list (festival-tracker, user 2026-12-07): its icon, one line in each
+   * language, whether the list may still move the date, the date it moved from, and the Owner's tick. Null for a
+   * date from the built-in calendar.
+   */
+  look: { names: { en: string; zh: string; ms: string }; icon: string; blurb: { en: string; zh: string; ms: string }; tentative: boolean; movedFrom: string | null; confirmed: boolean } | null;
 }
 
 /** "CNY: what to stock" (ticket real-shop/16): one row per stocked item, computed by code, explained in one line. */
@@ -520,7 +555,7 @@ export interface OwnerScreens {
   sellOut(product: string, date: string): Promise<OwnerSellOut | null>;
   /** Tomorrow's Bake Plan; planned by the system the first time it is asked for. */
   tomorrowPlan(): Promise<OwnerPlan>;
-  setPlanned(product: string, planned: number): Promise<OwnerPlan>;
+  setPlanned(product: string, planned: number, expected?: { date: string; planned: number }): Promise<OwnerPlan>;
   /** Draft orders for tomorrow; suggested again whenever the plan changed since. */
   whatToBuy(): Promise<OwnerBuy>;
   setBuyQuantity(lineId: number, quantity: number): Promise<OwnerBuy>;

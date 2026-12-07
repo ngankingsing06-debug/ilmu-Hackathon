@@ -91,4 +91,21 @@ describe("setting the sample shop up from its files", () => {
   test("a local WhatsApp number is kept as WhatsApp writes it, 60… (review r1, I-6)", () => {
     expect(parseSuppliersSheet("supplier,whatsapp,lead_days,order_cycle_days\nA,011-1000 003,1,7\nB,+60 12 345 6789,1,7\n").map((r) => r.whatsapp)).toEqual(["60111000003", "60123456789"]);
   });
+
+  test("a Supplier's Telegram username is an optional column, kept without @ (user 2026-12-08)", async () => {
+    const sheet = "supplier,whatsapp,telegram,lead_days,order_cycle_days\nA,60111000003,@kedai_tepung,1,7\nB,60123456789,https://t.me/AhSeng88,1,7\nC,60123456780,,1,7\n";
+    expect(parseSuppliersSheet(sheet).map((r) => r.telegram)).toEqual(["kedai_tepung", "AhSeng88", null]);
+    // A sheet without the column still reads, and a name Telegram would not accept is refused with its line.
+    expect(parseSuppliersSheet("supplier,whatsapp,lead_days,order_cycle_days\nA,60111000003,1,7\n")[0]!.telegram).toBeNull();
+    expect(() => parseSuppliersSheet("supplier,whatsapp,telegram,lead_days,order_cycle_days\nA,60111000003,ab c,1,7\n")).toThrow(/Line 2: Telegram username/);
+
+    const db = await openDb();
+    const setup = setupFor(db.as(OWNER));
+    await setup.suppliers(parseSuppliersSheet(sheet));
+    const kept = () => db.as(OWNER).query<{ name: string; telegram: string | null }>(`select name, telegram from suppliers order by name`);
+    expect(await kept()).toEqual([{ name: "A", telegram: "kedai_tepung" }, { name: "B", telegram: "AhSeng88" }, { name: "C", telegram: null }]);
+    // Reading a sheet again without the column (or with it empty) keeps the username already on record.
+    await setup.suppliers(parseSuppliersSheet("supplier,whatsapp,lead_days,order_cycle_days\nA,60111000003,1,7\n"));
+    expect((await kept())[0]).toEqual({ name: "A", telegram: "kedai_tepung" });
+  });
 });

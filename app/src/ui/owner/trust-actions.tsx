@@ -8,8 +8,8 @@ import "./trust.css";
 
 /** A message made ready for one Supplier, or the error. */
 export type MessageResult = { error: string } | { done: string; values?: Record<string, string | number>; supplierId: number; text: string } | null;
-/** What the Owner's Send did: sent, prepared for WhatsApp (`link`), paused, or failed. */
-export type SentResult = { status: "sent" | "prepared" | "failed" | "paused"; link: string | null; failure: string | null } | { error: string } | null;
+/** What the Owner's Send did: sent on Telegram, waiting (for their tap, or automatic sending), or failed. */
+export type SentResult = { status: "sent" | "prepared" | "failed" | "paused"; waitsFor: "link" | "switch" | null; failure: string | null } | { error: string } | null;
 type MessageAction = (previous: MessageResult, form: FormData) => Promise<MessageResult>;
 type SendAction = (previous: SentResult, form: FormData) => Promise<SentResult>;
 
@@ -22,8 +22,7 @@ export function ReadyMessage({ supplierId, text, send }: { supplierId: number; t
   if (sent && "status" in sent && sent.status !== "failed") {
     return (
       <div className="act-done" role="status">
-        <p className="caption">{t(sent.status === "sent" ? "Sent." : sent.status === "paused" ? "Waiting: automatic sending is off." : "Prepared: send it from WhatsApp.")}</p>
-        {sent.link && <a className="btn sm" href={sent.link} target="_blank" rel="noreferrer">{t("Send it from WhatsApp ›")}</a>}
+        <p className="caption">{t(sent.status === "sent" ? "Sent." : sent.waitsFor === "link" ? "Waiting: it goes out on Telegram when they tap their link." : "Waiting: automatic sending is off.")}</p>
       </div>
     );
   }

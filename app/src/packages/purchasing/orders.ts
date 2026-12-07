@@ -106,9 +106,14 @@ export interface Orders {
     supplierId: number;
     neededFrom: string;
     deliverOn: string;
-    lines: { ingredientId: number; quantity: number; unitPrice: number; explanation: string }[];
+    /** `lineTotal`: RM agreed for the whole line when it was priced by the case; what is owed after receiving follows it. */
+    lines: { ingredientId: number; quantity: number; unitPrice: number; explanation: string; lineTotal?: number }[];
     at: string;
+    /** RM agreed for the whole order when lines were priced by the case (a manual purchase): the sum of unit prices rounded to sen would drift from it. */
+    total?: number;
   }): Promise<number>;
+  /** The arrival day agreed later (a manual purchase's "to be confirmed"): only while the order is still on the way. */
+  reschedule(orderId: number, deliverOn: string): Promise<void>;
   list(filter?: { status?: OrderStatus }): Promise<OrderView[]>;
   /** Change one line's quantity on a draft; the order total follows. */
   editLine(lineId: number, quantity: number): Promise<OrderView>;
@@ -389,10 +394,19 @@ export function ordersFor(session: Session): Orders {
       });
     },
 
-    async place({ supplierId, neededFrom, deliverOn, lines, at }) {
+    async reschedule(orderId, deliverOn) {
+      ownerOnly();
+      const updated = await session.query(
+        `update purchase_orders set deliver_on = $2, needed_from = $2 where id = $1 and status in ('confirmed', 'sent') returning id`,
+        [orderId, deliverOn],
+      );
+      if (!updated.length) throw new Error(`Order ${orderId} is not on the way: its arrival day cannot change`);
+    },
+
+    async place({ supplierId, neededFrom, deliverOn, lines, at, total: agreed }) {
       ownerOnly();
       if (!lines.length) throw new Error("An order needs at least one line");
-      const total = Math.round(lines.reduce((sum, l) => sum + l.quantity * l.unitPrice, 0) * 100) / 100;
+      const total = agreed ?? Math.round(lines.reduce((sum, l) => sum + l.quantity * l.unitPrice, 0) * 100) / 100;
       return session.transaction(async (tx) => {
         const [order] = await tx.query<{ id: number }>(
           `insert into purchase_orders (supplier_id, needed_from, deliver_on, status, total, confirmed_at) values ($1, $2, $3, 'confirmed', $4, $5) returning id`,
@@ -400,8 +414,8 @@ export function ordersFor(session: Session): Orders {
         );
         for (const l of lines) {
           await tx.query(
-            `insert into purchase_order_lines (order_id, ingredient_id, quantity, unit_price, explanation) values ($1, $2, $3, $4, $5)`,
-            [order!.id, l.ingredientId, l.quantity, l.unitPrice, l.explanation],
+            `insert into purchase_order_lines (order_id, ingredient_id, quantity, unit_price, explanation, line_total) values ($1, $2, $3, $4, $5, $6)`,
+            [order!.id, l.ingredientId, l.quantity, l.unitPrice, l.explanation, l.lineTotal ?? null],
           );
         }
         return Number(order!.id);

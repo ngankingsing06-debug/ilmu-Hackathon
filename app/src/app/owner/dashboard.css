@@ -241,17 +241,21 @@
 .stockout-link .product-label { flex: 1 1 160px; }
 
 .dashboard-ops-body { display: flex; flex-direction: column; }
-.dashboard-pos, .dashboard-activity { min-width: 0; padding-block: 10px; scroll-margin-top: 8px; }
+.dashboard-pos, .dashboard-activity { min-width: 0; padding-block: 16px; scroll-margin-top: 8px; }
+.dashboard-pos { display: grid; justify-items: start; gap: 8px; }
+.dashboard-pos > :is(details, .dashboard-upload) { justify-self: stretch; }
+.dashboard-pos h3 { color: var(--navy); font-size: 14px; line-height: 1.3; }
+.dashboard-attention .dashboard-activity { margin-inline: var(--dashboard-inset); gap: 8px; }
 .dashboard-pos-status { margin-bottom: 5px; }
-.dashboard-pos .dashboard-upload { display: grid; justify-items: stretch; gap: 6px; margin-top: 0; }
-.dashboard-upload > label { justify-self: stretch; font-size: 13px; }
+.dashboard-pos .dashboard-upload { display: grid; justify-items: start; gap: 8px; margin-top: 0; }
+.dashboard-upload > label { width: auto; }
 .dashboard-upload > label:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
 .dashboard-operations .demo-morning { padding-block: 6px; }
 .dashboard-operations .demo-morning .heading { color: var(--gray-600); font-size: 14px; }
 .dashboard-operations .today-demo-actions { display: grid; gap: 0; margin-top: 4px; }
 .dashboard-activity { display: grid; gap: 7px; border-top: 1px solid var(--dashboard-border); }
 .dashboard-activity h3 { color: var(--navy); font-size: 14px; line-height: 1.3; }
-.activity-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 12px; }
+.activity-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
 .activity-facts dt { color: var(--gray-600); font-size: 12px; line-height: 1.35; }
 .activity-facts dd { color: var(--navy); font-size: 14px; font-weight: 690; font-variant-numeric: tabular-nums; line-height: 1.35; }
 .activity-facts small, .dashboard-activity .staff-reason { display: block; color: var(--gray-600); font-size: 12px; font-weight: 450; }
@@ -278,7 +282,8 @@
 }
 @media (640px <= width < 1200px) {
   .dashboard-ops-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--dashboard-inset); }
-  .dashboard-activity { border-top: 0; border-inline-start: 1px solid var(--dashboard-border); padding-inline-start: var(--dashboard-inset); }
+  .dashboard-ops-body > .dashboard-pos { border-inline-start: 1px solid var(--dashboard-border); padding-inline-start: var(--dashboard-inset); }
+  .dashboard-ops-body > .dashboard-assistant { border-bottom: 0; }
 }
 @media (min-width: 1024px) {
   .owner-today .header { padding-block-start: 25px; }
@@ -291,14 +296,14 @@
 
 /* The real shop's cards (online orders, payments, festivals) sit above the numbers: they ask for a tap today. */
 .dashboard-shop-cards { display: grid; gap: var(--dashboard-gap); min-width: 0; }
+.dashboard-shop-cards:empty { display: none; }
+.dashboard-shop-cards > :is(:only-child, .festival-alert) { grid-column: 1 / -1; }
+.festival-alert .btn { display: inline-flex; width: auto; padding-inline: 24px; }
 .owner-today .shift-report { min-width: 0; }
-.dashboard-assistant { display: grid; justify-items: start; gap: 6px; padding-block: 12px; border-bottom: 1px solid var(--dashboard-border); }
+.dashboard-assistant { display: grid; justify-items: start; align-content: start; gap: 8px; padding-block: 16px; border-bottom: 1px solid var(--dashboard-border); }
 .dashboard-assistant h3 { color: var(--navy); font-size: 14px; line-height: 1.3; }
 .dashboard-assistant .btn { width: auto; }
 .dashboard-pos .import-lines { margin-top: 8px; padding: 0; border: 0; box-shadow: none; background: transparent; }
 @media (min-width: 900px) {
   .dashboard-shop-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-}
-@media (640px <= width < 1200px) {
-  .dashboard-assistant { grid-column: 1 / -1; }
 }

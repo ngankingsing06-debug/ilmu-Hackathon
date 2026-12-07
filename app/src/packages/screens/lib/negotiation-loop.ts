@@ -25,9 +25,10 @@ export type { OfferLine as OwnerOfferLine, ReadyToOrder as OwnerReadyToOrder, Ro
 
 export interface OwnerNegotiationLoop {
   /** The Buy list's items to quote, in one tap: each Supplier who sells them gets one request. */
-  askForQuotes(): Promise<StartResult>;
-  /** The quote requests that one tap would send now, for the same Buy list; nothing is saved or sent. */
-  previewQuotes(): Promise<RoundPreview>;
+  askForQuotes(suppliers?: unknown): Promise<StartResult>;
+  /** The quote requests that one tap would send now, for the same Buy list; nothing is saved or sent.
+   * `suppliers` (both): Supplier ids, to ask only them ("buy from Alat Bakeri", grilling-log Q63). */
+  previewQuotes(suppliers?: unknown): Promise<RoundPreview>;
   start(input: { needBy: string; lines: { ingredientId: number; quantity: number; neededBy?: string }[] }): Promise<StartResult>;
   /** Ready to order (screen 25), with the switch's state and whether replies are read by ILMU. */
   board(): Promise<ReadyToOrder & { automatic: boolean; reader: "ilmu" | "code" | "stand-in" }>;
@@ -44,6 +45,8 @@ export interface OwnerNegotiationLoop {
   markOrderSent(roundSupplierId: unknown): Promise<void>;
   /** A Supplier's new message reached the shop (the webhook kept it): the agent reads it and acts. */
   replied(supplierId: number): Promise<void>;
+  /** A Supplier tapped their Telegram link and what waited for them went out: an order among it is sent now. */
+  tapped(): Promise<void>;
   /** The 12-hour reminder (the chase job, hourly in shop hours): one polite reminder per order with no reply. */
   chase(): Promise<{ chased: number }>;
   automaticSending(): Promise<{ automatic: boolean; changedAt: string | null }>;
@@ -103,6 +106,13 @@ export interface NegotiationContext {
 
 const MAX_TEXT = 4_000;
 
+/** Supplier ids from outside (a server action): whole positive numbers only; anything else means "every Supplier". */
+function onlyIds(value: unknown): number[] | undefined {
+  if (!Array.isArray(value) || !value.length) return undefined;
+  if (value.length > 50 || !value.every((v) => Number.isSafeInteger(v) && v > 0)) throw new Error("Pick the Suppliers to ask");
+  return value as number[];
+}
+
 export function negotiationScreens(bakery: Bakery, ctx: NegotiationContext): OwnerNegotiationLoop {
   const chat = () => bakery.supplierChat(OWNER, ctx.now);
   const loop = async () => {
@@ -150,13 +160,13 @@ export function negotiationScreens(bakery: Bakery, ctx: NegotiationContext): Own
   };
 
   const screens: OwnerNegotiationLoop = {
-    async askForQuotes() {
+    async askForQuotes(suppliers) {
       const { needBy, lines } = await ctx.buyList();
-      return (await loop()).start({ needBy, lines });
+      return (await loop()).start({ needBy, lines, suppliers: onlyIds(suppliers) });
     },
-    async previewQuotes() {
+    async previewQuotes(suppliers) {
       const { needBy, lines } = await ctx.buyList();
-      return (await loop()).preview({ needBy, lines });
+      return (await loop()).preview({ needBy, lines, suppliers: onlyIds(suppliers) });
     },
     start: async (input) => (await loop()).start({ needBy: realDay(input.needBy, "the delivery"), lines: input.lines }),
     async board() {
@@ -194,6 +204,7 @@ export function negotiationScreens(bakery: Bakery, ctx: NegotiationContext): Own
       // A reply may close the round: what every rule lets go is ordered now (ADR-0014).
       await autoOrder();
     },
+    tapped: async () => (await loop()).settle(),
     async chase() {
       const chased = await (await loop()).chase();
       // The hourly job also closes rounds after 12 hours, and places in shop hours what waited overnight.

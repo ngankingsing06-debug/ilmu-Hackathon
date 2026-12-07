@@ -7,9 +7,9 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { localeTags, translate, type Locale } from "../locale";
 import { bucketHighLow, buckets, compareShift, dayReason, festivalLift, predictionNotes, unitFor, LONG_RANGE,
-  SHORT_RANGE, daysBetween, forecast, highLow, labelWidth, matched, mean, linePath, niceTop, runs, sameWeekday,
+  SHORT_RANGE, daysBetween, forecast, forecastBuckets, highLow, labelWidth, matched, mean, linePath, monthForecastDays, niceTop, runs, sameWeekday,
   summarize, summaryText, ticks, total, trendIndex, weekdayOf,
-  type Bucket, type Metric, type Note, type NoteLine, type Period, type Segment, type Series, type TrendData, type Unit, type Who, type Words,
+  type Bucket, type ForecastBucket, type Metric, type Note, type NoteLine, type Period, type Segment, type Series, type TrendData, type Unit, type Who, type Words,
 } from "./sales-trend-model";
 
 const METRICS: { key: Metric; label: string }[] = [
@@ -86,6 +86,17 @@ export function ReportTrend({ trend, period, locale, scope, range, lostRevenue }
   };
   const points = grain === "day" ? null : periodsOf(values, grain);
   const lastPoint = points ? points.findLastIndex((b) => b.value !== null) : -1;
+  // Next month on the week and month charts (pic/reports-trend/09): the selection's revenue, every customer, Compare
+  // off. It goes on from the day after the last import to the end of next month, in the same weeks or months.
+  const nm = trend.nextMonth ?? null;
+  const fcPoints: ForecastBucket[] = points && nm?.run && endsToday && !compare && metric === "revenue" && who === "all" && index.importedTo !== null
+    ? forecastBuckets(monthForecastDays(values, index.date, index.at(index.importedTo), nm), values, grain as "week" | "month", index.date) : [];
+  // A forecast week that has begun shares its slot with the actual part week; the others follow.
+  const fcJoin = points && fcPoints.length ? points.findIndex((b) => b.first === fcPoints[0]!.first) : -1;
+  const fcSlot0 = points ? (fcJoin >= 0 ? fcJoin : points.length) : 0;
+  const slotCount = points ? Math.max(points.length, fcSlot0 + fcPoints.length) : 0;
+  const fcAt = (slot: number) => fcPoints.length && slot >= fcSlot0 ? fcPoints[slot - fcSlot0] ?? null : null;
+  const monthName = nm ? f.monthLong(`${nm.month}-01`) : "";
   const shown = active ?? (points ? (lastPoint >= 0 ? lastPoint : null) : lastImported >= 0 ? lastImported - start : null);
   const rangeText = period.from === period.to ? f.shortDate(period.from) : `${f.shortDate(period.from)} – ${f.shortDate(period.to)}`;
   const what = [scope.value ? t(scope.label) : null, who === "all" ? null : t(CUSTOMERS.find((c) => c.key === who)!.label)].filter(Boolean).join(" · ");
@@ -100,7 +111,7 @@ export function ReportTrend({ trend, period, locale, scope, range, lostRevenue }
   const unit = (v: number) => metric === "revenue" ? f.rm(v) : metric === "receipts" ? count(v, "1 receipt", "{n} receipts") : count(v, "1 pack", "{n} packs");
   // Over 90 days the 7 forecast days would be a sliver at the edge: the tile keeps the total (review app r2 nit 10).
   const fcOnChart = !compare && outlook !== null && len <= 90 && grain === "day";
-  const lastSlot = points ? points.length - 1 : len - 1 + (fcOnChart ? 7 : 0);
+  const lastSlot = points ? slotCount - 1 : len - 1 + (fcOnChart ? 7 : 0);
   // The festival the next 7 days fall in, and how last year's same weeks ran: told, not added (festivalLift).
   const fest = trend.festival ?? null;
   const festival = (() => {
@@ -119,6 +130,7 @@ export function ReportTrend({ trend, period, locale, scope, range, lostRevenue }
   };
   const chart = width === null ? <div className="trend-chart-wait" /> : points && highLow(values, start, len).kind === "days" ? drawBuckets({
     width, compact, points, unit: grain as "week" | "month", index, compare, active, f, t, fmt: short, label: bucketLabel,
+    fc: fcPoints.length ? { points: fcPoints, slot0: fcSlot0, slots: slotCount, month: nm!.month, label: monthName } : null,
   }) : drawChart({
     width, compact, values, start, len, index, metric, short: len <= SHORT_RANGE, compare, shift, forecastOn: fcOnChart,
     outlook, active, f, t, fmt: short, empty: (kind, imported) => empty(kind, imported),
@@ -130,7 +142,7 @@ export function ReportTrend({ trend, period, locale, scope, range, lostRevenue }
     return <p>
       {imported === 1 ? t("Nothing sold in {range}: 1 day was imported and it was 0.", { range: rangeText }) : t("Nothing sold in {range}: {n} days were imported and every one was 0.", { range: rangeText, n: imported })}
       {previousTotal > 0 && <><br />{len === 1 ? t("The day before sold {amount}.", { amount: fmt(previousTotal) }) : t("The previous {days} days sold {amount}.", { days: len, amount: fmt(previousTotal) })}{before.n > 0 && before.pct !== null && <> <b>{f.signed(before.pct)}</b></>}</>}
-      {scope.value && <><br /><Link className="trend-empty-link" href="/owner/workspace?view=catalog">{t("Check its stock in the Catalog")} ›</Link></>}
+      {scope.value && <><br /><Link className="trend-empty-link" href="/owner/workspace?view=catalog">{t("Check its stock")} ›</Link></>}
     </p>;
   }
 
@@ -196,7 +208,7 @@ export function ReportTrend({ trend, period, locale, scope, range, lostRevenue }
             : "{all} trade orders: {n} were not marked by the POS and were found by size (more than 15 products on one receipt).", { all: trade, n: unmarked })}</p>}
 
         <p className="trend-insight"><span className="trend-long">{strong(summaryText(summary, words))}</span><span className="trend-brief">{strong(summaryText(summary, words, { brief: true }))}</span></p>
-        {lostRevenue && <p className="trend-lost">{t("Early sell-outs in this range cost an estimated {amount}.", { amount: lostRevenue })} <Link href="/owner/replenishment">{t("Review replenishment")} ›</Link></p>}
+        {lostRevenue && <p className="trend-lost">{t("Early sell-outs in this range cost an estimated {amount}.", { amount: lostRevenue })} <Link href="/owner/replenishment">{t("Review restock")} ›</Link></p>}
 
         <dl className={outlook ? "trend-kpis" : "trend-kpis three"}>
           {METRICS.map(({ key, label }) => {
@@ -227,6 +239,8 @@ export function ReportTrend({ trend, period, locale, scope, range, lostRevenue }
             <li><i className="l-line" />{t(PERIOD_WORDS.each)}</li>
             {compare && <li><i className="l-prev" />{t("Previous period")}</li>}
             {points.some((b) => !b.complete && b.value !== null) && <li><i className="l-part" />{t(PERIOD_WORDS.part)}</li>}
+            {fcPoints.length > 0 && <li><i className="l-fc" />{t("Forecast")}</li>}
+            {grain === "month" && fcPoints.some((b, j) => b.sold !== null && fcSlot0 + j >= points.length) && <li><i className="l-part" />{t("Sold so far this month")}</li>}
           </ul> : <ul className="trend-legend" aria-hidden="true">
             <li><i className={hl.imported.length < 2 ? "l-dot" : "l-line"} />{t("Each day")}</li>
             {compare && <li><i className="l-prev" />{t("Previous period")}</li>}
@@ -254,7 +268,8 @@ export function ReportTrend({ trend, period, locale, scope, range, lostRevenue }
             <span><i className="lo" />{tieText(hl.low, "Low", "Lowest")}</span>
           </p>}
           {hl.kind === "days" && hl.imported.length < 3 && <p className="caption trend-note">{t("The line needs 2 days with sales; the high and low labels need 3 days with different values.")}</p>}
-          {shown !== null && hl.kind === "days" && <p className="trend-readout">{points ? bucketReadout(points[shown]!) : shown >= len ? forecastReadout(shown - len) : readout(start + shown)}</p>}
+          {shown !== null && hl.kind === "days" && <p className="trend-readout">{points ? slotReadout(shown) : shown >= len ? forecastReadout(shown - len) : readout(start + shown)}</p>}
+          {points && nm && monthTiles(nm)}
           {(reasons.length > 0 || bhl || (outlook && !compare)) && <div className="trend-notes">
             {reasons.length > 0 && <section>
               <h3>{t("Highs and lows")}</h3>
@@ -288,7 +303,7 @@ export function ReportTrend({ trend, period, locale, scope, range, lostRevenue }
   function pick(e: React.PointerEvent<HTMLDivElement>) {
     if (width === null) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    const { X, slots } = points ? bucketAxis(width, compact, points.length) : xAxis(width, compact, len, fcOnChart);
+    const { X, slots } = points ? bucketAxis(width, compact, slotCount) : xAxis(width, compact, len, fcOnChart);
     const px = e.clientX - rect.left;
     let best = 0;
     for (let i = 1; i < slots; i++) if (Math.abs(X(i) - px) < Math.abs(X(best) - px)) best = i;
@@ -343,6 +358,54 @@ export function ReportTrend({ trend, period, locale, scope, range, lostRevenue }
       {compare && <span className="trend-muted"> · {t("previous period, {date}: {amount}", { date: f.longDate(index.date(day - shift)), amount: prev === null ? t("Not imported") : unit(prev) })}</span>}
       {metric === "revenue" && who === "all" && r.largest > 0 && <span className="trend-muted"> · {reason(day)}</span>}
     </>;
+  }
+
+  /** A week or month slot read on the chart: what it sold, and its forecast when it has one (pic/reports-trend/09). */
+  function slotReadout(slot: number): ReactNode {
+    const actual = points![slot], fb = fcAt(slot);
+    if (actual && (actual.value !== null || !fb)) return <>{bucketReadout(actual)}
+      {fb && <span className="trend-muted"> · {t(grain === "month" ? "forecast for the whole month: {amount}" : "forecast for the whole week: {amount}", { amount: "≈" + short(fb.value) })}</span>}</>;
+    return fb ? forecastBucketReadout(fb) : null;
+  }
+
+  /** A forecast week or month: what it is expected to sell, from which run, and how far past months were off. */
+  function forecastBucketReadout(b: ForecastBucket): ReactNode {
+    const from = index.date(b.first), to = index.date(b.last);
+    const label = grain === "month" ? f.month(from) : f.span(from, to);
+    return <>
+      <b>{t("Forecast")} · {label} · ≈{short(b.value)}</b>
+      {b.sold !== null && <span className="trend-muted"> · {t("sold so far {amount}", { amount: short(b.sold) })}</span>}
+      <span className="trend-muted"> · {t("from the monthly forecast of {date}", { date: f.longDate(nm!.run!.asOf) })}
+        {nm!.run!.wape !== null && " · " + t("past months were off by about {pct} of sales", { pct: f.percent(nm!.run!.wape) })}</span>
+    </>;
+  }
+
+  /** Under the week and month chart: next month's forecast sales, and the materials the Monthly buy plan buys for it. */
+  function monthTiles(n: NonNullable<typeof nm>): ReactNode {
+    const m = n.materials;
+    const firstOrder = m && m.orderBy && m.supplier ? m.late
+      ? t("The first order is late: order today ({supplier} needs {days} days).", { supplier: m.supplier, days: m.leadDays ?? 0 })
+      : t("First orders by {date} ({supplier} needs {days} days).", { date: f.longDate(m.orderBy), supplier: m.supplier, days: m.leadDays ?? 0 }) : "";
+    return <div className="trend-month-tiles">
+      <div className="trend-month-tile">
+        <p className="trend-month-label">{t("Next month · {month} · forecast sales", { month: monthName })}</p>
+        {n.run && n.next !== null ? <>
+          <p className="trend-month-big"><small className="trend-approx">≈</small>{short(n.next)}</p>
+          <p className="caption">{[n.lastYear !== null ? t("Same month last year: {amount}.", { amount: short(n.lastYear) }) : null,
+            n.run.wape !== null ? t("Usually within ±{pct} (how far past months were off).", { pct: f.percent(n.run.wape) }) : null].filter(Boolean).join(" ")}</p>
+        </> : <p className="trend-month-none">{t("No forecast for {month} yet", { month: monthName })}</p>}
+      </div>
+      <div className="trend-month-tile">
+        <p className="trend-month-label">{t("Materials to buy for {month}", { month: monthName })}</p>
+        {m && m.items > 0 ? <>
+          <p className="trend-month-big">{f.rm0(m.cost)}</p>
+          <p className="caption">{t(m.suppliers === 1 ? "{packs} packs · {items} items · 1 Supplier." : "{packs} packs · {items} items · {suppliers} Suppliers.", { packs: f.whole(m.packs), items: f.whole(m.items), suppliers: m.suppliers })}
+            {m.unpriced > 0 && " " + t("The amount counts the {priced} items with a Supplier price; {n} have none yet.", { priced: f.whole(m.items - m.unpriced), n: f.whole(m.unpriced) })}
+            {firstOrder && " " + firstOrder}</p>
+        </> : <p className="trend-month-none">{t(m ? "Nothing to buy for {month}: the stock covers it." : "No forecast for {month} yet", { month: monthName })}</p>}
+        <Link className="trend-month-link" href="/owner/buy/month">{t("Monthly buy plan")} ›</Link>
+      </div>
+    </div>;
   }
 
   /** A week or month read on the chart: its total, how many days are in, its best day, the previous period's same days. */
@@ -420,6 +483,7 @@ function strong(parts: Segment[]): ReactNode {
 /** English month and weekday names, as the design writes them ("Sep", not Intl's "Sept"; no comma after the weekday). */
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 function formats(tag: string, withYear = false) {
   const two = new Intl.NumberFormat(tag, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -461,6 +525,8 @@ function formats(tag: string, withYear = false) {
       return a.getUTCMonth() === b.getUTCMonth() ? `${a.getUTCDate()}–${b.getUTCDate()} ${MONTHS[b.getUTCMonth()]}${y}`
         : `${a.getUTCDate()} ${MONTHS[a.getUTCMonth()]} – ${b.getUTCDate()} ${MONTHS[b.getUTCMonth()]}${y}`;
     },
+    /** "January 2027": next month's name on the tiles. */
+    monthLong: (d: string) => english ? `${MONTHS_LONG[date(d).getUTCMonth()]} ${date(d).getUTCFullYear()}` : new Intl.DateTimeFormat(tag, { month: "long", year: "numeric", timeZone: "UTC" }).format(date(d)),
     /** "Jan 2026", a whole month's name. */
     month: (d: string) => english ? `${MONTHS[date(d).getUTCMonth()]} ${date(d).getUTCFullYear()}` : new Intl.DateTimeFormat(tag, { month: "short", year: "numeric", timeZone: "UTC" }).format(date(d)),
     /** A month under the week and month chart: "Jan", with the year when asked. */
@@ -658,6 +724,8 @@ type BucketChartInput = {
   width: number; compact: boolean; points: Bucket[]; unit: "week" | "month"; index: ReturnType<typeof trendIndex>; compare: boolean;
   active: number | null; f: Formats; t: (key: string, values?: Record<string, string | number>) => string; fmt: (v: number) => string;
   label: (b: Bucket) => string;
+  /** Next month's forecast after the actual (pic/reports-trend/09): its points from slot `slot0`, `slots` in all. */
+  fc: { points: ForecastBucket[]; slot0: number; slots: number; month: string; label: string } | null;
 };
 
 /**
@@ -668,8 +736,10 @@ function drawBuckets(c: BucketChartInput): ReactNode {
   const { width, compact, points, unit, index, compare, f, t } = c;
   const height = compact ? 240 : 340;
   const { left: L, right: R } = margins(compact);
-  const { slots, step, X } = bucketAxis(width, compact, points.length);
+  const fc = c.fc;
+  const { slots, step, X } = bucketAxis(width, compact, fc ? fc.slots : points.length);
   const whole: Series = points.map((b) => b.complete ? b.value : null);
+  const fcValue = (slot: number) => fc && slot >= fc.slot0 ? fc.points[slot - fc.slot0]?.value ?? null : null;
   const prev: Series = compare ? points.map((b) => b.complete ? b.prev : null) : [];
   const dots = step >= 8;
   const hl = bucketHighLow(points);
@@ -681,7 +751,7 @@ function drawBuckets(c: BucketChartInput): ReactNode {
   };
   const hiBox = hl && !compact ? box(hl.high, hiWord) : null, loBox = hl && !compact ? box(hl.low, loWord) : null;
   const TOP = compact ? 12 : 48, B = loBox ? 62 : 28, plotH = height - TOP - B;
-  const peak = Math.max(...points.map((b) => b.value ?? 0), ...prev.filter((v): v is number => v !== null));
+  const peak = Math.max(...points.map((b) => b.value ?? 0), ...prev.filter((v): v is number => v !== null), ...(fc ? fc.points.map((b) => b.value) : []));
   const yTop = niceTop(peak * 1.02);
   const Y = (v: number) => TOP + (1 - v / yTop) * plotH;
   const r2 = (v: number) => Number(v.toFixed(2));
@@ -694,8 +764,8 @@ function drawBuckets(c: BucketChartInput): ReactNode {
     add(<><line className="tg-grid" x1={L} x2={width - R} y1={r2(Y(v))} y2={r2(Y(v))} /><text className="tg-axis" x={L - 8} y={r2(Y(v) + 4)} textAnchor="end">{f.axis(v)}</text></>);
   }
   // A month's name under its first week (the week holding its 1st–7th); January and the first label carry the year.
-  const date = (i: number) => index.date(points[i]!.first);
-  const named = points.map((_, i) => i).filter((i) => unit === "month" || +date(i).slice(8, 10) <= 7);
+  const date = (i: number) => index.date(i < points.length ? points[i]!.first : fc!.points[i - fc!.slot0]!.first);
+  const named = Array.from({ length: slots }, (_, i) => i).filter((i) => unit === "month" || +date(i).slice(8, 10) <= 7);
   const axis = ticks({
     slots, short: true, x: X, left: L, right: width - R, todayX: null,
     label: (i) => f.monthTick(date(i), i === named[0] || date(i).slice(5, 7) === "01"),
@@ -709,6 +779,36 @@ function drawBuckets(c: BucketChartInput): ReactNode {
     <path className="tg-prev" d={linePath(run.map((i) => [X(i), Y(prev[i]!)]))} />
     {dots && run.map((i) => <circle key={i} className="tg-prev-dot" cx={r2(X(i))} cy={r2(Y(prev[i]!))} r={2.5} />)}
   </>);
+  if (fc) {
+    // A pale "Forecast" area from the first forecast point, a dashed gold line on from the last whole actual one, hollow
+    // gold points, and a bracket over next month's (pic/reports-trend/09).
+    const x0 = fc.slot0 > 0 ? X(fc.slot0) - step / 2 : L;
+    const lastWhole = whole.findLastIndex((v, i) => v !== null && i < fc.slot0);
+    const pts = fc.points.map((b, j) => [X(fc.slot0 + j), Y(b.value)] as [number, number]);
+    const line = lastWhole >= 0 ? [[X(lastWhole), Y(whole[lastWhole]!)] as [number, number], ...pts] : pts;
+    const inMonth = fc.points.map((b, j) => index.date(b.last).slice(0, 7) === fc.month ? fc.slot0 + j : -1).filter((i) => i >= 0);
+    add(<>
+      <rect className="tg-fc-band" x={r2(x0)} y={TOP} width={r2(width - R - x0)} height={plotH} />
+      <text className="tg-fc-text" x={r2(x0 + 6)} y={TOP + 14}>{t("Forecast")}</text>
+      <path className="tg-fc" d={linePath(line)} />
+      {pts.map(([x, y], j) => <circle key={j} className="tg-fc-dot" cx={r2(x)} cy={r2(y)} r={3.5} />)}
+      {unit === "month" && fc.points.map((b, j) => b.sold !== null && fc.slot0 + j >= points.length
+        ? <circle key={"s" + j} className="tg-part" cx={r2(X(fc.slot0 + j))} cy={r2(Y(b.sold))} r={4} /> : null)}
+    </>);
+    if (inMonth.length) {
+      const a = X(inMonth[0]!) - (inMonth.length > 1 ? 0 : 10), b = X(inMonth.at(-1)!) + (inMonth.length > 1 ? 0 : 10);
+      const pw = labelWidth(fc.label) + 22, cx = (a + b) / 2, py = compact ? 4 : TOP - 38, my = py + 11;
+      const px = Math.min(Math.max(cx - pw / 2, 0), width - pw), arrows = px - a >= 14 && b - (px + pw) >= 14;
+      add(<>
+        {arrows && <>
+          <path className="tg-fc-bracket" d={`M${r2(a)},${my} H${r2(px - 4)} M${r2(px + pw + 4)},${my} H${r2(b)}`} />
+          <path className="tg-fc-arrow" d={`M${r2(a)},${my} l7,-4.5 v9 z M${r2(b)},${my} l-7,-4.5 v9 z`} />
+        </>}
+        <rect className="tg-fc-pill" x={r2(px)} y={py} width={r2(pw)} height={22} rx={11} />
+        <text className="tg-fc-text" x={r2(px + pw / 2)} y={py + 15} textAnchor="middle">{fc.label}</text>
+      </>);
+    }
+  }
   for (const run of runs(whole)) {
     const p = run.map((i) => [X(i), Y(whole[i]!)] as [number, number]), d = linePath(p);
     add(<>
@@ -745,7 +845,14 @@ function drawBuckets(c: BucketChartInput): ReactNode {
   }
   // The week being read: a crosshair, a ring on it and, with Compare, on the previous period's.
   const a = c.active === null ? null : points[c.active];
-  if (a && a.value !== null) {
+  const af = c.active === null ? null : fcValue(c.active);
+  if ((!a || a.value === null) && af !== null) {
+    const x = X(c.active!);
+    add(<>
+      <line className="tg-cross" x1={r2(x)} x2={r2(x)} y1={TOP} y2={TOP + plotH} />
+      <circle className="tg-ring" cx={r2(x)} cy={r2(Y(af))} r={8} />
+    </>);
+  } else if (a && a.value !== null) {
     const x = X(c.active!);
     add(<>
       <line className="tg-cross" x1={r2(x)} x2={r2(x)} y1={TOP} y2={TOP + plotH} />

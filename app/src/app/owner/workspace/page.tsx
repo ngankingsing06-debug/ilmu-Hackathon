@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import { Catalog } from "../../../ui/catalog";
+import { IlmuTrigger } from "../../../ui/owner/ilmu-assistant";
 import { ConnectionsPanel } from "../../../ui/owner/connections";
 import { connectionsPage } from "../../../packages/screens/connections";
 import { translate } from "../../../ui/locale";
@@ -17,10 +19,10 @@ import { OWNER_READY } from "../tabs";
 import { ActionsPanel, ReportsPanel } from "./panels";
 
 const sections = [
-  ["catalog", "Catalog"], ["actions", "Actions"], ["reports", "Reports"], ["connections", "Connections"],
+  ["catalog", "Stock"], ["actions", "Inbox"], ["reports", "Reports"], ["connections", "Import data"],
 ] as const;
 
-export default async function WorkspacePage({ searchParams }: { searchParams: Promise<{ view?: string; days?: string; range?: string; from?: string; to?: string; scope?: string; category?: string; test?: string; problem?: string }> }) {
+export default async function WorkspacePage({ searchParams }: { searchParams: Promise<{ view?: string; q?: string; updated?: string; days?: string; range?: string; from?: string; to?: string; scope?: string; category?: string; test?: string; problem?: string }> }) {
   await requireRole("owner");
   const [query, locale, store] = await Promise.all([searchParams, currentLanguage(), appStore()]);
   const workspace = store.owner().workspace;
@@ -28,18 +30,26 @@ export default async function WorkspacePage({ searchParams }: { searchParams: Pr
   // An old link lands on Today's POS import.
   if (query.view === "integrations") redirect("/owner#pos");
   const selected = sections.find(([key]) => key === query.view)?.[0] ?? "catalog";
+  const catalogSearch = typeof query.q === "string" ? query.q.slice(0, 200) : "";
+  const updated = typeof query.updated === "string" && /^\d{1,16}$/.test(query.updated) ? query.updated : "";
   const t = (text: string) => translate(locale, text);
   return (
     <main>
-      <PageHeader title="Manage" />
+      <PageHeader title={sections.find(([key]) => key === selected)![1]} />
       <div className="page manage-page">
         <nav className="manage-nav" aria-label={t("Manage")}>
-          {sections.map(([key, label]) => <Link key={key} href={`/owner/workspace?view=${key}`} aria-current={selected === key ? "page" : undefined}>{t(label)}</Link>)}
+          {sections.map(([key, label]) => (
+            <Fragment key={key}>
+              <Link href={`/owner/workspace?view=${key}`} aria-current={selected === key ? "page" : undefined}>{t(label)}</Link>
+              {key === "catalog" && <IlmuTrigger className="manage-ilmu" />}
+            </Fragment>
+          ))}
           <Link href="/owner/suppliers">{t("Suppliers")}</Link>
           <Link href="/owner/staff">{t("Staff")}</Link>
-          <Link href="/owner/setup">{t("Setup")}</Link>
+          <Link href="/owner/setup">{t("Settings")}</Link>
+          <Link href="/owner/shop">{t("Shop profile")}</Link>
         </nav>
-        {selected === "catalog" && <Catalog items={await workspace.catalog()} />}
+        {selected === "catalog" && <Catalog key={`${updated}|${catalogSearch}`} initialSearch={catalogSearch} items={await workspace.catalog()} />}
         {selected === "actions" && <ActionsPanel alerts={await workspace.alerts()} locale={locale} category={query.category} />}
         {selected === "reports" && <ReportsPanel data={await workspace.reports(query)} locale={locale} pairs={await (await shopSets()).page()} />}
         {selected === "connections" && <ConnectionsPanel rows={connectionsPage(process.env)} locale={locale} pos={await posRow()} />}

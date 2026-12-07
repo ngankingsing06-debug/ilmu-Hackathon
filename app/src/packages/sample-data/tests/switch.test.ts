@@ -93,9 +93,9 @@ describe("switching from sample data to the shop's own", () => {
     const sales = salesFor(owner, { retail: true });
     const own = "receipt_id,sold_at,product,quantity,unit_price\nR1,2026-12-05T10:00:00+08:00,Tepung 1kg,2,3.50\n";
     expect((await sales.importPosCsv(own, {}, { dryRun: true })).lines).toBe(1);
-    await expect(sales.importPosCsv(own)).rejects.toThrow(/still shows the sample data/);
+    await expect(sales.importPosCsv(own)).rejects.toThrow(/still shows the starter data/);
     const mixed = `${own}R2,2026-12-05T11:00:00+08:00,SMP-Glaze,1,6.00\n`;
-    await expect(sales.importPosCsv(mixed)).rejects.toThrow(/mixes sample rows/);
+    await expect(sales.importPosCsv(mixed)).rejects.toThrow(/mixes starter rows/);
     await expect(sampleDataFor(db.as(STAFF)).remove()).rejects.toThrow(/permission denied|Only the Owner/);
     // The names the screens show without SMP- (app/sample-display.ts): only sample ones, none after the switch.
     await owner.query(`insert into suppliers (name, whatsapp, lead_days, order_cycle_days) values ('SMP-Sejuk Dairy Supplies', '60111111111', 1, 7)`);

@@ -39,36 +39,7 @@ export function OnlinePaymentCards({ locale, home, live, refund, bookAnyway, see
           <p className="caption" style={{ marginTop: 6 }}>{t("Confirmed by HitPay · settlement to your bank per HitPay")}</p>
         </section>
       )}
-      {home.refunds.map((r) => {
-        const message = t(r.item ? "Sorry, {item} sold out. We've refunded {amount} for it; the rest of your order is on its way. ({order})" : r.noShow ? "Your order {order} was not collected by its pickup time, so we've refunded {amount}." : "Sorry, we could not send your order {order}. We've refunded {amount}.", { item: r.item ?? "", amount: rm(r.amount), order: r.orderNumber });
-        return (
-          <section key={r.orderNumber} className="card amber stack" aria-label={r.orderNumber}>
-            <div className="card-head">
-              <h2 className="heading">{t("! Needs you · {order}", { order: r.orderNumber })}</h2>
-              <span className="chip line-chip">{t(r.reason === "paid_item_short" ? "Paid, item short" : r.noShow ? "Paid, not collected" : "Paid, order cancelled")}</span>
-            </div>
-            <p className="caption" style={{ color: "var(--black)" }}>
-              {r.item ? t("{item} is short. Paid {amount} for it by {method}.", { item: r.item, amount: rm(r.amount), method: r.method ?? t("HitPay") }) : t(r.noShow ? "Paid {amount} by {method} but not collected by its pickup time: back on the shelf." : "Paid {amount} by {method} for an order that was cancelled.", { amount: rm(r.amount), method: r.method ?? t("HitPay") })}
-            </p>
-            <p className="caption" style={{ color: "var(--black)" }}>
-              {r.way === "bank_transfer"
-                ? t("DuitNow can't be refunded in HitPay: transfer {amount} from your bank app to {phone}.", { amount: rm(r.amount), phone: `+${r.phone}` })
-                : t("Refund {amount} in HitPay's dashboard: Transactions → this payment → Refund.", { amount: rm(r.amount) })}
-              {r.way === "bank_transfer" && <b> {t("Check that your bank app shows “{name}” before you send.", { name: r.name })}</b>}
-            </p>
-            <p className="caption" style={{ color: "var(--black)" }}>{t("After you tap, this shows on the customer's order page (WhatsApp draft optional):")} <i>“{message}”</i></p>
-            <form action={refund}>
-              <input type="hidden" name="order" value={r.orderNumber} />
-              <input type="hidden" name="amount" value={r.amount.toFixed(2)} />
-              <button type="submit" className="btn primary">{t("I've refunded {amount}", { amount: rm(r.amount) })}</button>
-            </form>
-            <div className="card-btns">
-              <a className="btn" href={`tel:+${r.phone}`}>{t("Call {name} first", { name: r.name })}</a>
-              <a className="btn" href={`https://wa.me/${r.phone}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer">{t("WhatsApp draft")}</a>
-            </div>
-          </section>
-        );
-      })}
+      <OnlineRefundCards locale={locale} refunds={home.refunds} refund={refund} />
       {home.riders.map((r) => (
         <section key={r.orderNumber} className="card amber stack" aria-label={r.orderNumber}>
           <h2 className="heading">{t("Lalamove asks more than quoted for {order}", { order: r.orderNumber })}</h2>
@@ -89,6 +60,47 @@ export function OnlinePaymentCards({ locale, home, live, refund, bookAnyway, see
           </form>
         </section>
       ))}
+    </>
+  );
+}
+
+export function OnlineRefundCards({ locale, refunds, refund, inOrders = false }: {
+  locale: Locale; refunds: RefundCard[]; refund: Act; inOrders?: boolean;
+}) {
+  const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
+  return (
+    <>
+      {refunds.map((r) => {
+        const message = t(r.item ? "Sorry, {item} sold out. We've refunded {amount} for it; the rest of your order is on its way. ({order})" : r.noShow ? "Your order {order} was not collected by its pickup time, so we've refunded {amount}." : "Sorry, we could not send your order {order}. We've refunded {amount}.", { item: r.item ?? "", amount: rm(r.amount), order: r.orderNumber });
+        return (
+          <section key={r.orderNumber} className="card amber stack" aria-label={r.orderNumber}>
+            <div className="card-head">
+              <h2 className="heading">{t("! Needs you · {order}", { order: r.orderNumber })}</h2>
+              <span className="chip line-chip">{t(r.reason === "paid_item_short" ? "Paid, item short" : r.noShow ? "Paid, not collected" : "Paid, order cancelled")}</span>
+            </div>
+            <p className="caption" style={{ color: "var(--black)" }}>
+              {r.item ? t("{item} is short. Paid {amount} for it by {method}.", { item: r.item, amount: rm(r.amount), method: r.method ?? t("HitPay") }) : t(r.noShow ? "Paid {amount} by {method} but not collected by its pickup time: back on the shelf." : "Paid {amount} by {method} for an order that was cancelled.", { amount: rm(r.amount), method: r.method ?? t("HitPay") })}
+            </p>
+            <p className="caption" style={{ color: "var(--black)" }}>
+              {r.way === "bank_transfer"
+                ? t("DuitNow can't be refunded in HitPay: transfer {amount} from your bank app to {phone}.", { amount: rm(r.amount), phone: `+${r.phone}` })
+                : t("Refund {amount} in HitPay's dashboard: Transactions → this payment → Refund.", { amount: rm(r.amount) })}
+              {r.way === "bank_transfer" && <b> {t("Check that your bank app shows “{name}” before you send.", { name: r.name })}</b>}
+            </p>
+            <p className="caption" style={{ color: "var(--black)" }}>{t("After you tap, this shows on the customer's order page (WhatsApp draft optional):")} <i>“{message}”</i></p>
+            <form action={refund}>
+              {inOrders && <input type="hidden" name="returnTo" value="returns" />}
+              <input type="hidden" name="order" value={r.orderNumber} />
+              <input type="hidden" name="amount" value={r.amount.toFixed(2)} />
+              <button type="submit" className="btn primary">{t("I've refunded {amount}", { amount: rm(r.amount) })}</button>
+            </form>
+            <div className="card-btns">
+              <a className="btn" href={`tel:+${r.phone}`}>{t("Call {name} first", { name: r.name })}</a>
+              <a className="btn" href={`https://wa.me/${r.phone}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer">{t("WhatsApp draft")}</a>
+            </div>
+          </section>
+        );
+      })}
     </>
   );
 }

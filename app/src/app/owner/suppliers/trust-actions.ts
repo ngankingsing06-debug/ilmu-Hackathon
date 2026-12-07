@@ -18,6 +18,7 @@ const refresh = () => {
   try {
     for (const path of ["/owner/suppliers", "/owner/ready", "/owner", "/owner/orders", "/owner/quotes/limits"]) revalidatePath(path);
     revalidatePath("/owner/orders/[order]", "page");
+    revalidatePath("/owner/suppliers/[supplier]", "page");
     revalidatePath("/owner/orders/[order]/check", "page");
   } catch {
     // Outside a request (tests) there is no page cache to refresh.
@@ -58,8 +59,7 @@ export async function sendWaiting(_previous: ActResult, form: FormData): Promise
   try {
     const sent = await (await loop()).sendWaiting(idOf(form));
     refresh();
-    return sent.status === "prepared" ? { done: "Prepared: send it from WhatsApp.", link: sent.link }
-      : sent.status === "failed" ? { error: sent.failure ?? "Not sent" }
+    return sent.status === "failed" ? { error: sent.failure ?? "Not sent" }
       : { done: "Sent." };
   } catch (e) {
     return { error: wordsFor(e) };

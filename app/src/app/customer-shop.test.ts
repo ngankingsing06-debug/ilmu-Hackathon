@@ -174,15 +174,49 @@ describe("the customer shop in the app", () => {
     jar.clear();
     for (const [k, v] of owner) jar.set(k, v);
     await expect(staff.staffOnlineAct(form({ order: "SV-1041", event: "set_aside" }))).rejects.toThrow("redirect /staff/online/SV-1041");
+    const orders = (await (await import("./store")).shopOnline()).owner();
+    const query = { search: "mei ling", limit: 10, offset: 0, days: 1, status: "active" as const };
+    expect(await orders.orderCounts()).toEqual({ total: 1, today: 1 });
+    expect(await orders.orders(query)).toMatchObject([{
+      orderNumber: "SV-1041", customerName: "Mei Ling", total: 24.9, kind: "pickup", setAside: true,
+      status: "awaiting_payment_at_pickup", paid: false, lines: [{ name: "8in round tin", quantity: 1 }],
+    }]);
+    expect(await orders.orders({ ...query, search: "8in round tin", status: "closed" })).toEqual([]);
     // Handing over without the ring-up tick is refused with words on the order's page.
     await expect(staff.staffOnlineAct(form({ order: "SV-1041", event: "hand_over", tender: "cash" }))).rejects.toThrow(`redirect /staff/online/SV-1041?problem=${encodeURIComponent("Ring it up in the POS first, with how the customer paid")}`);
     await expect(staff.staffOnlineAct(form({ order: "SV-1041", event: "hand_over", tender: "duitnow_at_counter", rungUp: "true" }))).rejects.toThrow("redirect /staff/online?done=SV-1041");
+    expect(await orders.orders({ ...query, search: "8in round tin", status: "closed" })).toMatchObject([
+      { orderNumber: "SV-1041", status: "picked_up", paid: true, tender: "duitnow_at_counter" },
+    ]);
+    expect(await orders.orders(query)).toEqual([]);
     await expect(staff.staffOnlineAct(form({ order: "SV-1041; drop table", event: "set_aside" }))).rejects.toThrow("problem=");
     // The customer's page shows it collected, with the Owner's name on the timeline.
     jar.clear();
     for (const [k, v] of customer) jar.set(k, v);
     const route = await import("./api/shop/order/route");
     expect(await (await route.GET(orderRequest(placed.token))).json()).toMatchObject({ status: "picked_up", setAsideBy: "Aisyah" });
+  });
+
+  it("ILMU opens the customer's order and only marks it ready when the owner applies the change", async () => {
+    const owner = await shopSetUp();
+    const shop = await import("./shop/actions");
+    await shop.addToCart(form({ productId: String(tin), quantity: "1" })).catch(() => undefined);
+    expect(await shop.placeOrder(null, form({ kind: "pickup", name: "Mei Ling", phone: "016-222 1188" }))).toMatchObject({ ok: true, orderNumber: "SV-1041" });
+    const { runIlmuStep, applyIlmuChange } = await import("./owner/ilmu-actions");
+    const change = { action: "pickup_ready", number: "SV-1041" };
+    await expect(applyIlmuChange(change)).rejects.toThrow("redirect /sign-in/owner");
+    jar.clear();
+    for (const [key, value] of owner) jar.set(key, value);
+    expect(await runIlmuStep({ action: "order", number: change.number })).toMatchObject({ ok: true, href: expect.stringContaining("open=SV-1041"), message: expect.stringContaining("8in round tin") });
+    expect(await runIlmuStep(change)).toMatchObject({ ok: true, proposal: change });
+    const staff = (await (await import("./store")).shopOnline()).staff("Aisyah");
+    expect(await staff.order(change.number)).toMatchObject({ setAsideAt: null });
+    expect(await applyIlmuChange(change)).toMatchObject({ ok: true, href: expect.stringContaining("open=SV-1041") });
+    const ready = await staff.order(change.number);
+    expect(ready).toMatchObject({ setAsideAt: expect.any(String), setAsideBy: "Aisyah" });
+    expect(await runIlmuStep(change)).not.toHaveProperty("proposal");
+    expect(await applyIlmuChange(change)).toMatchObject({ ok: true });
+    expect(await staff.order(change.number)).toMatchObject({ setAsideAt: ready?.setAsideAt });
   });
 
   it("with online payment off, no courier, Lalamove or online-payment route answers, and only pickup or the shop's delivery can be ordered", async () => {

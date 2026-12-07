@@ -90,7 +90,7 @@ export const nextMonth = (today: string) => {
 const round2 = (x: number) => Math.round(x * 100) / 100;
 
 /** The test score saved with the run: WAPE one month ahead, this model and the 56-day mean (the app's daily level). */
-function scores(backtest: Record<string, unknown>): { wape: number | null; baselineWape: number | null } {
+export function scores(backtest: Record<string, unknown>): { wape: number | null; baselineWape: number | null } {
   const test = (backtest.scores as Record<string, Record<string, number>> | undefined)?.["test h=1.0"];
   return { wape: typeof test?.blend === "number" ? test.blend : null, baselineWape: typeof test?.mean_56d_no_uplift === "number" ? test.mean_56d_no_uplift : null };
 }

@@ -5,7 +5,8 @@
  */
 import { BAKERY_TIME_ZONE, type Session } from "../../db/index.js";
 import { kitDemandFor } from "../../festival-kits/demand.js";
-import { festivalKeyOf, sellingWindows, SHORT_NAME, type FestivalKey, type SellingWindow } from "../../festival-dates/index.js";
+import { festivalKeyOf, sellingWindows, SHORT_NAME, type FestivalKey } from "../../festival-dates/index.js";
+import { festivalSlug, trackedFestivals, type Blurb } from "../../festival-tracker/index.js";
 import {
   explainItem, itemKind, MIN_WINDOW_COVERAGE, noKits, planFestivalOrder, predictFestivalDemand, shortDay, units,
   type DayDemand, type DayRange, type FestivalOrder, type ItemDemand, type ItemKind, type ItemSales, type Phrase,
@@ -30,7 +31,8 @@ export const RAISED = 1.1;
 export interface FestivalSeason {
   /** As the screens say it: the Owner's uplift name when there is one, else the short name ("CNY"). */
   festival: string;
-  key: FestivalKey | null;
+  /** "cny", "raya", … or the code of a festival the holiday list brought ("valentines-day"). */
+  key: string | null;
   day1: string | null;
   /** The selling weeks (or the Owner's uplift days when the festival is not in the sales history). */
   from: string;
@@ -40,6 +42,20 @@ export interface FestivalSeason {
   /** The Owner's uplift rows for it (setup day 8). */
   categories: string[];
   factors: number[];
+  /** What ILMU wrote for it from the holiday list (festival-tracker); null for a date from the built-in calendar. */
+  look: FestivalLook | null;
+}
+
+/** A tracked festival's card: its icon, one line in each language, and whether its date may still move. */
+export interface FestivalLook {
+  /** The festival's name in each language (ILMU's). */
+  names: Blurb;
+  icon: string;
+  blurb: Blurb;
+  tentative: boolean;
+  /** The date before the list moved it, until the Owner ticks the new one. */
+  movedFrom: string | null;
+  confirmed: boolean;
 }
 
 export interface FestivalStockItem {
@@ -73,7 +89,7 @@ export interface FestivalStockItem {
 
 export interface FestivalStock {
   festival: string;
-  key: FestivalKey;
+  key: string;
   day1: string;
   /** The selling weeks predicted, and last year's (null when not in the sales history). */
   window: DayRange;
@@ -100,11 +116,29 @@ async function upliftRows(session: Session, from: string): Promise<Uplift[]> {
 
 const yearOf = (date: string) => Number(date.slice(0, 4));
 
-/** Calendar windows of the years around `date` (years the gazetted list does not cover are left out). */
-const windowsAround = (date: string) => sellingWindows(yearOf(date) - 3, yearOf(date) + 1);
+interface Window { festival: string; day1: string; from: string; to: string; name: string; look: FestivalLook | null }
+
+/** Which festival a name means: one of the six the code knows, or the code a tracked festival got from its name. */
+const keyOf = (name: string): string | null => festivalKeyOf(name) ?? festivalSlug(name);
+
+/**
+ * Selling windows of the years around `date`: the festivals tracked from the holiday list (festival-tracker, user
+ * 2026-12-07), and the built-in calendar for a festival and year the list has not given yet. Only the Owner's
+ * session reads the tracked ones.
+ */
+async function windowsAround(session: Session, date: string): Promise<Window[]> {
+  const builtIn: Window[] = sellingWindows(yearOf(date) - 3, yearOf(date) + 1).map((w) => ({ ...w, name: SHORT_NAME[w.festival as FestivalKey], look: null }));
+  if (session.actor.role !== "owner") return builtIn;
+  const tracked: Window[] = (await trackedFestivals(session, { from: `${yearOf(date) - 3}-01-01`, to: `${yearOf(date) + 1}-12-31` })).map((f) => ({
+    festival: f.key, day1: f.day1, from: f.from, to: f.to, name: f.name,
+    look: { names: f.names, icon: f.icon, blurb: f.blurb, tentative: f.tentative, movedFrom: f.movedFrom, confirmed: f.confirmed },
+  }));
+  const has = (w: Window) => tracked.some((t) => t.festival === w.festival && yearOf(t.day1) === yearOf(w.day1));
+  return [...builtIn.filter((w) => !has(w)), ...tracked].sort((a, b) => a.day1.localeCompare(b.day1) || a.festival.localeCompare(b.festival));
+}
 
 /** The next selling window of `key` not over on `from`, and the one before it. */
-function occurrences(key: FestivalKey, from: string, windows: SellingWindow[]) {
+function occurrences(key: string, from: string, windows: Window[]) {
   const mine = windows.filter((w) => w.festival === key);
   const next = mine.find((w) => w.to >= from) ?? null;
   const prev = next ? mine.filter((w) => w.day1 < next.day1).at(-1) ?? null : null;
@@ -124,7 +158,7 @@ const covered = (open: Set<string>, w: DayRange) => {
 
 /** Festivals coming up on `from`: the calendar's within LOOKAHEAD_DAYS, and every season the Owner gave an uplift for. */
 export async function festivalSeasons(session: Session, { from }: { from: string }): Promise<FestivalSeason[]> {
-  const windows = windowsAround(from);
+  const windows = await windowsAround(session, from);
   const rows = await upliftRows(session, from);
   const out: FestivalSeason[] = [];
   const add = async (season: Omit<FestivalSeason, "inHistory">) => {
@@ -136,15 +170,15 @@ export async function festivalSeasons(session: Session, { from }: { from: string
   for (const w of windows) {
     if (w.to < from || w.from > addDays(from, LOOKAHEAD_DAYS)) continue;
     if (out.some((s) => s.key === w.festival)) continue;
-    const name = [...named.keys()].find((n) => festivalKeyOf(n) === w.festival);
+    const name = [...named.keys()].find((n) => keyOf(n) === w.festival);
     const mine = name ? named.get(name)! : [];
     if (name) named.delete(name);
-    await add({ festival: name ?? SHORT_NAME[w.festival], key: w.festival, day1: w.day1, from: w.from, until: mine.length ? maxTo(mine) : w.to, ...owner(mine) });
+    await add({ festival: name ?? w.name, key: w.festival, day1: w.day1, from: w.from, until: mine.length ? maxTo(mine) : w.to, ...owner(mine), look: w.look });
   }
   for (const [name, mine] of named) {
-    const key = festivalKeyOf(name);
+    const key = keyOf(name);
     const next = key ? occurrences(key, from, windows).next : null;
-    await add({ festival: name, key: next ? key : null, day1: next?.day1 ?? null, from: mine.map((u) => u.from).sort()[0]!, until: maxTo(mine), ...owner(mine) });
+    await add({ festival: name, key: next ? key : null, day1: next?.day1 ?? null, from: mine.map((u) => u.from).sort()[0]!, until: maxTo(mine), ...owner(mine), look: next?.look ?? null });
   }
   return out.sort((a, b) => a.until.localeCompare(b.until) || a.festival.localeCompare(b.festival));
 }
@@ -172,14 +206,14 @@ export async function festivalStock(
   const from = addDays(today, 1);
   const season = findSeason(await festivalSeasons(session, { from }), festival);
   if (!season?.key) return null;
-  const windows = windowsAround(from);
+  const windows = await windowsAround(session, from);
   const { next, prev } = occurrences(season.key, from, windows);
   if (!next) return null;
   const sales = salesFor(session, { retail: true });
   const salesTo = await sales.coveredUntil();
   const asOf = salesTo === null ? from : addDays(salesTo, 1);
   const inHistory = season.inHistory && prev !== null;
-  const rows = (await upliftRows(session, from)).filter((u) => festivalKeyOf(u.festival) === season.key || u.festival === season.festival);
+  const rows = (await upliftRows(session, from)).filter((u) => keyOf(u.festival) === season.key || u.festival === season.festival);
   // Not in the history: the Owner's uplift days are the season (ticket 08's banner); else the calendar's weeks.
   const window: DayRange = !inHistory && rows.length ? { from: rows.map((u) => u.from).sort()[0]!, to: maxTo(rows) } : { from: next.from, to: next.to };
   const lastYear = inHistory ? { from: prev!.from, to: prev!.to } : null;

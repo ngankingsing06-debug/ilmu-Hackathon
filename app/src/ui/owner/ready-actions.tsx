@@ -15,9 +15,11 @@ type Act = (previous: ActResult, form: FormData) => Promise<ActResult>;
  * hidden values, and what happened, or the error, under it. `children` are the form's own fields.
  */
 export function ActForm({
-  action, label, busy, className = "btn primary sm", hidden = {}, children, formClass,
+  action, label, busy, className = "btn primary sm", hidden = {}, children, formClass, mark,
 }: {
   action: Act; label: string; busy: string; className?: string; hidden?: Record<string, string | number>; children?: ReactNode; formClass?: string;
+  /** The button ILMU's cursor can find (`data-ilmu`, ilmu-recipes.ts). */
+  mark?: string;
 }) {
   const [result, submit, pending] = useActionState(action, null);
   const locale = useLanguage();
@@ -26,13 +28,12 @@ export function ActForm({
     <form action={submit} className={formClass ?? "act-form"}>
       {Object.entries(hidden).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
       {children}
-      <button type="submit" className={className} disabled={pending} aria-busy={pending}>{t(pending ? busy : label)}</button>
+      <button type="submit" className={className} disabled={pending} aria-busy={pending} data-ilmu={mark}>{t(pending ? busy : label)}</button>
       {result && "error" in result && <p className="merchant-form-error" role="alert">{t(result.error)}</p>}
       {result && "done" in result && (
         <div className="act-done" role="status">
           <p className="caption">{t(result.done, result.values)}</p>
           {result.lines?.map((l, i) => <p key={i} className="caption">{t(l.text, { ...l.values, reason: t(String(l.values.reason ?? "")) })}</p>)}
-          {result.link && <a className="btn sm" href={result.link} target="_blank" rel="noreferrer">{t("Send it from WhatsApp ›")}</a>}
         </div>
       )}
     </form>

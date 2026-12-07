@@ -1,6 +1,6 @@
 // How the customer shop and the Staff "Online" tab write money, times and days. Presentation only.
 import { localeTags, translate, type Locale } from "../locale";
-import type { Band } from "../../packages/customer-shop/index";
+import type { Arrives, Band } from "../../packages/customer-shop/index";
 
 const ZONE = "Asia/Kuala_Lumpur";
 
@@ -31,6 +31,23 @@ export function dayOf(iso: string, now: Date, locale: Locale): string {
 
 export const weekdayOf = (weekday: number, locale: Locale) =>
   new Intl.DateTimeFormat(localeTags[locale], { weekday: "short", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 0, 4 + weekday)));
+
+export function serviceName(option: { kind: string; carrier?: string; service: string }, t: (text: string) => string): string {
+  if (option.kind === "lalamove") {
+    return t(option.service === "CAR" ? "Lalamove car" : option.service === "MOTORCYCLE" ? "Lalamove motorcycle" : "Lalamove");
+  }
+  const carrier = option.carrier?.trim();
+  return carrier && !option.service.toLowerCase().includes(carrier.toLowerCase()) ? `${carrier} · ${option.service}` : option.service;
+}
+
+export function arrivesWords(arrives: Arrives, locale: Locale, now: Date): string {
+  if (arrives.kind === "days") {
+    return translate(locale, "Usually {min}–{max} working days", { min: arrives.min, max: arrives.max });
+  }
+  const time = timeOf(arrives.at, locale);
+  if (arrives.kind === "today") return translate(locale, "Arrives today, about {time}", { time });
+  return translate(locale, "Arrives {day}, about {time}", { day: dayOf(arrives.at, now, locale), time });
+}
 
 const BAND_WORDS = { in_stock: "In stock", few: "Few left", same_day: "Same day only", back: "Back {day}", out: "Sold out" } as const;
 

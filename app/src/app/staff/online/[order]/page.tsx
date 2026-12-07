@@ -20,7 +20,7 @@ export default async function StaffOnlineOrderPage({ params, searchParams }: { p
   const now = new Date().toISOString();
   return (
     <main>
-      <PageHeader title={order ? t(order.kind === "pickup" ? "Pickup {order}" : order.kind === "delivery" ? (order.status === "paid" ? "Pack {order}" : "Send {order}") : "Delivery {order}", { order: order.orderNumber }) : t("Online orders")} back="/staff/online" />
+      <PageHeader title={order ? t(order.kind === "pickup" ? "Pickup {order}" : order.kind === "delivery" ? (order.status === "paid" ? "Pack {order}" : "Send {order}") : "Delivery {order}", { order: order.orderNumber }) : t("Online orders")} back={worker.role === "owner" ? "/owner/orders" : "/staff/online"} />
       <div className="page online-page">
         {query.problem && <p className="card amber" role="alert">{explainShop(locale, query.problem)}</p>}
         {!order && <p className="card white">{t("This order is done, or its hold has ended. Nothing more to do here.")}</p>}

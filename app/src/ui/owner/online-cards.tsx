@@ -17,15 +17,16 @@ export function OnlineCards({ locale, home, tick, count }: { locale: Locale; hom
         <section className="card amber" aria-label={t("Online orders not set aside")}>
           <h2 className="heading">{t(home.waiting.length === 1 ? "{orders} has waited 30 minutes and is not set aside" : "{orders} have waited 30 minutes and are not set aside", { orders: home.waiting.map((w) => w.orderNumber).join(", ") })}</h2>
           <p className="caption" style={{ marginTop: 6 }}>{t("A walk-in customer can still buy those items. Ask Staff to put them behind the counter.")}</p>
-          <Link href="/staff/online" className="btn sm" style={{ marginTop: 10 }}>{t("Open online orders")}</Link>
+          <Link href="/owner/orders?view=customers&status=active" className="btn sm" style={{ marginTop: 10 }}>{t("Open online orders")}</Link>
         </section>
       )}
       {home.share && (
         <section className="card white" style={{ boxShadow: "inset 4px 0 0 var(--gold), inset 0 0 0 1px var(--gray-100)" }} aria-label={t("Share your shop page")}>
-          <h2 className="heading">{t("Share your shop page (once, about 2 min)")}</h2>
-          <p className="caption" style={{ marginTop: 6, whiteSpace: "pre-line" }}>“{home.share.text}”</p>
-          <a href={home.share.whatsapp} target="_blank" rel="noreferrer" className="btn sm" style={{ marginTop: 10, background: "var(--gold)", boxShadow: "none" }}>{t("Share on WhatsApp ›")}</a>
-          <p className="caption" style={{ marginTop: 6 }}>{t("It opens your own WhatsApp with the message ready. You choose who gets it; Stockvia sends nothing.")}</p>
+          <h2 className="heading">{t("Share your shop page")}</h2>
+          <p className="caption" style={{ marginTop: 4 }}>{t("Opens WhatsApp with the message ready.")}</p>
+          <a href={home.share.whatsapp} target="_blank" rel="noreferrer" className="btn sm" style={{ marginTop: 12, background: "var(--gold)", boxShadow: "none" }}>{t("Share on WhatsApp ›")}</a>
+          {/* The message itself, one tap away (UI polish: the full text crowded Today). */}
+          <details className="caption" style={{ marginTop: 8 }}><summary>{t("See message")}</summary><p style={{ marginTop: 4, whiteSpace: "pre-line" }}>“{home.share.text}”</p></details>
         </section>
       )}
       {home.door.stops.length > 0 && (

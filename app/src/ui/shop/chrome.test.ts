@@ -8,8 +8,8 @@ const { sampleLine } = await import("./chrome");
 
 describe("the sample line on the customer pages", () => {
   it("says what a sample order is, in every language", () => {
-    expect(sampleLine("orders")).toBe("Sample shop: you can try ordering, but nothing is charged or delivered");
-    expect(sampleLine("look")).toBe("Sample data: a generated baking-supplies shop, not a real one");
+    expect(sampleLine("orders")).toBe("Trial mode: you can try ordering, but nothing is charged or delivered");
+    expect(sampleLine("look")).toBe("A generated baking-supplies shop, not a real one");
     expect(sampleLine(false)).toBeNull();
     expect(isTranslated(sampleLine("orders")!)).toBe(true);
   });

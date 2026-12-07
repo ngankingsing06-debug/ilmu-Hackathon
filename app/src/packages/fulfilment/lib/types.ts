@@ -121,14 +121,27 @@ export interface OrderJourney {
   bankAccount: { bankCode: string; accountName: string; last4: string } | null;
 }
 
-/** An order on its way, for the Orders list. */
+/** A purchase order and the recorded fulfilment facts, for the Owner's Orders list. */
 export interface JourneySummary {
   orderId: number;
   number: string;
   supplier: string;
   deliverOn: string;
+  receivedAt: string | null;
+  supplierDelivers: boolean;
+  lines: { id: string; item: string; quantity: number; unit: string }[];
   total: number;
-  stage: "ordered" | "transport_to_book" | "on_its_way" | "signed" | "paid";
+  paymentMethod: PaymentView["method"] | "monthly_terms" | null;
+  paymentDueOn: string | null;
+  stage: "ordered" | "transport_to_book" | "on_its_way" | "signed" | "paid" | "cancelled";
+}
+
+export interface JourneyPage {
+  limit: number;
+  offset: number;
+  search: string;
+  days: number;
+  status: "all" | "active" | "closed" | "incoming";
 }
 
 /** What Staff receive today: the shop's own orders due by today and not yet signed for, or signed for today (no prices). */
@@ -180,7 +193,8 @@ export interface Fulfilment {
   /** Automatic sending is on again: waiting bookings and payouts go now. */
   resume(): Promise<{ booked: number; paid: number }>;
   journey(orderId: number): Promise<OrderJourney>;
-  journeys(): Promise<JourneySummary[]>;
+  journeys(page?: JourneyPage): Promise<JourneySummary[]>;
+  orderCounts(): Promise<{ total: number; today: number; incoming: number; next: string | null }>;
   expectedBy(day: string): Promise<ExpectedOrder[]>;
   /** A Supplier's bank account for Billplz payouts: only once payouts are on; the number is kept encrypted. */
   setBankAccount(supplierId: number, input: { bankCode: string; accountNumber: string; accountName: string }): Promise<void>;

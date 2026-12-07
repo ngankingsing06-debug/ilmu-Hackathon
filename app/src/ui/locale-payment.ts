@@ -30,7 +30,7 @@ export const paymentStrings: Record<string, [string, string]> = {
   "Pay online": ["网上付款", "Bayar dalam talian"],
   "Pay {amount} securely ›": ["安全付款 {amount} ›", "Bayar {amount} dengan selamat ›"],
   "You pay on HitPay's page: DuitNow QR · e-wallet (FPX from {amount})": ["在 HitPay 页面付款：DuitNow QR · 电子钱包（满 {amount} 可用 FPX）", "Anda bayar di halaman HitPay: DuitNow QR · e-dompet (FPX dari {amount})"],
-  "Demo payment (test card). The real shop uses DuitNow QR and FPX.": ["演示付款（测试卡）。真实店铺使用 DuitNow QR 和 FPX。", "Bayaran demo (kad ujian). Kedai sebenar menggunakan DuitNow QR dan FPX."],
+  "Test card payment. The real shop uses DuitNow QR and FPX.": ["测试卡付款。真实店铺使用 DuitNow QR 和 FPX。", "Bayaran kad ujian. Kedai sebenar menggunakan DuitNow QR dan FPX."],
   "Order {order} placed. Opening HitPay's payment page…": ["订单 {order} 已下。正在打开 HitPay 付款页面…", "Pesanan {order} dibuat. Membuka halaman bayaran HitPay…"],
 
   // ---- My order, paid online (board 1, screen 4; board 3, screen 11)
@@ -38,7 +38,7 @@ export const paymentStrings: Record<string, [string, string]> = {
   "Still checking payment": ["仍在核对付款", "Masih menyemak bayaran"],
   "We're asking HitPay directly. This page updates by itself; you don't need to send a screenshot.": ["我们正在直接向 HitPay 查询。本页会自动更新，无需发送截图。", "Kami bertanya terus kepada HitPay. Halaman ini dikemas kini sendiri; anda tidak perlu menghantar tangkapan skrin."],
   "Check again": ["再查一次", "Semak semula"],
-  "Demo: payment uses HitPay's test card. The real shop uses DuitNow QR and FPX.": ["演示：付款使用 HitPay 测试卡。真实店铺使用 DuitNow QR 和 FPX。", "Demo: bayaran menggunakan kad ujian HitPay. Kedai sebenar menggunakan DuitNow QR dan FPX."],
+  "Payment uses HitPay's test card. The real shop uses DuitNow QR and FPX.": ["付款使用 HitPay 测试卡。真实店铺使用 DuitNow QR 和 FPX。", "Bayaran menggunakan kad ujian HitPay. Kedai sebenar menggunakan DuitNow QR dan FPX."],
   "Paid ✓": ["已付款 ✓", "Sudah dibayar ✓"],
   "Your order number is in HitPay's receipt email. Open the shop on the phone you ordered with to follow it.": ["订单号码在 HitPay 的收据邮件里。用下单的手机打开商店即可跟进。", "Nombor pesanan ada dalam e-mel resit HitPay. Buka kedai pada telefon yang anda guna untuk membuat pesanan."],
   "Waiting for payment": ["等待付款", "Menunggu bayaran"],

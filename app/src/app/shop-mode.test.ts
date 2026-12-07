@@ -38,6 +38,18 @@ describe("deploying the shop", () => {
     const config = JSON.parse(readFileSync(path.join(import.meta.dirname, "..", "..", "vercel.json"), "utf8")) as { regions?: string[] };
     expect(config.regions).toEqual(["sin1"]);
   });
+
+  // Each job under app/api/jobs is scheduled in both configs (2026-12-07: the festival job was missing from
+  // vercel.json after a deploy restored it from git), and the Hobby plan's copy runs each one at most once a day.
+  it("schedules every job in vercel.json and in vercel.hobby.json, once a day on Hobby", async () => {
+    const { readFileSync, readdirSync } = await import("node:fs");
+    const app = path.join(import.meta.dirname, "..", "..");
+    const jobs = readdirSync(path.join(app, "src", "app", "api", "jobs"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => `/api/jobs/${d.name}`).sort();
+    const crons = (file: string) => (JSON.parse(readFileSync(path.join(app, file), "utf8")) as { crons: { path: string; schedule: string }[] }).crons;
+    expect(crons("vercel.json").map((c) => c.path).sort()).toEqual(jobs);
+    expect(crons("vercel.hobby.json").map((c) => c.path).sort()).toEqual(jobs);
+    for (const { schedule } of crons("vercel.hobby.json")) expect(schedule, schedule).toMatch(/^\d{1,2} \d{1,2} \* \* \*$/);
+  });
 });
 
 describe("starting the shop", () => {

@@ -21,7 +21,8 @@ export interface StartResult {
   /** null when nothing could be asked. */
   roundId: number | null;
   /** One request per Supplier: how it went (sent on Telegram, prepared for WhatsApp, paused by the stop switch, failed). */
-  asked: { supplierId: number; supplier: string; items: string[]; status: SentMessage["status"]; link: string | null }[];
+  /** `waitsFor` link: they have not tapped their Telegram link, so the request goes out when they do. */
+  asked: { supplierId: number; supplier: string; items: string[]; status: SentMessage["status"]; link: string | null; waitsFor: "link" | "switch" | null }[];
   /** Items not asked, and why (no limit set, nobody to ask). */
   skipped: { item: string; reason: string }[];
   /** Suppliers left out because an earlier request to them is still waiting for their reply. */
@@ -29,6 +30,13 @@ export interface StartResult {
 }
 
 /** The quote requests `start` would send now, without sending or saving anything (the morning line's count). */
+/** What a round asks for. `suppliers`: ask only these Suppliers (ids); without it, every Supplier that sells an item. */
+export interface RoundInput {
+  needBy: string;
+  lines: { ingredientId: number; quantity: number; neededBy?: string }[];
+  suppliers?: number[];
+}
+
 export interface RoundPreview {
   /** One per Supplier. */
   requests: { supplierId: number; supplier: string; items: string[] }[];
@@ -70,7 +78,7 @@ export interface SupplierOrder {
   needBy: string;
   supplierId: number;
   supplier: string;
-  /** How Stockvia reaches them: Telegram (bound chat), or prepared messages the Owner sends on WhatsApp. */
+  /** How Stockvia reaches them: Telegram (bound chat); otherwise ("whatsapp") they have not tapped their link and messages wait. */
   channel: "telegram" | "whatsapp";
   status: SupplierOrderStatus;
   lines: OfferLine[];
@@ -123,9 +131,9 @@ export interface NegotiationLoop {
    * The Owner sends items to quote (one tap): one request per Supplier who sells them and may be asked
    * (never a contract Supplier, never one the Owner ruled out). Items without the Owner's limit are skipped.
    */
-  start(input: { needBy: string; lines: { ingredientId: number; quantity: number; neededBy?: string }[] }): Promise<StartResult>;
+  start(input: RoundInput): Promise<StartResult>;
   /** What `start` would ask for the same list, by the same rules; nothing is saved or sent (the night run, the morning line). */
-  preview(input: { needBy: string; lines: { ingredientId: number; quantity: number; neededBy?: string }[] }): Promise<RoundPreview>;
+  preview(input: RoundInput): Promise<RoundPreview>;
   /**
    * Reads a Supplier's new messages (once each) for their waiting order and acts: counter within limits
    * (sent automatically), propose for the Owner's Yes, or hold with the reason. Safe to call again.

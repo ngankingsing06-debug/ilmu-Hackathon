@@ -18,7 +18,7 @@ export function prepareOnWhatsapp(to: SupplierContact, text: string, why: string
 }
 
 export const UNTIL = {
-  telegram: "Until then: Stockvia prepares each message and you send it on WhatsApp.",
+  telegram: "Until then: messages to Suppliers wait here, and none goes on WhatsApp.",
   whatsapp: "Until then: Stockvia cannot send on WhatsApp itself; you send the prepared message.",
   lalamove: "Until then: you book Lalamove in its app and tap Booked.",
   billplz: "Until then: you pay in your bank app and tap Paid.",

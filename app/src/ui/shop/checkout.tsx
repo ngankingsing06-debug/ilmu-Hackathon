@@ -294,7 +294,7 @@ export function Checkout({ locale, cart, info, shop, pickupHold, now, place, doo
       {(how === "delivery" || pickupOnline) && (
         <p className="shop-note" style={{ textAlign: "center" }}>
           {sandbox
-            ? t("Demo payment (test card). The real shop uses DuitNow QR and FPX.")
+            ? t("Test card payment. The real shop uses DuitNow QR and FPX.")
             : t("You pay on HitPay's page: DuitNow QR · e-wallet (FPX from {amount})", { amount: rm(info.fpxFrom) })}
         </p>
       )}
