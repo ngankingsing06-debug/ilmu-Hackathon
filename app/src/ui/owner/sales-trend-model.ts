@@ -63,7 +63,7 @@ export const weekdayOf = (date: string) => new Date(epoch(date)).getUTCDay();
 
 /** The forecast and "usual weekday" look at the same 8 weeks as the forecast package (packages/forecast/lib/retail.ts). */
 export const WEEKS = 8;
-/** Up to this many days the line is each day; longer ranges draw the 7-day average with each day as a dot. */
+/** Up to this many days the x-axis labels every day; longer ranges label Mondays. */
 export const SHORT_RANGE = 14;
 /** Fewer than 1 day in 4 with a sale is sparse (spec M1a): the forecast is a flat line, not a weekday pattern. */
 const SPARSE_SHARE = 1 / 4;
@@ -136,13 +136,84 @@ export function matched(values: Series, start: number, len: number): Change {
   return { pct: previous ? (current - previous) / previous : null, n, diff: current - previous, current, previous };
 }
 
-/** Trailing 7-day average over the days that have an import; needs 4 of the 7. */
-export function rolling(values: Series): Series {
-  return values.map((v, i) => {
-    if (v === null) return null;
-    const window = present(values.slice(Math.max(0, i - 6), i + 1));
-    return window.length >= 4 ? mean(window) : null;
-  });
+/** How the chart draws a range: each day up to 92 days, each week beyond (user 2026-12-07, pic/reports-trend/08). */
+export type Unit = "day" | "week" | "month";
+export const LONG_RANGE = 92;
+export const unitFor = (len: number): Unit => len > LONG_RANGE ? "week" : "day";
+
+/**
+ * How far back Compare draws the previous period: whole weeks, so each day sits over the same weekday
+ * (pic/reports-trend/07). The totals' "vs previous N days" still compare the N days before.
+ */
+export const compareShift = (len: number) => len < 7 ? len : 7 * Math.floor(len / 7);
+
+/** One week (Monday to Sunday) or calendar month of the range: absolute day indexes, cut to the range. */
+export type Bucket = {
+  first: number; last: number; days: number;
+  /** The whole week or month is in the range and every day of it is imported or closed. */
+  complete: boolean;
+  /** The sum of its days with an import (null with none), and of the previous period's same days. */
+  value: number | null; prev: number | null;
+  /** The previous period's same days: `shift` days back for a week, the same calendar days `months` back for a month. */
+  prevFirst: number; prevLast: number;
+  /** Its best day, for the notes. */
+  best: number | null;
+};
+
+export function buckets(values: Series, start: number, len: number, unit: "week" | "month",
+  o: { date: (i: number) => string; closed: (i: number) => boolean; shift: number; months?: number }): Bucket[] {
+  const key = (i: number) => {
+    const d = o.date(i);
+    return unit === "month" ? d.slice(0, 7) : shiftDate(d, -((weekdayOf(d) + 6) % 7));
+  };
+  const out: Bucket[] = [];
+  for (let i = start; i < start + len; i++) {
+    const last = out.at(-1);
+    if (last && key(last.first) === key(i)) last.last = i;
+    else out.push({ first: i, last: i, days: 0, complete: false, value: null, prev: null, prevFirst: 0, prevLast: 0, best: null });
+  }
+  const sum = (from: number, to: number) => {
+    const vs = present(values.slice(Math.max(0, from), Math.max(0, to + 1)));
+    return vs.length ? vs.reduce((a, b) => a + b, 0) : null;
+  };
+  for (const b of out) {
+    b.days = b.last - b.first + 1;
+    const whole = unit === "week" ? 7 : daysBetween(o.date(b.first).slice(0, 7) + "-01", shiftDate(nextMonth(o.date(b.first)), -1)) + 1;
+    let known = 0;
+    for (let i = b.first; i <= b.last; i++) {
+      const v = values[i] ?? null;
+      if (v !== null || o.closed(i)) known++;
+      if (v !== null && (b.best === null || v > values[b.best]!)) b.best = i;
+    }
+    b.complete = b.days === whole && known === whole;
+    b.value = sum(b.first, b.last);
+    if (unit === "month" && o.months) {
+      // The same days of the month `months` back; the 31st of a shorter month is its last day.
+      const back = monthsBefore(o.date(b.first), o.months), at = (d: string) => b.first + daysBetween(o.date(b.first), d);
+      const length = daysBetween(back, nextMonth(back)), day = (d: string) => String(Math.min(+d.slice(8, 10), length)).padStart(2, "0");
+      b.prevFirst = at(back.slice(0, 8) + day(o.date(b.first)));
+      // A whole month is set against the whole month back.
+      const toEnd = o.date(b.first).endsWith("-01") && o.date(b.last + 1).endsWith("-01");
+      b.prevLast = at(back.slice(0, 8) + (toEnd ? String(length).padStart(2, "0") : day(o.date(b.last))));
+    } else { b.prevFirst = b.first - o.shift; b.prevLast = b.last - o.shift; }
+    b.prev = b.prevFirst >= 0 ? sum(b.prevFirst, b.prevLast) : null;
+  }
+  return out;
+}
+/** The 1st of the month `months` before `date`'s. */
+const monthsBefore = (date: string, months: number) => {
+  const [y, m] = date.split("-").map(Number) as [number, number];
+  const n = y * 12 + (m - 1) - months;
+  return `${Math.floor(n / 12)}-${String(n % 12 + 1).padStart(2, "0")}-01`;
+};
+const nextMonth = (date: string) => { const [y, m] = date.split("-").map(Number) as [number, number]; return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, "0")}-01`; };
+
+/** The highest and lowest whole week or month (indexes into `b`): a part week never counts; only when 3 differ. */
+export function bucketHighLow(b: Bucket[]): { high: number; low: number } | null {
+  const whole = b.map((x, i) => ({ v: x.value, i, ok: x.complete })).filter((x): x is { v: number; i: number; ok: true } => x.ok && x.v !== null);
+  if (whole.length < 3) return null;
+  const high = whole.reduce((a, x) => x.v > a.v ? x : a), low = whole.reduce((a, x) => x.v < a.v ? x : a);
+  return high.v === low.v ? null : { high: high.i, low: low.i };
 }
 
 /** The same weekday over the 8 weeks before day `i`, days with an import only. */
@@ -177,6 +248,52 @@ export function forecast(values: Series, today: number): Forecast | null {
   const last = values.findLastIndex((v, i) => i <= today && v !== null);
   const recent = present(values.slice(Math.max(0, last - 6), last + 1));
   return { days, sum, low: Math.max(0, sum - Z90 * sd), high: sum + Z90 * sd, sparse, usual: mean(history), recent: mean(recent) };
+}
+
+/** One line of the notes under the chart: a dictionary key and its values (the page translates it). */
+export type NoteLine = { key: string; values: Record<string, string | number> };
+/** A bullet under the chart: a bold title and one plain line under it. */
+export type Note = { title: NoteLine; text: NoteLine };
+const line = (key: string, values: Record<string, string | number> = {}): NoteLine => ({ key, values });
+
+/**
+ * Why the highest or lowest day was so, in short sentences (user 2026-12-07, pic/reports-trend/05): its orders over
+ * RM 1,000 and whether they were trade; a low day also against a usual same weekday (review app r2 nit 8).
+ */
+export function dayReason(
+  r: { bigReceipts: number; bigTrade: number; largest: number },
+  o: { low: boolean; usual: { weekday: string; amount: string } | null; rm0: (v: number) => string },
+): NoteLine[] {
+  const n = r.bigReceipts;
+  const orders = n === 0 ? (o.low ? line("No order over RM 1,000") : line("No order over RM 1,000; the largest was {amount}", { amount: o.rm0(r.largest) }))
+    : r.bigTrade === n ? line(n === 1 ? "1 trade order over RM 1,000" : "{n} trade orders over RM 1,000", { n })
+    : r.bigTrade > 0 ? line("{n} orders over RM 1,000, {trade} of them trade", { n, trade: r.bigTrade })
+    : line(n === 1 ? "1 order over RM 1,000" : "{n} orders over RM 1,000", { n });
+  return o.low && o.usual ? [orders, line("A usual {weekday} makes {usual}", { weekday: o.usual.weekday, usual: o.usual.amount })] : [orders];
+}
+
+/**
+ * The prediction's bullets: the 7 days' total and likely range, how it is worked out, a last week 10% off the usual,
+ * and the festival last: told, not added (festivalLift).
+ */
+export function predictionNotes(
+  f: Pick<Forecast, "sum" | "low" | "high" | "sparse" | "usual" | "recent">,
+  o: { short: (v: number) => string; festival: { name: string; to: string; pct: string | null; up: boolean } | null },
+): Note[] {
+  const notes: Note[] = [
+    { title: line("About {amount} over the 7 days", { amount: o.short(f.sum) }), text: line("Likely between {low} and {high}", { low: o.short(f.low), high: o.short(f.high) }) },
+    { title: line("How it is worked out"), text: line(f.sparse ? "Sold on fewer than 1 day in 4, so each day is the daily average of the last 8 weeks" : "Each day is the same weekday's average over the last 8 weeks") },
+  ];
+  const pace = line("Last week {recent} a day, usual {usual}", { recent: o.short(f.recent), usual: o.short(f.usual) });
+  if (f.recent > f.usual * 1.1) notes.push({ title: line("Selling faster lately"), text: pace });
+  else if (f.recent < f.usual * 0.9) notes.push({ title: line("Selling slower lately"), text: pace });
+  const fest = o.festival;
+  if (fest) notes.push(fest.pct === null
+    ? { title: line("{festival} until {to}", { festival: fest.name, to: fest.to }), text: line("Last year's sales are not imported, so how it changes sales is not known yet") }
+    : { title: line("{festival} not added", { festival: fest.name }), text: line(fest.up
+      ? "Last year these weeks sold {pct} more. Adding it made past festival weeks less accurate, so it is left out"
+      : "Last year these weeks sold {pct} less. Adding it made past festival weeks less accurate, so it is left out", { pct: fest.pct }) });
+  return notes;
 }
 
 export type HighLow =
@@ -324,27 +441,13 @@ export function ticks({ slots, short, x, label, isMonday, left, right, todayX, t
   return chosen.map((i) => ({ i, x: x(i), text: label(i), anchor: anchorAt(x(i)), shown: !today || apart(extentOf(i), today) }));
 }
 
-/** Smooth path through points that never overshoots between days (monotone cubic, Fritsch–Carlson). */
-export function monotonePath(points: [number, number][]): string {
-  const n = points.length;
-  if (!n) return "";
+/**
+ * Straight lines from point to point: each day (or week) is its own number, so the line never bends between two of
+ * them into a value nobody sold (user 2026-12-07, pic/reports-trend/07).
+ */
+export function linePath(points: [number, number][]): string {
   const f = (v: number) => Number(v.toFixed(2));
-  if (n === 1) return `M${f(points[0]![0])},${f(points[0]![1])}`;
-  const dx: number[] = [], m: number[] = [], t: number[] = [];
-  for (let i = 0; i < n - 1; i++) { dx[i] = points[i + 1]![0] - points[i]![0]; m[i] = (points[i + 1]![1] - points[i]![1]) / dx[i]!; }
-  t[0] = m[0]!; t[n - 1] = m[n - 2]!;
-  for (let i = 1; i < n - 1; i++) t[i] = m[i - 1]! * m[i]! <= 0 ? 0 : (m[i - 1]! + m[i]!) / 2;
-  for (let i = 0; i < n - 1; i++) {
-    if (m[i] === 0) { t[i] = t[i + 1] = 0; continue; }
-    const a = t[i]! / m[i]!, b = t[i + 1]! / m[i]!, s = a * a + b * b;
-    if (s > 9) { const r = 3 / Math.sqrt(s); t[i] = r * a * m[i]!; t[i + 1] = r * b * m[i]!; }
-  }
-  let d = `M${f(points[0]![0])},${f(points[0]![1])}`;
-  for (let i = 0; i < n - 1; i++) {
-    const [x0, y0] = points[i]!, [x1, y1] = points[i + 1]!;
-    d += ` C${f(x0 + dx[i]! / 3)},${f(y0 + t[i]! * dx[i]! / 3)} ${f(x1 - dx[i]! / 3)},${f(y1 - t[i + 1]! * dx[i]! / 3)} ${f(x1)},${f(y1)}`;
-  }
-  return d;
+  return points.map(([x, y], i) => `${i ? "L" : "M"}${f(x)},${f(y)}`).join(" ");
 }
 
 /** Runs of consecutive indexes whose value is not null. */

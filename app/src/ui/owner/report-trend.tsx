@@ -6,10 +6,10 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { localeTags, translate, type Locale } from "../locale";
-import { festivalLift,
-  SHORT_RANGE, daysBetween, forecast, highLow, labelWidth, matched, mean, monotonePath, niceTop, rolling, runs, sameWeekday,
-  join, summarize, summaryText, ticks, total, trendIndex, weekdayOf,
-  type Metric, type Period, type Segment, type Series, type TrendData, type Who, type Words,
+import { bucketHighLow, buckets, compareShift, dayReason, festivalLift, predictionNotes, unitFor, LONG_RANGE,
+  SHORT_RANGE, daysBetween, forecast, highLow, labelWidth, matched, mean, linePath, niceTop, runs, sameWeekday,
+  summarize, summaryText, ticks, total, trendIndex, weekdayOf,
+  type Bucket, type Metric, type Note, type NoteLine, type Period, type Segment, type Series, type TrendData, type Unit, type Who, type Words,
 } from "./sales-trend-model";
 
 const METRICS: { key: Metric; label: string }[] = [
@@ -42,6 +42,8 @@ export function ReportTrend({ trend, period, locale, scope, range, lostRevenue }
   const [compare, setCompare] = useState(false);
   const [view, setView] = useState<"chart" | "table">("chart");
   const [active, setActive] = useState<number | null>(null);
+  // 6 months and 1 year: one point per week by default (pic/reports-trend/08); the page remounts on a new range.
+  const [grain, setGrain] = useState<Unit>(() => unitFor(daysBetween(period.from, period.to) + 1));
   const [width, setWidth] = useState<number | null>(null);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -57,7 +59,6 @@ export function ReportTrend({ trend, period, locale, scope, range, lostRevenue }
   // A range outside this year shows years (review app r1 important 2: 366 days read "7 Dec – 7 Dec").
   const withYear = period.from.slice(0, 4) !== trend.today.slice(0, 4) || period.to.slice(0, 4) !== trend.today.slice(0, 4);
   const f = useMemo(() => formats(tag, withYear), [tag, withYear]);
-  const sp = locale === "zh" ? "" : " ";
   // Under RM 1 the sen show, so a RM 0.10 change is not "RM 0 more" (review app r2 nit 3).
   const words: Words = { t, percent: f.percent, whole: (v) => v > 0 && v < 1 ? v.toFixed(2) : f.whole(v), longDate: f.longDate };
   const index = useMemo(() => trendIndex(trend), [trend]);
@@ -75,7 +76,17 @@ export function ReportTrend({ trend, period, locale, scope, range, lostRevenue }
   const trade = rows.reduce((n, r) => n + (r?.tradeReceipts ?? 0), 0), unmarked = rows.reduce((n, r) => n + (r?.unmarkedTrade ?? 0), 0);
   const lastImported = values.findLastIndex((v, i) => i >= start && i < start + len && v !== null);
   const importedInRange = lastImported >= 0;
-  const shown = active ?? (lastImported >= 0 ? lastImported - start : null);
+  // Compare sets each day over the same weekday of the previous period (pic/reports-trend/07).
+  const shift = compareShift(len);
+  // A series by week or month. Months: whole calendar months only, so a month cut by the range never reads as a drop
+  // (pic/reports-trend/08), each compared with the same month back.
+  const periodsOf = (s: Series, unit: "week" | "month") => {
+    const all = buckets(s, start, len, unit, { date: index.date, closed: index.closed, shift, months: Math.round(len / 30.44) });
+    return unit === "week" ? all : all.filter((b) => index.date(b.first).endsWith("-01") && index.date(b.last + 1).endsWith("-01"));
+  };
+  const points = grain === "day" ? null : periodsOf(values, grain);
+  const lastPoint = points ? points.findLastIndex((b) => b.value !== null) : -1;
+  const shown = active ?? (points ? (lastPoint >= 0 ? lastPoint : null) : lastImported >= 0 ? lastImported - start : null);
   const rangeText = period.from === period.to ? f.shortDate(period.from) : `${f.shortDate(period.from)} – ${f.shortDate(period.to)}`;
   const what = [scope.value ? t(scope.label) : null, who === "all" ? null : t(CUSTOMERS.find((c) => c.key === who)!.label)].filter(Boolean).join(" · ");
 
@@ -88,25 +99,28 @@ export function ReportTrend({ trend, period, locale, scope, range, lostRevenue }
   const count = (n: number, one: string, many: string) => t(n === 1 ? one : many, { n: f.whole(n) });
   const unit = (v: number) => metric === "revenue" ? f.rm(v) : metric === "receipts" ? count(v, "1 receipt", "{n} receipts") : count(v, "1 pack", "{n} packs");
   // Over 90 days the 7 forecast days would be a sliver at the edge: the tile keeps the total (review app r2 nit 10).
-  const fcOnChart = !compare && outlook !== null && len <= 90;
-  const lastSlot = len - 1 + (fcOnChart ? 7 : 0);
+  const fcOnChart = !compare && outlook !== null && len <= 90 && grain === "day";
+  const lastSlot = points ? points.length - 1 : len - 1 + (fcOnChart ? 7 : 0);
   // The festival the next 7 days fall in, and how last year's same weeks ran: told, not added (festivalLift).
   const fest = trend.festival ?? null;
-  const festivalNote = (() => {
+  const festival = (() => {
     if (!fest) return null;
-    const head = t("{festival} selling weeks run until {to}.", { festival: fest.name, to: f.longDate(fest.to) });
     const known = new Map<string, number>();
     values.forEach((v, i) => { if (v !== null && v !== undefined) known.set(index.date(i), v); });
     const lift = fest.lastYear ? festivalLift(known, fest.lastYear, fest.lastYear.normal) : null;
-    if (lift === null) return head + sp + t("Last year's are not in the imported sales, so how the festival changes sales is not known yet.");
-    return head + sp + t(lift >= 1
-      ? "Last year the same weeks ran {pct} above the normal weeks before them. The forecast does not add this: tested on past sales, adding it made most festival weeks less accurate."
-      : "Last year the same weeks ran {pct} below the normal weeks before them. The forecast does not add this: tested on past sales, adding it made most festival weeks less accurate.",
-    { pct: f.percent(Math.abs(lift - 1)) });
+    return { name: fest.name, to: f.longDate(fest.to), pct: lift === null ? null : f.percent(Math.abs(lift - 1)), up: lift === null || lift >= 1 };
   })();
   const allProducts = `/owner/workspace?${new URLSearchParams({ view: "reports", ...range, scope: "" })}`;
-  const chart = width === null ? <div className="trend-chart-wait" /> : drawChart({
-    width, compact, values, start, len, index, metric, short: len <= SHORT_RANGE, compare, forecastOn: fcOnChart,
+  /** "Jan 2026" for a whole month in the range, else its days: "19 Jan – 25 Jan". */
+  const bucketLabel = (b: Bucket) => {
+    const from = index.date(b.first), to = index.date(b.last);
+    if (grain === "month" && from.endsWith("-01") && index.date(b.last + 1).endsWith("-01")) return f.month(from);
+    return from === to ? f.shortDate(from) : f.span(from, to);
+  };
+  const chart = width === null ? <div className="trend-chart-wait" /> : points && highLow(values, start, len).kind === "days" ? drawBuckets({
+    width, compact, points, unit: grain as "week" | "month", index, compare, active, f, t, fmt: short, label: bucketLabel,
+  }) : drawChart({
+    width, compact, values, start, len, index, metric, short: len <= SHORT_RANGE, compare, shift, forecastOn: fcOnChart,
     outlook, active, f, t, fmt: short, empty: (kind, imported) => empty(kind, imported),
   });
   function empty(kind: "none" | "zero", imported: number): ReactNode {
@@ -129,14 +143,22 @@ export function ReportTrend({ trend, period, locale, scope, range, lostRevenue }
     if (r.bigTrade === r.bigReceipts) return base + t(r.bigReceipts === 1 ? ", a trade order" : ", all trade orders");
     return r.bigTrade ? base + " " + t("({n} trade)", { n: r.bigTrade }) : base;
   };
-  // A low day is read against the usual same weekday; big orders alone do not explain a low (review app r2 nit 8).
-  const lowReason = (i: number) => {
-    const u = sameWeekday(values, i);
-    return u.length ? t("a usual {weekday} makes {usual}; {reason}", { weekday: f.weekday(index.date(i)), usual: f.kRM(mean(u)), reason: reason(i) }) : reason(i);
+  // The highest and lowest day as bullets; a low day is read against the usual same weekday (review app r2 nit 8).
+  const dayLines = (i: number, low: boolean): NoteLine[] => {
+    const r = index.rows[i], u = sameWeekday(values, i);
+    return r ? dayReason(r, { low, usual: u.length ? { weekday: f.weekday(index.date(i)), amount: f.kRM(mean(u)) } : null, rm0: f.rm0 }) : [];
   };
-  const reasons = metric === "revenue" && who === "all" && hl.kind === "days" && hl.labelled
+  const say = (l: NoteLine) => t(l.key, l.values);
+  const sentences = (lines: NoteLine[]) => lines.map(say).join(locale === "zh" ? "；" : ". ");
+  const reasons = !points && metric === "revenue" && who === "all" && hl.kind === "days" && hl.labelled
     ? [hl.high.days.length === 1 ? { cls: "hi", day: start + hl.high.days[0]!, word: "high" } : null, hl.low.days.length === 1 ? { cls: "lo", day: start + hl.low.days[0]!, word: "low" } : null].filter((x) => x !== null)
     : [];
+  // A week or month: the highest and lowest whole one, with its best day (pic/reports-trend/08).
+  const bhl = points && hl.kind === "days" ? bucketHighLow(points) : null;
+  const PERIOD_WORDS = grain === "month"
+    ? { each: "Each month", part: "Part month", high: "Highest month", low: "Lowest month", point: "Point at a month, or use ← → on the chart, to read it." }
+    : { each: "Each week", part: "Part week", high: "Highest week", low: "Lowest week", point: "Point at a week, or use ← → on the chart, to read it." };
+  const UNIT_WORDS = { day: "Each day", week: "Each week", month: "Each month" };
 
   return (
     <section className="trend" aria-labelledby="report-trend-title">
@@ -198,14 +220,20 @@ export function ReportTrend({ trend, period, locale, scope, range, lostRevenue }
         </dl>
 
         {view === "chart" ? <>
-          {hl.kind === "days" && <ul className="trend-legend" aria-hidden="true">
-            <li><i className={hl.imported.length < 2 ? "l-dot" : "l-line"} />{t(len <= SHORT_RANGE ? "Each day" : "7-day average")}</li>
-            {len > SHORT_RANGE && <li><i className="l-dot" />{t("Each day")}</li>}
+          {len > LONG_RANGE && hl.kind === "days" && <div className="trend-seg trend-unit" role="group" aria-label={t("Show each")}>
+            {(["day", "week", "month"] as const).map((u) => <button key={u} type="button" aria-pressed={grain === u} onClick={() => { setGrain(u); setActive(null); }}>{t(UNIT_WORDS[u])}</button>)}
+          </div>}
+          {hl.kind === "days" && (points ? <ul className="trend-legend" aria-hidden="true">
+            <li><i className="l-line" />{t(PERIOD_WORDS.each)}</li>
             {compare && <li><i className="l-prev" />{t("Previous period")}</li>}
-            {fcOnChart && <li><i className="l-fc" />{t("Forecast")}</li>}
+            {points.some((b) => !b.complete && b.value !== null) && <li><i className="l-part" />{t(PERIOD_WORDS.part)}</li>}
+          </ul> : <ul className="trend-legend" aria-hidden="true">
+            <li><i className={hl.imported.length < 2 ? "l-dot" : "l-line"} />{t("Each day")}</li>
+            {compare && <li><i className="l-prev" />{t("Previous period")}</li>}
+            {fcOnChart && <li><i className="l-fc" />{t("Prediction")}</li>}
             {rows.some((r, k) => r === null && !index.closed(start + k)) && <li><i className="l-gap" />{t("Not imported")}</li>}
             {rows.some((_, k) => index.closed(start + k)) && <li><i className="l-closed" />{t("Shop closed")}</li>}
-          </ul>}
+          </ul>)}
           <div className="trend-plot" ref={box}
             tabIndex={0} role="group" aria-label={t("Use arrow keys to inspect daily values")}
             onPointerMove={(e) => pick(e)} onPointerDown={(e) => pick(e)}
@@ -217,23 +245,40 @@ export function ReportTrend({ trend, period, locale, scope, range, lostRevenue }
             }}>
             {chart}
           </div>
-          {compact && hl.kind === "days" && hl.labelled && <p className="trend-hl">
+          {compact && points && bhl && <p className="trend-hl">
+            <span><i className="hi" />{t("High")} {bucketLabel(points[bhl.high]!)} · {short(points[bhl.high]!.value!)}</span>
+            <span><i className="lo" />{t("Low")} {bucketLabel(points[bhl.low]!)} · {short(points[bhl.low]!.value!)}</span>
+          </p>}
+          {compact && !points && hl.kind === "days" && hl.labelled && <p className="trend-hl">
             <span><i className="hi" />{tieText(hl.high, "High", "Highest")}</span>
             <span><i className="lo" />{tieText(hl.low, "Low", "Lowest")}</span>
           </p>}
           {hl.kind === "days" && hl.imported.length < 3 && <p className="caption trend-note">{t("The line needs 2 days with sales; the high and low labels need 3 days with different values.")}</p>}
-          {shown !== null && hl.kind === "days" && <p className="trend-readout">{shown >= len ? forecastReadout(shown - len) : readout(start + shown)}</p>}
-          {reasons.length > 0 && <p className="trend-why">{reasons.map((r) => <span key={r.cls} className={r.cls}>
-            <b>{f.longDate(index.date(r.day))}</b> {t(r.word === "high" ? "high:" : "low:")}{sp}{r.word === "low" ? lowReason(r.day) : reason(r.day)}</span>)}</p>}
-          {outlook && !compare && <p className="caption trend-note">{t(outlook.sparse
-            ? "Forecast {from} – {to}: sold on fewer than 1 day in 4, so each day is the daily average of the last 8 weeks; likely is the 10%–90% range of the 7-day total."
-            : "Forecast {from} – {to}: each day is the average of the same weekday over the last 8 weeks; likely is the 10%–90% range of the 7-day total, from how much those days varied.",
-          { from: f.shortDate(index.date(index.today + 1)), to: f.shortDate(index.date(index.today + 7)) })}
-            {outlook.recent > outlook.usual * 1.1 && sp + t("The last week ran {recent} a day, above the usual {usual}.", { recent: short(outlook.recent), usual: short(outlook.usual) })}</p>}
-          {outlook && !compare && festivalNote && <p className="caption trend-note trend-festival">{festivalNote}</p>}
+          {shown !== null && hl.kind === "days" && <p className="trend-readout">{points ? bucketReadout(points[shown]!) : shown >= len ? forecastReadout(shown - len) : readout(start + shown)}</p>}
+          {(reasons.length > 0 || bhl || (outlook && !compare)) && <div className="trend-notes">
+            {reasons.length > 0 && <section>
+              <h3>{t("Highs and lows")}</h3>
+              <ul>{reasons.map((r) => <li key={r.cls}><i className={r.cls} aria-hidden="true" />
+                <b>{t(r.word === "high" ? "Highest" : "Lowest")} · {f.longDate(index.date(r.day))} · {short(values[r.day]!)}</b>
+                <span>{sentences(dayLines(r.day, r.word === "low"))}</span></li>)}</ul>
+            </section>}
+            {points && bhl && <section>
+              <h3>{t("Highs and lows")}</h3>
+              <ul>{([["hi", bhl.high, PERIOD_WORDS.high], ["lo", bhl.low, PERIOD_WORDS.low]] as const).map(([cls, i, word]) => {
+                const b = points[i]!;
+                return <li key={cls}><i className={cls} aria-hidden="true" />
+                  <b>{t(word)} · {bucketLabel(b)} · {short(b.value!)}</b>
+                  {b.best !== null && <span>{t("Best day {date} · {amount}", { date: f.longDate(index.date(b.best)), amount: short(values[b.best]!) })}</span>}</li>;
+              })}</ul>
+            </section>}
+            {outlook && !compare && <section className="trend-notes-fc">
+              <h3>{t("Prediction · {from} – {to}", { from: f.shortDate(index.date(index.today + 1)), to: f.shortDate(index.date(index.today + 7)) })}</h3>
+              <ul>{predictionNotes(outlook, { short, festival }).map((n: Note) => <li key={n.title.key}><b>{say(n.title)}</b><span>{say(n.text)}</span></li>)}</ul>
+            </section>}
+          </div>}
         </> : table()}
         {/* Nothing imported: nothing to point at or export (review app r1, own walk). */}
-        {rows.some((r) => r !== null) && <p className="caption trend-foot"><span>{view === "chart" && hl.kind === "days" ? t("Point at a day, or use ← → on the chart, to read it.") : ""}</span>
+        {rows.some((r) => r !== null) && <p className="caption trend-foot"><span>{view === "chart" && hl.kind === "days" ? t(points ? PERIOD_WORDS.point : "Point at a day, or use ← → on the chart, to read it.") : ""}</span>
           <button type="button" className="trend-export" onClick={exportCsv}>{t("Export CSV")}</button></p>}
       </div>
       {categories()}
@@ -243,7 +288,7 @@ export function ReportTrend({ trend, period, locale, scope, range, lostRevenue }
   function pick(e: React.PointerEvent<HTMLDivElement>) {
     if (width === null) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    const { X, slots } = xAxis(width, compact, len, fcOnChart);
+    const { X, slots } = points ? bucketAxis(width, compact, points.length) : xAxis(width, compact, len, fcOnChart);
     const px = e.clientX - rect.left;
     let best = 0;
     for (let i = 1; i < slots; i++) if (Math.abs(X(i) - px) < Math.abs(X(best) - px)) best = i;
@@ -254,7 +299,7 @@ export function ReportTrend({ trend, period, locale, scope, range, lostRevenue }
   function forecastReadout(k: number): ReactNode {
     if (!outlook) return null;
     const date = index.date(index.today + 1 + k);
-    return <><b>{f.longDate(date)}</b>{what ? " · " + what : ""} · {t("forecast")} <b>≈ {short(outlook.days[k]!)}</b>
+    return <><b>{f.longDate(date)}</b>{what ? " · " + what : ""} · {t("prediction")} <b>≈ {short(outlook.days[k]!)}</b>
       <span className="trend-muted"> · {t(outlook.sparse ? "the 8-week daily average" : "the average {weekday} of the last 8 weeks", { weekday: f.weekday(date) })}</span></>;
   }
 
@@ -290,13 +335,35 @@ export function ReportTrend({ trend, period, locale, scope, range, lostRevenue }
       if (tradeV) extra.push(t("shop {shop}, trade {trade}", { shop: short(shopV), trade: short(tradeV) }));
       else if (shopV) extra.push(t("all shop customers"));
     }
-    const usual = sameWeekday(values, day), avg = len > SHORT_RANGE ? rolling(values)[day] : null;
-    const prev = compare ? values[day - len] ?? null : null;
+    const usual = sameWeekday(values, day);
+    const prev = compare ? values[day - shift] ?? null : null;
     return <>
       <b>{date}</b>{what ? " · " + what : ""} · <b>{unit(v)}</b>{extra.length ? " · " + extra.join(" · ") : ""}
-      <span className="trend-muted">{usual.length ? " · " + t("usual {weekday} {amount}", { weekday: f.weekday(index.date(day)), amount: short(mean(usual)) }) : ""}{avg != null ? " · " + t("7-day average {amount}", { amount: short(avg) }) : ""}</span>
-      {compare && <span className="trend-muted"> · {t("previous period, {date}: {amount}", { date: f.longDate(index.date(day - len)), amount: prev === null ? t("Not imported") : unit(prev) })}</span>}
+      <span className="trend-muted">{usual.length ? " · " + t("usual {weekday} {amount}", { weekday: f.weekday(index.date(day)), amount: short(mean(usual)) }) : ""}</span>
+      {compare && <span className="trend-muted"> · {t("previous period, {date}: {amount}", { date: f.longDate(index.date(day - shift)), amount: prev === null ? t("Not imported") : unit(prev) })}</span>}
       {metric === "revenue" && who === "all" && r.largest > 0 && <span className="trend-muted"> · {reason(day)}</span>}
+    </>;
+  }
+
+  /** A week or month read on the chart: its total, how many days are in, its best day, the previous period's same days. */
+  function bucketReadout(b: Bucket): ReactNode {
+    const label = bucketLabel(b);
+    if (b.value === null) return <><b>{label}</b> · {t("Not imported")}</>;
+    const extra: string[] = [];
+    const trades = index.series(metric, "trade");
+    let receipts = 0, packs = 0, tradeV = 0;
+    for (let i = b.first; i <= b.last; i++) {
+      receipts += index.rows[i]?.receipts ?? 0; packs += index.rows[i]?.units ?? 0; tradeV += trades[i] ?? 0;
+    }
+    if (metric === "revenue" && who === "all") extra.push(count(receipts, "1 receipt", "{n} receipts") + " · " + count(packs, "1 pack", "{n} packs"));
+    if (who === "all" && tradeV) extra.push(t("shop {shop}, trade {trade}", { shop: short(b.value - tradeV), trade: short(tradeV) }));
+    const known = Array.from({ length: b.days }, (_, k) => b.first + k).filter((i) => values[i] !== null || index.closed(i)).length;
+    return <>
+      <b>{label}</b>{what ? " · " + what : ""} · <b>{unit(b.value)}</b>{extra.length ? " · " + extra.join(" · ") : ""}
+      {b.best !== null && <span className="trend-muted"> · {t("Best day {date} · {amount}", { date: f.longDate(index.date(b.best)), amount: short(values[b.best]!) })}</span>}
+      {compare && <span className="trend-muted"> · {t("previous period, {from} – {to}: {amount}", { from: f.shortDate(index.date(b.prevFirst)), to: f.shortDate(index.date(b.prevLast)), amount: b.prev === null ? t("Not imported") : unit(b.prev) })}
+        {b.complete && b.prev ? <b> {f.signed((b.value - b.prev) / b.prev)}</b> : null}</span>}
+      {known < b.days && <span className="trend-muted"> · {t("{n} of {days} days imported", { n: known, days: b.days })}</span>}
     </>;
   }
 
@@ -326,15 +393,18 @@ export function ReportTrend({ trend, period, locale, scope, range, lostRevenue }
     const cards = named.map((name) => { const s = index.category(name, who); return { name, s, sum: total(s, start, len), c: matched(s, start, len) }; })
       .filter((x) => x.sum > 0).sort((a, b) => b.sum - a.sum).slice(0, 4);
     if (!cards.length) return null;
-    const line = (s: Series) => (len <= SHORT_RANGE ? s : rolling(s)).slice(start, start + len);
-    const max = Math.max(1, ...cards.flatMap((x) => line(x.s).filter((v): v is number => v !== null)));
+    // The cards draw what the chart draws: each day, or each whole week or month (a part one is left out).
+    const line = (s: Series): Series => grain === "day" ? s.slice(start, start + len)
+      : periodsOf(s, grain).map((b) => b.complete ? b.value : null);
+    const lines = new Map(cards.map((x) => [x.name, line(x.s)]));
+    const max = Math.max(1, ...[...lines.values()].flatMap((l) => l.filter((v): v is number => v !== null)));
     return <section className="trend-cats" aria-labelledby="trend-cats-title">
       <header><h3 id="trend-cats-title" className="heading">{t("By category")}</h3><span className="caption">{t("Revenue · top 4 · same scale · tap one to show only it")}</span></header>
       <ul>{cards.map((x) => {
         const href = `/owner/workspace?${new URLSearchParams({ view: "reports", ...range, scope: "category:" + x.name })}`;
         return <li key={x.name}><Link href={href} prefetch={false} aria-current={scope.category === x.name ? "true" : undefined}>
           <span className="trend-cat-name">{t(x.name)} <span aria-hidden="true">›</span></span>
-          {spark(x.s, start, len, max, len <= SHORT_RANGE)}
+          {spark(lines.get(x.name)!, max)}
           <span className="trend-cat-total">{f.rm0(x.sum)}</span>
           <span className="trend-cat-change">{!(x.c.n && x.c.pct !== null) ? changeText(x.c) : len === 1 ? t("{change} vs the day before", { change: f.signed(x.c.pct) }) : t("{change} vs previous {days} days", { change: f.signed(x.c.pct), days: len })}</span>
         </Link></li>;
@@ -380,6 +450,22 @@ function formats(tag: string, withYear = false) {
       if (english) return day === 1 ? `${weekday(d)} 1 ${MONTHS[date(d).getUTCMonth()]}` : `${weekday(d)} ${day}`;
       return day === 1 ? `${date(d).getUTCMonth() + 1}月1日` : `${day}日${weekday(d)}`;
     },
+    /**
+     * A week: "19–25 Jan 2026", "26 Jan – 1 Feb". Written out by hand, not Intl's formatRange: the server's and the
+     * browser's ICU space it differently, and the page would not hydrate (React error 418).
+     */
+    span: (from: string, to: string) => {
+      const a = date(from), b = date(to), y = withYear ? " " + b.getUTCFullYear() : "";
+      if (!english) return `${short.format(a)} – ${short.format(b)}`;
+      if (a.getUTCFullYear() !== b.getUTCFullYear()) return `${dm(from)} – ${dm(to)}`;
+      return a.getUTCMonth() === b.getUTCMonth() ? `${a.getUTCDate()}–${b.getUTCDate()} ${MONTHS[b.getUTCMonth()]}${y}`
+        : `${a.getUTCDate()} ${MONTHS[a.getUTCMonth()]} – ${b.getUTCDate()} ${MONTHS[b.getUTCMonth()]}${y}`;
+    },
+    /** "Jan 2026", a whole month's name. */
+    month: (d: string) => english ? `${MONTHS[date(d).getUTCMonth()]} ${date(d).getUTCFullYear()}` : new Intl.DateTimeFormat(tag, { month: "short", year: "numeric", timeZone: "UTC" }).format(date(d)),
+    /** A month under the week and month chart: "Jan", with the year when asked. */
+    monthTick: (d: string, year: boolean) => english ? MONTHS[date(d).getUTCMonth()]! + (year ? ` ${date(d).getUTCFullYear()}` : "")
+      : new Intl.DateTimeFormat(tag, { month: "short", ...(year ? { year: "numeric" } as const : {}), timeZone: "UTC" }).format(date(d)),
     /** An axis label: day and month only, the range's caption carries the year. */
     tickDate: (d: string) => english ? `${date(d).getUTCDate()} ${MONTHS[date(d).getUTCMonth()]}` : new Intl.DateTimeFormat(tag, { day: "numeric", month: "short", timeZone: "UTC" }).format(date(d)),
   };
@@ -406,34 +492,36 @@ function xAxis(width: number, compact: boolean, len: number, withForecast: boole
 
 type ChartInput = {
   width: number; compact: boolean; values: Series; start: number; len: number; index: ReturnType<typeof trendIndex>; metric: Metric;
-  short: boolean; compare: boolean; forecastOn: boolean; outlook: ReturnType<typeof forecast>; active: number | null;
+  short: boolean; compare: boolean; shift: number; forecastOn: boolean; outlook: ReturnType<typeof forecast>; active: number | null;
   f: Formats; t: (key: string, values?: Record<string, string | number>) => string; fmt: (v: number) => string;
   empty: (kind: "none" | "zero", imported: number) => ReactNode;
 };
 
 /** The chart as SVG at its real size. Rules: the design's trend.js drawTrend (result/prototypes/reports-trend). */
 function drawChart(c: ChartInput): ReactNode {
-  const { width, compact, values, start, len, index, short, compare, f, t } = c;
+  const { width, compact, values, start, len, index, short, compare, shift, f, t } = c;
   const height = compact ? 240 : 340;
   const win = (i: number) => values[start + i] ?? null;
   const hl = highLow(values, start, len);
   if (hl.kind !== "days") return <div className="trend-empty" style={{ height }}>{c.empty(hl.kind, hl.kind === "zero" ? hl.imported : 0)}</div>;
   const fc = c.forecastOn ? c.outlook : null;
   const today = index.today;
-  const ext: Series = fc ? [...values.slice(0, today + 1), ...fc.days] : values;
-  const roll = rolling(ext);
-  const line = (i: number) => win(i) === null ? null : short ? win(i) : roll[start + i] ?? null;
-  const prev: Series = compare ? (short ? values : rolling(values)).slice(start - len, start) : [];
+  // Each day's own number: no 7-day average (user 2026-12-07, pic/reports-trend/07). Compare draws the previous
+  // period's same weekdays, in red.
+  const prev: Series = compare ? Array.from({ length: len }, (_, i) => values[start + i - shift] ?? null) : [];
   const { left: L, right: R } = margins(compact);
   const { slots, step, X } = xAxis(width, compact, len, fc !== null);
+  /** A dot on each day while the days are 8 px apart or more. */
+  const dots = step >= 8;
 
   // High and low pills (desktop): above and below the plot, beside the forecast pill when there is room.
   const pillW = (text: string) => labelWidth(text) + 34;
   const tie = (side: { value: number; days: number[] }, word: [string, string], level: number) => side.days.length > 1
     ? t(TIES[word[level]!]!, { amount: c.fmt(side.value), n: side.days.length })
     : `${t(WORDS[word[level]!]!)} ${level ? f.shortDate(index.date(start + side.days[0]!)) : "· " + f.longDate(index.date(start + side.days[0]!))} · ${c.fmt(side.value)}`;
-  const fcText = fc ? t("Next 7 days") : "";
-  const fcBox = fc ? { x: Math.max(0, width - R - (labelWidth(fcText) + 22)), w: labelWidth(fcText) + 22 } : null;
+  // ◀── Prediction ──▶ over the predicted days, from the Today line to the last one (user 2026-12-07, pic/reports-trend/05).
+  const fcText = fc ? t("Prediction") : "";
+  const fcBox = fc ? { x: X(index.today - start) + 6, w: width - R - (X(index.today - start) + 6) } : null;
   const near = (i: number, w: number, limit: number) => Math.min(Math.max(X(i) - w / 2, 0), limit - w);
   type Pill = { x: number; w: number; text: string };
   let hiBox = null as Pill | null, loBox = null as Pill | null, rowsUp = 1;
@@ -444,7 +532,7 @@ function drawChart(c: ChartInput): ReactNode {
     for (let level = 0; level <= 1 && !loBox; level++) { const text = tie(hl.low, ["Lowest", "Low"], level), w = pillW(text), x = near(hl.low.days[0]!, w, width - R); if (x >= 0) loBox = { x, w, text }; }
   }
   const TOP = compact ? (fc ? 34 : 12) : rowsUp === 2 ? 76 : 48, B = loBox ? 62 : 28, plotH = height - TOP - B;
-  const peak = Math.max(...hl.imported.map((i) => win(i)!), ...prev.filter((v): v is number => v !== null), ...(fc ? [...fc.days, ...roll.slice(today + 1).filter((v): v is number => v !== null)] : []));
+  const peak = Math.max(...hl.imported.map((i) => win(i)!), ...prev.filter((v): v is number => v !== null), ...(fc ? fc.days : []));
   const yTop = niceTop(peak * 1.02);
   const Y = (v: number) => TOP + (1 - v / yTop) * plotH;
   const r2 = (v: number) => Number(v.toFixed(2));
@@ -490,31 +578,35 @@ function drawChart(c: ChartInput): ReactNode {
   </>);
   if (fc && fcBox) {
     const xs = fc.days.map((_, j) => X(today - start + 1 + j));
-    const pts = fc.days.map((v, j) => [xs[j]!, Y(short ? v : roll[today + 1 + j] ?? v)] as [number, number]);
-    const py = compact ? 4 : rowsUp === 2 ? TOP - 66 : TOP - 38;
-    // The leader drops from the pill to the forecast day under it, not into empty space (review app r1 nit 10).
-    const under = xs.reduce((best, x, j) => Math.abs(x - (fcBox.x + fcBox.w / 2)) < Math.abs(xs[best]! - (fcBox.x + fcBox.w / 2)) ? j : best, 0);
-    const cx = xs[under]!, lineY = pts[under]![1];
+    const pts = fc.days.map((v, j) => [xs[j]!, Y(v)] as [number, number]);
+    const py = compact ? 4 : rowsUp === 2 ? TOP - 66 : TOP - 38, my = py + 11;
+    const x0 = fcBox.x, x1 = fcBox.x + fcBox.w, pw = labelWidth(fcText) + 22, cx = (x0 + x1) / 2;
+    // The pill stays inside the chart; the arrows show only when there is room on both sides of it.
+    const px = Math.min(Math.max(cx - pw / 2, 0), width - pw), arrows = px - x0 >= 14 && x1 - (px + pw) >= 14;
     add(<>
-      <path className="tg-fc" d={monotonePath(pts)} />
-      {fc.days.map((v, j) => <circle key={j} className="tg-fc-dot" cx={r2(xs[j]!)} cy={r2(short ? pts[j]![1] : Y(v))} r={short ? 3.5 : 3} />)}
-      <path className="tg-fc-lead" d={`M${r2(cx)},${r2(lineY - 7)} V${py + 22}`} />
-      <rect className="tg-fc-pill" x={r2(fcBox.x)} y={py} width={r2(fcBox.w)} height={22} rx={11} />
-      <text className="tg-fc-text" x={r2(fcBox.x + fcBox.w / 2)} y={py + 15} textAnchor="middle">{fcText}</text>
+      <rect className="tg-fc-band" x={r2(todayX!)} y={TOP} width={r2(x1 - todayX!)} height={plotH} />
+      <path className="tg-fc" d={linePath(pts)} />
+      {fc.days.map((_, j) => <circle key={j} className="tg-fc-dot" cx={r2(xs[j]!)} cy={r2(pts[j]![1])} r={3.5} />)}
+      {arrows && <>
+        <path className="tg-fc-bracket" d={`M${r2(x0)},${my} H${r2(px - 4)} M${r2(px + pw + 4)},${my} H${r2(x1)}`} />
+        <path className="tg-fc-arrow" d={`M${r2(x0)},${my} l7,-4.5 v9 z M${r2(x1)},${my} l-7,-4.5 v9 z`} />
+        <path className="tg-fc-edge" d={`M${r2(x1)},${my + 5} V${TOP + plotH}`} />
+      </>}
+      <rect className="tg-fc-pill" x={r2(px)} y={py} width={r2(pw)} height={22} rx={11} />
+      <text className="tg-fc-text" x={r2(px + pw / 2)} y={py + 15} textAnchor="middle">{fcText}</text>
     </>);
   }
-  if (compare) for (const run of runs(prev)) add(<path className="tg-prev" d={monotonePath(run.map((i) => [X(i), Y(prev[i]!)]))} />);
-  if (!short) for (const run of runs(Array.from({ length: len }, (_, i) => win(i)))) add(<>
-    {run.length > 1 && <polyline className="tg-daily" points={run.map((i) => `${r2(X(i))},${r2(Y(win(i)!))}`).join(" ")} />}
-    {run.map((i) => <circle key={i} className="tg-daily-dot" cx={r2(X(i))} cy={r2(Y(win(i)!))} r={compact ? 2 : 2.5} />)}
+  if (compare) for (const run of runs(prev)) add(<>
+    <path className="tg-prev" d={linePath(run.map((i) => [X(i), Y(prev[i]!)]))} />
+    {dots && run.map((i) => <circle key={i} className="tg-prev-dot" cx={r2(X(i))} cy={r2(Y(prev[i]!))} r={2.5} />)}
   </>);
-  const main: Series = Array.from({ length: len }, (_, i) => line(i));
+  const main: Series = Array.from({ length: len }, (_, i) => win(i));
   for (const run of runs(main)) {
-    const p = run.map((i) => [X(i), Y(main[i]!)] as [number, number]), d = monotonePath(p);
+    const p = run.map((i) => [X(i), Y(main[i]!)] as [number, number]), d = linePath(p);
     add(<>
       {p.length > 1 && <path className="tg-area" d={`${d} L${r2(p.at(-1)![0])},${r2(Y(0))} L${r2(p[0]![0])},${r2(Y(0))} Z`} />}
       <path className="tg-line" d={d} />
-      {short && p.map(([x, y], j) => <circle key={j} className="tg-line-dot" cx={r2(x)} cy={r2(y)} r={3} />)}
+      {dots && p.map(([x, y], j) => <circle key={j} className="tg-line-dot" cx={r2(x)} cy={r2(y)} r={3} />)}
     </>);
   }
   if (hl.imported.length === 1) { const i = hl.imported[0]!; add(<circle className="tg-single" cx={r2(X(i))} cy={r2(Y(win(i)!))} r={5} />); }
@@ -540,7 +632,7 @@ function drawChart(c: ChartInput): ReactNode {
   }
   // The day being read: a crosshair and a ring, so a gold or hollow mark under it stays visible.
   if (fc && c.active !== null && c.active >= len) {
-    const j = c.active - len, x = X(c.active), v = short ? fc.days[j]! : roll[today + 1 + j] ?? fc.days[j]!;
+    const j = c.active - len, x = X(c.active), v = fc.days[j]!;
     add(<><line className="tg-cross" x1={r2(x)} x2={r2(x)} y1={TOP} y2={TOP + plotH} /><circle className="tg-ring" cx={r2(x)} cy={r2(Y(v))} r={8} /></>);
   } else if (c.active !== null && c.active < len && win(c.active) !== null) {
     const x = X(c.active);
@@ -555,13 +647,127 @@ function drawChart(c: ChartInput): ReactNode {
   </svg>;
 }
 
-/** A category's line on the cards' shared scale: each day up to 14 days, the 7-day average beyond. */
-function spark(series: Series, start: number, len: number, max: number, daily: boolean): ReactNode {
-  const width = 220, height = 48, vals = series.slice(start, start + len), r7 = (daily ? series : rolling(series)).slice(start, start + len);
+/** Where each week or month sits: edge to edge, like the days. */
+function bucketAxis(width: number, compact: boolean, n: number) {
+  const { left: L, right: R } = margins(compact), plot = width - L - R;
+  const step = n === 1 ? 0 : plot / (n - 1);
+  return { slots: n, step, X: (i: number) => n === 1 ? L + plot / 2 : L + i * step };
+}
+
+type BucketChartInput = {
+  width: number; compact: boolean; points: Bucket[]; unit: "week" | "month"; index: ReturnType<typeof trendIndex>; compare: boolean;
+  active: number | null; f: Formats; t: (key: string, values?: Record<string, string | number>) => string; fmt: (v: number) => string;
+  label: (b: Bucket) => string;
+};
+
+/**
+ * 6 months and 1 year, one point per week or month (user 2026-12-07, pic/reports-trend/08): the line joins the whole
+ * ones; a part one (cut by the range, or a day not imported) is a hollow dot on a dashed end, so it never reads as a drop.
+ */
+function drawBuckets(c: BucketChartInput): ReactNode {
+  const { width, compact, points, unit, index, compare, f, t } = c;
+  const height = compact ? 240 : 340;
+  const { left: L, right: R } = margins(compact);
+  const { slots, step, X } = bucketAxis(width, compact, points.length);
+  const whole: Series = points.map((b) => b.complete ? b.value : null);
+  const prev: Series = compare ? points.map((b) => b.complete ? b.prev : null) : [];
+  const dots = step >= 8;
+  const hl = bucketHighLow(points);
+  const [hiWord, loWord] = unit === "month" ? ["Highest month", "Lowest month"] : ["Highest week", "Lowest week"];
+  type Pill = { i: number; x: number; w: number; text: string };
+  const box = (i: number, word: string): Pill => {
+    const text = `${t(word)} · ${c.label(points[i]!)} · ${c.fmt(points[i]!.value!)}`, w = labelWidth(text) + 34;
+    return { i, w, text, x: Math.min(Math.max(X(i) - w / 2, 0), width - R - w) };
+  };
+  const hiBox = hl && !compact ? box(hl.high, hiWord) : null, loBox = hl && !compact ? box(hl.low, loWord) : null;
+  const TOP = compact ? 12 : 48, B = loBox ? 62 : 28, plotH = height - TOP - B;
+  const peak = Math.max(...points.map((b) => b.value ?? 0), ...prev.filter((v): v is number => v !== null));
+  const yTop = niceTop(peak * 1.02);
+  const Y = (v: number) => TOP + (1 - v / yTop) * plotH;
+  const r2 = (v: number) => Number(v.toFixed(2));
+  const parts: ReactNode[] = [];
+  let k = 0;
+  const add = (node: ReactNode) => parts.push(<g key={k++}>{node}</g>);
+
+  for (const share of compact ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1]) {
+    const v = yTop * share;
+    add(<><line className="tg-grid" x1={L} x2={width - R} y1={r2(Y(v))} y2={r2(Y(v))} /><text className="tg-axis" x={L - 8} y={r2(Y(v) + 4)} textAnchor="end">{f.axis(v)}</text></>);
+  }
+  // A month's name under its first week (the week holding its 1st–7th); January and the first label carry the year.
+  const date = (i: number) => index.date(points[i]!.first);
+  const named = points.map((_, i) => i).filter((i) => unit === "month" || +date(i).slice(8, 10) <= 7);
+  const axis = ticks({
+    slots, short: true, x: X, left: L, right: width - R, todayX: null,
+    label: (i) => f.monthTick(date(i), i === named[0] || date(i).slice(5, 7) === "01"),
+    isMonday: () => true, only: (i) => named.includes(i),
+  });
+  for (const tick of axis) add(<>
+    <line className="tg-vgrid" x1={r2(tick.x)} x2={r2(tick.x)} y1={TOP} y2={TOP + plotH} />
+    {tick.shown && <text className="tg-axis" x={r2(tick.x)} y={height - 8} textAnchor={tick.anchor}>{tick.text}</text>}
+  </>);
+  if (compare) for (const run of runs(prev)) add(<>
+    <path className="tg-prev" d={linePath(run.map((i) => [X(i), Y(prev[i]!)]))} />
+    {dots && run.map((i) => <circle key={i} className="tg-prev-dot" cx={r2(X(i))} cy={r2(Y(prev[i]!))} r={2.5} />)}
+  </>);
+  for (const run of runs(whole)) {
+    const p = run.map((i) => [X(i), Y(whole[i]!)] as [number, number]), d = linePath(p);
+    add(<>
+      {p.length > 1 && <path className="tg-area" d={`${d} L${r2(p.at(-1)![0])},${r2(Y(0))} L${r2(p[0]![0])},${r2(Y(0))} Z`} />}
+      <path className="tg-line" d={d} />
+      {(dots || p.length === 1) && p.map(([x, y], j) => <circle key={j} className="tg-line-dot" cx={r2(x)} cy={r2(y)} r={3} />)}
+    </>);
+  }
+  points.forEach((b, i) => {
+    if (b.complete || b.value === null) return;
+    const x = X(i), y = Y(b.value);
+    add(<>
+      {[i - 1, i + 1].filter((n) => whole[n] != null).map((n) => <path key={n} className="tg-part-lead" d={`M${r2(X(n))},${r2(Y(whole[n]!))} L${r2(x)},${r2(y)}`} />)}
+      <circle className="tg-part" cx={r2(x)} cy={r2(y)} r={4} />
+    </>);
+  });
+  const lead = (d: string) => <path className="tg-lead" d={d} />;
+  const pill = (b: Pill, y: number, hi: boolean) => <>
+    <rect className={hi ? "tg-pill-hi" : "tg-pill-lo"} x={r2(b.x)} y={y} width={r2(b.w)} height={22} rx={11} />
+    <circle className={hi ? "tg-mark-hi" : "tg-mark-lo"} cx={r2(b.x + 13)} cy={y + 11} r={4} />
+    <text className={hi ? "tg-pill-hi-text" : "tg-pill-lo-text"} x={r2(b.x + 24)} y={y + 15}>{b.text}</text>
+  </>;
+  if (hiBox) {
+    const px = X(hiBox.i), cx = hiBox.x + hiBox.w / 2, py = Y(whole[hiBox.i]!);
+    add(<>{lead(px >= hiBox.x + 14 && px <= hiBox.x + hiBox.w - 14 ? `M${r2(px)},${r2(py - 7)} V${TOP - 16}` : `M${r2(px)},${r2(py - 7)} V${TOP - 10} H${r2(cx)} V${TOP - 16}`)}{pill(hiBox, TOP - 38, true)}</>);
+  }
+  if (loBox) {
+    const px = X(loBox.i), cx = loBox.x + loBox.w / 2, py = TOP + plotH + 8, vy = Y(whole[loBox.i]!);
+    add(<>{lead(px >= loBox.x + 14 && px <= loBox.x + loBox.w - 14 ? `M${r2(px)},${r2(vy + 7)} V${py}` : `M${r2(px)},${r2(vy + 7)} V${py - 3} H${r2(cx)} V${py}`)}{pill(loBox, py, false)}</>);
+  }
+  if (hl) {
+    add(<circle className="tg-tie-hi" cx={r2(X(hl.high))} cy={r2(Y(whole[hl.high]!))} r={5} />);
+    add(<circle className="tg-tie-lo" cx={r2(X(hl.low))} cy={r2(Y(whole[hl.low]!))} r={5} />);
+  }
+  // The week being read: a crosshair, a ring on it and, with Compare, on the previous period's.
+  const a = c.active === null ? null : points[c.active];
+  if (a && a.value !== null) {
+    const x = X(c.active!);
+    add(<>
+      <line className="tg-cross" x1={r2(x)} x2={r2(x)} y1={TOP} y2={TOP + plotH} />
+      <circle className="tg-ring" cx={r2(x)} cy={r2(Y(a.value))} r={8} />
+      {compare && a.complete && a.prev !== null && <circle className="tg-ring-prev" cx={r2(x)} cy={r2(Y(a.prev))} r={7} />}
+    </>);
+  }
+  return <svg className="trend-svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+    <defs>
+      <linearGradient id="trend-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="tg-fill-top" /><stop offset="1" className="tg-fill-bottom" /></linearGradient>
+    </defs>
+    {parts}
+  </svg>;
+}
+
+/** A category's line on the cards' shared scale: what the chart draws (each day, or each whole week or month). */
+function spark(vals: Series, max: number): ReactNode {
+  const width = 220, height = 48, len = vals.length;
   const X = (i: number) => len === 1 ? width / 2 : 1 + i * (width - 2) / (len - 1), Y = (v: number) => 3 + (1 - v / max) * (height - 6);
   return <svg className="trend-spark" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
     {runs(vals.map((v) => v === null ? 1 : null)).map((g, j) => <rect key={"g" + j} className="tg-spark-gap" x={X(g[0]!) - 2} y={0} width={X(g.at(-1)!) - X(g[0]!) + 4} height={height} />)}
-    {runs(r7).map((run, j) => { const p = run.map((i) => [X(i), Y(r7[i]!)] as [number, number]), d = monotonePath(p);
+    {runs(vals).map((run, j) => { const p = run.map((i) => [X(i), Y(vals[i]!)] as [number, number]), d = linePath(p);
       if (p.length === 1) return <circle key={j} className="tg-spark-dot" cx={p[0]![0]} cy={p[0]![1]} r={3} />;
       return <g key={j}><path className="tg-spark-area" d={`${d} L${p.at(-1)![0]},${height} L${p[0]![0]},${height} Z`} /><path className="tg-spark-line" d={d} /></g>; })}
   </svg>;

@@ -86,7 +86,8 @@ function ReportFilters({ data, locale }: { data: Reports; locale: Locale }) {
   </>;
   return <section className="analytics-filters" aria-label={t("Report filters")}>
     <nav className="report-periods" aria-label={t("History window")}>
-      {([["7", "7 days"], ["28", "28 days"], ["56", "56 days"], ["month", "This month"], ["last-month", "Last month"]] as const).map(([value, label]) => {
+      {/* Counted back from today by the calendar; 1 month opens by default (pic/reports-trend/06). */}
+      {([["7", "7 days"], ["1m", "1 month"], ["6m", "6 months"], ["1y", "1 year"], ["month", "This month"], ["last-month", "Last month"]] as const).map(([value, label]) => {
         const query = new URLSearchParams({ view: "reports", scope: data.scope.value, ...(/^\d+$/.test(value) ? { days: value } : { range: value }) });
         return <Link key={value} href={`/owner/workspace?${query}`} prefetch={false} aria-current={range === value ? "page" : undefined}>{t(label)}</Link>;
       })}

@@ -4,8 +4,9 @@ import { describe, expect, it } from "vitest";
 import { translate } from "../locale";
 import { trendStrings } from "../locale-trend";
 import {
-  festivalLift, forecast, join, niceTop, highLow, labelWidth, matched, shiftDate, summarize, summaryText, ticks, trendIndex, weekdayOf,
-  type Segment, type TrendCategoryDay, type TrendData, type TrendDay, type Words,
+  bucketHighLow, buckets, compareShift, dayReason, linePath, festivalLift, forecast, join, predictionNotes, niceTop, highLow, labelWidth, matched, shiftDate,
+  summarize, summaryText, ticks, trendIndex, unitFor, weekdayOf,
+  type Bucket, type Segment, type TrendCategoryDay, type TrendData, type TrendDay, type Words,
 } from "./sales-trend-model";
 
 const TODAY = "2026-12-07"; // a Monday
@@ -196,6 +197,84 @@ describe("the forecast", () => {
   });
 });
 
+describe("the notes under the chart, as short bullets (user 2026-12-07, pic/reports-trend/05)", () => {
+  const big = (bigReceipts: number, bigTrade: number, largest = 2000) => ({ bigReceipts, bigTrade, largest });
+  const rm0 = (v: number) => `RM ${v}`;
+
+  it("says why the highest day was high in one line: its big orders, and whether they were trade", () => {
+    expect(dayReason(big(6, 6), { low: false, usual: null, rm0 })).toEqual([{ key: "{n} trade orders over RM 1,000", values: { n: 6 } }]);
+    expect(dayReason(big(1, 1), { low: false, usual: null, rm0 })).toEqual([{ key: "1 trade order over RM 1,000", values: { n: 1 } }]);
+    expect(dayReason(big(3, 1), { low: false, usual: null, rm0 })).toEqual([{ key: "{n} orders over RM 1,000, {trade} of them trade", values: { n: 3, trade: 1 } }]);
+    expect(dayReason(big(2, 0), { low: false, usual: null, rm0 })).toEqual([{ key: "{n} orders over RM 1,000", values: { n: 2 } }]);
+    expect(dayReason(big(0, 0, 141), { low: false, usual: null, rm0 })).toEqual([{ key: "No order over RM 1,000; the largest was {amount}", values: { amount: "RM 141" } }]);
+  });
+
+  it("reads the lowest day against a usual same weekday, when there is one", () => {
+    expect(dayReason(big(0, 0, 141), { low: true, usual: { weekday: "Wednesday", amount: "RM 18.7k" }, rm0 })).toEqual([
+      { key: "No order over RM 1,000", values: {} },
+      { key: "A usual {weekday} makes {usual}", values: { weekday: "Wednesday", usual: "RM 18.7k" } },
+    ]);
+    expect(dayReason(big(0, 0, 141), { low: true, usual: null, rm0 })).toEqual([{ key: "No order over RM 1,000", values: {} }]);
+  });
+
+  const outlook = { days: [], sum: 93200, low: 64300, high: 122100, sparse: false, usual: 13400, recent: 17300 };
+  const k = (v: number) => `RM ${(v / 1000).toFixed(1)}k`;
+
+  it("gives the prediction's total and range, how it is worked out, and whether sales run faster than usual", () => {
+    expect(predictionNotes(outlook, { short: k, festival: null })).toEqual([
+      { title: { key: "About {amount} over the 7 days", values: { amount: "RM 93.2k" } }, text: { key: "Likely between {low} and {high}", values: { low: "RM 64.3k", high: "RM 122.1k" } } },
+      { title: { key: "How it is worked out", values: {} }, text: { key: "Each day is the same weekday's average over the last 8 weeks", values: {} } },
+      { title: { key: "Selling faster lately", values: {} }, text: { key: "Last week {recent} a day, usual {usual}", values: { recent: "RM 17.3k", usual: "RM 13.4k" } } },
+    ]);
+  });
+
+  it("says slower too, and nothing when the last week is within 10% of usual", () => {
+    const slower = predictionNotes({ ...outlook, recent: 11000 }, { short: k, festival: null });
+    expect(slower.at(-1)!.title.key).toBe("Selling slower lately");
+    const steady = predictionNotes({ ...outlook, recent: 14000 }, { short: k, festival: null });
+    expect(steady.map((n) => n.title.key)).toEqual(["About {amount} over the 7 days", "How it is worked out"]);
+  });
+
+  it("explains a sparse item's flat daily average", () => {
+    expect(predictionNotes({ ...outlook, sparse: true, recent: 13400 }, { short: k, festival: null })[1]!.text.key)
+      .toBe("Sold on fewer than 1 day in 4, so each day is the daily average of the last 8 weeks");
+  });
+
+  it("tells the festival last, and says it is not added", () => {
+    const up = predictionNotes({ ...outlook, recent: 13400 }, { short: k, festival: { name: "Christmas", to: "Thu 24 Dec", pct: "40.8%", up: true } });
+    expect(up.at(-1)).toEqual({
+      title: { key: "{festival} not added", values: { festival: "Christmas" } },
+      text: { key: "Last year these weeks sold {pct} more. Adding it made past festival weeks less accurate, so it is left out", values: { pct: "40.8%" } },
+    });
+    const down = predictionNotes({ ...outlook, recent: 13400 }, { short: k, festival: { name: "Christmas", to: "Thu 24 Dec", pct: "5%", up: false } });
+    expect(down.at(-1)!.text.key).toBe("Last year these weeks sold {pct} less. Adding it made past festival weeks less accurate, so it is left out");
+    const unknown = predictionNotes({ ...outlook, recent: 13400 }, { short: k, festival: { name: "Christmas", to: "Thu 24 Dec", pct: null, up: true } });
+    expect(unknown.at(-1)).toEqual({
+      title: { key: "{festival} until {to}", values: { festival: "Christmas", to: "Thu 24 Dec" } },
+      text: { key: "Last year's sales are not imported, so how it changes sales is not known yet", values: {} },
+    });
+  });
+
+  it("has every new line in Chinese and Malay", () => {
+    const keys = [
+      "{n} trade orders over RM 1,000", "1 trade order over RM 1,000", "{n} orders over RM 1,000, {trade} of them trade", "{n} orders over RM 1,000",
+      "1 order over RM 1,000", "No order over RM 1,000; the largest was {amount}", "No order over RM 1,000", "A usual {weekday} makes {usual}",
+      "About {amount} over the 7 days", "Likely between {low} and {high}", "How it is worked out", "Each day is the same weekday's average over the last 8 weeks",
+      "Sold on fewer than 1 day in 4, so each day is the daily average of the last 8 weeks", "Selling faster lately", "Selling slower lately",
+      "Last week {recent} a day, usual {usual}", "{festival} not added", "{festival} until {to}",
+      "Last year these weeks sold {pct} more. Adding it made past festival weeks less accurate, so it is left out",
+      "Last year these weeks sold {pct} less. Adding it made past festival weeks less accurate, so it is left out",
+      "Last year's sales are not imported, so how it changes sales is not known yet",
+      "Highs and lows", "Prediction · {from} – {to}", "Prediction", "prediction",
+    ];
+    for (const key of keys) {
+      expect(trendStrings[key], key).toBeDefined();
+      expect(translate("zh", key), key).not.toBe(key);
+      expect(translate("ms", key), key).not.toBe(key);
+    }
+  });
+});
+
 describe("last year's festival weeks", () => {
   const values = new Map<string, number>(), normal: string[] = [];
   for (let d = "2025-09-11"; d < "2025-12-04"; d = shiftDate(d, 1)) { values.set(d, 100); normal.push(d); }
@@ -241,5 +320,70 @@ describe("x-axis labels", () => {
   it("labels every day of a week on a desktop, and keeps the newest day on a phone", () => {
     expect(layout(7, 1056, true, false).out.map((t) => t.i)).toEqual([0, 1, 2, 3, 4, 5, 6]);
     expect(layout(7, 313, true, true).out.at(-1)!.i).toBe(13);
+  });
+});
+
+describe("6 months and 1 year, one point per week (user 2026-12-07, pic/reports-trend/08)", () => {
+  const index = trendIndex(shop()), values = index.series("revenue");
+  const start = index.at(PERIOD.from), len = 28;
+  const at = { date: index.date, closed: index.closed };
+  const show = (b: Bucket[]) => b.map((x) => [index.date(x.first), index.date(x.last), x.days, x.complete, x.value, x.prev]);
+
+  it("a range over 92 days is drawn each week; up to 92 days, each day", () => {
+    expect([unitFor(7), unitFor(31), unitFor(92), unitFor(93), unitFor(184), unitFor(365)]).toEqual(["day", "day", "day", "week", "week", "week"]);
+  });
+
+  it("Compare sets each day under the same weekday: the previous period moved back whole weeks", () => {
+    expect([compareShift(5), compareShift(7), compareShift(28), compareShift(31), compareShift(184), compareShift(365)]).toEqual([5, 7, 28, 28, 182, 364]);
+  });
+
+  it("weeks run Monday to Sunday; a week cut by the range or missing an import is a part week", () => {
+    // Tue 10 Nov – Mon 7 Dec at RM 340 a day, RM 400 a day before; nothing imported after Fri 4 Dec.
+    expect(show(buckets(values, start, len, "week", { ...at, shift: compareShift(len) }))).toEqual([
+      ["2026-11-10", "2026-11-15", 6, false, 2040, 2400],
+      ["2026-11-16", "2026-11-22", 7, true, 2380, 2800],
+      ["2026-11-23", "2026-11-29", 7, true, 2380, 2800],
+      ["2026-11-30", "2026-12-06", 7, false, 1700, 2800],
+      ["2026-12-07", "2026-12-07", 1, false, null, 400],
+    ]);
+  });
+
+  it("a day the shop was closed is known: its week is whole", () => {
+    const data = shop();
+    data.days = data.days.filter((d) => d.date !== "2026-11-18");
+    const closed = trendIndex(data);
+    const week = buckets(closed.series("revenue"), start, len, "week", { date: closed.date, closed: closed.closed, shift: 28 })[1]!;
+    expect([week.complete, week.value]).toEqual([true, 2040]);
+  });
+
+  it("months are calendar months, the best day of each is kept", () => {
+    const month = buckets(values, start, len, "month", { ...at, shift: len });
+    expect(show(month)).toEqual([
+      ["2026-11-10", "2026-11-30", 21, false, 7140, 8400],
+      ["2026-12-01", "2026-12-07", 7, false, 1360, 2800],
+    ]);
+    expect(index.date(month[0]!.best!)).toBe("2026-11-10");
+  });
+
+  it("a month is compared with the same calendar month back, a week with the same weekdays", () => {
+    const span = (b: Bucket) => [index.date(b.prevFirst), index.date(b.prevLast)];
+    const month = buckets(values, start, len, "month", { ...at, shift: 28, months: 1 });
+    expect(month.map(span)).toEqual([["2026-10-10", "2026-10-30"], ["2026-11-01", "2026-11-07"]]);
+    // A whole month against a whole month: November (30 days) 6 months back is all of May (31).
+    const november = buckets(values, index.at("2026-11-01"), 30, "month", { ...at, shift: 28, months: 6 });
+    expect(november.map(span)).toEqual([["2026-05-01", "2026-05-31"]]);
+    const week = buckets(values, start, len, "week", { ...at, shift: 28 });
+    expect(span(week[1]!)).toEqual(["2026-10-19", "2026-10-25"]);
+  });
+
+  it("the line goes straight from point to point, never bending into a value nobody sold", () => {
+    expect(linePath([[0, 40], [10, 5.556], [20, 40]])).toBe("M0,40 L10,5.56 L20,40");
+  });
+
+  it("the highest and lowest are whole weeks only, and only when 3 differ", () => {
+    const b = (value: number | null, complete: boolean) => ({ first: 0, last: 0, days: 7, complete, value, prev: null, prevFirst: 0, prevLast: 0, best: null });
+    expect(bucketHighLow([b(9999, false), b(5, true), b(9, true), b(1, true), b(0.5, false)])).toEqual({ high: 2, low: 3 });
+    expect(bucketHighLow([b(5, true), b(9, true), b(1, false)])).toBeNull();
+    expect(bucketHighLow([b(5, true), b(5, true), b(5, true)])).toBeNull();
   });
 });

@@ -485,8 +485,6 @@ const strings: Record<string, [string, string]> = {
   "Export CSV": ["导出 CSV","Eksport CSV"],
   "History window": ["历史区间","Tempoh sejarah"],
   "7 days": ["7 天","7 hari"],
-  "28 days": ["28 天","28 hari"],
-  "56 days": ["56 天","56 hari"],
   "Inventory is the current ledger snapshot. Reference costs are supplier quotes, not accounting profit.": ["库存为当前流水快照。参考成本来自供应商报价，不代表会计利润。","Inventori ialah petikan lejar semasa. Kos rujukan ialah sebut harga pembekal, bukan untung perakaunan."],
   "Forecast evidence and recommendations come from existing sales and inventory rules.": ["预测依据和建议来自现有销售与库存规则。","Bukti ramalan dan cadangan datang daripada peraturan jualan dan inventori sedia ada."],
   "No records for this period.": ["此区间暂无记录。","Tiada rekod untuk tempoh ini."],

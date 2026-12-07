@@ -11,18 +11,33 @@ export const reportDays = (period: ReportPeriod) => (dayTime(period.to) - dayTim
 const dateValid = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(dayTime(date))
   && new Date(dayTime(date)).toISOString().slice(0, 10) === date;
 
+/** The day after the same date `months` earlier (the 31st of a shorter month is its last day): 1 month to 30 Nov is 31 Oct – 30 Nov. */
+function monthsBack(today: string, months: number): string {
+  const [y, m, d] = today.split("-").map(Number) as [number, number, number];
+  const first = new Date(Date.UTC(y, m - 1 - months, 1));
+  const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  first.setUTCDate(Math.min(d, last));
+  return addDays(first.toISOString().slice(0, 10), 1);
+}
+
+/** The ranges counted back from today by the calendar (pic/reports-trend/06): 1 month is the default. */
+const CALENDAR: Record<string, number> = { "1m": 1, "6m": 6, "1y": 12 };
+
 export function reportPeriod(query: ReportQuery, today: string) {
-  const days = query.days === "7" ? 7 : query.days === "56" ? 56 : 28;
+  // days=28 and days=56 still read (older links); the filters offer 7 days, 1 month, 6 months and 1 year.
+  const days = query.days === "7" ? 7 : query.days === "56" ? 56 : query.days === "28" ? 28 : null;
   const month = today.slice(0, 7) + "-01";
-  const fallback = { from: addDays(today, 1 - days), to: today };
-  const range = query.range === "month" || query.range === "last-month" || query.range === "custom" ? query.range : String(days);
+  const calendar = query.range && Object.hasOwn(CALENDAR, query.range) ? query.range : days === null ? "1m" : null;
+  const fallback = calendar ? { from: monthsBack(today, CALENDAR[calendar]!), to: today } : { from: addDays(today, 1 - days!), to: today };
+  const preset = calendar ?? String(days);
+  const range = query.range === "month" || query.range === "last-month" || query.range === "custom" ? query.range : preset;
   const from = query.from ?? "";
   const to = query.to ?? "";
   if (range === "custom") {
     const period = { from, to };
     if (dateValid(from) && dateValid(to) && from <= to && to <= today && reportDays(period) <= 366)
       return { range, period, error: null };
-    return { range: String(days), period: fallback, error: "Choose valid dates up to today, within 366 days." };
+    return { range: preset, period: fallback, error: "Choose valid dates up to today, within 366 days." };
   }
   if (range === "month") return { range, period: { from: month, to: today }, error: null };
   if (range === "last-month") {

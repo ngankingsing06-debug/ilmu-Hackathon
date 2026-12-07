@@ -185,10 +185,10 @@ export function workspaceFor(db: Db, bakery: Bakery, today: string, memory: Owne
     const evidence = await reportEvidence();
     const insightsService = bakery.insights(OWNER, evidence);
     // The trend reads back to the earliest of: 8 weeks before today or before the range (forecast, usual weekday), and
-    // a week before the previous period (its 7-day average).
+    // the start of the previous period (Compare draws it each day, pic/reports-trend/07).
     const festival = trendFestival(today);
     const trendWindow = {
-      from: [addDays(today, -56), addDays(period.from, -56), addDays(previousPeriod.from, -6), ...(festival?.lastYear ? [festival.lastYear.normal[0]!] : [])].sort()[0]!,
+      from: [addDays(today, -56), addDays(period.from, -56), previousPeriod.from, ...(festival?.lastYear ? [festival.lastYear.normal[0]!] : [])].sort()[0]!,
       to: period.to,
     };
     const [totals, core, waste, allLosses, trendRows, categoryRows] = await Promise.all([

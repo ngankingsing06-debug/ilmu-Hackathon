@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sales trend · each day only, previous period in red</title>
+<!-- 2026-12-07, user: drop the 7-day average and draw each day the way the average was drawn, keep pointing at a day
+     to read it; in Compare, draw the previous period (last year) in red. Real Reports page on the sample shop:
+     07-daily-mock.py redraws the line from the app's own daily dots in the browser; 07-compare-mock.py reads the previous
+     period's daily values off the app's chart for that period. No app code changed. -->
+<style>
+  @font-face { font-family: Inter; src: url(inter-latin.woff2) format("woff2"); }
+  body { margin: 0; padding: 40px; background: #eef1f5; font-family: Inter, sans-serif; color: #172A43; width: 1880px; }
+  h1 { font-size: 34px; margin: 0 0 6px; }
+  .sub { font-size: 18px; color: #4b5563; margin: 0 0 28px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 40px; }
+  h2 { font-size: 22px; margin: 0 0 12px; display: flex; gap: 10px; align-items: center; }
+  .tag { font-size: 14px; padding: 3px 10px; border-radius: 999px; background: #dfe3ea; }
+  .tag.new { background: #FFD95A; }
+  .tag.warn { background: #F7C6C6; }
+  img { width: 100%; border-radius: 14px; box-shadow: 0 2px 10px rgba(23, 42, 67, .12); background: #fff; display: block; }
+  p.note { font-size: 17px; line-height: 1.55; margin: 12px 0 0; }
+  ol { font-size: 18px; line-height: 1.6; margin: 8px 0 0; padding-left: 24px; }
+  .wide { grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+  <h1>Sales trend: each day only, the previous period in red</h1>
+  <p class="sub">Reports · All products · sample shop, today Mon 7 Dec 2026.</p>
+  <div class="grid">
+    <div><h2><span class="tag">Now</span> 28 days: 7-day average line + grey dots</h2><img src="07-before-28.png" alt="Now"></div>
+    <div><h2><span class="tag new">Proposed</span> 1 month: one line, each day</h2><img src="07-after-28.png" alt="Each day">
+      <p class="note">The dark line with the gold fill now goes through every day's real number, a dot on each day. The grey dots and the "7-day average" go, from the legend and from the line under the chart.</p></div>
+    <div><h2><span class="tag new">Proposed</span> Point at a day: unchanged</h2><img src="07-after-hover.png" alt="Pointing at a day">
+      <p class="note">Pointing at a day (or ← → on the keyboard) rings that day on the line and shows its numbers underneath: receipts, packs, shop and trade, the usual for that weekday, big orders.</p></div>
+    <div><h2><span class="tag new">Proposed</span> Compare: previous period in red</h2><img src="07-compare-1m.png" alt="Compare in red">
+      <p class="note">Compare previous period draws the previous period each day too, in red with small dots (here 13 Oct – 9 Nov). With 1 year chosen, red is last year.</p></div>
+    <div><h2><span class="tag warn">Check</span> 1 year, each day</h2><img src="07-after-1y.png" alt="One year each day">
+      <p class="note">365 days in one line: the highs and lows are clear, the direction is hard to see.</p></div>
+    <div><h2><span class="tag warn">Check</span> 1 year, Compare in red</h2><img src="07-compare-1y.png" alt="One year compare">
+      <p class="note">Two daily lines of a year on top of each other are hard to read. (In the app the scale would also fit last year's highest day; here it pokes out at the right.)</p></div>
+    <div class="wide"><h2>What changes</h2>
+      <ol>
+        <li>No 7-day average anywhere on the chart: the line is each day's number, drawn like the average was (dark line, gold fill), with a dot per day up to a month.</li>
+        <li>Pointing at a day works as now; its line no longer says "7-day average".</li>
+        <li>Compare previous period: the previous period is red, each day, same weekday under same weekday.</li>
+        <li>The prediction, the highs and lows and the notes under the chart stay as they are.</li>
+      </ol></div>
+  </div>
+</body>
+</html>

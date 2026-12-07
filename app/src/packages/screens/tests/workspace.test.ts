@@ -58,4 +58,21 @@ describe("Owner Manage workspace", () => {
     expect(one.insights).toEqual(all.insights);
     expect((await owner.workspace.reports({ range: "custom", from: "2026-02-30", to: date.to })).selection.error).toBeTruthy();
   });
+
+  it("offers 7 days, 1 month, 6 months and 1 year, counted back from today by the calendar; 1 month by default (pic/reports-trend/06)", async () => {
+    const owner = store.owner();
+    const period = async (range?: string) => {
+      const report = await owner.workspace.reports(range ? { range } : {});
+      return [report.selection.range, report.period.from, report.period.to];
+    };
+    // The demo's today is Mon 30 Nov 2026.
+    expect(await period()).toEqual(["1m", "2026-10-31", "2026-11-30"]);
+    expect(await period("1m")).toEqual(["1m", "2026-10-31", "2026-11-30"]);
+    expect(await period("6m")).toEqual(["6m", "2026-05-31", "2026-11-30"]);
+    expect(await period("1y")).toEqual(["1y", "2025-12-01", "2026-11-30"]);
+    const week = await owner.workspace.reports({ days: "7" });
+    expect([week.selection.range, week.period.from]).toEqual(["7", "2026-11-24"]);
+    // The previous period is as long as the chosen one: last year for 1 year.
+    expect((await owner.workspace.reports({ range: "1y" })).previousPeriod).toEqual({ from: "2024-12-01", to: "2025-11-30" });
+  });
 });

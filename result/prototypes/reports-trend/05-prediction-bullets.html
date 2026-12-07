@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reports trend · Prediction bracket and bullet notes</title>
+<!-- 2026-12-07, user: mark the forecast part with a Prediction bracket and turn the notes into short bullets.
+     Both pictures are the real Reports page on the sample shop (05-trend-mock.py): "after" is the same page
+     changed only in the browser, no app code. -->
+<style>
+  @font-face { font-family: Inter; src: url(inter-latin.woff2) format("woff2"); }
+  body { margin: 0; padding: 40px; background: #eef1f5; font-family: Inter, sans-serif; color: #172A43; width: 2320px; }
+  h1 { font-size: 34px; margin: 0 0 6px; }
+  .sub { font-size: 18px; color: #4b5563; margin: 0 0 28px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .col h2 { font-size: 22px; margin: 0 0 12px; display: flex; gap: 10px; align-items: center; }
+  .tag { font-size: 14px; padding: 3px 10px; border-radius: 999px; background: #dfe3ea; }
+  .tag.new { background: #FFD95A; }
+  img { width: 100%; border-radius: 14px; box-shadow: 0 2px 10px rgba(23, 42, 67, .12); background: #fff; }
+  ol { font-size: 18px; line-height: 1.6; margin: 18px 0 0; padding-left: 24px; }
+</style>
+</head>
+<body>
+  <h1>Sales trend: mark the prediction, notes as bullets</h1>
+  <p class="sub">Reports · All products · last 28 days · sample shop. Left: today. Right: proposed.</p>
+  <div class="cols">
+    <div class="col"><h2><span class="tag">Now</span> Before</h2><img src="05-before.png" alt="Sales trend card as it is now"></div>
+    <div class="col"><h2><span class="tag new">Proposed</span> After</h2><img src="05-after.png" alt="Sales trend card with the Prediction bracket and bullet notes">
+      <ol>
+        <li>Above the predicted days: <b>◀── Prediction ──▶</b> spanning the 7 days, with a light gold band behind them. It replaces the "Next 7 days" pill.</li>
+        <li>The legend says <b>Prediction</b> instead of Forecast, so the chart uses one word.</li>
+        <li>Under the chart, two short lists instead of three paragraphs: <b>Highs and lows</b> (date, amount, one-line reason) and <b>Prediction · 8 – 14 Dec</b> (the week's total and range, how it is worked out, selling faster or slower lately, the festival note).</li>
+        <li>All numbers come from the same data as today; only the wording and layout change. Chinese and Malay follow.</li>
+      </ol>
+    </div>
+  </div>
+</body>
+</html>
