@@ -18,7 +18,7 @@ import type { SupplierMessaging } from "../connections/index.js";
 import { chatOn } from "./lib/chat.js";
 import type { SupplierChat } from "./lib/types.js";
 
-export type { ChatFile, ChatMessage, ChatSupplier, Conversation, KeptFile, Received, SentMessage, SupplierChat, SupplierLink } from "./lib/types.js";
+export type { ChatFile, ChatMessage, ChatSupplier, Conversation, KeptFile, Received, SentMessage, SupplierChat, SupplierLink, WaitingMessage } from "./lib/types.js";
 export { MAX_KEPT_FILE_BYTES } from "./lib/chat.js";
 
 export interface SupplierChatOptions {

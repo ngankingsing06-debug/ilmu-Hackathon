@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { oldPurchasingPage } from "../../old-purchasing";
 import { EveningSteps } from "../../../../ui/owner/evening-steps";
 import { NegotiationView } from "../../../../ui/owner/negotiation-view";
 import { PageHeader } from "../../../../ui/page-header";
@@ -16,6 +17,7 @@ export const dynamic = "force-dynamic";
 // One negotiation and the Owner's limits (pic/stockvia-quotes-3).
 export default async function OwnerNegotiationPage({ params }: { params: Promise<{ negotiation: string }> }) {
   await requireRole("owner");
+  oldPurchasingPage();
   const id = Number((await params).negotiation);
   const owner = (await appStore()).owner();
   const [locale, negotiation] = await Promise.all([currentLanguage(), owner.purchasing.negotiation(id).catch(() => null)]);

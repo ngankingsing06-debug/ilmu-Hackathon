@@ -1,4 +1,5 @@
 import { EveningSteps } from "../../../ui/owner/evening-steps";
+import { oldPurchasingPage } from "../old-purchasing";
 import { QuotesCompare } from "../../../ui/owner/quotes-compare";
 import { PageHeader } from "../../../ui/page-header";
 import { TabBar } from "../../../ui/tabbar";
@@ -15,6 +16,7 @@ export const dynamic = "force-dynamic";
 // Step 3 · Quotes (pic/stockvia-quotes-1): the whole order compared across Suppliers' quotes.
 export default async function OwnerQuotesPage() {
   await requireRole("owner");
+  oldPurchasingPage();
   const [locale, quotes] = await Promise.all([currentLanguage(), appStore().then((store) => store.owner().purchasing.compare())]);
   const subtitle = translate(locale, "For {date} · the whole order is compared: each supplier's delivery fee is paid once per order", { date: dayLabel(quotes.deliverOn, locale) });
 

@@ -1,0 +1,185 @@
+/**
+ * The customer app rebuilt to pic/v3-customer (grilling-log Q55): Home, Recipes, the Shop tab and its shelves, the
+ * product page, the cart, Check out and My order, in Simplified Chinese and Bahasa Melayu. Kept apart from
+ * locale-shop.ts so parallel work does not edit the same lines; locale.ts spreads it in.
+ */
+export const shopV3Strings: Record<string, [string, string]> = {
+  // ---- the frame
+  "Home": ["首页", "Utama"],
+
+  // ---- Home
+  "Search flour, butter, 8-inch tin…": ["搜索面粉、牛油、8 寸模…", "Cari tepung, mentega, loyang 8 inci…"],
+  "pickup {day} {from}–{to}": ["{day} {from}–{to} 可自取", "ambil {day} {from}–{to}"],
+  "For {festival} · {date}": ["{festival} · {date}", "Untuk {festival} · {date}"],
+  "All recipes": ["全部食谱", "Semua resipi"],
+  "{n} {unit} · {items} items": ["{n} {unit} · {items} 样", "{n} {unit} · {items} barang"],
+  "{n} {unit}": ["{n} {unit}", "{n} {unit}"],
+  "{items} items": ["{items} 样", "{items} barang"],
+  "save {amount}": ["省 {amount}", "jimat {amount}"],
+  "cake": ["个蛋糕", "biji kek"],
+  "piece": ["个", "biji"],
+  "Add kit ›": ["加入套装 ›", "Tambah kit ›"],
+  "Ingredients": ["材料", "Bahan"],
+  "Bakeware & tools": ["器具与工具", "Peralatan membakar"],
+  "1 product": ["1 件商品", "1 produk"],
+  "{n} products": ["{n} 件商品", "{n} produk"],
+  "1 item matches “{q}”": ["1 件商品符合“{q}”", "1 barang sepadan dengan “{q}”"],
+  "{n} items match “{q}”": ["{n} 件商品符合“{q}”", "{n} barang sepadan dengan “{q}”"],
+  "Search results": ["搜索结果", "Hasil carian"],
+  "Try another word.": ["换个词试试。", "Cuba perkataan lain."],
+  "Try another word, or ask the shop.": ["换个词试试，或者问问店里。", "Cuba perkataan lain, atau tanya kedai."],
+  "Ask the shop on WhatsApp": ["在 WhatsApp 上问店里", "Tanya kedai di WhatsApp"],
+  "Hi, do you have {q}?": ["你好，请问有 {q} 吗？", "Hai, ada {q} tak?"],
+  "Try another word, or call the shop to ask.": ["换个词试试，或打电话问店里。", "Cuba perkataan lain, atau telefon kedai untuk bertanya."],
+
+  // ---- The footer, before the shop delivers
+  "Prices are in ringgit and include all charges. You pay at the counter when you pick up.": ["价格以令吉计，已含所有费用。自取时在柜台付款。", "Harga dalam ringgit dan termasuk semua caj. Anda bayar di kaunter semasa mengambil."],
+
+  // ---- Cart: one order's most of a line
+  "at most {n} in one order": ["一单最多 {n} 件", "paling banyak {n} dalam satu pesanan"],
+
+  // ---- A shop link that leads nowhere
+  "Not in the shop": ["店里没有这个", "Tiada di kedai"],
+  "This item or page is no longer in the shop.": ["这件商品或这个页面已经不在店里了。", "Barang atau halaman ini sudah tiada di kedai."],
+  "It may have sold out for the season, or the link is old.": ["可能这一季已经卖完，或者链接是旧的。", "Mungkin sudah habis untuk musim ini, atau pautan itu sudah lama."],
+  "Go to the shop": ["去逛商店", "Pergi ke kedai"],
+
+  // ---- Recipes
+  "Recipes": ["食谱", "Resipi"],
+  "Each one as a kit, in whole packs": ["每个都是一整套，按整包卖", "Setiap satu sebagai kit, dalam pek penuh"],
+  "Festivals": ["节日", "Perayaan"],
+  "No recipe kits right now": ["现在没有食谱套装", "Tiada kit resipi buat masa ini"],
+  "The shop puts up kits before each festival. You can still buy every item on its own.": ["店里会在每个节日前上架套装。现在也可以一件一件买。", "Kedai menyediakan kit sebelum setiap perayaan. Anda masih boleh membeli setiap barang secara berasingan."],
+  "Ingredient lists only; the recipe's steps are on the page each kit links to.": ["这里只有材料清单；做法在每个套装链接的食谱页面上。", "Senarai bahan sahaja; langkah resipi ada di halaman yang dipautkan oleh setiap kit."],
+
+  // ---- Kit
+  "Tap what you already have at home; the price follows.": ["家里已经有的就取消勾选，价格跟着变。", "Ketik barang yang sudah ada di rumah; harga ikut berubah."],
+  "Add 1 item · {amount}": ["加入 1 样 · {amount}", "Tambah 1 barang · {amount}"],
+  "Add {n} items · {amount}": ["加入 {n} 样 · {amount}", "Tambah {n} barang · {amount}"],
+  "Save changes · {amount}": ["保存修改 · {amount}", "Simpan perubahan · {amount}"],
+
+  // ---- Shop tab and shelves
+  "prices include all charges": ["价格已含所有费用", "harga termasuk semua caj"],
+  "Search 8-inch tin, piping bag…": ["搜索 8 寸模、裱花袋…", "Cari loyang 8 inci, beg piping…"],
+  "Nothing on this side of the shop yet.": ["这一边还没有商品。", "Belum ada barang di bahagian ini."],
+  "{n} sizes": ["{n} 种尺寸", "{n} saiz"],
+  "Choose a size of {name}": ["选择 {name} 的尺寸", "Pilih saiz {name}"],
+  "Add one {name} to the cart": ["加一件 {name} 到购物车", "Tambah satu {name} ke troli"],
+  "{name} cannot be ordered online right now": ["{name} 现在不能网上订购", "{name} tidak boleh dipesan dalam talian sekarang"],
+  "A grey + cannot be ordered online right now. “Back” is the day the Supplier delivers.": ["灰色的 + 表示现在不能网上订购。“到货”是供应商送货的日子。", "+ kelabu belum boleh dipesan dalam talian. “Kembali” ialah hari Pembekal menghantar."],
+
+  // ---- Product
+  "Size": ["尺寸", "Saiz"],
+  "One less": ["减一", "Kurang satu"],
+  "One more": ["加一", "Tambah satu"],
+  "Add {n} · {amount}": ["加入 {n} 件 · {amount}", "Tambah {n} · {amount}"],
+  "Often bought with {name}": ["常和 {name} 一起买", "Selalu dibeli bersama {name}"],
+
+  // ---- Cart
+  "1 line · held once you check out": ["1 项 · 结账后为你保留", "1 baris · disimpan selepas anda bayar"],
+  "{n} lines · held once you check out": ["{n} 项 · 结账后为你保留", "{n} baris · disimpan selepas anda bayar"],
+  "Start from a recipe kit on Home, or pick single items in the Shop.": ["可以从首页的食谱套装开始，或在商店里单买。", "Mula dengan kit resipi di Utama, atau pilih barang satu-satu di Kedai."],
+  "change": ["修改", "ubah"],
+  "{amount} each": ["每件 {amount}", "{amount} sebiji"],
+  "Nothing is charged yet. Prices are the shop's own.": ["现在还不收钱。价格是店里自己定的。", "Belum ada bayaran dikenakan. Harga ditetapkan oleh kedai sendiri."],
+  "Only what is on the shelf above the shop's buffer can be bought online.": ["只有超过店里库存缓冲的部分可以网上购买。", "Hanya stok melebihi simpanan penampan kedai boleh dibeli dalam talian."],
+  "Check out · {amount} ›": ["结账 · {amount} ›", "Bayar · {amount} ›"],
+
+  // ---- Check out
+  "Check out": ["结账", "Bayar"],
+  "1 line": ["1 项", "1 baris"],
+  "{n} lines": ["{n} 项", "{n} baris"],
+  "How you get it": ["取货方式", "Cara anda menerima"],
+  "Pick up": ["自取", "Ambil sendiri"],
+  "Deliver": ["送货", "Hantar"],
+  "The shop does not deliver yet. You can pick up instead.": ["店里还没有送货，可以改为自取。", "Kedai belum menghantar. Anda boleh ambil sendiri."],
+  "Phone, so the shop can reach you": ["电话（方便店里联系你）", "Telefon, supaya kedai boleh menghubungi anda"],
+  "Remember on this phone": ["在这台手机上记住", "Ingat di telefon ini"],
+  "(kept only in this phone's browser)": ["（只存在这台手机的浏览器里）", "(disimpan hanya dalam pelayar telefon ini)"],
+  "Forget my name and phone on this phone": ["在这台手机上忘记我的名字和电话", "Lupakan nama dan telefon saya di telefon ini"],
+  "Pay": ["付款", "Bayaran"],
+  "At the counter": ["在柜台付", "Di kaunter"],
+  "Cash, card or DuitNow when you pick up": ["取货时付现金、刷卡或 DuitNow", "Tunai, kad atau DuitNow semasa ambil"],
+  "At the door": ["送到时付", "Di pintu"],
+  "Cash or DuitNow to the shop's own QR when it arrives": ["送到时付现金或扫店里的 DuitNow QR", "Tunai atau DuitNow ke QR kedai semasa sampai"],
+  "Online now": ["现在网上付", "Dalam talian sekarang"],
+  "On HitPay's page, before the shop packs it": ["在 HitPay 页面付款，店里收到后才打包", "Di halaman HitPay, sebelum kedai membungkus"],
+  "Place order · {amount}": ["下单 · {amount}", "Buat pesanan · {amount}"],
+  "Choose how it is delivered": ["请选择送货方式", "Pilih cara penghantaran"],
+
+  // ---- My order
+  "Order {order}": ["订单 {order}", "Pesanan {order}"],
+  "pay {amount} at the counter": ["在柜台付 {amount}", "bayar {amount} di kaunter"],
+  "pay {amount} at the door": ["送到时付 {amount}", "bayar {amount} di pintu"],
+  "paid {amount}": ["已付 {amount}", "dibayar {amount}"],
+  "Show it at the counter · held until {time}": ["在柜台出示 · 保留到 {time}", "Tunjukkan di kaunter · disimpan hingga {time}"],
+  "Set aside for you ✓ · show it at the counter · held until {time}": ["已为你备好 ✓ · 在柜台出示 · 保留到 {time}", "Sudah diasingkan untuk anda ✓ · tunjukkan di kaunter · disimpan hingga {time}"],
+  "Progress": ["进度", "Kemajuan"],
+  "Ready for pickup": ["可以取货", "Sedia untuk diambil"],
+  "Picked up and paid": ["已取货并付款", "Sudah diambil dan dibayar"],
+  "By {time} · pay {amount} at the counter": ["{time} 前 · 在柜台付 {amount}", "Sebelum {time} · bayar {amount} di kaunter"],
+  "I can't come · cancel order": ["来不了 · 取消订单", "Tidak dapat datang · batalkan pesanan"],
+
+  // ---- the counter QR (pic/v3-customer/04, grilling-log Q59): the page around it, and the poster's own words
+  "Counter QR": ["柜台二维码", "Kod QR kaunter"],
+  "Print it and put it by the till": ["打印出来，放在收银台旁", "Cetak dan letakkan di tepi kaunter bayaran"],
+  "Layout": ["版式", "Susun atur"],
+  "A4 poster": ["A4 海报", "Poster A4"],
+  "4 small cards": ["4 张小卡", "4 kad kecil"],
+  "Print or save as PDF": ["打印或存成 PDF", "Cetak atau simpan sebagai PDF"],
+  "The code opens {address}, a fixed address that always leads to your shop: print once, use for years.": ["二维码打开 {address}，这个固定地址一直通到你的商店：印一次，用好几年。", "Kod ini membuka {address}, alamat tetap yang sentiasa membawa ke kedai anda: cetak sekali, guna bertahun-tahun."],
+  "Cut along the dashed lines: for shelves and shopping bags.": ["沿虚线剪开，贴在货架上或放进购物袋。", "Gunting mengikut garis putus-putus: untuk rak dan beg membeli-belah."],
+  "QR code for {address}": ["{address} 的二维码", "Kod QR untuk {address}"],
+  "Order on your phone, pick up at the counter": ["扫码下单，到柜台取货", "Imbas untuk buat pesanan, ambil di kaunter"],
+  "Scan": ["扫码", "Imbas"],
+  "Pick items or a recipe kit": ["选商品或食谱套装", "Pilih barang atau kit resipi"],
+  "Show your pickup code": ["出示取货码", "Tunjukkan kod ambilan"],
+  "Pay at the counter when you pick up": ["取货时在柜台付款", "Bayar di kaunter semasa ambil"],
+  "We deliver too": ["也可以送货", "Kami juga menghantar"],
+  "Scan to order": ["扫码下单", "Imbas untuk buat pesanan"],
+  "Print the counter QR": ["打印柜台二维码", "Cetak kod QR kaunter"],
+  "Sample shop: orders are not real": ["样例商店：订单不是真的", "Kedai contoh: pesanan bukan sebenar"],
+  // Customer order alerts (grilling-log Q56).
+  "Order alerts": ["订单提醒", "Makluman pesanan"],
+  "Tell me when it is ready": ["备好了通知我", "Beritahu saya bila siap"],
+  "Tell me when it is on its way": ["出发了通知我", "Beritahu saya bila dalam perjalanan"],
+  "Want a message when it is ready?": ["想在备好时收到通知吗？", "Mahu mesej bila pesanan siap?"],
+  "Want a message when it is on its way?": ["想在出发时收到通知吗？", "Mahu mesej bila pesanan dalam perjalanan?"],
+  "We'll tell you on this phone when it is ready ✓": ["备好时会在这部手机上通知您 ✓", "Kami akan beritahu di telefon ini bila siap ✓"],
+  "We'll tell you on this phone when it is on its way ✓": ["出发时会在这部手机上通知您 ✓", "Kami akan beritahu di telefon ini bila dalam perjalanan ✓"],
+  "Only about this order. No ads.": ["只通知这张订单，不发广告。", "Hanya tentang pesanan ini. Tiada iklan."],
+  "Only about this order. No ads. Your phone asks first.": ["只通知这张订单，不发广告。手机会先问您是否允许。", "Hanya tentang pesanan ini. Tiada iklan. Telefon anda akan bertanya dahulu."],
+  "Notifications are blocked for this shop on this phone. Allow them in the phone's settings, then try again.": ["这部手机屏蔽了本店的通知。请在手机设置里允许后再试。", "Pemberitahuan untuk kedai ini disekat pada telefon ini. Benarkan dalam tetapan telefon, kemudian cuba lagi."],
+  "This phone could not turn alerts on. Try again.": ["这部手机没能开启提醒，请再试一次。", "Telefon ini tidak dapat menghidupkan makluman. Cuba lagi."],
+  "This order is finished: there is nothing more to tell you": ["这张订单已经结束，没有需要再通知的了", "Pesanan ini sudah selesai: tiada apa lagi untuk diberitahu"],
+  "Alerts are already on for this order on 3 phones": ["这张订单已在 3 部手机上开启提醒", "Makluman sudah dihidupkan untuk pesanan ini pada 3 telefon"],
+  "This browser's alert address is not a known push service": ["这个浏览器的通知地址不是已知的推送服务", "Alamat makluman pelayar ini bukan perkhidmatan tolak yang dikenali"],
+  "This browser's alert keys are not valid": ["这个浏览器的通知密钥无效", "Kunci makluman pelayar ini tidak sah"],
+  // Online pickup payment (grilling-log Q57).
+  "Paid online ✓": ["已网上付款 ✓", "Dibayar dalam talian ✓"],
+  "Paid online": ["已网上付款", "Dibayar dalam talian"],
+  "Picked up": ["已取货", "Sudah diambil"],
+  "Pay online now": ["现在网上付款", "Bayar dalam talian sekarang"],
+  "On HitPay's page. Nothing to pay at the counter; if it is not collected by closing, the shop refunds you.": ["在 HitPay 页面付款，取货时不用再付；关门前没来取，店家会退款给您。", "Di halaman HitPay. Tiada bayaran di kaunter; jika tidak diambil sebelum tutup, kedai akan memulangkan wang anda."],
+  "Can't come? If it is not collected by {time}, the items go back on the shelf and the shop refunds {amount}.": ["来不了？{time} 前没来取，商品会放回货架，店家会退还 {amount}。", "Tidak dapat datang? Jika tidak diambil sebelum {time}, barang dikembalikan ke rak dan kedai memulangkan {amount}."],
+  "The hold ended at {time}, so the items went back on the shelf. The shop refunded {amount}.": ["保留到 {time} 结束，商品已放回货架。店家已退还 {amount}。", "Simpanan tamat pada {time}, jadi barang dikembalikan ke rak. Kedai telah memulangkan {amount}."],
+  "The hold ended at {time}, so the items went back on the shelf. The shop will refund {amount} the way you paid, and it shows here once done.": ["保留到 {time} 结束，商品已放回货架。店家会按您付款的方式退还 {amount}，退好后会显示在这里。", "Simpanan tamat pada {time}, jadi barang dikembalikan ke rak. Kedai akan memulangkan {amount} mengikut cara anda membayar, dan ia ditunjukkan di sini setelah selesai."],
+  "It was not paid within 30 minutes, so the items went back on the shelf. Nothing was charged. You can reserve again.": ["30 分钟内没有付款，商品已放回货架，没有扣款。您可以重新预订。", "Ia tidak dibayar dalam 30 minit, jadi barang dikembalikan ke rak. Tiada caj dikenakan. Anda boleh tempah semula."],
+  "Online payment is unavailable right now. Reserve again and pay at the counter when you pick up.": ["暂时无法网上付款。请重新预订，取货时在柜台付款。", "Bayaran dalam talian tidak tersedia sekarang. Tempah semula dan bayar di kaunter semasa ambil."],
+  "Online payment is not open yet. Pay at the counter when you pick up.": ["网上付款还没开通。请取货时在柜台付款。", "Bayaran dalam talian belum dibuka. Bayar di kaunter semasa ambil."],
+  // Staff, a pickup paid online (Q57).
+  "Paid online · pickup": ["已网上付款 · 自取", "Dibayar dalam talian · ambil sendiri"],
+  "{name} picks up by {time} {day}: paid online, nothing to collect": ["{name} 会在 {day} {time} 前来取：已网上付款，不用收钱", "{name} ambil sebelum {time} {day}: dibayar dalam talian, tiada kutipan"],
+  "Paid online: nothing to collect": ["已网上付款：不用收钱", "Dibayar dalam talian: tiada kutipan"],
+  "If the customer doesn't come, the hold ends at {time} {day} by itself; then put the items back on the shelf. The Owner refunds the payment.": ["客人没来的话，保留会在 {day} {time} 自动结束；之后把商品放回货架。款项由店主退还。", "Jika pelanggan tidak datang, simpanan tamat pada {time} {day} dengan sendirinya; kemudian letak barang kembali ke rak. Pemilik memulangkan bayaran."],
+  "Pay online, or at the counter when you pick up": ["可网上付款，或取货时在柜台付款", "Bayar dalam talian, atau di kaunter semasa ambil"],
+  "The shop found less of it than expected. Come for the rest; the shop refunds that item and tells you here.": ["店里发现这件货不够。其余的照常来取；这件的钱店家会退还，退好后会显示在这里。", "Kedai mendapati barang ini kurang daripada dijangka. Datang ambil yang lain; kedai memulangkan wang barang itu dan memberitahu di sini."],
+  "On iPhone: copy your order link, then tap Share › Add to Home Screen. Open the shop from the home screen, go to My order, paste the link there and tap this again (iOS 16.4 or later).": ["iPhone：先复制订单链接，再点「分享」›「添加到主屏幕」。从主屏幕打开商店，进入「我的订单」，把链接贴进去，再点一次这里（需 iOS 16.4 或以上）。", "Di iPhone: salin pautan pesanan anda, kemudian ketik Kongsi › Tambah ke Skrin Utama. Buka kedai dari skrin utama, pergi ke Pesanan saya, tampal pautan di situ dan ketik ini sekali lagi (iOS 16.4 atau lebih baharu)."],
+  "Copy my order link": ["复制订单链接", "Salin pautan pesanan saya"],
+  "Order link copied.": ["订单链接已复制。", "Pautan pesanan disalin."],
+  "Have your order link? Paste it here": ["有订单链接吗？贴在这里", "Ada pautan pesanan? Tampal di sini"],
+  "Open my order": ["打开我的订单", "Buka pesanan saya"],
+  // Review 2026-12-07 r2 (Q57): refunds still to come.
+  "The hold ended at {time}, so the items went back on the shelf. The shop refunded {amount} already and will refund the other {due} the way you paid; it shows here once done.": ["留货时间 {time} 已过，商品已放回货架。店家已退 {amount}，其余 {due} 会按您的付款方式退回，退好后会显示在这里。", "Tempoh simpanan tamat pada {time}, jadi barang dikembalikan ke rak. Kedai telah membayar balik {amount} dan akan membayar balik baki {due} melalui cara anda membayar; ia dipaparkan di sini selepas selesai."],
+  "Your payment of {amount} came in after this order was closed. The shop will refund it the way you paid, and it shows here once done.": ["您的 {amount} 付款在订单结束后才到账。店家会按您的付款方式退回，退好后会显示在这里。", "Bayaran anda sebanyak {amount} diterima selepas pesanan ini ditutup. Kedai akan membayarnya balik melalui cara anda membayar; ia dipaparkan di sini selepas selesai."],
+};

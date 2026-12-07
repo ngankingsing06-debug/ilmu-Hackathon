@@ -306,12 +306,23 @@ function defs(): Def[] {
   return d;
 }
 
+/** Every sample brand as it starts an item's name ("SMP-Bintang Gandum"), longest first so a brand that starts another wins. */
+export const SAMPLE_BRANDS: readonly string[] = [...new Set(defs().map((d) => `SMP-${d.brand}`))].sort((a, b) => b.length - a.length);
+
+/** A sample item's name split into its brand and the rest ("Tapioca starch 1 kg"); null for a name that is not a sample item's. */
+export function splitSampleName(name: string): { brand: string; item: string } | null {
+  const brand = SAMPLE_BRANDS.find((b) => name.startsWith(b + " "));
+  return brand ? { brand, item: name.slice(brand.length + 1) } : null;
+}
+
 /** The catalogue at the start of the period, priced from `anchors` (RM per kg). */
 export function buildCatalogue(anchors: Record<AnchorKey, { rmPerKg: number; source: string }>): Sku[] {
   return defs().map((d, index): Sku => {
     const fromAnchor = d.anchor && d.kg !== undefined ? anchors[d.anchor].rmPerKg * d.kg * (d.factor ?? 1) : null;
     const price = tenSen(fromAnchor ?? d.price ?? 0);
-    const name = `SMP-${d.brand} ${d.variant} ${d.size}`.replace(/\s+/g, " ").trim();
+    // A variant that already says its size ("Mooncake box 4 pcs") does not get it twice (review r2 nit).
+    const sized = d.variant.trim().toLowerCase().endsWith(d.size.trim().toLowerCase()) ? d.variant : `${d.variant} ${d.size}`;
+    const name = `SMP-${d.brand} ${sized}`.replace(/\s+/g, " ").trim();
     return {
       code: `SMP-${String(index + 1).padStart(4, "0")}`,
       name,

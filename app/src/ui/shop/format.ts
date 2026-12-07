@@ -7,6 +7,8 @@ const ZONE = "Asia/Kuala_Lumpur";
 const MONEY = new Intl.NumberFormat("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 /** "RM 1,195.20": with thousands separators (build review round 1). */
 export const rm = (n: number) => `RM ${MONEY.format(n)}`;
+/** "12.90": a price in a product row, where the column is narrow and every price is in ringgit (pic/v3-customer/02). */
+export const plainMoney = (n: number) => MONEY.format(n);
 
 /** "2026-12-07T11:00:00.000Z" → "7:00 pm" (Malaysia time). */
 export const timeOf = (iso: string, locale: Locale) =>

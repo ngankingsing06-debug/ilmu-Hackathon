@@ -172,10 +172,12 @@ async function projectionStarts(session: Session, salesTo: string | null, from: 
   };
 }
 
+/** `evidence`: the sales reads to use (the Owner's cached reports pass theirs); by default read from `session`. */
 export function planningFor(
   session: Session, { closeMinute, retail }: { closeMinute: number; retail?: boolean },
-  sales: SalesEvidence = salesFor(session, { retail }),
+  evidence?: SalesEvidence,
 ): Planning {
+  const sales = evidence ?? salesFor(session, { retail });
   /** Uplift rows that touch the days from `from` to `to`. */
   const upliftsBetween = async (from: string, to: string) =>
     (await session.query<Uplift>(
@@ -250,7 +252,7 @@ export function planningFor(
     async reorder({ today, from = addDays(today, 1), season = null, now }) {
       if (session.actor.role !== "owner") throw new Error("Only the Owner can make the Reorder list");
       const range = { from: addDays(from, -70), to: addDays(from, -1) };
-      const sales = salesFor(session, { retail: true });
+      const sales = evidence ?? salesFor(session, { retail: true });
       const history = byProduct(await sales.history(range));
       const missing = await daysWithoutReceipts(sales, range);
       const stockOuts = await sales.stockOutDays(range);

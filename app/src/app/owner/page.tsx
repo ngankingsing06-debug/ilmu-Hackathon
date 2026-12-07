@@ -6,7 +6,9 @@ import { SalesTrends } from "../../ui/owner/sales-trends";
 import { TabBar } from "../../ui/tabbar";
 import { dayLabel } from "../../ui/thumbs";
 import { ProductLabel, ProductPhoto } from "../../ui/product-photo";
-import { appStore, shopKits, shopMorning, shopNegotiation, shopOnline, shopSetup } from "../store";
+import { assistantWords } from "../../packages/screens/connections";
+import { appStore, shopKits, shopMorning, shopNegotiation, shopOnline, shopSetup, shopWaste } from "../store";
+import { LessWasteCard } from "../../ui/owner/less-waste";
 import { FestivalCards } from "../../ui/owner/festival-card";
 import { confirmFestivalDate } from "./kits/actions";
 import { OnlineCards } from "../../ui/owner/online-cards";
@@ -19,12 +21,17 @@ import { pushState, subscribePush, testPush, unsubscribePush } from "../push-act
 import { ImportLines } from "../../ui/owner/import-lines";
 import { undoImport } from "./setup/actions";
 import "./setup/setup.css";
+import "./waste/waste.css";
 import { requireRole } from "../session";
 import { appMode } from "../mode";
 import { PlayMorning } from "../../ui/owner/play-morning";
 import { chooseRole } from "../actions";
 import { importPos, importSamplePos, playMorning, saveBaseline } from "./actions";
 import { ShiftReport } from "../../ui/owner/shift-report";
+import { AutoOrderedCard } from "../../ui/owner/trust-ladder";
+import { MessageAct } from "../../ui/owner/trust-actions";
+import { cancelAutoOrder, readWrongOrder } from "./suppliers/trust-actions";
+import { sendToSupplier } from "./suppliers/actions";
 import { OWNER_READY } from "./tabs";
 import "./ready/ready.css";
 import { currentLanguage } from "../language";
@@ -70,6 +77,9 @@ export default async function OwnerTodayPage({ searchParams }: { searchParams: P
   // The real shop: offers waiting for the Owner's Yes (ticket real-shop/06).
   const loop = await shopNegotiation();
   const offers = loop ? await loop.board() : null;
+  // The trust ladder (ticket real-shop/19): track records and Stockvia's own orders this week, for the shift report.
+  const trust = loop ? await loop.trust() : null;
+  const autoOrdered = offers ? offers.done.filter((o) => o.order?.placedBy === "agent" && o.order.status !== "cancelled") : [];
   // The real shop: each sales import of the week, with Undo for 24 hours (ticket real-shop/09).
   const setup = await shopSetup();
   const imports = setup ? await setup.imports() : null;
@@ -87,6 +97,10 @@ export default async function OwnerTodayPage({ searchParams }: { searchParams: P
   // The real shop: a festival within 8 weeks, with its Festival Kits and a gazetted date to confirm (ticket real-shop/15).
   const festivalKits = await shopKits();
   const festivals = festivalKits ? await festivalKits.alerts() : null;
+  // The real shop: Less waste this month and the batches near their date (design 48, 51; ticket real-shop/20).
+  const waste = await shopWaste();
+  // A failure here never takes the home page down: the card is left out.
+  const [lessWaste, nearDate] = waste ? await Promise.all([waste.lessWaste(), waste.nearDate()]).catch(() => [null, null] as const) : [null, null];
   const tr = (key: string, params?: Record<string, string | number>) => translate(locale, key, params);
   const formatDay = (date: string) => dayLabel(date, locale);
   const { checks } = t;
@@ -101,7 +115,7 @@ export default async function OwnerTodayPage({ searchParams }: { searchParams: P
   const sellOuts = t.sellOuts.items;
   const largestSeller = summary.bestSellers[0]?.units ?? 1;
   const offersWaiting = offers ? offers.ready.length + offers.held.length : 0;
-  const shopCards = onlineHome || (paymentsHome && paymentState) || festivals;
+  const shopCards = onlineHome || (paymentsHome && paymentState) || festivals || lessWaste || autoOrdered.length > 0;
 
   return (
     <main className="owner-today">
@@ -135,6 +149,15 @@ export default async function OwnerTodayPage({ searchParams }: { searchParams: P
                 problem={typeof paymentProblem === "string" ? paymentProblem.slice(0, 300) : null} />
             )}
             {festivals && <FestivalCards locale={locale} alerts={festivals} confirm={confirmFestivalDate} />}
+            {lessWaste && nearDate && <LessWasteCard locale={locale} card={lessWaste} nearDate={nearDate.length} />}
+            {autoOrdered.length > 0 && (
+              <AutoOrderedCard
+                orders={autoOrdered}
+                locale={locale}
+                readWrong={(id) => <MessageAct action={readWrongOrder} label="Read wrong" busy="Saving…" hidden={{ id }} send={sendToSupplier} />}
+                cancel={(id) => <MessageAct action={cancelAutoOrder} label="Cancel order" busy="Cancelling…" hidden={{ id }} send={sendToSupplier} />}
+              />
+            )}
           </div>
         )}
 
@@ -149,7 +172,7 @@ export default async function OwnerTodayPage({ searchParams }: { searchParams: P
             icon="cart" href="/owner/orders" />
         </dl>
 
-        <ShiftReport shift={shift} locale={locale} saveBaseline={saveBaseline} />
+        <ShiftReport shift={shift} locale={locale} saveBaseline={saveBaseline} trust={trust} />
 
         <div className="dashboard-grid">
           <SalesTrends daily={summary.daily} period={{ from: summary.week[0]!.date, to: t.today }} locale={locale} dashboard />
@@ -204,8 +227,8 @@ export default async function OwnerTodayPage({ searchParams }: { searchParams: P
               {/* The AI Purchasing Assistant, named and one tap away (review r4 nit). */}
               <section className="dashboard-assistant" aria-labelledby="assistant-title">
                 <h3 id="assistant-title"><span aria-hidden="true">✦ </span>{tr("AI Purchasing Assistant")}</h3>
-                <p className="caption">{tr("Compares every Supplier's quotes as one order, drafts one counter-offer within your limits, reads their reply, and hands anything else to you. You send every message.")}</p>
-                <Link href="/owner/quotes" className="btn sm">{tr("Compare quotes")} <Icon name="right" size={15} /></Link>
+                <p className="caption">{tr(assistantWords(process.env))}</p>
+                <Link href={shop ? "/owner/ready" : "/owner/quotes"} className="btn sm">{tr(shop ? "Ready to order" : "Compare quotes")} <Icon name="right" size={15} /></Link>
               </section>
               <PosUpload synced={t.posSynced} last={t.posImport} format={t.posFormat} forDay={forDay} importPos={importPos} importSample={shop ? undefined : importSamplePos}
                 demoExtras={noMorningYet ? <PlayMorning play={playMorning} staffEntry={chooseRole.bind(null, "staff")} /> : undefined}

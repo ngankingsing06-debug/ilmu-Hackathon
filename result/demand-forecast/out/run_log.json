@@ -1,0 +1,483 @@
+{
+  "raw_lines": 125290,
+  "raw_receipts": 40974,
+  "foreign_layout_note": "receipts-foreign-layout/ holds the same 40,974 receipts in another layout: not loaded, it would double every number",
+  "exact_duplicate_lines_kept": 3,
+  "trade_receipts": 1445,
+  "trade_receipts_marked": 883,
+  "refund_lines": 204,
+  "void_lines": 88,
+  "decimal_lines": 1220,
+  "closed_days": [
+    "2025-01-29",
+    "2025-01-30",
+    "2025-03-31",
+    "2026-02-17",
+    "2026-02-18",
+    "2026-03-21"
+  ],
+  "stockout_runs": [
+    {
+      "sku": "SMP-0001",
+      "from": "2025-03-18",
+      "to": "2025-03-19",
+      "days": 2,
+      "chance": 0.00031887755102040987
+    },
+    {
+      "sku": "SMP-0001",
+      "from": "2026-02-09",
+      "to": "2026-02-10",
+      "days": 2,
+      "chance": 0.00031887755102040987
+    },
+    {
+      "sku": "SMP-0006",
+      "from": "2025-04-06",
+      "to": "2025-04-07",
+      "days": 2,
+      "chance": 0.00031887755102040987
+    },
+    {
+      "sku": "SMP-0006",
+      "from": "2025-11-23",
+      "to": "2025-11-24",
+      "days": 2,
+      "chance": 0.00031887755102040987
+    },
+    {
+      "sku": "SMP-0008",
+      "from": "2026-02-25",
+      "to": "2026-02-28",
+      "days": 4,
+      "chance": 0.0006671414579862555
+    },
+    {
+      "sku": "SMP-0012",
+      "from": "2025-10-30",
+      "to": "2025-11-03",
+      "days": 5,
+      "chance": 0.00018157659382995198
+    },
+    {
+      "sku": "SMP-0012",
+      "from": "2026-04-10",
+      "to": "2026-04-16",
+      "days": 7,
+      "chance": 2.0746867498114864e-05
+    },
+    {
+      "sku": "SMP-0022",
+      "from": "2025-11-02",
+      "to": "2025-11-04",
+      "days": 3,
+      "chance": 0.0007117802478134115
+    },
+    {
+      "sku": "SMP-0023",
+      "from": "2025-02-04",
+      "to": "2025-02-06",
+      "days": 3,
+      "chance": 4.555393586005825e-05
+    },
+    {
+      "sku": "SMP-0035",
+      "from": "2026-02-11",
+      "to": "2026-02-12",
+      "days": 2,
+      "chance": 0.00031887755102040987
+    },
+    {
+      "sku": "SMP-0035",
+      "from": "2026-05-04",
+      "to": "2026-05-06",
+      "days": 3,
+      "chance": 4.555393586005825e-05
+    },
+    {
+      "sku": "SMP-0039",
+      "from": "2025-12-15",
+      "to": "2025-12-17",
+      "days": 3,
+      "chance": 4.555393586005825e-05
+    },
+    {
+      "sku": "SMP-0040",
+      "from": "2025-01-09",
+      "to": "2025-01-12",
+      "days": 4,
+      "chance": 0.0006671414579862555
+    },
+    {
+      "sku": "SMP-0044",
+      "from": "2026-03-11",
+      "to": "2026-03-15",
+      "days": 5,
+      "chance": 0.00029243092012907546
+    },
+    {
+      "sku": "SMP-0051",
+      "from": "2025-02-20",
+      "to": "2025-02-23",
+      "days": 4,
+      "chance": 0.00013178102873802558
+    },
+    {
+      "sku": "SMP-0051",
+      "from": "2026-06-20",
+      "to": "2026-06-23",
+      "days": 4,
+      "chance": 0.000244140625
+    },
+    {
+      "sku": "SMP-0064",
+      "from": "2025-02-16",
+      "to": "2025-02-18",
+      "days": 3,
+      "chance": 4.555393586005825e-05
+    },
+    {
+      "sku": "SMP-0088",
+      "from": "2025-04-17",
+      "to": "2025-04-24",
+      "days": 8,
+      "chance": 2.649877858772646e-05
+    },
+    {
+      "sku": "SMP-0095",
+      "from": "2025-02-23",
+      "to": "2025-02-27",
+      "days": 5,
+      "chance": 0.00029243092012907546
+    },
+    {
+      "sku": "SMP-0154",
+      "from": "2025-02-02",
+      "to": "2025-02-05",
+      "days": 4,
+      "chance": 0.0004164931278633908
+    },
+    {
+      "sku": "SMP-0158",
+      "from": "2025-12-28",
+      "to": "2026-01-01",
+      "days": 5,
+      "chance": 0.0006741811825290423
+    },
+    {
+      "sku": "SMP-0160",
+      "from": "2026-06-09",
+      "to": "2026-06-12",
+      "days": 4,
+      "chance": 0.0006671414579862555
+    }
+  ],
+  "data": "C:\\maven\\ilmuHack\\data\\sample-shop",
+  "as_of": "2026-12-04",
+  "last_full_month": "2026-11",
+  "festival_window_weeks": {
+    "cny": 6,
+    "raya": 4,
+    "haji": 2,
+    "mid-autumn": 4,
+    "deepavali": 3,
+    "christmas": 3
+  },
+  "eda": {
+    "months_full": 26,
+    "skus": 163,
+    "trade_share_units": 0.8373126769656211,
+    "growth_last12_vs_prev12": 0.1436454117061854,
+    "classes": {
+      "smooth": 141,
+      "erratic": 10,
+      "intermittent": 9,
+      "lumpy": 3
+    },
+    "abc": {
+      "C": 86,
+      "A": 39,
+      "B": 38
+    },
+    "units_imputed_for_stockouts": 1098.5
+  },
+  "feature_rows": 31296,
+  "features": [
+    "open_days_t",
+    "base_lag1",
+    "base_lag2",
+    "base_lag3",
+    "base_roll3",
+    "base_roll6",
+    "base_roll12",
+    "rate_lag1",
+    "rate_last56",
+    "other_channel_roll3",
+    "cv6",
+    "nonzero12",
+    "lag12_rate",
+    "yoy",
+    "slope6",
+    "trade_share6",
+    "trend_12m",
+    "fest_mult_t",
+    "fest_mult_origin",
+    "lift_cny",
+    "lift_raya",
+    "lift_haji",
+    "lift_mid-autumn",
+    "lift_deepavali",
+    "lift_christmas",
+    "days_cny_t",
+    "days_raya_t",
+    "days_haji_t",
+    "days_mid-autumn_t",
+    "days_deepavali_t",
+    "days_christmas_t",
+    "month_sin",
+    "month_cos",
+    "price_rel",
+    "is_trade",
+    "category_code",
+    "shelf_life_days",
+    "chilled",
+    "by_weight",
+    "festival_only",
+    "lead_days",
+    "log_price"
+  ],
+  "cost_months": {
+    "items_priced": 162,
+    "oldest": "2026-12",
+    "newest": "2026-12"
+  },
+  "gbm_grid_validation_wape": {
+    "{'learning_rate': 0.04, 'max_leaf_nodes': 31, 'min_samples_leaf': 60, 'l2_regularization': 0.0, 'max_iter': 300}": 0.2976,
+    "{'learning_rate': 0.04, 'max_leaf_nodes': 31, 'min_samples_leaf': 60, 'l2_regularization': 1.0, 'max_iter': 300}": 0.2983,
+    "{'learning_rate': 0.04, 'max_leaf_nodes': 31, 'min_samples_leaf': 20, 'l2_regularization': 1.0, 'max_iter': 300}": 0.3009,
+    "{'learning_rate': 0.04, 'max_leaf_nodes': 15, 'min_samples_leaf': 20, 'l2_regularization': 0.0, 'max_iter': 300}": 0.302,
+    "{'learning_rate': 0.04, 'max_leaf_nodes': 15, 'min_samples_leaf': 60, 'l2_regularization': 1.0, 'max_iter': 300}": 0.3023,
+    "{'learning_rate': 0.04, 'max_leaf_nodes': 15, 'min_samples_leaf': 60, 'l2_regularization': 0.0, 'max_iter': 300}": 0.3023,
+    "{'learning_rate': 0.04, 'max_leaf_nodes': 15, 'min_samples_leaf': 20, 'l2_regularization': 1.0, 'max_iter': 300}": 0.3029,
+    "{'learning_rate': 0.04, 'max_leaf_nodes': 31, 'min_samples_leaf': 20, 'l2_regularization': 0.0, 'max_iter': 300}": 0.3039,
+    "{'learning_rate': 0.08, 'max_leaf_nodes': 31, 'min_samples_leaf': 60, 'l2_regularization': 0.0, 'max_iter': 300}": 0.3053,
+    "{'learning_rate': 0.08, 'max_leaf_nodes': 15, 'min_samples_leaf': 20, 'l2_regularization': 0.0, 'max_iter': 300}": 0.3078,
+    "{'learning_rate': 0.08, 'max_leaf_nodes': 15, 'min_samples_leaf': 60, 'l2_regularization': 0.0, 'max_iter': 300}": 0.3082,
+    "{'learning_rate': 0.08, 'max_leaf_nodes': 31, 'min_samples_leaf': 60, 'l2_regularization': 1.0, 'max_iter': 300}": 0.3091,
+    "{'learning_rate': 0.08, 'max_leaf_nodes': 31, 'min_samples_leaf': 20, 'l2_regularization': 0.0, 'max_iter': 300}": 0.3093,
+    "{'learning_rate': 0.08, 'max_leaf_nodes': 31, 'min_samples_leaf': 20, 'l2_regularization': 1.0, 'max_iter': 300}": 0.3106,
+    "{'learning_rate': 0.08, 'max_leaf_nodes': 15, 'min_samples_leaf': 20, 'l2_regularization': 1.0, 'max_iter': 300}": 0.3106,
+    "{'learning_rate': 0.08, 'max_leaf_nodes': 15, 'min_samples_leaf': 60, 'l2_regularization': 1.0, 'max_iter': 300}": 0.313
+  },
+  "gbm_best_params": {
+    "learning_rate": 0.04,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 60,
+    "l2_regularization": 0.0,
+    "max_iter": 300
+  },
+  "blend_beta_gbm": 0.0,
+  "blend_validation_wape_by_beta": {
+    "0.0": 0.2788,
+    "0.1": 0.2789,
+    "0.2": 0.2793,
+    "0.3": 0.2799,
+    "0.4": 0.2811,
+    "0.5": 0.2828,
+    "0.6": 0.2851,
+    "0.7": 0.2879,
+    "0.8": 0.2909,
+    "0.9": 0.2941,
+    "1.0": 0.2976
+  },
+  "festive_months": [
+    "2009-12",
+    "2010-12",
+    "2011-12",
+    "2012-12",
+    "2013-12",
+    "2014-12",
+    "2015-12",
+    "2016-12",
+    "2017-12",
+    "2018-12",
+    "2019-12",
+    "2020-12",
+    "2021-12",
+    "2022-12",
+    "2023-12",
+    "2024-01",
+    "2024-03",
+    "2024-09",
+    "2024-10",
+    "2024-12",
+    "2025-01",
+    "2025-03",
+    "2025-09",
+    "2025-10",
+    "2025-12",
+    "2026-01",
+    "2026-02",
+    "2026-03",
+    "2026-09",
+    "2026-12",
+    "2027-01",
+    "2027-02",
+    "2027-10",
+    "2027-12",
+    "2028-12",
+    "2029-12",
+    "2030-12"
+  ],
+  "quantile_coverage_on_test": {
+    "0.8": 0.7808452624403545,
+    "0.9": 0.9062713019768235,
+    "0.95": 0.9478527607361963
+  },
+  "final_weights": {
+    "retail": {
+      "last_month": 0.0,
+      "avg_3m": 0.0,
+      "avg_6m": 0.0,
+      "avg_12m": 1.0441,
+      "avg_12m_trend": 0.0,
+      "festival_extra": 0.0503,
+      "same_month_last_year": 0.0
+    },
+    "trade": {
+      "last_month": 0.0,
+      "avg_3m": 0.0285,
+      "avg_6m": 0.0,
+      "avg_12m": 0.7487,
+      "avg_12m_trend": 0.2334,
+      "festival_extra": 0.1054,
+      "same_month_last_year": 0.0
+    }
+  },
+  "bundles_made_in_shop": [
+    {
+      "bundle": "SMP-BND Kuih Bangkit Set (mould + tapioca 1 kg) set",
+      "parts": [
+        "SMP-Dapur Ayu Kuih bangkit mould 1 pc",
+        "SMP-Bintang Gandum Tapioca starch 1 kg"
+      ]
+    }
+  ],
+  "truth_check": {
+    "window_weeks_measured": {
+      "cny": 6,
+      "raya": 4,
+      "haji": 2,
+      "mid-autumn": 4,
+      "deepavali": 3,
+      "christmas": 3
+    },
+    "window_weeks_planted": {
+      "cny": 6,
+      "raya": 4,
+      "mid-autumn": 4,
+      "deepavali": 3,
+      "christmas": 3
+    },
+    "stockouts_planted": [
+      {
+        "role": "cream",
+        "from": "2025-12-15",
+        "to": "2025-12-17"
+      },
+      {
+        "role": "cakeFlour",
+        "from": "2026-02-09",
+        "to": "2026-02-10"
+      },
+      {
+        "role": "tin8",
+        "from": "2026-05-11",
+        "to": "2026-05-14"
+      }
+    ],
+    "stockouts_planted_found": [
+      true,
+      true,
+      false
+    ],
+    "stockout_runs_flagged": 22,
+    "stockout_precision": 0.09090909090909091,
+    "stockout_recall": 0.6666666666666666,
+    "lift_matched_items": 74,
+    "lift_spearman": 0.7860146208375401,
+    "planted_trade_share_of_receipts": 0.03526626641284717,
+    "found_trade_receipts": 1445,
+    "planted_trade_receipts": 1445
+  },
+  "backtest_summary": {
+    "rehearsal_2026-01 h=2.0": {
+      "naive_last_month": 0.4735,
+      "mean_56d_no_uplift": 0.4135,
+      "moving_avg_3m": 0.3916,
+      "seasonal_naive": 0.2755,
+      "weighted": 0.2954,
+      "gbm": 0.3476,
+      "blend": 0.2954
+    },
+    "test h=1.0": {
+      "naive_last_month": 0.352,
+      "mean_56d_no_uplift": 0.3196,
+      "moving_avg_3m": 0.2762,
+      "seasonal_naive": 0.3457,
+      "weighted": 0.2442,
+      "gbm": 0.2584,
+      "blend": 0.2442
+    },
+    "test h=2.0": {
+      "naive_last_month": 0.3718,
+      "mean_56d_no_uplift": 0.3246,
+      "moving_avg_3m": 0.3023,
+      "seasonal_naive": 0.3503,
+      "weighted": 0.2382,
+      "gbm": 0.2551,
+      "blend": 0.2382
+    },
+    "validation h=1.0": {
+      "naive_last_month": 0.3651,
+      "mean_56d_no_uplift": 0.3426,
+      "moving_avg_3m": 0.3267,
+      "seasonal_naive": 0.3697,
+      "weighted": 0.2809,
+      "gbm": 0.2908,
+      "blend": 0.2809
+    },
+    "validation h=2.0": {
+      "naive_last_month": 0.42,
+      "mean_56d_no_uplift": 0.3572,
+      "moving_avg_3m": 0.3518,
+      "seasonal_naive": 0.3674,
+      "weighted": 0.2761,
+      "gbm": 0.306,
+      "blend": 0.2761
+    }
+  },
+  "pooled_festival_lift_at_last_origin": {
+    "retail": {
+      "cny": 1.405837170088082,
+      "raya": 1.298819255222525,
+      "haji": 0.9267430707193045,
+      "mid-autumn": 1.1470835952786416,
+      "deepavali": 1.1510412034141064,
+      "christmas": 1.1997866167640172
+    },
+    "trade": {
+      "cny": 1.2159361092426717,
+      "raya": 1.1197019809088693,
+      "haji": 0.9008712830504367,
+      "mid-autumn": 1.0887739380427015,
+      "deepavali": 1.029058730373018,
+      "christmas": 1.1382090549130948
+    }
+  },
+  "plan_total_rm": 576485.52,
+  "plan_small_need_items": 7,
+  "plan_p50_cost_rm": 433835.8102705499,
+  "same_month_last_year_cost_rm": 412313.1096428571,
+  "plan_total_p50_units": 42822.907490639554
+}

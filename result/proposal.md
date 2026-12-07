@@ -178,7 +178,7 @@ If every target fails, use the fallback in ADR-0002: photo evidence plus a manua
 |---|---|---|---|
 | Morning | Baker | Check today's Bake Plan → "Done as planned"; change only items that differ | 1–3 |
 | Delivery arrives | Counter staff | Photo invoice → photo goods → photo expiry labels → confirm each line | About 1 minute per delivery |
-| After closing | System | Sync POS (automatic if the POS has an API, otherwise the owner uploads a CSV) | 0–1 |
+| After closing | System | Sync POS (automatic once Loyverse, EasyStore or Shopify is connected; for other POS the Staff closing the counter upload the day's export on the counter computer, about 1 minute, not the Owner's time) | 0 |
 | Evening | Owner | Review today's summary, tomorrow's plan and the purchase list → OK → send on WhatsApp | About 3 minutes |
 
 ## 9. Architecture (ADR-0004)
@@ -233,7 +233,7 @@ If every target fails, use the fallback in ADR-0002: photo evidence plus a manua
 | Risk | Mitigation |
 |---|---|
 | No suitable bakery by 30 Nov | Selection criteria: ① the owner will use it daily on 5–8 Dec and agrees to be recorded; ② a POS that exports history; ③ perishable ingredients delivered every week; ④ at least one supplier without contract prices. Without ②, fall back to production and leftovers only, with no bundles |
-| The POS has no API | Upload a CSV every night. Confirm the method once the bakery is chosen (some POS APIs may need a paid plan, **to be confirmed**) |
+| The POS has no API | The Staff closing the counter drop the day's export (CSV, Excel or zip) on the counter computer's upload link, about 1 minute; the Staff on shift get an alert 1 hour after closing if nothing came. Which POS the shop uses is still to be confirmed (design: `pic/stockvia-shop-8-pos-connect.png`, 2026-12-07) |
 | ILMU vision is not accurate enough | Switch model or send to humans per §6.6; the last resort is the ADR-0002 fallback |
 | Writing code early breaks Terms 8.3 | We asked the organiser in person and were told it is allowed. The Terms say substantial code must be written 1–8 Dec; if that is ruled a breach, the team accepts the risk, because a product a real bakery wants matters more than the ranking (decided 2026-11-29) |
 | The bakery is too busy to use it much | R4 is at the shop every day on 5–7 Dec; the daily flow takes minutes |

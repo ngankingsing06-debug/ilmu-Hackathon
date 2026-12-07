@@ -2,23 +2,38 @@ import { createHash } from "node:crypto";
 import { agentEventsFor, type NewAgentEvent } from "../../agent-events/index.js";
 import type { Place } from "../../connections/index.js";
 import type { Session } from "../../db/index.js";
+import { PERISHABLE_DAYS } from "../../festival-stock/index.js";
 import { receivingFor } from "../../receiving/index.js";
 import { PAUSED_REASON, stopSwitchFor } from "../../stop-switch/index.js";
 import type { Vision } from "../../vision/index.js";
 import { openAccount, sealAccount } from "./bank.js";
 import type {
-  ExpectedOrder, Fulfilment, FulfilmentOptions, HookResult, JourneyLine, JourneyStep, JourneySummary, OrderJourney, PaymentStatus, PaymentView,
+  DateWord, ExpectedOrder, Fulfilment, FulfilmentOptions, HookResult, JourneyLine, JourneyStep, JourneySummary, OrderJourney, PaymentStatus, PaymentView,
   TransportStatus, TransportView,
 } from "./types.js";
 
 const money = (n: number) => Math.round(n * 100) / 100;
-const rm = (n: number) => `RM ${n.toFixed(2)}`;
+const MONEY = new Intl.NumberFormat("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** "RM 4,727.60": with thousands separators, as the screens write it (review r2 nit). */
+const rm = (n: number) => `RM ${MONEY.format(n)}`;
+/** Why a payment went to the bank app: the reasons that saving the Supplier's bank details takes away. */
+const missingBank = (supplier: string) => `${supplier}'s bank details are not saved`;
+const MISSING_KEY = "the bank details key is not set (SUPPLIER_BANK_KEY)";
 const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 const iso = (v: unknown) => (v === null || v === undefined ? null : new Date(v as string).toISOString());
 const addDays = (day: string, days: number) => new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
 const cut = (text: string, max = 500) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
 /** "0412": an order's number as the Owner and the Supplier see it. */
+/**
+ * What booking-in says about an item's date. Perishable only when it keeps PERISHABLE_DAYS or fewer (the
+ * festival stock's own rule); flour and sugar carry a date but keep for months (build review r2 nit).
+ */
+export function dateWord(line: { needsExpiry: boolean; usualShelfDays: number | null }): DateWord {
+  if (!line.needsExpiry) return "no date needed";
+  return line.usualShelfDays !== null && line.usualShelfDays <= PERISHABLE_DAYS ? "perishable" : "date on the pack";
+}
+
 export const orderNumber = (id: number) => String(id).padStart(4, "0");
 const referenceOf = (id: number) => `PO-${orderNumber(id)}`;
 
@@ -235,8 +250,8 @@ export function fulfilmentOn(session: Session, o: FulfilmentOptions): Fulfilment
       `select bank_code, account_name, account_ciphertext from supplier_bank_accounts where supplier_id = $1`,
       [order.supplier_id],
     );
-    if (!bank) return fallBack(`${order.supplier}'s bank details are not saved`);
-    if (!o.bankKey) return fallBack("the bank details key is not set (SUPPLIER_BANK_KEY)");
+    if (!bank) return fallBack(missingBank(order.supplier));
+    if (!o.bankKey) return fallBack(MISSING_KEY);
     try {
       const result = await o.payout.pay({
         supplier: order.supplier, bankCode: bank.bank_code, accountNumber: openAccount(o.bankKey, bank.account_ciphertext), accountName: bank.account_name,
@@ -557,6 +572,7 @@ export function fulfilmentOn(session: Session, o: FulfilmentOptions): Fulfilment
         return {
           ingredientId: Number(l.ingredient_id), item: l.item, unit: l.unit, ordered: Number(l.quantity), unitPrice: Number(l.unit_price), needsExpiry: l.needs_expiry,
           usualShelfDays: l.usual_shelf_days === null ? null : Number(l.usual_shelf_days),
+          dateWord: dateWord({ needsExpiry: l.needs_expiry, usualShelfDays: l.usual_shelf_days === null ? null : Number(l.usual_shelf_days) }),
           expiryDefault: l.needs_expiry && l.usual_shelf_days !== null ? addDays(today, Number(l.usual_shelf_days)) : null,
           arrived: closed ? num(g?.delivered) ?? 0 : null, accepted: closed ? num(g?.accepted) ?? 0 : null, rejected: closed ? num(g?.rejected) ?? 0 : null,
           expiryDate: closed ? g?.expiry ?? null : null,
@@ -566,7 +582,7 @@ export function fulfilmentOn(session: Session, o: FulfilmentOptions): Fulfilment
       // Items that came although they were not on the order: shown with nothing ordered and no agreed price.
       for (const g of closed ? got.filter((x) => !lines.some((l) => Number(l.ingredient_id) === Number(x.ingredient_id))) : []) {
         journeyLines.push({
-          ingredientId: Number(g.ingredient_id), item: g.item, unit: g.unit, ordered: 0, unitPrice: 0, needsExpiry: g.needs_expiry, usualShelfDays: null, expiryDefault: null,
+          ingredientId: Number(g.ingredient_id), item: g.item, unit: g.unit, ordered: 0, unitPrice: 0, needsExpiry: g.needs_expiry, usualShelfDays: null, dateWord: dateWord({ needsExpiry: g.needs_expiry, usualShelfDays: null }), expiryDefault: null,
           arrived: num(g.delivered) ?? 0, accepted: num(g.accepted) ?? 0, rejected: num(g.rejected) ?? 0, expiryDate: g.expiry, extraHeld: Number(g.extra),
         });
       }
@@ -649,6 +665,17 @@ export function fulfilmentOn(session: Session, o: FulfilmentOptions): Fulfilment
         );
         await log(tx, { kind: "owner_tap", by: "person", at, reason: `Bank details saved for ${supplier.name}`, subject: { supplierId } });
       });
+      // A payment that fell back to the bank app only because these details were missing is judged again: it
+      // goes to Billplz now (or waits, with automatic sending off), and its old reason goes (review r2 I-6).
+      // One the Owner already marked paid is never touched.
+      const stale = await session.query<{ order_id: number }>(
+        `update supplier_payments p set status = 'waiting', method = 'billplz', instructions = null, reason = null
+         from purchase_orders o
+         where o.id = p.order_id and o.supplier_id = $1 and p.status = 'due' and p.method = 'bank_app' and p.reason = any($2::text[])
+         returning p.order_id`,
+        [supplierId, [missingBank(supplier.name), MISSING_KEY]],
+      );
+      for (const row of stale) await pay(Number(row.order_id));
     },
   };
   return fulfilment;

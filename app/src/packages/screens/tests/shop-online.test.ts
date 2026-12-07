@@ -111,6 +111,27 @@ describe("a new order", () => {
     await expect(s.pickup(2)).resolves.toMatchObject({ orderNumber: "SV-1041" });
     expect((await s.store.online.staff("Farid").orders()).map((o) => o.orderNumber)).toEqual(["SV-1041"]);
   });
+
+  it("tells the customer the order is ready when Staff set it aside, only if they turned alerts on (Q56)", async () => {
+    const s = await shop({ boxes: 40 });
+    const asked = await s.pickup(1);
+    const quiet = await s.pickup(1);
+    const keys = { p256dh: Buffer.concat([Buffer.from([4]), randomBytes(64)]).toString("base64url"), auth: randomBytes(16).toString("base64url") };
+    await s.store.online.front.alerts(asked.token, "on", { endpoint: "https://web.push.apple.com/aisyah", keys }, "en");
+    // An address that is not a browser's push service is refused before it reaches the database.
+    await expect(s.store.online.front.alerts(quiet.token, "on", { endpoint: "https://10.0.0.5/push", keys }, "en")).rejects.toThrow(/push service/);
+    s.sender.calls.length = 0;
+    await s.store.online.staff("Farid").act(asked.orderNumber, "set_aside");
+    await s.store.online.staff("Farid").act(quiet.orderNumber, "set_aside");
+    expect(s.sender.calls.map((c) => [c.endpoint, c.message.title])).toEqual([["https://web.push.apple.com/aisyah", "Order SV-1041 is ready"]]);
+    // A push service that is down never fails Staff's tap.
+    const third = await s.pickup(1);
+    await s.store.online.front.alerts(third.token, "on", { endpoint: "https://web.push.apple.com/third", keys }, "en");
+    s.sender.sender.send = async () => {
+      throw new Error("push service down");
+    };
+    await expect(s.store.online.staff("Farid").act(third.orderNumber, "set_aside")).resolves.toMatchObject({ orderNumber: third.orderNumber });
+  });
 });
 
 describe("no model in the customer's path", () => {

@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { translate } from "../../../ui/locale";
 import { ShopFrame, shopName } from "../../../ui/shop/chrome";
 import { privacyNotice } from "../legal";
 import { shopPage } from "../load";
 import "../shop.css";
+import "../v3.css";
 
 export const dynamic = "force-dynamic";
 
@@ -15,8 +15,7 @@ export default async function PrivacyPage() {
   const first = locale === "zh" ? "zh-Hans" : locale;
   const notices = [...all.filter((n) => n.lang === first), ...all.filter((n) => n.lang !== first)];
   return (
-    <ShopFrame locale={locale} info={info} cart={cartCount} active={null} sample={sample}>
-      <Link href="/shop" className="shop-back">‹ {translate(locale, "Shop")}</Link>
+    <ShopFrame locale={locale} info={info} cart={cartCount} active={null} sample={sample} back="/shop" title={translate(locale, "Notis privasi · Privacy notice")}>
       <div className="shop-legal">
         {notices.map((notice) => (
           <section key={notice.lang} lang={notice.lang} id={notice.lang}>

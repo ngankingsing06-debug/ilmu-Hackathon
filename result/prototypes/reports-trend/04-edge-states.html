@@ -1,0 +1,83 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Reports: sales trend edge states (design)</title>
+<link rel="stylesheet" href="board.css"><style>
+body { width:1560px; }
+.grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:20px; flex:1; }
+.state .card { padding:16px 18px 12px; }
+.state .lab { font-size:13px; font-weight:800; color:var(--navy); margin:0 0 6px 4px; }
+.state .lab span { font-weight:500; color:var(--gray-600); }
+.row { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px; }
+.row h2 { font-size:17px; font-weight:800; color:var(--navy); }
+.note { font-size:12px; color:var(--gray-600); margin-top:6px; }
+.zh { font-size:12px; color:var(--gray-800); margin:6px 0 0 4px; }
+.metric span { padding:5px 10px; font-size:12px; }
+.who { margin:4px 0 2px; font-size:12px; } .who span { padding:5px 10px; }
+.readout { font-size:12px; }
+</style></head>
+<body>
+<div class="board">
+  <div class="side">
+    <span class="tag">📈 Owner · Reports · 4/4 边缘状态</span>
+    <h1>短范围、按客人看、没东西卖、表格</h1>
+    <div class="sub">评审第 3 轮指出的状态，全部用 data/sample-shop 的真实资料画</div>
+    <ol>
+      <li><span class="n">1</span><span><b>7 天（This month 在 7 号也一样）</b>：14 天以内主线直接画每天（每天一个实心点），刻度写「Mon 1」，预测也画每天；7 日平均在这里没有意义，不画。</span></li>
+      <li><span class="n">2</span><span><b>只看门市</b>：点了 Shop customers，图、大数字、预测、读数和分类卡片都只算门市客人（不是批发单的小票）。门市这 28 天跌 14.7%，金额小，但比例比批发跌得多。</span></li>
+      <li><span class="n">3</span><span><b>几乎没卖的分类</b>：最低值出现在很多天时写「Lowest · RM 0 on 24 days」，不随便挑一天；超过 3 天就不逐点标（否则点会盖住线）。</span></li>
+      <li><span class="n">4</span><span><b>整段都是 0</b>：不画空线、不出「最高 = 最低」，直接说这段时间没有卖出。</span></li>
+      <li><span class="n">5</span><span><b>表格</b>：同一组数字的表格（图的无障碍替代），缺资料的日子用斜线底标出。</span></li>
+      <li><span class="n">6</span><span><b>Last month</b>：范围没到今天，所以没有预测和 Today 线。</span></li>
+    </ol>
+    <div class="ref">标注规则：三个以上不同的数值才标最高、最低；最高在图上方、最低在图下方；同一个值出现在多天时不画引线，改在标注里写天数，3 天以内逐点标出。</div>
+  </div>
+  <div class="grid">
+    <div class="state"><div class="lab">1 · 7 days <span>· 1 – 7 Dec · each day, not the 7-day average</span></div><div class="card">
+      <div class="row"><h2>Sales trend</h2><div class="metric"><span class="on">Revenue</span><span>Receipts</span><span>Selling packs</span></div></div>
+      <div class="legend"><span><i class="line"></i>Each day</span><span><i class="fc"></i><i class="fcdot"></i>Forecast</span><span><i class="gap"></i>Not imported</span></div>
+      <div id="c1"></div><div class="readout" id="r1"></div></div></div>
+
+    <div class="state"><div class="lab">2 · Shop customers only <span>· 28 days</span></div><div class="card">
+      <div class="row"><h2>Sales trend · Shop customers</h2><div class="metric"><span class="on">Revenue</span><span>Receipts</span><span>Selling packs</span></div></div>
+      <div id="w2"></div>
+      <div class="legend"><span><i class="line"></i>7-day average</span><span><i class="dot"></i>Each day</span><span><i class="fc"></i><i class="fcdot"></i>Forecast</span><span><i class="gap"></i>Not imported</span></div>
+      <div id="c2"></div><div class="note" id="n2"></div></div></div>
+
+    <div class="state"><div class="lab">3 · A category that hardly sells <span>· Decorating · 28 days</span></div><div class="card">
+      <div class="row"><div><h2>Decorating</h2><div class="cap">Revenue only · 10 Nov – 7 Dec</div></div><div style="display:flex;align-items:center"><span class="select set" style="min-width:0">Product scope: Decorating ▾</span><span class="clear">Clear ✕</span></div></div>
+      <div class="legend"><span><i class="line"></i>7-day average</span><span><i class="dot"></i>Each day</span><span><i class="fc"></i><i class="fcdot"></i>Forecast</span><span><i class="gap"></i>Not imported</span></div>
+      <div id="c3"></div><div class="note" id="n3"></div></div></div>
+
+    <div class="state"><div class="lab">4 · Nothing sold <span>· Bundles · 28 days</span></div><div class="card">
+      <div class="row"><div><h2>Bundles</h2><div class="cap">Revenue only · 10 Nov – 7 Dec</div></div><div style="display:flex;align-items:center"><span class="select set" style="min-width:0">Product scope: Bundles ▾</span><span class="clear">Clear ✕</span></div></div>
+      <div id="c4"></div></div><div class="zh">三个大数字显示 RM 0.00 / 0 / 0，不显示涨跌（上期也是 0）。</div></div>
+
+    <div class="state"><div class="lab">5 · Table view <span>· 28 days · newest first</span></div><div class="card">
+      <div class="row"><h2>Sales trend</h2><div class="tools"><div class="view"><span>Chart</span><span class="on">Table</span></div></div></div>
+      <div id="t5"></div><div class="note">8 of 28 days shown · scroll for more · Export CSV</div></div></div>
+
+    <div class="state"><div class="lab">6 · Last month <span>· 1 – 30 Nov · no forecast</span></div><div class="card">
+      <div class="row"><h2>Sales trend</h2><div class="metric"><span class="on">Revenue</span><span>Receipts</span><span>Selling packs</span></div></div>
+      <div class="legend"><span><i class="line"></i>7-day average</span><span><i class="dot"></i>Each day</span></div>
+      <div id="c6"></div><div class="note" id="n6"></div></div></div>
+  </div>
+</div>
+<script src="data.js"></script><script src="trend.js"></script>
+<script>
+const W = 560, H = 290, s28 = idx("2026-11-10");
+const s7 = idx("2026-12-01"), hv = idx("2026-12-02");
+const i1 = drawTrend(document.getElementById("c1"), W, H, { start: s7, len: 7, forecast: true, hover: hv - s7 });
+document.getElementById("r1").innerHTML = readout(hv, i1);
+document.getElementById("w2").innerHTML = whoControl(s28, 28, "walkin");
+drawTrend(document.getElementById("c2"), W, H, { start: s28, len: 28, who: "walkin", forecast: true });
+const wv = series("revenue", null, "walkin"), wm = matched(wv, s28, 28);
+document.getElementById("n2").textContent = `Shop customers revenue RM ${money(total(wv, s28, 28))} · ${pct(wm.pct)} vs prior · ${wm.n} matched days`;
+drawTrend(document.getElementById("c3"), W, H, { start: s28, len: 28, cat: "Decorating", forecast: true });
+document.getElementById("n3").textContent = `Decorating RM ${money(total(DATA.categories["Decorating"], s28, 28))} · sold on 1 of 25 imported days`;
+drawTrend(document.getElementById("c4"), W, 200, { start: s28, len: 28, cat: "Bundles", forecast: true });
+document.getElementById("t5").innerHTML = table(s28, 28, 8);
+const sN = idx("2026-11-01");
+drawTrend(document.getElementById("c6"), W, H, { start: sN, len: 30, forecast: true });
+const nm = matched(series("revenue"), sN, 30);
+document.getElementById("n6").textContent = `Revenue RM ${money(total(series("revenue"), sN, 30))} · ${pct(nm.pct)} vs October · ${nm.n} matched days`;
+</script>
+</body></html>

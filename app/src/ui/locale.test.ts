@@ -76,6 +76,8 @@ const FILES = [
   "ui/shop/chrome.tsx",
   "ui/shop/checkout.tsx",
   "ui/shop/my-order.tsx",
+  // Q56: the customer's order alerts (review r1).
+  "ui/shop/order-alerts.tsx",
   "ui/shop/format.ts",
   "ui/staff/online.tsx",
   "ui/owner/online-cards.tsx",
@@ -101,6 +103,39 @@ const FILES = [
   "ui/owner/festival-card.tsx",
   "app/shop/kit/[id]/page.tsx",
   "app/shop/kit/[id]/kit-picker.tsx",
+  // The customer app rebuilt to pic/v3-customer (grilling-log Q55).
+  "app/shop/browse/page.tsx",
+  "app/shop/recipes/page.tsx",
+  "app/shop/checkout/page.tsx",
+  "app/shop/terms/page.tsx",
+  "app/shop/privacy/page.tsx",
+  "ui/shop/rows.tsx",
+  "ui/shop/add-quantity.tsx",
+  // The Reports sales trend (result/prototypes/reports-trend, 2026-12-07).
+  "ui/owner/report-trend.tsx",
+  "ui/owner/sales-trend-model.ts",
+  // Connect the shop's POS (pic/stockvia-shop-8-pos-connect.png; computer: 8b).
+  "ui/owner/pos-connect.tsx",
+  "app/owner/setup/connect/pos/page.tsx",
+  "app/owner/setup/connect/pos/actions.ts",
+  "ui/alert-copy.ts",
+  // The month's buy plan (result/demand-forecast/README.md §9).
+  "app/owner/buy/month/page.tsx",
+  "app/owner/buy/page.tsx",
+  // Less waste (ticket real-shop/20, pic/stockvia-shop-9-trust-and-waste.png 48–52).
+  "ui/owner/less-waste.tsx",
+  "ui/staff/waste-tasks.tsx",
+  "app/owner/waste/page.tsx",
+  "app/owner/waste/donate/[product]/[date]/page.tsx",
+  "app/owner/waste/batch/[product]/[date]/page.tsx",
+  "app/owner/waste/month/page.tsx",
+  // The trust ladder (ticket real-shop/19, pic/stockvia-shop-9-trust-and-waste.png 44–47 and 53).
+  "ui/owner/trust-ladder.tsx",
+  "ui/owner/trust-actions.tsx",
+  "app/owner/suppliers/trust-actions.ts",
+  "app/owner/suppliers/[supplier]/allow/page.tsx",
+  "app/owner/orders/[order]/check/page.tsx",
+  "app/owner/page.tsx",
 ];
 
 /** The English texts a file passes to t(…) / translate(locale, …), its TITLES map and PageHeader props. */
@@ -181,5 +216,23 @@ describe("whole-order answers handed to the Owner are explained in zh and ms (re
     "No answer from Penang Baking Supply is waiting for you",
   ])("%s", (reason) => {
     for (const locale of ["zh", "ms"] as const) expect(explain(locale, reason)).not.toBe(reason);
+  });
+});
+
+describe("counts carry thousands separators in every language (review r2 nit)", () => {
+  it("a whole number of 1,000 or more is grouped", () => {
+    expect(translate("en", "{lines} lines · {receipts} receipts", { lines: 33657, receipts: 4210 })).toBe("33,657 lines · 4,210 receipts");
+    expect(translate("zh", "{lines} lines", { lines: 33657 })).toBe("33,657 行");
+    expect(translate("ms", "{lines} lines", { lines: 33657 })).toBe("33,657 baris");
+    expect(translate("en", "{count} lines", { count: 999 })).toBe("999 lines");
+  });
+
+  it("never an id, a code, a year or an order number", () => {
+    expect(translate("en", "message {id}", { id: 1234 })).toBe("message 1234");
+    expect(translate("en", "{year} {order} {number} {code} {postcode}", { year: 2027, order: 1041, number: 1042, code: 4821, postcode: 46400 })).toBe("2027 1041 1042 4821 46400");
+  });
+
+  it("leaves text and decimals as they were given", () => {
+    expect(translate("en", "{amount} · {kg}", { amount: "RM 4,727.60", kg: 1234.5 })).toBe("RM 4,727.60 · 1234.5");
   });
 });

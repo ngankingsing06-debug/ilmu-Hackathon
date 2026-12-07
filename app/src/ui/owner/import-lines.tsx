@@ -1,11 +1,11 @@
 import { localeTags, translate, type Locale } from "../locale";
 
 type Line = {
-  id: number; at: string; source: "owner" | "upload_link" | "setup"; covers: { from: string; to: string };
+  id: number; at: string; source: "owner" | "upload_link" | "setup" | "pos"; covers: { from: string; to: string };
   receipts: number; lines: number; refunds: number; newProducts: number; canUndo: boolean; undoneAt: string | null;
 };
 
-const SOURCE = { owner: "You", upload_link: "POS computer", setup: "Setup" } as const;
+const SOURCE = { owner: "You", upload_link: "POS computer", setup: "Setup", pos: "Loyverse" } as const;
 
 /**
  * Each POS import of the last 7 days on the Owner home page, with Undo for 24 hours (spec "Upload-only device

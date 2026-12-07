@@ -195,7 +195,12 @@ export function generateReceipts(seed: number, catalogue: Sku[]): Generated {
       while (chosen.size < n) chosen.add(r.weighted(pool, (s) => s.p * u.get(s.code)!));
       const tags: string[] = [];
       if (chosen.has(shortening) && !chosen.has(improver) && r.chance(PAIRS.tradeOnly.confidence)) { chosen.add(improver); tags.push("pair:trade-only"); }
-      const lines = [...chosen].map((s) => line(s, s.byWeight ? r.int(2, 10) : r.pick(RATES.tradeQuantities), day.date, "sale", RATES.tradePriceFactor));
+      const tradeQuantity = (s: Sku) => {
+        const wanted = s.byWeight ? r.int(2, 10) : r.pick(RATES.tradeQuantities);
+        const cap = Math.max(1, Math.floor(RATES.tradeLineMaxRm / (priceOn(s, day.date) * RATES.tradePriceFactor)));
+        return Math.min(wanted, cap);
+      };
+      const lines = [...chosen].map((s) => line(s, tradeQuantity(s), day.date, "sale", RATES.tradePriceFactor));
       today.push(receipt("trade", lines, tags, r.chance(RATES.tradeFlagged)));
     }
 

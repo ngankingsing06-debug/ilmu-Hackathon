@@ -32,6 +32,36 @@ export function checkShopSecrets(env: Env = process.env): void {
   if (session === cookie) throw new Error("Shop mode cannot start: SESSION_SECRET and COOKIE_SECRET must differ.");
 }
 
+/** A running server (`next start`, Vercel); `next dev` and the tests are not. */
+const production = (env: Env) => env.NODE_ENV === "production";
+
+/**
+ * The shop's public address (STOCKVIA_SHOP_URL): HitPay sends customers back to it and the shared shop link
+ * names it. A production shop refuses to start without it, so the address is never read from a request's
+ * Host or X-Forwarded-Host header, which the caller chooses (review r2 nit). A local run may go without it.
+ */
+export function checkShopUrl(env: Env = process.env): void {
+  if (!production(env)) return;
+  const value = env.STOCKVIA_SHOP_URL?.trim();
+  if (!value) throw new Error("Shop mode cannot start: STOCKVIA_SHOP_URL is missing. Set it to the shop's https:// address.");
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error("Shop mode cannot start: STOCKVIA_SHOP_URL must be the shop's https:// address.");
+  }
+  const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+  if (url.protocol !== "https:" && !(local && url.protocol === "http:")) throw new Error("Shop mode cannot start: STOCKVIA_SHOP_URL must be the shop's https:// address.");
+}
+
+/** The shop page's own origin: STOCKVIA_SHOP_URL's, or on a local run without it http://localhost:<PORT>. */
+export function shopOriginFrom(env: Env = process.env): string {
+  const value = env.STOCKVIA_SHOP_URL?.trim();
+  if (value) return new URL(value).origin;
+  if (production(env)) throw new Error("STOCKVIA_SHOP_URL is missing: set it to the shop's https:// address.");
+  return `http://localhost:${env.PORT?.trim() || "3000"}`;
+}
+
 /** For the demo's own actions (choose a role, reset the demo): refused in the real shop. */
 export function demoOnly(what: string, env: Env = process.env): void {
   if (appMode(env) === "shop") throw new Error(`${what} is only in the demo.`);

@@ -1,0 +1,75 @@
+festival,planted_item,planted_retail_factor,sku,product,learned_retail_lift
+cny,pineapple jam,5.4,SMP-0063,SMP-Mak Teh Pineapple jam (weighed) per kg,4.932775638127596
+cny,pineapple jam,5.4,SMP-0064,SMP-Mak Teh Pineapple jam 500 g tub,5.6691521411062284
+cny,pineapple tart moulds,6.75,SMP-0110,SMP-Dapur Ayu Pineapple tart mould 1 pc,6.621264019045009
+cny,pineapple tart moulds,6.75,SMP-0111,SMP-Dapur Ayu Pineapple tart mould large 1 pc,6.270624456361857
+cny,cookie jars,8.100000000000001,SMP-0154,SMP-Ceria Cookie jar 500 ml,6.867756406557081
+cny,cookie jars,8.100000000000001,SMP-0155,SMP-Ceria Cookie jar 1 L,9.892646730441923
+cny,butter,2.7,SMP-0028,SMP-Lembu Emas Unsalted butter 250 g,2.688026764799855
+cny,butter,2.7,SMP-0029,SMP-Padang Hijau Unsalted butter 250 g,2.6534905211954842
+cny,butter,2.7,SMP-0030,SMP-Lembu Emas Salted butter 250 g,2.39942523124963
+cny,butter,2.7,SMP-0031,SMP-Lembu Emas Unsalted butter block 1 kg,2.0843255275870747
+cny,butter,2.7,SMP-0038,SMP-Padang Hijau Butter blend 1 kg,1.1866258427214502
+cny,butter,2.7,SMP-0059,SMP-Kakao Mas Cocoa butter 500 g,1.6453136361797946
+cny,butter,2.7,SMP-0099,SMP-Wangi Butter vanilla flavour 30 ml,1.0950182963314767
+cny,melon seeds,5.4,SMP-0080,SMP-Kebun Raya Melon seeds 100 g,5.8552700134153035
+cny,ammonium bicarbonate,4.050000000000001,SMP-0094,SMP-Ragi Mas Ammonium bicarbonate 100 g,4.105975237784926
+cny,kuih bangkit mould,5.4,SMP-0113,SMP-Dapur Ayu Kuih bangkit mould 1 pc,7.807699182791622
+cny,kuih bangkit set (bundle),8.100000000000001,SMP-0163,SMP-BND Kuih Bangkit Set (mould + tapioca 1 kg) set,7.107011645369965
+cny,tapioca starch,3.375,SMP-0014,SMP-Bintang Gandum Tapioca starch 500 g,3.269916340490254
+cny,tapioca starch,3.375,SMP-0015,SMP-Bintang Gandum Tapioca starch 1 kg,3.527641211350871
+cny,cookie press,4.050000000000001,SMP-0112,SMP-Dapur Ayu Cookie press 1 pc,2.448381453051884
+cny,almond nibs,2.0250000000000004,SMP-0073,SMP-Kebun Raya Almond nibs 100 g,1.652437972439995
+raya,cookie jar 1 L,7.800000000000001,SMP-0155,SMP-Ceria Cookie jar 1 L,7.568024098311512
+raya,butter,2.3400000000000003,SMP-0028,SMP-Lembu Emas Unsalted butter 250 g,2.1971425727952747
+raya,butter,2.3400000000000003,SMP-0029,SMP-Padang Hijau Unsalted butter 250 g,1.9299143295399632
+raya,butter,2.3400000000000003,SMP-0030,SMP-Lembu Emas Salted butter 250 g,1.9602515626749377
+raya,butter,2.3400000000000003,SMP-0031,SMP-Lembu Emas Unsalted butter block 1 kg,1.6259852220600928
+raya,butter,2.3400000000000003,SMP-0038,SMP-Padang Hijau Butter blend 1 kg,1.4051851219916156
+raya,butter,2.3400000000000003,SMP-0059,SMP-Kakao Mas Cocoa butter 500 g,1.0775266488066617
+raya,butter,2.3400000000000003,SMP-0099,SMP-Wangi Butter vanilla flavour 30 ml,1.26423138970613
+raya,ghee,3.25,SMP-0032,SMP-Sri Wangi Ghee 400 g,2.3121359685089606
+raya,ghee,3.25,SMP-0033,SMP-Sri Wangi Ghee 800 g,2.6846303191382392
+raya,date paste,5.2,SMP-0071,SMP-Mak Teh Date paste 1 kg,4.513395530116863
+raya,cookie press,5.2,SMP-0112,SMP-Dapur Ayu Cookie press 1 pc,3.8577404070291186
+raya,pineapple jam,2.6,SMP-0063,SMP-Mak Teh Pineapple jam (weighed) per kg,2.068654175232484
+raya,pineapple jam,2.6,SMP-0064,SMP-Mak Teh Pineapple jam 500 g tub,2.893711384300773
+raya,pineapple tart moulds,2.6,SMP-0110,SMP-Dapur Ayu Pineapple tart mould 1 pc,3.2556999893376877
+raya,pineapple tart moulds,2.6,SMP-0111,SMP-Dapur Ayu Pineapple tart mould large 1 pc,1.7457158901187528
+raya,cashew nuts,2.6,SMP-0075,SMP-Kebun Raya Cashew nuts 100 g,1.9553906788627546
+raya,almond slices,2.6,SMP-0072,SMP-Kebun Raya Almond slices 100 g,2.4002382274868657
+raya,chocolate rice,3.9000000000000004,SMP-0057,SMP-Kakao Mas Chocolate rice 200 g,3.5630693567810505
+raya,margarine,2.08,SMP-0034,SMP-Mentari Margarine 1 kg,1.7665854351191563
+raya,margarine,2.08,SMP-0035,SMP-Mentari Margarine 500 g,2.048293227396927
+raya,margarine,2.08,SMP-0037,SMP-Mentari Pastry margarine 1 kg,1.0996193227521942
+christmas,whipping cream,2.3,SMP-0039,SMP-Susu Sejuk Whipping cream 1 L,2.2862070255991465
+christmas,whipping cream,2.3,SMP-0044,SMP-Awan Putih Non-dairy whipping cream 1 kg,1.4839883055759155
+christmas,cooking cream,1.7249999999999999,SMP-0040,SMP-Susu Sejuk Cooking cream 1 L,1.955059017428026
+christmas,cocoa powder,2.3,SMP-0049,SMP-Kakao Mas Cocoa powder 500 g,2.1517707151936785
+christmas,cocoa powder,2.3,SMP-0050,SMP-Kakao Mas Cocoa powder 1 kg,2.908174259675114
+christmas,dark compound chocolate,2.07,SMP-0051,SMP-Kakao Mas Dark compound chocolate 1 kg,2.09589034332367
+christmas,candied fruit,3.4499999999999997,SMP-0082,SMP-Kebun Raya Candied fruit mix 100 g,3.35041703736995
+christmas,cream cheese,1.7249999999999999,SMP-0041,SMP-Susu Sejuk Cream cheese 250 g,1.4112018146453933
+christmas,cream cheese,1.7249999999999999,SMP-0042,SMP-Susu Sejuk Cream cheese block 1 kg,1.2907693639790758
+christmas,raisins,2.3,SMP-0008,SMP-Mawar Self-raising flour 1 kg,1.3777312005656506
+christmas,raisins,2.3,SMP-0078,SMP-Kebun Raya Raisins 100 g,1.8877882986406873
+christmas,walnuts,1.7249999999999999,SMP-0076,SMP-Kebun Raya Walnuts 100 g,1.2528485695829588
+christmas,dried cranberries,2.3,SMP-0079,SMP-Kebun Raya Dried cranberries 100 g,2.3380456379469545
+deepavali,ghee,3.3600000000000003,SMP-0032,SMP-Sri Wangi Ghee 400 g,2.909859581785257
+deepavali,ghee,3.3600000000000003,SMP-0033,SMP-Sri Wangi Ghee 800 g,2.7728421018807676
+deepavali,rice flour,3.3600000000000003,SMP-0012,SMP-Bintang Gandum Rice flour 500 g,2.9525261791741464
+deepavali,rice flour,3.3600000000000003,SMP-0013,SMP-Bintang Gandum Glutinous rice flour 500 g,1.527957300107191
+deepavali,glutinous rice flour,1.6800000000000002,SMP-0013,SMP-Bintang Gandum Glutinous rice flour 500 g,1.527957300107191
+deepavali,white sesame,2.8000000000000003,SMP-0081,SMP-Kebun Raya White sesame 100 g,2.3132898005291516
+deepavali,gel colours,1.6800000000000002,SMP-0103,SMP-Pelangi Gel colour red 20 g,1.0939699263570066
+deepavali,gel colours,1.6800000000000002,SMP-0104,SMP-Pelangi Gel colour green 20 g,1.1559941474824476
+deepavali,gel colours,1.6800000000000002,SMP-0105,SMP-Pelangi Gel colour yellow 20 g,1.9276725731207158
+deepavali,gel colours,1.6800000000000002,SMP-0106,SMP-Pelangi Gel colour blue 20 g,1.4963801014179041
+deepavali,gel colours,1.6800000000000002,SMP-0107,SMP-Pelangi Gel colour black 20 g,1.4610263335968223
+deepavali,gel colours,1.6800000000000002,SMP-0108,SMP-Pelangi Gel colour pink 20 g,1.775512922764519
+deepavali,gel colours,1.6800000000000002,SMP-0109,SMP-Pelangi Gel colour purple 20 g,2.0913547947119775
+mid-autumn,white lotus paste (weighed),4.4,SMP-0065,SMP-Mak Teh White lotus paste (weighed) per kg,4.164214716167811
+mid-autumn,red bean paste,2.2,SMP-0067,SMP-Mak Teh Red bean paste (weighed) per kg,1.8181586800413634
+mid-autumn,mung bean paste,2.2,SMP-0068,SMP-Mak Teh Mung bean paste (weighed) per kg,1.8740703173949151
+mid-autumn,golden syrup,3.3000000000000003,SMP-0026,SMP-Manis Jaya Golden syrup 500 g,3.593137554808413
+mid-autumn,melon seeds,1.6500000000000001,SMP-0080,SMP-Kebun Raya Melon seeds 100 g,1.7279366650623174

@@ -1,9 +1,9 @@
 "use server";
 
-import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { wordsFor } from "../../errors";
+import { shopOriginFrom } from "../../mode";
 import { requireRole } from "../../session";
 import { shopOnline } from "../../store";
 
@@ -26,14 +26,6 @@ const refresh = () => {
   }
 };
 
-async function origin(): Promise<string> {
-  const configured = process.env.STOCKVIA_SHOP_URL?.trim();
-  if (configured) return new URL(configured).origin;
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
-  return `${proto}://${host}`;
-}
 
 const CONNECTIONS = "/owner/workspace?view=connections";
 
@@ -41,7 +33,7 @@ const CONNECTIONS = "/owner/workspace?view=connections";
 export async function startTestPayment(): Promise<void> {
   let to: string;
   try {
-    to = (await (await payments()).startTest(await origin())).url;
+    to = (await (await payments()).startTest(shopOriginFrom(process.env))).url;
   } catch (e) {
     unstable_rethrow(e);
     to = `${CONNECTIONS}&problem=${encodeURIComponent(wordsFor(e))}`;

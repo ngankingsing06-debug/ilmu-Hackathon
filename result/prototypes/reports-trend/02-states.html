@@ -1,0 +1,83 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Reports: sales trend states (design)</title>
+<link rel="stylesheet" href="board.css"><style>
+body { width:1560px; }
+.grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:20px; flex:1; }
+.state .card { padding:16px 18px 12px; }
+.state .lab { font-size:13px; font-weight:800; color:var(--navy); margin:0 0 6px 4px; }
+.state .lab span { font-weight:500; color:var(--gray-600); }
+.row { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px; }
+.row h2 { font-size:17px; font-weight:800; color:var(--navy); }
+.note { font-size:12px; color:var(--gray-600); margin-top:6px; }
+.zh { font-size:12px; color:var(--gray-800); margin:6px 0 0 4px; }
+.metric span { padding:5px 10px; font-size:12px; }
+</style></head>
+<body>
+<div class="board">
+  <div class="side">
+    <span class="tag">📈 Owner · Reports · 2/4 状态</span>
+    <h1>趋势图的 6 种状态</h1>
+    <div class="sub">同一个画法、同一份数据（data/sample-shop），切换的东西不同</div>
+    <ol>
+      <li><span class="n">1</span><span><b>比较上期</b>：上期画成灰色虚线、不填色；图下的读数同时写两期那天的数字。</span></li>
+      <li><span class="n">2</span><span><b>切到 Receipts</b>：同一组分段按钮；纵轴、标注、预测都换成小票数（预测来源见下）。</span></li>
+      <li><span class="n">3</span><span><b>选了一个分类</b>：下拉框变成那个分类，旁边有「Clear」；标题写清楚现在看什么；分类只有营收。</span></li>
+      <li><span class="n">4</span><span><b>56 天</b>：日期刻度每 2 周一个，都在星期一。</span></li>
+      <li><span class="n">5</span><span><b>没资料</b>：不画空图，直接说没有导入、去哪里导入。</span></li>
+      <li><span class="n">6</span><span><b>只有 1 天</b>：只画那一天，说明几天以后才有线和标注。</span></li>
+    </ol>
+    <div class="ref"><b>预测什么时候出现</b>：范围的最后一天是今天、而且没开 Compare（所以 1、5、6 没有预测）。7 天和 This month 也有，画法见 4/4。<br><b>预测的来源</b>：Revenue = 逐件商品预测 × 售价；Selling packs = 逐件商品预测加总；Receipts 没有逐件模型，用「过去 8 周同一个星期几」的小票数（状态 2）。区间都是 10%–90%。<br><b>原因那一行</b>只在 All products 出现（大单和批发单是整张小票，不分分类）。<br>最低点的标注一律在图下方，最高在图上方。</div>
+  </div>
+  <div class="grid">
+    <div class="state"><div class="lab">1 · Compare previous period <span>· 28 days · forecast hidden</span></div><div class="card">
+      <div class="row"><h2>Sales trend</h2><div class="tools"><div class="metric"><span class="on">Revenue</span><span>Receipts</span><span>Selling packs</span></div><div class="toggle"><span class="switch on"></span>Compare</div></div></div>
+      <div class="legend"><span><i class="line"></i>10 Nov – 7 Dec, 7-day average</span><span><i class="prev"></i>13 Oct – 9 Nov</span><span><i class="dot"></i>Each day</span></div>
+      <div id="c1"></div><div class="readout" id="r1"></div><div class="note" id="n1"></div></div></div>
+
+    <div class="state"><div class="lab">2 · Receipts <span>· 28 days</span></div><div class="card">
+      <div class="row"><h2>Sales trend</h2><div class="tools"><div class="metric"><span>Revenue</span><span class="on">Receipts</span><span>Selling packs</span></div><div class="toggle"><span class="switch"></span>Compare</div></div></div>
+      <div class="legend"><span><i class="line"></i>7-day average</span><span><i class="dot"></i>Each day</span><span><i class="fc"></i><i class="fcdot"></i>Forecast</span><span><i class="gap"></i>Not imported</span></div>
+      <div id="c2"></div><div class="note" id="n2"></div></div></div>
+
+    <div class="state"><div class="lab">3 · A category picked <span>· from a card or the dropdown</span></div><div class="card">
+      <div class="row"><div><h2>Butter and fats</h2><div class="cap">Revenue only · 10 Nov – 7 Dec</div></div><div style="display:flex;align-items:center"><span class="select set" style="min-width:0">Product scope: Butter and fats ▾</span><span class="clear">Clear ✕</span></div></div>
+      <div class="legend"><span><i class="line"></i>7-day average</span><span><i class="dot"></i>Each day</span><span><i class="fc"></i><i class="fcdot"></i>Forecast</span><span><i class="gap"></i>Not imported</span></div>
+      <div id="c3"></div><div class="note" id="n3"></div></div><div class="zh">下面的「Butter and fats」小卡同时加粗框；Clear 回到 All products。</div></div>
+
+    <div class="state"><div class="lab">4 · 56 days</div><div class="card">
+      <div class="row"><h2>Sales trend</h2><div class="tools"><div class="metric"><span class="on">Revenue</span><span>Receipts</span><span>Selling packs</span></div><div class="toggle"><span class="switch"></span>Compare</div></div></div>
+      <div class="legend"><span><i class="line"></i>7-day average</span><span><i class="dot"></i>Each day</span><span><i class="fc"></i><i class="fcdot"></i>Forecast</span><span><i class="gap"></i>Not imported</span></div>
+      <div id="c4"></div><div class="why" id="w4"></div><div class="note" id="n4"></div></div></div>
+
+    <div class="state"><div class="lab">5 · No sales imported <span>· custom range 5 – 7 Dec</span></div><div class="card">
+      <div class="row"><h2>Sales trend</h2><div class="cap">Custom · 5 Dec – 7 Dec</div></div>
+      <div id="c5"></div></div><div class="zh">三个大数字显示「—」；按钮去 Integrations 导入 POS。</div></div>
+
+    <div class="state"><div class="lab">6 · One day of data <span>· custom range 4 Dec</span></div><div class="card">
+      <div class="row"><h2>Sales trend</h2><div class="cap">Custom · Fri 4 Dec</div></div>
+      <div id="c6"></div><div class="note">One day imported. The line needs 2 days; the high and low labels need 3 different values.</div></div></div>
+  </div>
+</div>
+<script src="data.js"></script><script src="trend.js"></script>
+<script>
+const W = 560, H = 290, s28 = idx("2026-11-10");
+const note = (m, start, len, cat) => { const c = matched(series(m, cat), start, len); return `${cat ?? LABEL[m]} ${fmt(m, total(series(m, cat), start, len))} · ${pct(c.pct)} vs prior · ${c.n} matched days`; };
+const hv = idx("2026-11-30");
+const i1 = drawTrend(document.getElementById("c1"), W, H, { start: s28, len: 28, compare: true, forecast: true, hover: hv - s28 });
+document.getElementById("r1").innerHTML = readout(hv, i1, { compareLen: 28 });
+document.getElementById("n1").textContent = note("revenue", s28, 28);
+drawTrend(document.getElementById("c2"), W, H, { start: s28, len: 28, metric: "receipts", forecast: true });
+document.getElementById("n2").textContent = note("receipts", s28, 28);
+drawTrend(document.getElementById("c3"), W, H, { start: s28, len: 28, cat: "Butter and fats", forecast: true });
+document.getElementById("n3").textContent = note("revenue", s28, 28, "Butter and fats");
+const s56 = idx("2026-10-13");
+const i4 = drawTrend(document.getElementById("c4"), W, H, { start: s56, len: 56, forecast: true });
+document.getElementById("w4").innerHTML = `<span class="hi"><b>${dLong(i4.hiI)}</b>: ${why(i4.hiI)}</span><span><b>${dLong(i4.loI)}</b>: ${why(i4.loI)}</span>`;
+document.getElementById("n4").textContent = note("revenue", s56, 56);
+drawTrend(document.getElementById("c5"), W, 200, { start: idx("2026-12-05"), len: 3 });
+document.getElementById("c5").insertAdjacentHTML("beforeend", `<div style="margin-top:10px"><span class="pill on" style="display:inline-block;background:#172A43;color:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700">Import POS sales ›</span></div>`);
+drawTrend(document.getElementById("c6"), W, 200, { start: idx("2026-12-04"), len: 1 });
+const one = DATA.daily[idx("2026-12-04")];
+document.getElementById("c6").insertAdjacentHTML("afterbegin", `<div class="cap" style="margin-bottom:4px">Fri 4 Dec · <b style="color:#172A43">RM ${money(one[0])}</b> · ${one[1]} receipts · ${int(one[2])} packs</div>`);
+</script>
+</body></html>

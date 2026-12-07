@@ -203,6 +203,21 @@ describe("the customer shop in the app", () => {
     expect(await front.doorOptions("46400")).toBeNull();
   });
 
+  it("a shelf's + comes back to the shelf; a kit changed from the cart keeps its count, added again it is one more (pic/v3-customer)", async () => {
+    await shopSetUp();
+    const actions = await import("./shop/actions");
+    const { CART_COOKIE } = await import("./shop/cart");
+    await expect(actions.addToCart(form({ productId: String(tin), quantity: "1", back: "/shop/browse?shelf=Tins and trays" }))).rejects.toThrow("redirect /shop/browse?shelf=Tins+and+trays&added=1");
+    jar.delete(CART_COOKIE);
+    await expect(actions.addKitToCart(form({ kitId: "7" }))).rejects.toThrow("redirect /shop/cart");
+    await expect(actions.addKitToCart(form({ kitId: "7" }))).rejects.toThrow("redirect /shop/cart");
+    expect(jar.get(CART_COOKIE)).toBe(JSON.stringify({ i: [], s: [], k: [[7, 2, []]] }));
+    await expect(actions.addKitToCart(form({ kitId: "7", without: "12", change: "1" }))).rejects.toThrow("redirect /shop/cart");
+    expect(jar.get(CART_COOKIE)).toBe(JSON.stringify({ i: [], s: [], k: [[7, 2, [12]]] }));
+    await expect(actions.addKitToCart(form({ kitId: "7", without: "12" }))).rejects.toThrow("redirect /shop/cart");
+    expect(jar.get(CART_COOKIE)).toBe(JSON.stringify({ i: [], s: [], k: [[7, 3, [12]]] }));
+  });
+
   it("the night job closes ended holds and deletes old customer data; the demo has no shop page", async () => {
     await shopSetUp();
     const shop = await import("./shop/actions");

@@ -23,7 +23,8 @@ const yes = (text: string, fallback: boolean) => (text === "" ? fallback : /^(ye
 
 export function parseSuppliersSheet(csv: string): SupplierRow[] {
   return read(csv, ["supplier", "whatsapp", "lead_days", "order_cycle_days"], (get, line) => {
-    const whatsapp = get("whatsapp").replace(/[\s+-]/g, "");
+    // A local number ("011-1000 003") is kept as WhatsApp writes it ("60111000003"), so replies find their Supplier (review r1, I-6).
+    const whatsapp = get("whatsapp").replace(/[\s+()-]/g, "").replace(/^0/, "60");
     if (!/^[0-9]{8,15}$/.test(whatsapp)) throw new Error(`Line ${line}: WhatsApp number "${get("whatsapp")}" should be 8 to 15 digits, like 60123456789`);
     if (!get("supplier")) throw new Error(`Line ${line}: no Supplier name`);
     return { name: get("supplier"), whatsapp, leadDays: number(get("lead_days"), "lead_days", line), orderCycleDays: number(get("order_cycle_days"), "order_cycle_days", line, 1), delivers: yes(get("delivers"), true) };

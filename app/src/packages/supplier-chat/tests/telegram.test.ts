@@ -101,6 +101,30 @@ describe("binding a Supplier's chat with their one-time link", () => {
     expect(sentTexts(http.calls)[0]!.text).toBe("Hi! This chat is for Kedai Ah Hock's Suppliers. Please tap the link Kedai Ah Hock sent you to connect.");
     expect((await chat.conversation(b)).messages).toEqual([]);
   });
+
+  // Owner/supplier session task 1: a link opened from WhatsApp arrived as a plain /start, without its code.
+  it("a plain /start (the link lost its code) is told to type /start and the code; nothing is linked", async () => {
+    const { db, b } = await shop();
+    const { chat, http } = chatOn(db, SENT_OK(75));
+    expect(await chat.receive(update(9001, { text: "/start" }))).toEqual({ ok: true, outcome: "stranger", supplierId: null });
+    const answer = sentTexts(http.calls)[0]!.text;
+    expect(answer).toContain("/start");
+    expect(answer).toMatch(/code/i);
+    expect(answer).not.toBe("Hi! This chat is for Kedai Ah Hock's Suppliers. Please tap the link Kedai Ah Hock sent you to connect.");
+    expect((await chat.suppliers()).find((s) => s.id === b)!.telegram).toBe("not-tapped");
+  });
+
+  it("the invite also gives the code to type, for when the link opens the chat without it", async () => {
+    const { db, b } = await shop();
+    const { chat } = chatOn(db);
+    const made = await chat.makeLink(b);
+    const code = codeOf(made.link);
+    expect(made.invite).toContain(made.link);
+    expect(made.invite).toContain(`/start ${code}`);
+    // The typed line is the same as tapping the link.
+    const { chat: again } = chatOn(db, SENT_OK(76));
+    expect(outcome(await again.receive(update(9002, { text: `/start ${code}` })))).toBe("bound");
+  });
 });
 
 describe("messages in and out", () => {

@@ -72,6 +72,17 @@ export function quoteRequestMessage(input: {
   return prepare(input.supplier.whatsapp, text);
 }
 
+/**
+ * One polite reminder to a Supplier who has not answered our quote request or counter-offer for 12 hours (the
+ * negotiation loop's chase). Written in the shop's language.
+ */
+export function chaseMessage(input: { shop: string; supplier: Supplier; deliverOn: string; language?: MessageLanguage }): PreparedMessage {
+  const lang = input.language ?? "en";
+  const w = WORDS[lang];
+  const text = [w.hello(input.supplier.name), w.chase(input.shop, dateIn(lang, input.deliverOn, "Delivery date")), w.thanks].join("\n\n");
+  return prepare(input.supplier.whatsapp, text);
+}
+
 /** Asking for free delivery or a discount on the whole order from one Supplier (compareOrder's total). */
 export function combinedOrderMessage(input: {
   shop: string;
@@ -116,4 +127,16 @@ export function priceConfirmationMessage(input: {
     w.thanks,
   ].join("\n\n");
   return prepare(input.supplier.whatsapp, text);
+}
+
+/** Cancelling an order Stockvia placed without the Owner's Yes (ADR-0014, screen 46): the Owner taps Send. */
+export function orderCancelMessage(input: { shop: string; supplier: Supplier; order: string; language?: MessageLanguage }): PreparedMessage {
+  const w = WORDS[input.language ?? "en"];
+  return prepare(input.supplier.whatsapp, [w.hello(input.supplier.name), w.cancelOrder(input.shop, input.order), w.thanks].join("\n\n"));
+}
+
+/** Stockvia read a price of theirs wrong on an order it placed (ADR-0014, screens 46 and 53): the shop pays what they quoted. */
+export function misreadMessage(input: { shop: string; supplier: Supplier; order: string; language?: MessageLanguage }): PreparedMessage {
+  const w = WORDS[input.language ?? "en"];
+  return prepare(input.supplier.whatsapp, [w.hello(input.supplier.name), w.misread(input.shop, input.order), w.thanks].join("\n\n"));
 }

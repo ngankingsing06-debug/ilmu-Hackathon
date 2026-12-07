@@ -244,6 +244,8 @@ export function ownerOnlineFor(session: Session): OwnerOnline {
         `select close_lapsed_online_orders($1::timestamptz) as closed, delete_expired_online_customers($1::timestamptz) as deleted`,
         [now],
       );
+      // Q56: a finished order's browsers are forgotten the same night (review r1: not only at the next alert).
+      await session.query(`delete from customer_order_alerts a using online_orders o where o.id = a.order_id and o.closed_at is not null`);
       return { closed: Number(row!.closed), customersDeleted: Number(row!.deleted) };
     },
   };

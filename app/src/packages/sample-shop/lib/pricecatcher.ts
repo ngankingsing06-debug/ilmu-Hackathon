@@ -11,10 +11,12 @@ import { readCsv, splitCsvLine } from "./csv.js";
 const MATCH: Record<AnchorKey, RegExp> = {
   flour: /^TEPUNG GANDUM\b/i,
   sugar: /^GULA (PASIR|PUTIH)\b/i,
-  butter: /^MENTEGA\b/i,
+  // "MENTEGA KACANG" is peanut butter.
+  butter: /^MENTEGA\b(?!\s+KACANG)/i,
   margarine: /^MAR(JERIN|GARIN)\b/i,
-  condensed: /^SUSU PEKAT\b/i,
-  evaporated: /^SUSU SEJAT\b/i,
+  // Shops sell sweetened creamer ("KRIMER MANIS") and filled condensed milk ("SUSU ISIAN PEKAT MANIS") as condensed milk.
+  condensed: /^(SUSU (ISIAN )?PEKAT|KRIMER MANIS)\b/i,
+  evaporated: /^(SUSU|KRIMER) SEJAT\b/i,
   "rice-flour": /^TEPUNG BERAS\b(?!.*PULUT)/i,
   "corn-flour": /^TEPUNG JAGUNG\b/i,
 };

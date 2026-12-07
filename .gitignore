@@ -11,6 +11,11 @@ test-results/
 playwright-report/
 __pycache__/
 *.pyc
+.pytest_cache/
+# Monthly forecast: the backtest cache and the large intermediate tables are rebuilt by pipeline.py
+result/demand-forecast/**/backtest_cache.pkl
+result/demand-forecast/**/features.csv
+result/demand-forecast/**/daily_clean.csv
 
 # Secrets and local data: keys live only in .env, never in the repository
 .env
@@ -29,3 +34,7 @@ app/.data/
 .codex/
 .agents/
 *.zip
+
+# Downloaded and generated datasets (large; licences and sources in data/README.md)
+/data/*
+!/data/README.md

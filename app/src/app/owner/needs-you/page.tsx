@@ -1,4 +1,5 @@
 import { EveningSteps } from "../../../ui/owner/evening-steps";
+import { oldPurchasingPage } from "../old-purchasing";
 import { NeedsYou } from "../../../ui/owner/needs-you";
 import { PageHeader } from "../../../ui/page-header";
 import { TabBar } from "../../../ui/tabbar";
@@ -12,6 +13,7 @@ export const dynamic = "force-dynamic";
 // Needs you (pic/stockvia-quotes-6): what the AI Purchasing Assistant handed to the Owner.
 export default async function OwnerNeedsYouPage() {
   await requireRole("owner");
+  oldPurchasingPage();
   const purchasing = (await appStore()).owner().purchasing;
   const [items, held] = await Promise.all([purchasing.needsYou(), purchasing.heldOrderAsks()]);
   return (

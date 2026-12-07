@@ -1,12 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { DoorOptions } from "../../packages/customer-shop/index";
 import { wordsFor } from "../errors";
+import { shopOriginFrom } from "../mode";
 import { shopOnline } from "../store";
-import { readCart, shopperId, shopperIp, writeCart } from "./cart";
+import { addedBack } from "./back";
+import { capCart, lineMost, readCart, shopperId, shopperIp, writeCart } from "./cart";
 
 /**
  * The customer page's actions (ticket real-shop/11). Nobody is signed in: anyone on the internet can call
@@ -33,7 +34,13 @@ const whole = (form: FormData, name: string) => {
 };
 const text = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
 
-/** Add an item (or more of it). The quantity is capped later by the order function; here only at 999. */
+/** The cart, capped to what one order may take, written back (review 2026-12-07 r2: the order refused it only at the end). */
+async function saveCapped(cart: Parameters<typeof writeCart>[0]): Promise<void> {
+  const { lineLimit } = await (await front()).info();
+  await writeCart(capCart(cart, lineMost(lineLimit)));
+}
+
+/** Add an item (or more of it), up to what one order may take. */
 export async function addToCart(form: FormData): Promise<void> {
   await front();
   const productId = whole(form, "productId");
@@ -43,11 +50,10 @@ export async function addToCart(form: FormData): Promise<void> {
     const line = cart.items.find((l) => l.productId === productId);
     if (line) line.quantity = Math.min(999, line.quantity + quantity);
     else cart.items.push({ productId, quantity });
-    await writeCart(cart);
+    await saveCapped(cart);
     refresh();
   }
-  const back = text(form, "back");
-  redirect(/^\/shop(\/[\w/-]*)?$/.test(back) ? `${back}?added=1` : "/shop/cart");
+  redirect(addedBack(text(form, "back")));
 }
 
 export async function addSetToCart(form: FormData): Promise<void> {
@@ -58,11 +64,10 @@ export async function addSetToCart(form: FormData): Promise<void> {
     const line = cart.sets.find((l) => l.setId === setId);
     if (line) line.quantity = Math.min(999, line.quantity + 1);
     else cart.sets.push({ setId, quantity: 1 });
-    await writeCart(cart);
+    await saveCapped(cart);
     refresh();
   }
-  const back = text(form, "back");
-  redirect(/^\/shop(\/[\w/-]*)?$/.test(back) ? `${back}?added=1` : "/shop/cart");
+  redirect(addedBack(text(form, "back")));
 }
 
 /** A Festival Kit less the items the customer already has (ticket real-shop/15). Adding it again replaces those choices. */
@@ -75,8 +80,10 @@ export async function addKitToCart(form: FormData): Promise<void> {
     const kits = cart.kits ?? [];
     const line = kits.find((l) => l.kitId === kitId);
     const same = line && [...line.without].sort().join() === [...without].sort().join();
-    cart.kits = [...kits.filter((l) => l.kitId !== kitId), { kitId, quantity: same ? Math.min(20, line.quantity + 1) : 1, without }];
-    await writeCart(cart);
+    // "change" from the cart (pic/v3-customer/03, screen 7) keeps how many kits there were; adding again adds one.
+    const changing = text(form, "change") === "1" && line;
+    cart.kits = [...kits.filter((l) => l.kitId !== kitId), { kitId, quantity: changing ? line.quantity : same ? Math.min(20, line.quantity + 1) : 1, without }];
+    await saveCapped(cart);
     refresh();
   }
   redirect("/shop/cart");
@@ -92,7 +99,7 @@ export async function setCartQuantity(form: FormData): Promise<void> {
     if (text(form, "kind") === "kit") cart.kits = (cart.kits ?? []).flatMap((l) => (l.kitId !== id ? [l] : quantity ? [{ ...l, quantity: Math.min(20, quantity) }] : []));
     else if (text(form, "kind") === "set") cart.sets = cart.sets.flatMap((l) => (l.setId !== id ? [l] : quantity ? [{ ...l, quantity }] : []));
     else cart.items = cart.items.flatMap((l) => (l.productId !== id ? [l] : quantity ? [{ ...l, quantity }] : []));
-    await writeCart(cart);
+    await saveCapped(cart);
     refresh();
   }
   redirect("/shop/cart");
@@ -115,6 +122,7 @@ export async function placeOrder(_before: PlaceAnswer, form: FormData): Promise<
     const shop = await front();
     const cart = await readCart();
     if (text(form, "kind") === "delivery") return await placeDelivery(form);
+    if (text(form, "kind") === "pickup" && text(form, "payOnline") === "1") return await placePaidPickup(form);
     const kind = text(form, "kind") === "door" ? "door" : "pickup";
     const placed = await shop.place({
       kind, cart, name: text(form, "name").slice(0, 80), phone: text(form, "phone").slice(0, 30),
@@ -129,14 +137,17 @@ export async function placeOrder(_before: PlaceAnswer, form: FormData): Promise<
   }
 }
 
-/** The shop page's own origin for HitPay's return address: the configured shop URL, else this request's host. */
-async function shopOrigin(): Promise<string> {
-  const configured = process.env.STOCKVIA_SHOP_URL?.trim();
-  if (configured) return new URL(configured).origin;
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
-  return `${proto}://${host}`;
+/** A pickup paid online now (grilling-log Q57): the order, then HitPay's page. The cart is emptied only once HitPay made the page. */
+async function placePaidPickup(form: FormData): Promise<PlaceAnswer> {
+  const online = await shopOnline();
+  if (!online) throw new Error("The shop page is only in the real shop.");
+  const { placed, payUrl } = await online.checkout.pickupAndPay({
+    cart: await readCart(), name: text(form, "name").slice(0, 80), phone: text(form, "phone").slice(0, 30),
+    device: await shopperId(), ip: await shopperIp(), origin: shopOriginFrom(process.env),
+  });
+  await writeCart({ items: [], sets: [] });
+  refresh();
+  return { ok: true, token: placed.token, orderNumber: placed.orderNumber, payUrl };
 }
 
 /**
@@ -149,7 +160,7 @@ async function placeDelivery(form: FormData): Promise<PlaceAnswer> {
   const { placed, payUrl } = await online.checkout.placeAndPay({
     cart: await readCart(), name: text(form, "name").slice(0, 80), phone: text(form, "phone").slice(0, 30),
     quoteId: text(form, "quoteId").slice(0, 64), postcode: text(form, "postcode").slice(0, 10), address: text(form, "address").slice(0, 300),
-    device: await shopperId(), ip: await shopperIp(), origin: await shopOrigin(),
+    device: await shopperId(), ip: await shopperIp(), origin: shopOriginFrom(process.env),
   });
   await writeCart({ items: [], sets: [] });
   refresh();

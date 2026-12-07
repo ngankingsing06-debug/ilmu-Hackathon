@@ -55,8 +55,8 @@ export interface ImportResult {
   importId: number | null;
 }
 
-/** Where an import came from: the Owner's screen, the POS computer's upload-only link, or setup. */
-export type ImportSource = "owner" | "upload_link" | "setup";
+/** Where an import came from: the Owner's screen, the POS computer's upload-only link, setup, or a connected POS. */
+export type ImportSource = "owner" | "upload_link" | "setup" | "pos";
 
 export interface ImportOptions {
   /** When the import happens (ISO with offset); default the database's clock. The 24-hour Undo counts from it. */
@@ -301,6 +301,12 @@ export interface Sales {
    * import added lines to its receipts.
    */
   undoImport(importId: number, now: string): Promise<{ receipts: number; lines: number; products: number }>;
+  /**
+   * Takes receipts out again: cancelled in the POS after they came in (design 40: "A receipt changed or
+   * cancelled in Loyverse is changed here too"). A receipt is its number on its day; its lines and the stock
+   * they moved go with it. Owner only. Returns how many receipts and lines were removed.
+   */
+  removeReceipts(receipts: { posId: string; day: string }[]): Promise<{ receipts: number; lines: number }>;
   /** Owner only: the day with revenue. */
   daySummary(date: string): Promise<DaySummary>;
   /** The day in units: sold, left and Sell-out time per product. Staff may read it. */
@@ -519,7 +525,14 @@ export function salesFor(session: Session, opts: { retail?: boolean } = {}): Sal
       const parsed = parseCsv(csv);
       const mapped = inOurColumns(parsed.header, parsed.rows, format);
       if (mapped.missing) throw new Error(`The POS export is missing the columns ${mapped.missing.join(", ")}`);
-      const problem = retail ? retailRowProblem : rowProblem;
+      // A sale after tomorrow (the shop's day of the import) is a wrong POS clock: counting it would move
+      // "sales up to" into the future and the buy list would order less (build review r3, important 4).
+      const latest = new Date(Date.parse(`${bakeryDay(options.at ?? new Date().toISOString())}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+      const future = (row: Record<string, string>) => {
+        const soldAt = row.sold_at ?? "";
+        return bakeryDay(soldAt) > latest ? `sold_at "${soldAt}" is after tomorrow (${latest}): is the POS clock right?` : null;
+      };
+      const problem = (row: Record<string, string>) => (retail ? retailRowProblem : rowProblem)(row) ?? future(row);
       // A row the bakery cannot count is skipped and reported; it never fails the whole export.
       const skipped: ImportResult["skipped"] = [];
       const bakeryProducts = new Set((await session.query<{ name: string }>(`select name from products`)).map((p) => productKey(p.name)));
@@ -611,7 +624,7 @@ export function salesFor(session: Session, opts: { retail?: boolean } = {}): Sal
 
       const covered = rows.flatMap(({ values: row }) => {
         const soldAt = row.sold_at ?? "";
-        return /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(soldAt) && !Number.isNaN(Date.parse(soldAt)) && realDate(soldAt.slice(0, 10)) ? [bakeryDay(soldAt)] : [];
+        return /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(soldAt) && !Number.isNaN(Date.parse(soldAt)) && realDate(soldAt.slice(0, 10)) && bakeryDay(soldAt) <= latest ? [bakeryDay(soldAt)] : [];
       }).sort();
       const covers = covered.length ? { from: covered[0]!, to: covered.at(-1)! } : null;
 
@@ -823,6 +836,24 @@ export function salesFor(session: Session, opts: { retail?: boolean } = {}): Sal
         await tx.query(`update products set added_by_import = null where added_by_import = $1`, [importId]);
         await tx.query(`update pos_imports set undone_at = $2 where id = $1`, [importId, now]);
         return { receipts: receipts.length, lines: lines.length, products: products.length };
+      });
+    },
+
+    async removeReceipts(receipts) {
+      if (session.actor.role !== "owner") throw new Error("Only the Owner can take receipts out");
+      if (!receipts.length) return { receipts: 0, lines: 0 };
+      return session.transaction(async (tx) => {
+        await tx.query(`select pg_advisory_xact_lock(72640003)`);
+        const ids = (await tx.query<{ id: number }>(
+          `select r.id from sales_receipts r join unnest($1::text[], $2::date[]) as k(pos, day)
+             on r.pos_receipt_id = k.pos and ${DAY} = k.day`,
+          [receipts.map((r) => r.posId), receipts.map((r) => r.day)],
+        )).map((r) => Number(r.id));
+        if (!ids.length) return { receipts: 0, lines: 0 };
+        await tx.query(`delete from stock_movements where sale_line_id in (select id from sales_lines where receipt_id = any($1::bigint[]))`, [ids]);
+        const lines = await tx.query(`delete from sales_lines where receipt_id = any($1::bigint[]) returning id`, [ids]);
+        await tx.query(`delete from sales_receipts where id = any($1::bigint[])`, [ids]);
+        return { receipts: ids.length, lines: lines.length };
       });
     },
 

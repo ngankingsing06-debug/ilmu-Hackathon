@@ -61,6 +61,9 @@ export interface PaymentView {
   paidAt: string | null;
 }
 
+/** What booking-in says about an item's date. */
+export type DateWord = "perishable" | "date on the pack" | "no date needed";
+
 export interface JourneyLine {
   ingredientId: number;
   item: string;
@@ -72,6 +75,8 @@ export interface JourneyLine {
   needsExpiry: boolean;
   /** Days the item usually keeps (setup); null when not known. */
   usualShelfDays: number | null;
+  /** What booking-in says about its date: perishable only when it keeps 120 days or fewer. */
+  dateWord: DateWord;
   /** Today + the item's usual shelf days: what the date field starts with (null: no usual shelf life). */
   expiryDefault: string | null;
   /** After the goods were signed for. */

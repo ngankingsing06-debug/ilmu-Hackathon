@@ -143,7 +143,7 @@ export function buildTruth(input: { seed: number; catalogue: Sku[]; generated: G
       refundReceipts: generated.receipts.filter((x) => x.type === "refund").length,
       receiptsWithAVoid: generated.receipts.filter((x) => x.tags.includes("void")).length,
     }),
-    item("import.trade-receipts", { share: "about 3.5% of receipts", flaggedShare: RATES.tradeFlagged, linesAtLeast: RATES.tradeLines.min, column: "customer_type = trade" }, {
+    item("import.trade-receipts", { share: "about 2.5% of receipts", flaggedShare: RATES.tradeFlagged, linesAtLeast: RATES.tradeLines.min, column: "customer_type = trade" }, {
       tradeReceipts: generated.receipts.filter((x) => x.type === "trade").length,
       flagged: generated.receipts.filter((x) => x.type === "trade" && x.tradeFlag).length,
       unflagged: generated.receipts.filter((x) => x.type === "trade" && !x.tradeFlag).length,

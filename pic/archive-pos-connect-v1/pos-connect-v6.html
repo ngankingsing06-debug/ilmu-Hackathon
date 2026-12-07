@@ -1,0 +1,449 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="board.css"><title>The Owner connects the shop's POS</title>
+<style>
+.board { width: 5748px; }
+.irow { display: flex; align-items: center; gap: 8px; min-height: 50px; border-top: 1px solid var(--gray-100); }
+.irow:first-of-type { border-top: 0; }
+.irow .nm { flex: 1; font-size: 14px; }
+.irow .nm small { display: block; font-size: 12px; color: var(--gray-600); }
+.mini { border: 1.5px solid var(--navy); color: var(--navy); border-radius: 10px; min-height: 44px; min-width: 64px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; background: #fff; }
+.mini.done { background: var(--gold); border-color: var(--gold); color: var(--black); }
+.top .tag { background: transparent; border: 1.5px dashed #fff; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700; }
+.ok { color: var(--navy); font-weight: 800; }
+.brand { background: #fff; border: 1.5px solid var(--gray-100); border-radius: 14px; padding: 7px 12px; margin-bottom: 6px; display: flex; gap: 10px; align-items: center; }
+.brand.sel { border: 2px solid var(--navy); }
+.brand .mark { width: 36px; height: 32px; border-radius: 9px; background: var(--gray-50); border: 1px solid var(--gray-100); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; color: var(--navy); flex: 0 0 36px; }
+.brand .how { font-size: 12px; color: var(--gray-600); white-space: nowrap; }
+.group { font-size: 13px; font-weight: 700; color: var(--gray-600); margin: 10px 2px 6px; }
+.guide li { margin: 0 0 6px 16px; font-size: 12px; line-height: 16px; color: var(--gray-600); }
+.guide b { color: var(--black); }
+.keyrow { display: flex; gap: 8px; align-items: stretch; margin: 6px 0 8px; }
+.secret { flex: 1; background: #fff; border: 1.5px solid var(--navy); border-radius: 12px; padding: 10px 12px; font-family: Consolas, monospace; font-size: 13px; letter-spacing: .06em; }
+.paste { background: #fff; border: 1.5px solid var(--navy); color: var(--navy); border-radius: 12px; padding: 10px 12px; font-weight: 700; font-size: 13px; }
+.stat { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
+.dotline { display: flex; gap: 8px; align-items: center; }
+.live { width: 9px; height: 9px; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 3px var(--gold); flex: 0 0 9px; }
+.wait { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--gray-500); flex: 0 0 9px; }
+.link { background: var(--gray-50); border-radius: 10px; padding: 8px 10px; margin-top: 8px; font-weight: 800; font-size: 15px; color: var(--navy); letter-spacing: .02em; text-align: center; }
+.btn.small, .btn.secondary { padding: 13px 10px; line-height: 20px; }
+.btn.primary:not(.small) { padding: 17px 10px; }
+.check { min-height: 46px; }
+.chip, .top .tag { font-size: 12px !important; }
+.state { font-size: 12px !important; }
+.paste { padding: 13px 12px; }
+.pcbar { background: var(--navy); color: #fff; }
+.card.quiet { background: var(--gray-50); border: 1.5px solid var(--gray-400); }
+.step { display: flex; gap: 10px; align-items: flex-start; }
+.num { width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex: 0 0 24px; }
+.state { font-size: 11px; font-weight: 700; color: var(--gray-600); margin: 12px 2px 5px; }
+</style></head>
+<body><div class="board">
+
+<!-- 36 Pick the POS -->
+<div class="col"><div class="label">36 · Owner · connect step 1: which POS?</div>
+<div class="phone">
+  <div class="top">Stockvia <span class="tag">Sample data</span></div>
+  <div class="body">
+    <div class="crumb">‹ Connect · 1 of 4</div>
+    <div class="steps"><div class="on"></div><div></div><div></div><div></div></div>
+    <h1>Which POS does the shop use?</h1>
+    <div class="cap" style="margin:-4px 0 4px">Its name is on the receipt or the counter screen.</div>
+    <div class="group">Sales come in by themselves</div>
+    <div class="brand sel"><div class="mark">Loy</div><div style="flex:1"><div class="row"><span class="strong">Loyverse</span><span class="how">sign in</span></div><div class="cap">Older history may need Loyverse's paid add-on</div></div></div>
+    <div class="brand"><div class="mark">Easy</div><div style="flex:1"><div class="row"><span class="strong">EasyStore POS</span><span class="how">sign in</span></div><div class="cap">POS needs EasyStore's Growth plan</div></div></div>
+    <div class="brand"><div class="mark">Shpfy</div><div style="flex:1"><div class="row"><span class="strong">Shopify POS</span><span class="how">sign in</span></div></div></div>
+    <div class="group">Staff upload the day's export at closing, 1 minute</div>
+    <div class="brand"><div class="mark">SHub</div><div style="flex:1"><div class="row"><span class="strong">StoreHub</span><span class="how">CSV</span></div></div></div>
+    <div class="brand"><div class="mark">Qash</div><div style="flex:1"><div class="row"><span class="strong">Qashier</span><span class="how">Excel</span></div></div></div>
+    <div class="brand"><div class="mark">AC</div><div style="flex:1"><div class="row"><span class="strong">AutoCount POS</span><span class="how">Excel</span></div></div></div>
+    <div class="brand"><div class="mark">SQL</div><div style="flex:1"><div class="row"><span class="strong">SQL POS</span><span class="how">CSV or Excel</span></div></div></div>
+    <div class="brand"><div class="mark">…</div><div style="flex:1"><div class="row"><span class="strong">Another POS</span><span class="how">CSV or Excel</span></div></div></div>
+    <div class="btn primary">Next: connect Loyverse</div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><span>Orders</span><b>Manage</b></div>
+</div></div>
+
+<!-- 36b EasyStore / Shopify sign in -->
+<div class="col"><div class="label">36b · Owner · EasyStore or Shopify: sign in, allow</div>
+<div class="phone">
+  <div class="top">Stockvia <span class="tag">Sample data</span></div>
+  <div class="body">
+    <div class="crumb">‹ Which POS · 1 of 4</div>
+    <div class="steps"><div class="on"></div><div></div><div></div><div></div></div>
+    <h1>Connect EasyStore</h1>
+    <ul class="card guide">
+      <li>Tap below: EasyStore opens. Sign in as the shop's owner.</li>
+      <li>EasyStore lists what Stockvia asks for: <b>read orders, products and stock</b>. Tap <b>Allow</b>.</li>
+      <li>You come back here to see what would come in, before anything is saved.</li>
+    </ul>
+    <div class="btn primary">Sign in with EasyStore</div>
+    <div class="card" style="margin-top:12px">
+      <div class="strong">No key to copy</div>
+      <div class="cap mt">Stockvia only gets what you allowed. Remove it any time in EasyStore's apps list.</div>
+    </div>
+    <div class="card gold">
+      <div class="strong">Then: check one counter sale</div>
+      <div class="cap mt" style="color:var(--black)">EasyStore's counter sales should arrive as orders. The one-sale check after the import shows it really does in your shop.</div>
+    </div>
+    <div class="note">Shopify POS is the same with Shopify's sign-in. Preview, import, Undo and the one-sale check are as for Loyverse.</div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><span>Orders</span><b>Manage</b></div>
+</div></div>
+
+<!-- 37 Loyverse key -->
+<div class="col"><div class="label">37 · Owner · Loyverse: sign in, or a key</div>
+<div class="phone">
+  <div class="top">Stockvia <span class="tag">Sample data</span></div>
+  <div class="body">
+    <div class="crumb">‹ Which POS · 1 of 4</div>
+    <div class="steps"><div class="on"></div><div></div><div></div><div></div></div>
+    <h1>Connect Loyverse</h1>
+    <div class="card focus">
+      <div class="strong">Sign in with Loyverse</div>
+      <div class="cap mt">Loyverse shows what Stockvia asks for: <b>read receipts, items and stock, and one sale notification</b>. Tap Allow and come back here. No key to copy.</div>
+      <div class="btn primary">Sign in with Loyverse</div>
+    </div>
+    <div class="group">Or use an access key</div>
+    <div class="card">
+      <div class="cap">Easier on the shop computer: open <b>stockvia.my/k/7Q4K-M2XP-H9</b> there (once, 30 minutes) and paste the key on that page; this phone moves on by itself. Or here: Back Office → Access Tokens → + Add access token → Save → Copy.</div>
+      <div class="keyrow"><div class="secret" style="color:var(--gray-600);letter-spacing:0;font-family:inherit">Paste the key here</div><div class="paste">Paste</div></div>
+      <div class="cap">A key opens your whole Loyverse account. Stockvia reads receipts, refunds, items and stock, and adds one sale notification; it changes nothing else, keeps no customers' names or phones, and stores the key encrypted.</div>
+    </div>
+    <div class="btn secondary">Check the key</div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><span>Orders</span><b>Manage</b></div>
+</div></div>
+
+<!-- 37b Shop computer: paste the key -->
+<div class="col"><div class="label">37b · Shop computer · paste the Loyverse key</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Key for Bakeware Corner SS2</small></div>
+  <div class="body">
+    <h1>Paste the Loyverse key</h1>
+    <ul class="card guide">
+      <li>In another tab, open <b>Loyverse Back Office</b> → <b>Access Tokens</b>.</li>
+      <li><b>+ Add access token</b>, name it <b>Stockvia</b>, no end date, <b>Save</b>, <b>Copy</b>.</li>
+      <li>Paste it below. Your phone moves on by itself.</li>
+    </ul>
+    <div class="keyrow"><div class="secret">●●●●●●●●●●●●●●a91f</div><div class="paste">Paste</div></div>
+    <div class="btn primary">Send to the Owner's phone</div>
+    <div class="state" style="margin-top:14px">After Send</div>
+    <div class="card gold">
+      <div class="strong">Sent ✓</div>
+      <div class="cap mt" style="color:var(--black)">The Owner's phone is checking the key. You can close this tab.</div>
+    </div>
+    <div class="note">This page only takes the key, once, within 30 minutes. It shows no sales, stock or prices, and nothing after the key is sent. The code is long and works once; wrong codes show nothing, and repeated tries from one computer are blocked.</div>
+  </div>
+</div></div>
+
+<!-- 38 First pull preview -->
+<div class="col"><div class="label">38 · Owner · first pull: what comes in, before saving</div>
+<div class="phone">
+  <div class="top">Stockvia <span class="tag">Sample data</span></div>
+  <div class="body">
+    <div class="crumb">‹ Connect · 1 of 4</div>
+    <div class="steps"><div class="on"></div><div></div><div></div><div></div></div>
+    <h1>Loyverse connected ✓</h1>
+    <div class="cap" style="margin:-6px 0 8px">Store: Bakeware Corner SS2 · 1 counter</div>
+    <div class="card">
+      <div class="strong">Will be imported</div>
+      <div class="stat mt"><span>Receipts</span><span class="strong">806</span></div>
+      <div class="stat"><span>Lines</span><span class="strong">2,331</span></div>
+      <div class="stat"><span>Sales from – to</span><span class="strong">6 Nov – today 9:57 am</span></div>
+      <div class="stat"><span>New products for the list</span><span class="strong">212</span></div>
+      <div class="stat"><span>Refunds, put back into stock</span><span class="strong">4</span></div>
+      <div class="stat"><span>Cancelled receipts, left out</span><span class="strong">2</span></div>
+      <div class="stat"><span>Already imported</span><span class="strong">0</span></div>
+      <div class="stat"><span>Skipped: a custom amount, no product</span><span class="strong">3</span></div>
+      <div class="cap mt">Days a file already brought in are taken from Loyverse instead, so nothing counts twice.</div>
+    </div>
+    <div class="card gold">
+      <div class="strong">Loyverse gave 31 days</div>
+      <div class="cap mt" style="color:var(--black)">For last year's CNY and Raya: upload old POS exports, or try Loyverse's Unlimited history (USD 5/month, to Loyverse); Stockvia shows what came.</div>
+    </div>
+    <div class="card amber">
+      <div class="strong">The sample data goes first</div>
+      <div class="cap mt" style="color:var(--black)">163 sample products, 40,974 receipts, 6 Suppliers, 27 prices, 2 orders and 14 log lines go first. Nothing of yours is touched.</div>
+      <div class="check" style="border:0;padding-bottom:0"><div class="box on">✓</div><span>Remove the sample data and import</span></div>
+    </div>
+    <div class="btn primary">Import 2,331 lines</div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><span>Orders</span><b>Manage</b></div>
+</div></div>
+
+<!-- 39 Imported + live test -->
+<div class="col"><div class="label">39 · Owner · imported, then try one sale</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <div class="crumb">‹ Connect · 1 of 4</div>
+    <h1>Imported ✓</h1>
+    <div class="card gold">
+      <div class="strong">2,331 lines · 806 receipts · sales up to today 9:57 am</div>
+      <div class="cap mt">4 refunds put back into stock. 212 products added to the list. 3 lines skipped.</div>
+    </div>
+    <div class="btn secondary">Undo this import</div>
+    <div class="cap mt">Until Tue 8 Dec, 10:05 am. Undo also removes sales that came in since and disconnects Loyverse (sign-in or key and sale notification removed; delete a key in Loyverse too), so you can connect again, e.g. to another store. The sample data stays removed.</div>
+    <div class="card focus" style="margin-top:12px">
+      <div class="strong">Check it: one sale at the counter</div>
+      <div class="cap">Wait for the next customer, or ring up one item and cancel it at once: Stockvia shows both.</div>
+      <div class="sep"></div>
+      <div class="dotline"><span class="live"></span><span class="strong">Arrived ✓</span><span class="cap" style="margin-left:auto">10:07:21</span></div>
+      <div class="cap">Butter 250 g × 1 · rung up 10:07:14</div>
+      <div class="dotline mt"><span class="live"></span><span class="strong">Cancelled ✓</span><span class="cap" style="margin-left:auto">10:08:03</span></div>
+      <div class="cap">Not counted as a sale.</div>
+    </div>
+    <div class="cap mt">Times are an example, measured on the shop's own counter. Every hour Stockvia also checks Loyverse for anything missed.</div>
+    <div class="card" style="margin-top:10px"><div class="step"><div class="num">2</div><div style="flex:1"><div class="row"><span class="strong">Items you reorder, today's count</span><span>›</span></div><div class="cap">Loyverse keeps a stock count: one question, then you check 5 items on the shelf.</div></div></div></div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><span>Orders</span><b>Manage</b></div>
+</div></div>
+
+
+<!-- 39b Loyverse step 2 -->
+<div class="col"><div class="label">39b · Owner · Loyverse shop, step 2: today's count</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <div class="crumb">‹ Connect · 2 of 4</div>
+    <div class="steps"><div class="on"></div><div class="on"></div><div></div><div></div></div>
+    <h1>Items you reorder, today's count</h1>
+    <div class="card">
+      <div class="strong">Are deliveries also entered in Loyverse?</div>
+      <div class="opt mt" style="margin-bottom:6px"><div class="radio"></div><div><div class="strong">Yes</div><div class="cap">Stockvia uses Loyverse's stock as it is.</div></div></div>
+      <div class="opt sel" style="margin-bottom:0"><div class="radio"></div><div><div class="strong">No, only sales</div><div class="cap">Loyverse's count is used once, as today's. Then: today's count + deliveries booked in Stockvia − sales.</div></div></div>
+    </div>
+    <div class="card">
+      <div class="strong">Check 5 on the shelf (your biggest sellers)</div>
+      <div class="irow mt"><div class="nm">Butter 250 g<small>Loyverse 12</small></div><div class="mini done">Right ✓</div></div>
+      <div class="irow"><div class="nm">Dark chocolate 500 g<small>Loyverse 9</small></div><div class="mini done">Right ✓</div></div>
+      <div class="irow"><div class="nm">Plain flour 1 kg<small>Loyverse 20 · shelf 18</small></div><div class="mini done">18 ✓</div></div>
+      <div class="irow"><div class="nm">Caster sugar 1 kg<small>Loyverse 15</small></div><div class="mini">Right</div><div class="mini">Change</div></div>
+      <div class="irow"><div class="nm">Cream 1 L<small>Loyverse 4</small></div><div class="mini">Right</div><div class="mini">Change</div></div>
+    </div>
+    <div class="btn primary">Save today's count (2 to check)</div>
+    <div class="cap mt">The other 19 take Loyverse's count. Each Sunday you see any differences.</div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><span>Orders</span><b>Manage</b></div>
+</div></div>
+
+<!-- 39c Sunday differences -->
+<div class="col"><div class="label">39c · Owner · Sunday: stock differences with Loyverse</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <div class="crumb">‹ Needs you</div>
+    <h1>2 stock differences</h1>
+    <div class="cap" style="margin:-6px 0 8px">Sun 13 Dec · your 24 reorder items, Stockvia vs Loyverse</div>
+    <div class="card">
+      <div class="row"><span class="strong">Plain flour 1 kg</span><span class="cap">Stockvia 14 · Loyverse 11</span></div>
+      <div class="cap mt">Loyverse is 3 lower. Often: a sale not rung up as this item, or a pack thrown away and not recorded.</div>
+      <div class="row" style="gap:8px;margin-top:8px"><div class="btn secondary" style="flex:1;margin:0">Use 11</div><div class="btn secondary" style="flex:1;margin:0">Keep 14</div></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="strong">Caster sugar 1 kg</span><span class="cap">Stockvia 8 · Loyverse 10</span></div>
+      <div class="cap mt">Loyverse is 2 higher. Often: a delivery entered in Loyverse but not booked in Stockvia.</div>
+      <div class="row" style="gap:8px;margin-top:8px"><div class="btn secondary" style="flex:1;margin:0">Use 10</div><div class="btn secondary" style="flex:1;margin:0">Keep 8</div></div>
+    </div>
+    <div class="cap">Not sure? Count the shelf: tap the item and type what is there.</div>
+    <div class="note">Nothing changes until you choose. The other 22 items agree. Items you reorder are compared only; Loyverse is never written to.</div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><span>Orders</span><b>Manage</b></div>
+</div></div>
+
+<!-- 40 Connected -->
+<div class="col"><div class="label">40 · Owner · connected: nothing to do</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <div class="crumb">‹ Manage · Connections</div>
+    <h1>Loyverse</h1>
+    <div class="cap" style="margin:-6px 0 8px">Wed 9 Dec</div>
+    <div class="card gold">
+      <div class="dotline"><span class="live"></span><span class="strong">Connected · sales come in by themselves</span></div>
+      <div class="stat mt"><span class="cap">Last sale in</span><span class="strong">Today 10:41 am</span></div>
+      <div class="stat"><span class="cap">Hourly check</span><span>10:00 am · nothing missed</span></div>
+      <div class="stat"><span class="cap">Sun 13 Dec</span><span>first stock comparison</span></div>
+      <div class="stat"><span class="cap">Stock</span><span>count 7 Dec + deliveries − sales</span></div>
+    </div>
+    <div class="card">
+      <div class="strong">Since you connected</div>
+      <div class="stat mt"><span class="cap">First import</span><span>806 receipts</span></div>
+      <div class="stat"><span class="cap">Since then (2 days)</span><span>52 receipts, 1 refund</span></div>
+      <div class="stat"><span class="cap">Daily upload</span><span class="strong">not needed</span></div>
+      <div class="cap mt">A receipt changed or cancelled in Loyverse is changed here too. It is never counted twice.</div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="strong">Signed in to Loyverse</span><span class="cap">since 7 Dec</span></div>
+      <div class="cap">Store Bakeware Corner SS2 · read only, one sale notification. With a key instead, this row shows "Access key · ends a91f" and Replace the key.</div>
+    </div>
+    <div class="btn secondary">Disconnect</div>
+    <div class="cap mt">Stockvia removes its sale notification and its access. Also remove Stockvia in Loyverse (Back Office → Apps), or delete a key in Access Tokens. Sales already in Stockvia stay.</div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><span>Orders</span><b>Manage</b></div>
+</div></div>
+
+<!-- 41 StoreHub daily upload -->
+<div class="col"><div class="label">41 · Owner · StoreHub: upload the day's export</div>
+<div class="phone">
+  <div class="top">Stockvia <span class="tag">Sample data</span></div>
+  <div class="body">
+    <div class="crumb">‹ Which POS · 1 of 4</div>
+    <div class="steps"><div class="on"></div><div></div><div></div><div></div></div>
+    <h1>StoreHub sales</h1>
+    <ul class="card guide">
+      <li>In <b>StoreHub BackOffice</b>, open <b>Offline Transactions</b>.</li>
+      <li>Pick the dates → <b>Export CSV</b>. The first time, take the widest dates it allows.</li>
+      <li>Over 5,000 sales, StoreHub emails a zip: pick the zip as it is.</li>
+    </ul>
+    <div class="drop" style="padding:16px 12px"><div class="strong">Pick the StoreHub file</div><div class="cap">CSV or zip, or drop it here</div></div>
+    <div class="card">
+      <div class="strong">First file: one question</div>
+      <div class="cap mt">Stockvia asks which column is the receipt number (as for any POS) and remembers it. Cancelled sales are left out; refunds put stock back.</div>
+    </div>
+    <div class="card">
+      <div class="strong">Then: the counter computer, once</div>
+      <div class="cap mt">Open <b>stockvia.my/u/K7P2-9QXM-4D</b> on it and bookmark it. The Staff closing the counter drop the day's file there, 1 minute; it shows the steps of the report you used. Remove the link in Connections any time.</div>
+    </div>
+    <div class="card gold">
+      <div class="strong">If the file has one row per sale</div>
+      <div class="cap mt" style="color:var(--black)">The preview says so and saves nothing; try another StoreHub report (Stockvia lists the likely ones) until the preview shows products. Your file stays with you.</div>
+    </div>
+    <div class="cap">StoreHub Pro: StoreHub can give a key through its sales team; Stockvia tests it on your shop before switching.</div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><span>Orders</span><b>Manage</b></div>
+</div></div>
+
+<!-- 41b Qashier -->
+<div class="col"><div class="label">41b · Owner · Qashier: the day's Excel file</div>
+<div class="phone">
+  <div class="top">Stockvia <span class="tag">Sample data</span></div>
+  <div class="body">
+    <div class="crumb">‹ Which POS · 1 of 4</div>
+    <div class="steps"><div class="on"></div><div></div><div></div><div></div></div>
+    <h1>Qashier sales</h1>
+    <ul class="card guide">
+      <li>In <b>QashierHQ</b>, open <b>Transactions</b> → <b>EXPORT</b>.</li>
+      <li>Pick <b>Transaction Details</b> and the dates. Qashier gives an Excel file: pick it as it is.</li>
+      <li>English or Malay column names both work.</li>
+    </ul>
+    <div class="drop" style="padding:16px 12px"><div class="strong">Pick the Qashier file</div><div class="cap">Excel (.xlsx), or drop it here</div></div>
+    <div class="card">
+      <div class="strong">First file: one question</div>
+      <div class="cap mt">Which column is the receipt number, then remembered. "(Voided)" is left out; "Refunded" and "(Partially Refunded)" put back only the lines refunded (if the file does not say which, the preview asks); "Unpaid" is not a sale and is listed in the preview.</div>
+    </div>
+    <div class="card gold">
+      <div class="strong">If the file has one row per sale</div>
+      <div class="cap mt" style="color:var(--black)">The preview says so and saves nothing; try QashierHQ's other exports until it shows products. Your file stays with you.</div>
+    </div>
+    <div class="cap">Then the counter computer's upload link, as for StoreHub. If the export has no current prices, the Staff upload the product list too, once a week.</div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><span>Orders</span><b>Manage</b></div>
+</div></div>
+
+<!-- 41c Counter computer closing upload -->
+<div class="col"><div class="label">41c · Counter computer · Staff at closing</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Sales upload</small></div>
+  <div class="body">
+    <h1>Today's sales</h1>
+    <ul class="card guide">
+      <li>In <b>StoreHub BackOffice</b>: <b>Offline Transactions</b> (the report the Owner set up).</li>
+      <li>Dates: <b>from Sat 5 Dec</b> (last upload) <b>to today</b> → <b>Export CSV</b>.</li>
+      <li>Drop the file here.</li>
+    </ul>
+    <div class="drop" style="padding:16px 12px"><div class="strong">Drop today's file</div><div class="cap">CSV, Excel or zip</div></div>
+    <div class="card gold">
+      <div class="strong">Received ✓ Mon 7 Dec</div>
+      <div class="cap mt" style="color:var(--black)">88 lines · 27 receipts · up to 9:41 pm. You can close this page.</div>
+    </div>
+    <div class="state">If the file is not right, it says so and saves nothing</div>
+    <div class="card amber">
+      <div class="cap" style="color:var(--black)"><b>No product lines:</b> export Offline Transactions, as set up. Still the same? The Owner is told in Needs you.</div>
+      <div class="cap mt" style="color:var(--black)"><b>Already in:</b> only receipts not yet in are added; the rest are skipped.</div>
+    </div>
+    <div class="state">At closing time, nothing came · this page and the phone of the Staff on shift (not on closed days)</div>
+    <div class="card"><div class="strong">Stockvia · Today's sales are not in yet</div><div class="cap">The link works on the phone too: export and drop the file there. Missed tonight? Tomorrow's file covers both days.</div></div>
+  </div>
+</div></div>
+
+<!-- 42 Manage · Connections with POS -->
+<div class="col"><div class="label">42 · Owner · Manage → Connections, POS added on top</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <div class="crumb">‹ Manage</div>
+    <h1>Connections</h1>
+    <div class="card">
+      <div class="row"><span class="strong">POS · Loyverse (sales)</span><span class="chip navy">Connected</span></div>
+      <div class="cap">Last sale in 10:41 am · checked 10:00 am</div>
+      <div class="sep"></div>
+      <div class="row"><span class="strong">Telegram (Suppliers)</span><span class="chip navy">Connected</span></div>
+      <div class="sep"></div>
+      <div class="row"><span class="strong">ILMU (reading replies)</span><span class="chip navy">Connected</span></div>
+      <div class="sep"></div>
+      <div class="row"><span class="strong">Lalamove (transport)</span><span class="chip navy">Connected</span></div>
+      <div class="sep"></div>
+      <div class="row"><span class="strong">Billplz (paying Suppliers)</span><span class="chip notpaid">Waiting approval</span></div>
+      <div class="cap">Until then: you pay in your bank app and tap Paid.</div>
+      <div class="sep"></div>
+      <div class="row"><span class="strong">HitPay (customers paying)</span><span class="chip notpaid">Not yet</span></div>
+      <div class="cap">Until then: pickup and door delivery, paid in person.</div>
+      <div class="sep"></div>
+      <div class="row"><span class="strong">EasyParcel (couriers)</span><span class="chip notpaid">Not yet</span></div>
+      <div class="cap">Until then: no courier option on the shop page.</div>
+    </div>
+    <div class="note">Same list as screen 28, with the POS row added on top. A shop on StoreHub or Qashier shows "POS · StoreHub (daily upload)" with the last file's time. When the POS row has trouble, it changes as on screen 43.</div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><span>Orders</span><b>Manage</b></div>
+</div></div>
+
+<!-- 43 When it goes wrong -->
+<div class="col"><div class="label">43 · Owner · when a sync has trouble</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <div class="state">Connections · Loyverse does not answer once</div>
+    <div class="card quiet">
+      <div class="row"><span class="strong">POS · Loyverse</span><span class="chip line">Trying again</span></div>
+      <div class="cap mt">No answer at 11:00 am; trying every 10 minutes, and in Needs you after 3 hours. Until then, stock after 10:41 am is estimated from usual sales.</div>
+    </div>
+    <div class="state">Connections and Needs you · refused twice</div>
+    <div class="card amber">
+      <div class="row"><span class="strong">! POS · Loyverse</span><span class="chip amber">Access removed</span></div>
+      <div class="cap mt" style="color:var(--black)">Refused at 11:00 and 11:10 am (Stockvia removed in Loyverse, or the sign-in expired). Sales since 10:41 am come in once you sign in again (within 31 days, as Loyverse may keep no more). Until then stock is estimated.</div>
+      <div class="btn primary">Sign in again</div>
+      <div class="cap">Connected with a key: "Key stopped working" and Paste a new key.</div>
+    </div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><span>Orders</span><b>Manage</b></div>
+</div></div>
+
+<!-- 43b More states -->
+<div class="col"><div class="label">43b · Owner · while connecting: 3 states</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <div class="state">At step 37 · the key is refused</div>
+    <div class="card amber">
+      <div class="strong">Loyverse did not accept this key</div>
+      <div class="cap mt" style="color:var(--black)">It may be cut short (keys are long) or deleted. Copy it again, or make a new one in Access Tokens.</div>
+      <div class="btn primary">Paste again</div>
+    </div>
+    <div class="state">At step 39 · no sale seen after 10 minutes</div>
+    <div class="card quiet">
+      <div class="strong">Nothing yet from the counter</div>
+      <div class="cap mt">Is the counter online? Is it on store Bakeware Corner SS2? A sale made offline arrives when it reconnects.</div>
+      <div class="btn secondary small">Check now</div>
+    </div>
+    <div class="state">At step 38 · one account, two stores</div>
+    <div class="card focus">
+      <div class="strong">Which store is this shop?</div>
+      <div class="opt sel mt" style="margin-bottom:6px"><div class="radio"></div><div><div class="strong">Bakeware Corner SS2</div><div class="cap">1 counter · 806 receipts in 31 days</div></div></div>
+      <div class="opt" style="margin-bottom:0"><div class="radio"></div><div><div class="strong">Bakeware Corner Kepong</div><div class="cap">Connect it later as its own shop</div></div></div>
+    </div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><span>Orders</span><b>Manage</b></div>
+</div></div>
+
+</div></body></html>

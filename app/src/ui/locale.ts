@@ -1,23 +1,39 @@
+import { buildR3Strings } from "./locale-build-r3";
+import { posStrings } from "./locale-pos";
 import { connectStrings } from "./locale-connect";
 import { festivalStrings } from "./locale-festival";
 import { kitsStrings } from "./locale-kits";
 import { paymentStrings } from "./locale-payment";
 import { reviewFixStrings } from "./locale-review-fixes";
+import { negotiationFixStrings } from "./locale-negotiation-r2";
 import { setsStrings } from "./locale-sets";
 import { shopPatterns, shopStrings } from "./locale-shop";
+import { shopV3Strings } from "./locale-shop-v3";
+import { trendStrings } from "./locale-trend";
+import { wasteStrings } from "./locale-waste";
+import { monthlyStrings } from "./locale-monthly";
+import { trustStrings } from "./locale-trust";
 
 export const languages = ["en", "zh", "ms"] as const;
 export type Locale = (typeof languages)[number];
 export const languageCookie = "stockvia-language";
 export const localeFrom = (value: unknown): Locale => value === "zh" || value === "ms" ? value : "en";
 const strings: Record<string, [string, string]> = {
+  ...trustStrings,
+  ...trendStrings,
+  ...monthlyStrings,
+  ...buildR3Strings,
+  ...posStrings,
   ...connectStrings,
   ...festivalStrings,
   ...kitsStrings,
   ...paymentStrings,
   ...reviewFixStrings,
+  ...negotiationFixStrings,
   ...setsStrings,
   ...shopStrings,
+  ...shopV3Strings,
+  ...wasteStrings,
   "Product mapping": ["商品映射","Pemetaan produk"],
   "POS product name": ["POS 商品名称","Nama produk POS"],
   "Linked stock item": ["关联库存项","Item stok dipautkan"],
@@ -1026,6 +1042,7 @@ const strings: Record<string, [string, string]> = {
   "Contract supplier · no price talk": ["合同供应商 · 不议价", "Pembekal kontrak · tiada rundingan harga"],
   "{count} item": ["{count} 件商品", "{count} item"],
   "{count} items": ["{count} 件商品", "{count} item"],
+  "+{count} more": ["另有 {count} 项", "+{count} lagi"],
   "{items} had no quote: price on record": ["{items} 没有报价：按记录价", "{items} tiada sebut harga: harga dalam rekod"],
   "for {date}": ["{date} 到货", "untuk {date}"],
   "free delivery ({from}+)": ["免运费（满 {from}）", "penghantaran percuma ({from}+)"],
@@ -1187,7 +1204,8 @@ const strings: Record<string, [string, string]> = {
   "There is no lower total to accept: enter it again if you misread it, or say no.": ["没有更低的总额可以接受：如果看错了就重新输入，或者拒绝。", "Tiada jumlah lebih rendah untuk diterima: masukkan semula jika tersilap baca, atau tolak."],
   "Agreed {total} (was {was})": ["已谈定 {total}（原 {was}）", "Dipersetujui {total} (asal {was})"],
   "AI Purchasing Assistant": ["AI 采购助手", "Pembantu Pembelian AI"],
-  "Compares every Supplier's quotes as one order, drafts one counter-offer within your limits, reads their reply, and hands anything else to you. You send every message.": ["把每家供应商的报价当作一张订单来比价，在你的上限内起草一次还价，读取对方回复，其他情况都交给你。每条讯息都由你发送。", "Membandingkan sebut harga setiap Pembekal sebagai satu pesanan, mendraf satu tawaran balas dalam had anda, membaca balasan mereka, dan menyerahkan perkara lain kepada anda. Anda menghantar setiap mesej."],
+  "Asks each Supplier for prices on Telegram, counters within your limits, reads their replies, and brings you the best offers. Nothing is ordered until you tap Yes.": ["在 Telegram 上向每家供应商询价，在你的上限内还价，读取对方回复，把最好的报价交给你。你按“是”之前不会下单。", "Meminta harga daripada setiap Pembekal di Telegram, membuat tawaran balas dalam had anda, membaca balasan mereka, dan membawa tawaran terbaik kepada anda. Tiada pesanan dibuat sehingga anda menekan Ya."],
+  "Compares every Supplier's quotes as one order, drafts one counter-offer within your limits, reads their reply, and hands anything else to you. Until Telegram is connected, you send each message yourself.": ["把每家供应商的报价当作一张订单来比价，在你的上限内起草一次还价，读取对方回复，其他情况都交给你。接上 Telegram 之前，每条讯息由你自己发送。", "Membandingkan sebut harga setiap Pembekal sebagai satu pesanan, mendraf satu tawaran balas dalam had anda, membaca balasan mereka, dan menyerahkan perkara lain kepada anda. Sehingga Telegram disambungkan, anda menghantar setiap mesej sendiri."],
   "That page is the Owner's (buying, prices, Suppliers). Staff see today's work here. To look at it, switch to the Owner on the entry screen.": ["那一页属于店主（采购、价格、供应商）。员工在这里看今天的工作。要查看那一页，请在入口画面切换为店主。", "Halaman itu untuk Pemilik (pembelian, harga, Pembekal). Staf melihat kerja hari ini di sini. Untuk melihatnya, tukar kepada Pemilik di skrin masuk."],
   "That page is Staff's (receiving, shelf check). You are signed in as the Owner: switch to Staff on the entry screen to see it.": ["那一页属于员工（收货、货架检查）。你现在以店主身份登录：请在入口画面切换为员工查看。", "Halaman itu untuk Staf (penerimaan, semakan rak). Anda log masuk sebagai Pemilik: tukar kepada Staf di skrin masuk untuk melihatnya."],
   "Their answer gave no total to agree to: enter it again, or say no discount": ["他们的回答没有可同意的总额：请重新输入，或选择不打折", "Jawapan mereka tiada jumlah untuk dipersetujui: masukkan semula, atau pilih tiada diskaun"],
@@ -1404,6 +1422,7 @@ const strings: Record<string, [string, string]> = {
   "no date needed": ["不需要日期", "tiada tarikh diperlukan"],
   "paid {when}": ["{when} 已付款", "dibayar {when}"],
   "perishable": ["易坏", "mudah rosak"],
+  "date on the pack": ["包装上有日期", "tarikh pada pek"],
   "{count} turned away: a Return claim was drafted": ["退回 {count} 件：已起草退货申请", "{count} ditolak: tuntutan pemulangan telah dideraf"],
   "{item} (ordered {ordered})": ["{item}（订了 {ordered}）", "{item} (dipesan {ordered})"],
   "{item} · {accepted} of {ordered}": ["{item} · 收下 {accepted}/{ordered}", "{item} · {accepted} daripada {ordered}"],
@@ -1522,9 +1541,18 @@ const strings: Record<string, [string, string]> = {
 };
 /** The dictionary has this English text (src/ui/locale.test.ts checks the screens' strings). */
 export const isTranslated = (text: string) => Object.hasOwn(strings, text);
+/** Placeholders that name a thing rather than count it: never grouped ("message 1234", "SV-1041", "2027"). */
+const NOT_COUNTS = new Set(["id", "number", "order", "code", "digits", "last4", "postcode", "reference", "year", "hour", "minute"]);
+
+/** A count of 1,000 or more gets the locale's thousands separator, "33,657 lines" (review r2 nit). */
+function valueText(locale: Locale, key: string, value: string | number): string {
+  if (typeof value !== "number" || !Number.isInteger(value) || Math.abs(value) < 1000 || NOT_COUNTS.has(key)) return String(value);
+  return value.toLocaleString(localeTags[locale]);
+}
+
 export function translate(locale: Locale, text: string, values?: Record<string, string | number>): string {
   const template = locale === "en" || !Object.hasOwn(strings, text) ? text : strings[text]?.[locale === "zh" ? 0 : 1] ?? text;
-  return values ? template.replace(/\{(\w+)\}/g, (token, key: string) => Object.hasOwn(values, key) ? String(values[key]) : token) : template;
+  return values ? template.replace(/\{(\w+)\}/g, (token, key: string) => Object.hasOwn(values, key) ? valueText(locale, key, values[key]!) : token) : template;
 }
 export const localeTags = { en: "en-MY", zh: "zh-Hans", ms: "ms-MY" } as const;
 

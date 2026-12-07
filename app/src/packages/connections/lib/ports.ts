@@ -26,8 +26,10 @@ export interface WebhookRequest {
 }
 
 export type Verified<T> = { ok: true; event: T } | { ok: false; reason: string };
+/** A Supplier webhook may carry several messages (WhatsApp batches them): the first as `event`, the rest in `more`. */
+export type VerifiedMessages = { ok: true; event: InboundMessage | null; more?: InboundMessage[] } | { ok: false; reason: string };
 
-// --- Supplier messaging (Telegram; stand-in: a prepared WhatsApp message) ---------------------------
+// --- Supplier messaging (Telegram, WhatsApp Business; stand-in: a prepared WhatsApp message) ---------
 
 export interface SupplierContact {
   name: string;
@@ -35,10 +37,12 @@ export interface SupplierContact {
   whatsapp?: string | null;
   /** Set once the Supplier tapped the shop's bot link. */
   telegramChatId?: string | null;
+  /** When they last wrote on WhatsApp Business (ISO): inside 24 hours a message may go as text, else as a template. */
+  whatsappLastIn?: string | null;
 }
 
 export type SendResult =
-  | { kind: "sent"; channel: "telegram"; messageId: string }
+  | { kind: "sent"; channel: "telegram" | "whatsapp"; messageId: string }
   /** Not sent: the Owner taps `link` to send `text` from their own WhatsApp. */
   | { kind: "prepared"; channel: "whatsapp"; text: string; link: string; why: string }
   | Failed;
@@ -76,7 +80,7 @@ export interface SupplierMessaging {
   /** Points the service's webhook at `url` (with the shop's secret). */
   setWebhook(url: string): Promise<{ ok: true } | { ok: false; reason: string }>;
   /** `event` is null for an update that is not a message (edits, joins): accept it and do nothing. */
-  verifyWebhook(request: WebhookRequest): Verified<InboundMessage | null>;
+  verifyWebhook(request: WebhookRequest): VerifiedMessages;
   /**
    * A file a Supplier sent, at most `maxBytes` (a larger one is a failure that says so). Missing on an
    * adapter that cannot download: the file is then kept as a reference only.
@@ -221,7 +225,7 @@ export interface Geocoder {
 
 // --- All of them -------------------------------------------------------------------------------------
 
-export type Service = "telegram" | "lalamove" | "billplz" | "hitpay" | "easyparcel" | "geocoder";
+export type Service = "telegram" | "whatsapp" | "lalamove" | "billplz" | "hitpay" | "easyparcel" | "geocoder";
 
 /**
  * One line of Manage → Connections. `connected`: live keys; `test`: the service's sandbox keys (works, no
@@ -247,4 +251,56 @@ export interface Connections {
   carriers: CarrierQuotes;
   geocoder: Geocoder;
   status: ConnectionStatus[];
+}
+
+// --- POS sales feed (Loyverse first; design 37–43) -------------------------------------------------------
+
+/** One line of a POS receipt, in the import's terms. Refund lines carry a negative quantity and total. */
+export interface PosLine {
+  /** Item name, with the variant after it ("Piping bag Large"). */
+  product: string;
+  sku: string | null;
+  quantity: number;
+  /** What the customer paid per unit, after discounts: `lineTotal / quantity`. */
+  unitPrice: number;
+  lineTotal: number;
+}
+
+/** One receipt as the POS keeps it. No customer name, phone or id is carried (spec: privacy). */
+export interface PosReceipt {
+  receiptId: string;
+  kind: "sale" | "refund";
+  /** For a refund: the sale's receipt id. */
+  refundOf: string | null;
+  /** Cancelled in the POS: it counts for nothing, also if it was imported before. */
+  cancelled: boolean;
+  /** When it was sold (the POS's receipt date), ISO with the shop's +08:00 offset. */
+  soldAt: string;
+  /** When the POS last changed it (UTC); the next check asks from the latest one. */
+  updatedAt: string;
+  storeId: string | null;
+  lines: PosLine[];
+  /** Lines with no item (a custom amount typed at the counter): not imported, counted for the preview. */
+  customAmounts?: number;
+}
+
+/** The POS refused the key or sign-in (401/403): it was removed or expired. Trying again will not help. */
+export interface PosRefused {
+  kind: "refused";
+  reason: string;
+}
+
+export type PosReceipts = { kind: "receipts"; receipts: PosReceipt[] } | PosRefused | Failed;
+
+/** One connected POS account, by its own key. Read only, except its one sale notification. */
+export interface PosFeed {
+  provider: "loyverse";
+  /** The account's stores; also how a new key is checked. */
+  stores(): Promise<{ kind: "stores"; stores: { id: string; name: string }[] } | PosRefused | Failed>;
+  /** Every receipt changed since `updatedSince` (all the POS still keeps when null), oldest page last. */
+  receipts(query: { updatedSince: string | null; storeId: string | null }): Promise<PosReceipts>;
+  /** The named receipts, fetched again (a notification's body is never trusted). */
+  receiptsByNumber(numbers: string[]): Promise<PosReceipts>;
+  addSaleNotification(url: string): Promise<{ ok: true; id: string } | { ok: false; reason: string }>;
+  removeSaleNotification(id: string): Promise<{ ok: true } | { ok: false; reason: string }>;
 }

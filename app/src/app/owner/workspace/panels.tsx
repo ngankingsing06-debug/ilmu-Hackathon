@@ -4,7 +4,8 @@ import { type Alerts, type Reports } from "../../../packages/screens/index";
 import { localeTags, translate, explain, type Locale } from "../../../ui/locale";
 import { alertCopy, alertKey } from "../../../ui/alert-copy";
 import { ReportTable } from "../../../ui/report-table";
-import { SalesTrends } from "../../../ui/owner/sales-trends";
+import { ReportTrend } from "../../../ui/owner/report-trend";
+import "./report-trend.css";
 import { ProductPhoto } from "../../../ui/product-photo";
 import { BundlePromotion } from "../../../ui/owner/bundle-promotion";
 import { PairsSection } from "../../../ui/owner/pairs";
@@ -21,7 +22,7 @@ const statusLabels = {
 const actionCategories = [
   { key: "inventory", label: "Inventory alerts", filter: "Inventory", kinds: ["expired", "out", "low", "expiry", "overstock"] },
   { key: "sales", label: "Sales opportunities", filter: "Sales", kinds: ["slow", "bundle"] },
-  { key: "orders", label: "Order updates", filter: "Orders", kinds: ["return", "order", "draft"] },
+  { key: "orders", label: "Order updates", filter: "Orders", kinds: ["return", "order", "draft", "supplier"] },
   { key: "operations", label: "POS and imports", filter: "POS", kinds: ["sync"] },
 ] as const;
 
@@ -117,6 +118,13 @@ export function IntegrationPanel({ data, locale }: { data: Integration; locale: 
 }
 
 
+/** The range part of a Reports address, as the filters write it. */
+function reportRange(data: Reports): Record<string, string> {
+  const range = data.selection.range;
+  if (/^\d+$/.test(range)) return { days: range };
+  return range === "custom" ? { range, from: data.period.from, to: data.period.to } : { range };
+}
+
 function ReportFilters({ data, locale }: { data: Reports; locale: Locale }) {
   const t = (key: string) => translate(locale, key);
   const range = data.selection.range;
@@ -179,8 +187,8 @@ export function ReportsPanel({ data, locale, pairs }: { data: Reports; locale: L
   return (
     <>
       <ReportFilters key={JSON.stringify([data.period, data.scope.value, data.selection.error])} data={data} locale={locale} />
-      <SalesTrends key={JSON.stringify([data.period, data.scope.value])} daily={data.daily} period={data.period} previous={data.previous}
-        previousPeriod={data.previousPeriod} locale={locale} lostRevenue={lostRevenue} scope={data.scope.label} />
+      <ReportTrend key={JSON.stringify([data.period, data.scope.value])} trend={data.trend} period={data.period} locale={locale}
+        scope={data.scope} lostRevenue={lostRevenue} range={reportRange(data)} />
       <ReportTable name="Sales report" detailsLabel="View daily sales" numericColumns={[1, 2, 3]} columns={["Date", "Receipts", "Units", "Revenue"]} rows={data.daily.map((row) => [row.date, row.receipts, row.units, money(row.revenue)])} />
       <section id="signals" className="report-insights" aria-labelledby="sales-intelligence-title">
         <header className="card manage-stack report-intro">

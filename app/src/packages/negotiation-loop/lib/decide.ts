@@ -35,13 +35,18 @@ export type Decision =
 
 export function decideOffer(input: {
   state: OfferState;
-  /** What this reply says for the item (read by the reader, or typed by the Owner). */
-  reading: { unitPrice: number | null; arrivesOn: string | null };
+  /**
+   * What this reply says for the item (read by the reader, or typed by the Owner). `holds`: what the reader
+   * found in the words that the Owner must decide (quote reader v2); none when the Owner typed the price.
+   */
+  reading: { unitPrice: number | null; arrivesOn: string | null; holds?: { kind: "tiered" | "pack" | "sst" | "disagree"; reason: string; words?: string; values?: Record<string, number> }[] };
   needBy: string;
   /** The price to aim for: the lowest of another Supplier's recent quote and their own last price. */
   target: number | null;
   /** Their own last price for the item (price on record or last quote); null when there is none. */
   baseline: number | null;
+  /** False: no counter-offer may go now (the Owner typed prices on a held order while the Supplier is asked again elsewhere); within the limit the price is taken. */
+  mayCounter?: boolean;
 }): Decision {
   const { state, reading, needBy, target, baseline } = input;
   const arrivesOn = reading.arrivesOn ?? state.arrivesOn;
@@ -49,6 +54,13 @@ export function decideOffer(input: {
     status: "held", kind, reason, values: { item: state.item, ...values }, firstOffer: state.firstOffer ?? offer, offer, arrivesOn,
   });
   const price = reading.unitPrice;
+  // A tier, an unmatched pack or two readers that disagree: which price it is, is the Owner's call. The price
+  // read is no offer yet (nothing is ordered at it): it is kept in the hold, where the Owner's form starts.
+  const unclear = reading.holds?.find((h) => h.kind !== "sst");
+  if (unclear) {
+    const words = (unclear.words ?? "").replace(/\s+/g, " ").trim().slice(0, 120);
+    return held(unclear.kind, unclear.reason, { ...unclear.values, ...(price !== null ? { price } : {}), ...(words ? { words } : {}) }, null);
+  }
   if (price === null || !(Number.isFinite(price) && price > 0)) return held("no_price", `Their reply gives no price for ${state.item}`, {}, null);
 
   const answered = state.counterPrice !== null;
@@ -70,11 +82,14 @@ export function decideOffer(input: {
       return held("baseline", `${state.item}: ${rm(price)} is more than 30% from their last price ${rm(baseline)}`, { price, baseline }, price);
     }
   }
+  // SST in or out not said: after the limit, first-price and ±30% holds, which already hand it to the Owner.
+  const sst = reading.holds?.find((h) => h.kind === "sst");
+  if (sst) return held("sst", sst.reason, { price }, price);
   if (arrivesOn !== null && arrivesOn > needBy) {
     return held("late", `${state.item} arrives ${day(arrivesOn)}, after you need it (${day(needBy)})`, { price, arrives: arrivesOn, needBy }, price);
   }
   const firstOffer = state.firstOffer ?? price;
-  if (move.kind === "counter") return { status: "countered", firstOffer, counterPrice: move.unitPrice, offer: price, arrivesOn };
+  if (move.kind === "counter" && input.mayCounter !== false) return { status: "countered", firstOffer, counterPrice: move.unitPrice, offer: price, arrivesOn };
   if (arrivesOn === null) return held("no_arrival", `${state.item}: they did not say when it arrives`, { price }, price);
-  return { status: "proposed", firstOffer, offer: move.unitPrice, arrivesOn };
+  return { status: "proposed", firstOffer, offer: move.kind === "counter" ? price : move.unitPrice, arrivesOn };
 }

@@ -20,6 +20,7 @@ The Stockvia website uses in-memory PGlite with demo role selection and manual r
 `STOCKVIA_MODE=shop` runs the real shop instead of the demo (unset or `demo`: the demo; any other value refuses to start). In shop mode:
 
 - the app refuses to start unless `SESSION_SECRET` and `COOKIE_SECRET` are both set, at least 32 characters, and different (`src/app/mode.ts`, checked in `src/instrumentation.ts`);
+- a production server (`next start`, Vercel) also refuses to start without `STOCKVIA_SHOP_URL`, the shop's `https://` address: HitPay's return address and the shared shop link use it, never a request's `Host` or `X-Forwarded-Host` header. `next dev` without it uses `http://localhost:<PORT>`;
 - the database is Postgres at `DATABASE_URL` (one connection, no migrations at start), or without it PGlite on disk in `STOCKVIA_DATA_DIR` (default `.data/shop`);
 - migrations run only as a deploy step: `npm run migrate` (uses `MIGRATION_DATABASE_URL`, Supabase's session pooler, when set; otherwise `DATABASE_URL`);
 - choosing a role, the sample POS export and the demo reset are refused; the shop's name is `STOCKVIA_SHOP_NAME`.
@@ -41,6 +42,7 @@ The Stockvia website uses in-memory PGlite with demo role selection and manual r
 - Owner: `/owner/shop` (seller details, opening hours, the delivery area, fee and slot, items on the page) and cards on Today (share the shop on WhatsApp, door payments to tick, count check). Set `STOCKVIA_SHOP_URL` to the shop's public address so the share message carries the link.
 - Each online sale is counted once: its items stay reserved until the POS import that contains its ring-up (matched by the order number in the POS note column, else by the one receipt holding all its lines); migration `0032`.
 - Customer name, phone and address are in `online_customers` with `delete_after` (30 days after the order closes); the night job deletes them and closes holds that ended.
+- While the sample shop is loaded the page takes no order ("This is a sample shop"). The judges' copy sets `STOCKVIA_SAMPLE_ORDERS=1` (only there, never on the shop's own project): the sample shop then takes pickup and door orders, so a judge can follow an order from `/shop` to Staff's Online tab. Every shop page says "Sample shop: you can try ordering, but nothing is charged or delivered"; online payment stays shut even if HitPay is connected. The first visit gives the sample shop opening hours (every day 9 am–9 pm), one delivery area for every postcode at RM 8 and two slots a day, only while it has no hours and no area of its own. Each such order is marked `online_orders.sample` by the database (migration `0039`), and the switch to the shop's own data removes it with its lines, customer and holds.
 
 ### Online payment and delivery options (ticket 12)
 
@@ -51,23 +53,26 @@ The Stockvia website uses in-memory PGlite with demo role selection and manual r
 
 ## Sample shop (sample data)
 
-A generated baking-supplies shop with known answers, for proving the system before the real shop's data arrives (ticket 17, plan in `../result/research/2026-12-05-datasets.md`). Every name starts `SMP-`, every brand and Supplier is invented, and every file says "Sample data". Generated files are not committed; only the generator (`src/packages/sample-shop/`), its small test fixtures and this section are.
+A generated baking-supplies shop with known answers, for proving the system before the real shop's data arrives (ticket 17, plan in `../result/research/2026-12-05-datasets.md`). Every name starts `SMP-`, every brand and Supplier is invented, and every file says "Sample data". The screens show the names without `SMP-` (`src/app/sample-display.ts`, wrapped round the shop's store in `src/app/store.ts`: names going back in, such as a link's product, get it back); the database keeps it, because the switch to the shop's own data finds the sample rows by it. Generated files are not committed; only the generator (`src/packages/sample-shop/`), its small test fixtures and this section are.
 
 ```bash
-npm run sample-shop -- generate            # writes .data/sample-shop/ (git-ignored), seed 20261205
+npm run sample-shop -- generate            # writes ../data/sample-shop/ (git-ignored), seed 20261205
 npm run sample-shop -- generate --seed 7   # same seed → byte-identical files
 npm run sample-shop -- load                # imports it through the real POS import into .data/sample-shop-db
+npm run sample-shop -- load-judges         # the judges' copy only: the whole sample shop into the SHOP's database (DATABASE_URL or STOCKVIA_DATA_DIR) through the Owner's setup steps; run `npm run migrate` first
+npm run sample-shop -- setup-rest          # after load-judges: sets up the other 139 bought products (Supplier, pack, opening count, price list) for a whole monthly buy plan
+npm run forecast -- export | load | plan 2027-01 | retire RUN_ID   # the monthly forecast loop (../result/demand-forecast/README.md §9); the Owner reads it at /owner/buy/month
 ```
 
 What `generate` writes: `receipts/*.csv` (26 months, 2024-10-01 to 2026-12-04, in the import's columns plus `customer_type` and `refund_of`, each file under the 4 MB upload limit), `receipts-foreign-layout/*.csv` (the same receipts as a POS that writes the number on the first row only, `dd/mm/yyyy` and RM line totals; import format in `manifest.json`), `catalogue.csv` (163 SKUs with categories, sizes, Supplier packs, shelf lives), `suppliers.csv`, `supplier-costs.csv` (monthly cost per SKU), `chats/` (Supplier quote chats in Malay, English and Chinese: WhatsApp text exports and a Telegram `result.json`), `setup/` (the setup sheets: Suppliers, managed items with each Supplier's pack and own names, an opening count), `known-skips.csv` (empty since ticket 09), `manifest.json` (seed, every parameter and its source, counts) and `ground-truth.json` (every planted pattern, its values, and the named check a later ticket turns into a test).
 
 The import takes every row (ticket 09): weighed fillings in decimal kg, refunds (a linked item's goes back to stock; with `refund_of` it is taken off the original receipt's basket) and voids (netted on their receipt), and marks trade receipts (`customer_type=trade` or more than 15 products). The chats go in through Manage · Setup · Supplier chats (or `setup/chat.ts`), after the `setup/` sheets.
 
-Prices: without PriceCatcher the levels are the team's assumptions, and the manifest says so. To calibrate, download `lookup_item.csv` and one monthly `pricecatcher_YYYY-MM.csv` from data.gov.my (PriceCatcher, CC BY 4.0) and run `npm run sample-shop -- generate --pricecatcher-lookup lookup_item.csv --pricecatcher-prices pricecatcher_2026-10.csv`.
+Prices: without PriceCatcher the levels are the team's assumptions, and the manifest says so. The downloaded files are in `../data/raw/` (sources, licences and checksums in `../data/README.md`). To calibrate: `npm run sample-shop -- generate --pricecatcher-lookup ../data/raw/pricecatcher/lookup_item.csv --pricecatcher-prices ../data/raw/pricecatcher/pricecatcher_2026-11.csv`.
 
-Real-data cross-check: download UCI Online Retail II (`online_retail_II.xlsx`, CC BY 4.0), save each sheet as CSV, then `npm run sample-shop -- convert-uci year-2010-2011.csv` (add `--dates dmy` or `--dates mdy` if Excel wrote slash dates the converter cannot tell apart) and `npm run sample-shop -- load-uci`. Nothing is downloaded by these scripts.
+Real-data cross-check (UCI Online Retail II, CC BY 4.0): each sheet of `online_retail_II.xlsx` saved as CSV is in `../data/csv/`. `npm run sample-shop -- convert-uci ../data/csv/online_retail_II-2010-2011.csv` writes `../data/uci-import/` (add `--dates dmy` or `--dates mdy` if Excel wrote slash dates the converter cannot tell apart), then `npm run sample-shop -- load-uci`. Nothing is downloaded by these scripts.
 
-Replacing it with the shop's own data: the shop's export, catalogue and Supplier chats go into the shop's database (`.data/shop` or Supabase); the sample data is never loaded there (`load` refuses a database that has non-`SMP-` products, `load-uci` refuses any non-empty one). Delete `.data/sample-shop*` when it is no longer needed. On setup day, compare the manifest's parameters (basket size, trade share, festival uplift) with the shop's real export.
+Replacing it with the shop's own data: the shop's export, catalogue and Supplier chats go into the shop's database (`.data/shop` or Supabase); the sample data is never loaded there (`load` refuses a database that has non-`SMP-` products, `load-uci` refuses any non-empty one). Delete `../data/sample-shop` and `.data/sample-shop-db` when they are no longer needed. On setup day, compare the manifest's parameters (basket size, trade share, festival uplift) with the shop's real export.
 
 ## Where things are
 

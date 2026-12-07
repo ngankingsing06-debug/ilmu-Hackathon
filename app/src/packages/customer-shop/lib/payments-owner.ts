@@ -22,7 +22,10 @@ export interface RefundCard {
   /** The bank app must show this name before the Owner sends (spec). */
   name: string;
   phone: string;
+  /** Only for "paid_item_short": a cancelled order's old short note is not why it is refunded (review r2 R2-4). */
   item: string | null;
+  /** A prepaid pickup nobody collected by its pickup time (Q57), not a payment that came in after the order was cancelled. */
+  noShow: boolean;
   paidAt: string;
 }
 
@@ -94,15 +97,18 @@ export function ownerPaymentsFor(session: Session, options: { payment: CustomerP
 
     async refunds() {
       ownerOnly();
-      const rows = await session.query<{ order_number: string; held_for_owner: RefundCard["reason"]; refund_due: number; payment_method: string | null; name: string | null; phone: string | null; short_note: string | null; paid_at: unknown }>(
-        `select o.order_number, o.held_for_owner, o.refund_due, o.payment_method, c.name, c.phone, o.short_note, o.paid_at
+      // A prepaid pickup nobody collected shows here as soon as its pickup time passed, not only after the night job (Q57, review r1 I-6).
+      await session.query(`select close_lapsed_online_orders($1::timestamptz)`, [options.now()]);
+      const rows = await session.query<{ order_number: string; held_for_owner: RefundCard["reason"]; refund_due: number; payment_method: string | null; name: string | null; phone: string | null; short_note: string | null; cancel_reason: string | null; paid_at: unknown }>(
+        `select o.order_number, o.held_for_owner, o.refund_due, o.payment_method, c.name, c.phone, o.short_note, o.cancel_reason, o.paid_at
          from online_orders o left join online_customers c on c.order_id = o.id
          where o.held_for_owner in ('paid_item_short', 'paid_cancelled') and o.refund_due > 0
          order by o.paid_at, o.id`,
       );
       return rows.map((r) => ({
         orderNumber: r.order_number, reason: r.held_for_owner, amount: money(r.refund_due), way: refundWay(r.payment_method), method: r.payment_method,
-        name: r.name ?? "", phone: r.phone ?? "", item: text(r.short_note), paidAt: iso(r.paid_at)!,
+        name: r.name ?? "", phone: r.phone ?? "", item: r.held_for_owner === "paid_item_short" ? text(r.short_note) : null,
+        noShow: r.held_for_owner === "paid_cancelled" && r.cancel_reason === "no_show", paidAt: iso(r.paid_at)!,
       }));
     },
 
@@ -130,7 +136,7 @@ export function ownerPaymentsFor(session: Session, options: { payment: CustomerP
       ownerOnly();
       const [row] = await session.query<{ n: number; total: number }>(
         `select count(*)::int as n, coalesce(sum(total), 0) as total from online_orders
-         where kind = 'delivery' and paid_at is not null and (paid_at at time zone 'Asia/Kuala_Lumpur')::date = $1::date`,
+         where tender = 'online' and paid_at is not null and (paid_at at time zone 'Asia/Kuala_Lumpur')::date = $1::date`,
         [day],
       );
       return { orders: Number(row!.n), total: money(row!.total) };

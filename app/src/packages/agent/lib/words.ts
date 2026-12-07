@@ -26,6 +26,8 @@ export function perUnitIn(language: MessageLanguage, unit: string): string {
 
 export const WORDS = {
   en: {
+    cancelOrder: (shop: string, order: string) => `This is ${shop}. About our order ${order}, sent earlier: please cancel it. Sorry for the trouble.`,
+    misread: (shop: string, order: string) => `This is ${shop}. About our order ${order}: we noted a price of yours wrongly. We will pay the prices you quoted. Sorry for the trouble.`,
     counterMany: (shop: string, date: string) => `This is ${shop}. Thank you for your quote. For delivery on ${date}, could you do:`,
     counterLine: (item: string, qty: string, unit: string, price: string, per: string) => `- ${item}: ${qty} ${unit} at ${price} ${per}`,
     hello: (s: string) => `Hello ${s},`,
@@ -41,6 +43,7 @@ export const WORDS = {
       `This is ${shop}. Thank you for your quote. For ${qty} ${unit} of ${item}, could you do ${price} ${per}, for delivery on ${date}?`,
     quoteIntro: (shop: string, date: string) => `This is ${shop}. Could you quote us for delivery on ${date}?`,
     quoteAsk: "Please tell us the price per unit, the delivery fee, any minimum order, the day it would arrive, and how long the price holds.",
+    chase: (shop: string, date: string) => `This is ${shop}. A gentle reminder about our quote request for delivery on ${date}: could you send us your prices when you have a moment?`,
     combined: (shop: string, items: number, total: string, date: string) =>
       `This is ${shop}. We plan to order ${items} item${items === 1 ? "" : "s"} from you, ${total} in total, for delivery on ${date}.`,
     free: "Could you deliver this order free of charge?",
@@ -51,6 +54,8 @@ export const WORDS = {
     dealTotal: (total: string) => `As agreed today: ${total} for this order.`,
   },
   ms: {
+    cancelOrder: (shop: string, order: string) => `Ini ${shop}. Mengenai pesanan kami ${order} yang dihantar tadi: sila batalkan. Maaf atas kesulitan.`,
+    misread: (shop: string, order: string) => `Ini ${shop}. Mengenai pesanan kami ${order}: kami tersilap mencatat harga anda. Kami akan bayar harga yang anda sebut. Maaf atas kesulitan.`,
     counterMany: (shop: string, date: string) => `Ini ${shop}. Terima kasih atas sebut harga anda. Untuk penghantaran pada ${date}, boleh beri:`,
     counterLine: (item: string, qty: string, unit: string, price: string, per: string) => `- ${item}: ${qty} ${unit} pada ${price} ${per}`,
     hello: (s: string) => `Salam ${s},`,
@@ -66,6 +71,7 @@ export const WORDS = {
       `Ini ${shop}. Terima kasih atas sebut harga anda. Untuk ${qty} ${unit} ${item}, boleh beri ${price} ${per}, untuk penghantaran pada ${date}?`,
     quoteIntro: (shop: string, date: string) => `Ini ${shop}. Boleh beri sebut harga untuk penghantaran pada ${date}?`,
     quoteAsk: "Sila nyatakan harga seunit, caj penghantaran, pesanan minimum (jika ada), hari barang tiba dan berapa lama harga ini sah.",
+    chase: (shop: string, date: string) => `Ini ${shop}. Sekadar peringatan mesra tentang permintaan sebut harga kami untuk penghantaran pada ${date}: boleh hantar harga anda bila ada masa?`,
     combined: (shop: string, items: number, total: string, date: string) =>
       `Ini ${shop}. Kami merancang untuk memesan ${items} item daripada anda, berjumlah ${total}, untuk penghantaran pada ${date}.`,
     free: "Boleh hantar pesanan ini secara percuma?",
@@ -76,6 +82,8 @@ export const WORDS = {
     dealTotal: (total: string) => `Seperti dipersetujui hari ini: ${total} untuk pesanan ini.`,
   },
   zh: {
+    cancelOrder: (shop: string, order: string) => `这里是 ${shop}。关于我们稍早发出的订单 ${order}：请取消。抱歉添麻烦了。`,
+    misread: (shop: string, order: string) => `这里是 ${shop}。关于我们的订单 ${order}：我们把您的价格记错了，会按您报的价格付款。抱歉添麻烦了。`,
     counterMany: (shop: string, date: string) => `这里是 ${shop}。谢谢您的报价。${date} 送货，能否按以下价格：`,
     counterLine: (item: string, qty: string, unit: string, price: string, per: string) => `- ${item}：${qty} ${unit}，${per} ${price}`,
     hello: (s: string) => `${s} 您好，`,
@@ -91,6 +99,7 @@ export const WORDS = {
       `这里是 ${shop}。谢谢您的报价。${item} ${qty} ${unit}，能否按${per} ${price}，于 ${date} 送货？`,
     quoteIntro: (shop: string, date: string) => `这里是 ${shop}。能否为 ${date} 送货报个价？`,
     quoteAsk: "请告知单价、运费、最低起订量（如有）、到货日期，以及报价有效期。",
+    chase: (shop: string, date: string) => `这里是${shop}。温馨提醒：关于我们${date}送货的询价，方便时请回复报价。`,
     combined: (shop: string, items: number, total: string, date: string) =>
       `这里是 ${shop}。我们计划向您订购 ${items} 种商品，合计 ${total}，送货日期 ${date}。`,
     free: "这张订单能否免运费？",

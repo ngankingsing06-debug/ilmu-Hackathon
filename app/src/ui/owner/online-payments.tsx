@@ -40,15 +40,15 @@ export function OnlinePaymentCards({ locale, home, live, refund, bookAnyway, see
         </section>
       )}
       {home.refunds.map((r) => {
-        const message = t(r.item ? "Sorry, {item} sold out. We've refunded {amount} for it; the rest of your order is on its way. ({order})" : "Sorry, we could not send your order {order}. We've refunded {amount}.", { item: r.item ?? "", amount: rm(r.amount), order: r.orderNumber });
+        const message = t(r.item ? "Sorry, {item} sold out. We've refunded {amount} for it; the rest of your order is on its way. ({order})" : r.noShow ? "Your order {order} was not collected by its pickup time, so we've refunded {amount}." : "Sorry, we could not send your order {order}. We've refunded {amount}.", { item: r.item ?? "", amount: rm(r.amount), order: r.orderNumber });
         return (
           <section key={r.orderNumber} className="card amber stack" aria-label={r.orderNumber}>
             <div className="card-head">
               <h2 className="heading">{t("! Needs you · {order}", { order: r.orderNumber })}</h2>
-              <span className="chip line-chip">{t(r.reason === "paid_item_short" ? "Paid, item short" : "Paid, order cancelled")}</span>
+              <span className="chip line-chip">{t(r.reason === "paid_item_short" ? "Paid, item short" : r.noShow ? "Paid, not collected" : "Paid, order cancelled")}</span>
             </div>
             <p className="caption" style={{ color: "var(--black)" }}>
-              {r.item ? t("{item} is short. Paid {amount} for it by {method}.", { item: r.item, amount: rm(r.amount), method: r.method ?? t("HitPay") }) : t("Paid {amount} by {method} for an order that was cancelled.", { amount: rm(r.amount), method: r.method ?? t("HitPay") })}
+              {r.item ? t("{item} is short. Paid {amount} for it by {method}.", { item: r.item, amount: rm(r.amount), method: r.method ?? t("HitPay") }) : t(r.noShow ? "Paid {amount} by {method} but not collected by its pickup time: back on the shelf." : "Paid {amount} by {method} for an order that was cancelled.", { amount: rm(r.amount), method: r.method ?? t("HitPay") })}
             </p>
             <p className="caption" style={{ color: "var(--black)" }}>
               {r.way === "bank_transfer"

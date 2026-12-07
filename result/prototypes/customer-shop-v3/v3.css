@@ -1,0 +1,93 @@
+/* The v3-bakery look (pic/v3-bakery): black and white, iPhone frames, black pill buttons, emoji product tiles. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1440px; height: 900px; background: #E6E6E6; font-family: 'Inter', 'Segoe UI', Arial, sans-serif; color: #000; font-variant-numeric: tabular-nums; position: relative; overflow: hidden; }
+.side { position: absolute; left: 34px; top: 150px; width: 300px; }
+.tag { display: inline-flex; align-items: center; gap: 6px; background: #000; color: #fff; border-radius: 999px; padding: 6px 14px; font-size: 12.5px; font-weight: 700; }
+.side h1 { font-size: 34px; line-height: 40px; font-weight: 800; margin: 18px 0 6px; letter-spacing: -0.5px; }
+.side .sub { font-size: 12px; color: #6B6B6B; margin-bottom: 14px; }
+.side p { font-size: 13px; line-height: 21px; color: #222; margin-bottom: 14px; }
+.side ol { list-style: none; }
+.side li { display: flex; gap: 10px; font-size: 12.5px; line-height: 20px; color: #222; margin-bottom: 12px; }
+.side li .n { flex: 0 0 20px; height: 20px; border-radius: 50%; background: #000; color: #fff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+.side .ref { font-size: 11px; color: #777; line-height: 17px; }
+.dec { display: inline-block; border: 1.5px dashed #000; border-radius: 999px; padding: 0 6px; font-size: 10px; font-weight: 800; background: #fff; }
+
+.phones { position: absolute; left: 372px; top: 74px; display: flex; gap: 40px; }
+.cell { width: 312px; display: flex; flex-direction: column; align-items: center; }
+.frame { width: 312px; height: 644px; background: #111; border-radius: 48px; padding: 9px; box-shadow: 0 10px 30px rgb(0 0 0 / .15); }
+.screen { width: 100%; height: 100%; background: #fff; border-radius: 40px; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+.status { height: 42px; flex: 0 0 42px; display: flex; justify-content: space-between; align-items: center; padding: 0 22px 0 26px; font-size: 12.5px; font-weight: 700; }
+.island { width: 92px; height: 24px; background: #000; border-radius: 999px; }
+.cap { margin-top: 16px; display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: #222; }
+.cap .n { width: 20px; height: 20px; border-radius: 50%; background: #000; color: #fff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+
+/* Screen content */
+.content { flex: 1; overflow: hidden; padding: 6px 14px 0; }
+.bar { background: #000; color: #fff; font-size: 10.5px; font-weight: 700; padding: 7px 14px; display: flex; justify-content: space-between; }
+.head { display: flex; align-items: center; gap: 10px; margin: 4px 0 10px; }
+.back { width: 32px; height: 32px; border-radius: 50%; background: #F2F2F2; display: flex; align-items: center; justify-content: center; font-size: 15px; flex: 0 0 32px; }
+.title { font-size: 19px; font-weight: 800; line-height: 22px; letter-spacing: -0.3px; }
+.subt { font-size: 11px; color: #6B6B6B; line-height: 15px; }
+.pill { display: inline-block; border-radius: 999px; font-size: 10px; font-weight: 800; padding: 2px 8px; }
+.pill.black { background: #000; color: #fff; }
+.pill.line { border: 1.5px solid #000; }
+.pill.gray { background: #EFEFEF; color: #333; }
+.box { background: #F4F4F4; border-radius: 18px; padding: 10px 12px; margin-bottom: 8px; }
+.box.black { background: #000; color: #fff; }
+.box.white { background: #fff; border: 1.5px solid #E2E2E2; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.item { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid #E8E8E8; }
+.item:last-child { border-bottom: 0; }
+.ico { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 10px; background: #fff; border: 1px solid #E8E8E8; display: flex; align-items: center; justify-content: center; font-size: 19px; }
+.box .ico { background: #fff; }
+.nm { font-size: 12.5px; font-weight: 600; line-height: 16px; }
+.mt { font-size: 10.5px; color: #6B6B6B; line-height: 14px; }
+.pr { font-size: 12.5px; font-weight: 800; }
+.big { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; line-height: 34px; }
+.strike { text-decoration: line-through; color: #8A8A8A; font-weight: 500; }
+.add { width: 28px; height: 28px; border-radius: 50%; background: #000; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600; flex: 0 0 28px; }
+.add.off { background: #E4E4E4; color: #999; }
+.step { display: flex; align-items: center; border: 1.5px solid #000; border-radius: 999px; height: 30px; }
+.step span { width: 30px; text-align: center; font-size: 15px; }
+.step b { width: 28px; text-align: center; font-size: 13px; }
+.chk { width: 20px; height: 20px; flex: 0 0 20px; border-radius: 6px; background: #000; color: #fff; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.chk.off { background: #fff; border: 1.5px solid #000; }
+.btn { border-radius: 999px; text-align: center; font-weight: 700; font-size: 14px; padding: 12px; }
+.btn.black { background: #000; color: #fff; }
+.btn.line { border: 1.5px solid #000; background: #fff; }
+.btn.sm { font-size: 12px; padding: 8px 10px; }
+.foot { padding: 8px 14px 6px; }
+.tabs { height: 58px; flex: 0 0 58px; border-top: 1px solid #E8E8E8; display: flex; justify-content: space-around; align-items: center; font-size: 10px; color: #8A8A8A; padding-bottom: 6px; }
+.tabs div { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tabs .i { font-size: 16px; filter: grayscale(1); }
+.tabs .on { color: #000; font-weight: 700; }
+.badge { background: #000; color: #fff; border-radius: 999px; font-size: 9px; padding: 0 5px; margin-left: 2px; }
+.seg { display: flex; background: #F2F2F2; border-radius: 999px; padding: 3px; margin-bottom: 10px; }
+.seg div { flex: 1; text-align: center; font-size: 12px; font-weight: 700; padding: 7px; border-radius: 999px; color: #555; }
+.seg .on { background: #000; color: #fff; }
+.search { background: #F2F2F2; border-radius: 999px; padding: 9px 14px; font-size: 12px; color: #888; margin-bottom: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.chip { border: 1.5px solid #D6D6D6; border-radius: 999px; font-size: 11.5px; font-weight: 600; padding: 5px 10px; background: #fff; }
+.chip.on { background: #000; color: #fff; border-color: #000; }
+.photo { height: 96px; border-radius: 14px; background: #F1EDE6; display: flex; align-items: center; justify-content: center; font-size: 44px; margin-bottom: 8px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tile { background: #F4F4F4; border-radius: 16px; padding: 10px; }
+.tile .e { font-size: 22px; }
+.st { font-size: 10px; font-weight: 700; }
+.st.few { text-decoration: underline; }
+.st.back { color: #8A8A8A; }
+.note { font-size: 10.5px; line-height: 15px; color: #6B6B6B; display: flex; gap: 6px; }
+.sec { font-size: 13px; font-weight: 800; margin: 8px 0 6px; display: flex; justify-content: space-between; align-items: baseline; }
+.sec a { font-size: 11px; font-weight: 600; color: #000; text-decoration: underline; }
+/* Telegram (light theme) for the entry screen */
+.tg { background: #DCE4EC; flex: 1; padding: 10px 10px 0; display: flex; flex-direction: column; gap: 6px; }
+.tghead { background: #fff; display: flex; align-items: center; gap: 9px; padding: 6px 12px 8px; border-bottom: 1px solid #E2E2E2; }
+.av { width: 32px; height: 32px; border-radius: 50%; background: #000; color: #fff; font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+.msg { background: #fff; border-radius: 14px 14px 14px 4px; padding: 8px 10px; font-size: 12px; line-height: 16px; max-width: 250px; }
+.msg.me { align-self: flex-end; background: #E1FEC6; border-radius: 14px 14px 4px 14px; }
+.msg .t { font-size: 9.5px; color: #8A9AA8; text-align: right; }
+.kbd { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; max-width: 250px; }
+.kbd div { background: rgb(255 255 255 / .75); border-radius: 8px; text-align: center; font-size: 11.5px; font-weight: 700; padding: 7px 4px; color: #1A6FB0; }
+.kbd .w { grid-column: span 2; }
+.openapp { background: #000 !important; color: #fff !important; }
+.big, .pill, .pr { white-space: nowrap; }

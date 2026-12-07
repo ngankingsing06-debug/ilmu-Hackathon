@@ -48,7 +48,9 @@ export function PlanForm({ plan, setPlanned }: { plan: Plan; setPlanned: (produc
               <div className="plan-product">
                 <span className="plan-photo" aria-hidden="true"><ProductPhoto name={item.product} /></span>
                 <div>
-                  <h2 className="heading">{item.product}</h2>
+                  {item.brand && item.product.startsWith(item.brand + " ") ? (
+                    <h2 className="heading plan-name"><span className="caption plan-brand">{item.brand}</span>{item.product.slice(item.brand.length + 1)}</h2>
+                  ) : <h2 className="heading">{item.product}</h2>}
                   {item.product === biggest?.product && <span className="plan-highlight">{t("Largest change")}</span>}
                 </div>
               </div>

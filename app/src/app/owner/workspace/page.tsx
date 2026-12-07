@@ -5,7 +5,8 @@ import { connectionsPage } from "../../../packages/screens/connections";
 import { translate } from "../../../ui/locale";
 import { PageHeader } from "../../../ui/page-header";
 import { TabBar } from "../../../ui/tabbar";
-import { appStore, shopOnline, shopSets } from "../../store";
+import { appStore, shopOnline, shopPos, shopSets } from "../../store";
+import type { PosRowView } from "../../../ui/owner/connections";
 import { OnlinePaymentSwitch } from "../../../ui/owner/online-payments";
 import { setOnlinePayment, startTestPayment } from "../payments/actions";
 import { headers } from "next/headers";
@@ -38,7 +39,7 @@ export default async function WorkspacePage({ searchParams }: { searchParams: Pr
         {selected === "actions" && <ActionsPanel alerts={await workspace.alerts()} locale={locale} category={query.category} />}
         {selected === "reports" && <ReportsPanel data={await workspace.reports(query)} locale={locale} pairs={await (await shopSets())?.page()} />}
         {selected === "integrations" && <IntegrationPanel data={await workspace.integration()} locale={locale} />}
-        {selected === "connections" && <ConnectionsPanel rows={connectionsPage(process.env)} locale={locale} />}
+        {selected === "connections" && <ConnectionsPanel rows={connectionsPage(process.env)} locale={locale} pos={await posRow()} />}
         {selected === "connections" && <OnlinePaymentPanel locale={locale} test={query.test} problem={query.problem} />}
       </div>
       <TabBar role="owner" active={selected === "catalog" ? "/owner/workspace" : `/owner/workspace?view=${selected}`} ready={OWNER_READY} />
@@ -58,4 +59,14 @@ async function OnlinePaymentPanel({ locale, test, problem }: { locale: Parameter
   const ip = (h.get("x-real-ip")?.trim() || h.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown").slice(0, 64);
   const testResult = test && /^[A-Za-z0-9_-]{20,64}$/.test(test) ? await payments.checkTest(test, ip) : null;
   return <OnlinePaymentSwitch locale={locale} state={await payments.state()} startTest={startTestPayment} setLive={setOnlinePayment} problem={problem?.slice(0, 300) ?? null} testResult={testResult} />;
+}
+
+/** The POS row of Connections (screen 42): null in the demo. */
+async function posRow(): Promise<PosRowView | null> {
+  const pos = await shopPos();
+  if (!pos) return null;
+  const status = await pos.status();
+  if (!status) return { state: "none" };
+  if (!status.imported) return { state: "checked", store: status.store };
+  return { state: status.state, store: status.store, lastSaleAt: status.lastSaleAt };
 }

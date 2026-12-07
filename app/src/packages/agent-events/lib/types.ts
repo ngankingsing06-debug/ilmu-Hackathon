@@ -57,6 +57,11 @@ export const EVENT_KINDS = [
    * notification applied. The reason says which, with the order number. The shift report does not count it.
    */
   "payment",
+  /**
+   * An order Stockvia placed without the Owner's Yes (ticket real-shop/19, ADR-0014): counts {amount}, subject
+   * {supplierId, orderId}, reason why it could ("best of 3 replies"). The shift report shows them.
+   */
+  "auto_ordered",
 ] as const;
 
 export type EventKind = (typeof EVENT_KINDS)[number];
@@ -132,6 +137,8 @@ export interface ShiftReport {
   /** Messages and orders that went out. */
   sent: number;
   imported: { files: number; lines: number };
+  /** Orders Stockvia placed without the Owner's Yes (an allowed Supplier, ADR-0014), and their RM. */
+  orderedAlone: { count: number; total: number; items: { supplier: string | null; amount: number; reason: string | null; at: string }[] };
   /** Handed to the Owner with a reason; the latest 3 listed. */
   held: { count: number; items: { supplier: string | null; item: string | null; reason: string | null; at: string }[] };
   /** The burden account, Monday to now in Malaysia. */
@@ -146,6 +153,8 @@ export interface ShiftReport {
     minutes: number;
     /** The Owner's taps (everything they did, not the minutes they read). */
     taps: number;
+    /** Orders placed without the Owner's Yes this week: a Yes tap each saved. */
+    yesTapsSaved: number;
     /** Minutes a week buying takes the Owner without Stockvia, as they stated it; null until stated. */
     baseline: number | null;
     /** Under 15 minutes and under half the baseline. */

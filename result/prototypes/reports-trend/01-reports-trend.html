@@ -1,0 +1,77 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Reports: sales trend (design, desktop)</title>
+<link rel="stylesheet" href="board.css"><style>body { width:1560px; } .app { width:1160px; }</style></head>
+<body>
+<div class="board">
+  <div class="side">
+    <span class="tag">📈 Owner · Reports · 1/4 电脑</span>
+    <h1>趋势图：平滑曲线 + 渐层 + 预测 + 原因</h1>
+    <div class="sub">参考用户给的 Funding Overview 截图，换成 Stockvia 藏青 + 金色</div>
+    <p>数字全部来自 <b>data/sample-shop</b> 的真实小票，营收和 3000 端口现在显示的一样（10 Nov – 7 Dec：RM 327,549.89，已扣退款）；小票 1,258 张，退款单不算一张小票（3000 端口目前算成 1,259，做进 app 时一起改）。</p>
+    <ol>
+      <li><span class="n">1</span><span><b>一句话结论先拆客人</b>：批发单和门市客人走势不一定一样，要分开说。这 28 天批发 −8.5%（占跌幅 75%），门市 −14.7%（占 25%）。批发用 app 的规则判定：POS 标了 trade，或一张单超过 15 种产品。只比两期都有 POS 资料的日子；没有上期时直接说「还没有可比的」。</span></li>
+      <li><span class="n">2</span><span><b>客人切换</b>：All customers / Shop customers / Trade orders，每一格直接写自己的涨跌；点了以后图、大数字、预测、读数和下面的分类卡片都换。下面一行小字说 POS 漏标的批发单有几张是靠「超过 15 种产品」找出来的。</span></li>
+      <li><span class="n">3</span><span><b>主线是 7 日平均</b>（藏青 + 金色渐层）；每天的数字是淡灰小点。14 天以内的范围直接画每天（见 4/4）。</span></li>
+      <li><span class="n">4</span><span><b>最高在图上方、最低在图下方</b>，各用一条短虚线接回那天的点；图下一行说原因（RM 1,000 以上的大单、批发单）。</span></li>
+      <li><span class="n">5</span><span><b>预测接到行动</b>：Today 线（3 px）之后 7 天，空心金点是每天、虚线是 7 日平均接下去；图上只写总额，区间和门市 / 批发的拆分写在预测卡，按钮直接去 Restock 备货。</span></li>
+      <li><span class="n">6</span><span><b>点一天看细节</b>：读数固定在图下面，用图上现在的指标、分类和客人类型，拆门市和批发，并和「平常的同一个星期几」比。旁边可切到表格（4/4）。</span></li>
+    </ol>
+    <div class="ref"><b>预测怎么算</b>：稿上每一天 = 过去 8 周同一个星期几的平均（和 forecast 模块现在一样；企划书写的「中位数 × 趋势系数 × 节日系数」模块还没做，做了以后这里跟着换）；「likely」区间 = 7 天总和 ∓ 1.28 × √(各天方差之和)，即 10%–90%，和 forecast 模块的 demandOver() 同一条规则。做进 app 时：Revenue = 逐件商品预测 × 售价加总；Selling packs = 逐件商品预测加总；Receipts 没有逐件模型，就用稿上这条规则。<br>原来的「Estimated lost revenue」格换成预测卡；有缺货损失时改在结论下面加一行。<br>要你决定：Today 页的小趋势图要不要也换成这个样式 <span class="dec">待用户决定</span></div>
+  </div>
+
+  <div class="app">
+    <div class="topbar"><span>Sample data · <u>Connect your shop's data</u></span><span style="border:1px solid #fff4;border-radius:8px;padding:4px 10px">English ▾</span></div>
+    <div class="page">
+      <div style="font-size:30px;font-weight:800;color:var(--navy);letter-spacing:-.02em">Manage</div>
+      <div class="tabs"><span>Catalog</span><span>Actions</span><span class="on">Reports</span><span>Integrations</span><span>Connections</span><span>Suppliers</span><span>Staff</span><span>Setup</span></div>
+      <div class="filters">
+        <div class="seg"><span>7 days</span><span class="on">28 days</span><span>56 days</span><span>This month</span><span>Last month</span></div>
+        <div class="select"><span>Product scope: All products</span><span>▾</span></div>
+        <span style="font-size:13px;font-weight:700;color:var(--navy)">▸ Custom date range</span>
+      </div>
+      <div class="card">
+        <div class="head">
+          <div><h2>Sales trend</h2><div class="cap">All products · 10 Nov – 7 Dec · POS imported to Fri 4 Dec</div></div>
+          <div class="tools"><div class="metric"><span class="on">Revenue</span><span>Receipts</span><span>Selling packs</span></div><div class="toggle"><span class="switch"></span>Compare</div><div class="view"><span class="on">Chart</span><span>Table</span></div></div>
+        </div>
+        <div class="insight" id="insight"></div>
+        <div id="who"></div><div class="cap" id="unmarked" style="margin-top:2px"></div>
+        <div class="kpis" id="kpis"></div>
+        <div class="legend"><span><i class="line"></i>7-day average</span><span><i class="dot"></i>Each day</span><span><i class="fc"></i><i class="fcdot"></i>Forecast</span><span><i class="gap"></i>Not imported</span></div>
+        <div id="chart"></div>
+        <div class="readout" id="read"></div>
+        <div class="why" id="why"></div>
+        <div class="foot"><span id="fcnote"></span><span>← → each day · Export CSV</span></div>
+      </div>
+      <div class="sec"><h3>By category</h3><span class="cap">Top 4 by revenue · same scale · tap one to set Product scope</span></div>
+      <div class="cats" id="cats"></div>
+    </div>
+  </div>
+</div>
+<script src="data.js"></script><script src="trend.js"></script>
+<script>
+const start = idx("2026-11-10"), len = 28;
+const ch = m => matched(series(m), start, len);
+const k = [["revenue", "<small>RM</small>" + money(total(series("revenue"), start, len))], ["receipts", int(total(series("receipts"), start, len))], ["units", int(total(series("units"), start, len))]];
+document.getElementById("insight").innerHTML = summary(start, len);
+document.getElementById("who").innerHTML = whoControl(start, len, "all");
+const um = unmarkedTrade(start, len);
+document.getElementById("unmarked").textContent = `${um.all} trade orders: ${um.n} were not marked by the POS and were found by size (more than 15 products on one receipt).`;
+const hover = idx("2026-11-30");
+const info = drawTrend(document.getElementById("chart"), 1056, 370, { start, len, forecast: true, hover: hover - start });
+const f = info.fc;
+document.getElementById("kpis").innerHTML = k.map(([m, v]) => { const c = ch(m);
+  return `<div class="kpi"><div class="l">${LABEL[m]}</div><div class="v">${v}</div><div class="ch">${pct(c.pct)} vs prior · ${c.n} matched days</div></div>`; }).join("")
+  + `<div class="kpi fc"><div class="l">Next 7 days · forecast</div><div class="v"><small>≈ RM</small>${int(f.sum)}</div><div class="ch">likely RM ${int(f.lo)} – ${int(f.hi)}<br>shop ${kRM(forecast(series("revenue", null, "walkin")).sum)} · trade orders ${kRM(forecast(series("revenue", null, "trade")).sum)}</div><a>Plan restock for next week ›</a></div>`;
+document.getElementById("read").innerHTML = readout(hover, info);
+document.getElementById("why").innerHTML = `<span class="hi"><b>${dLong(info.hiI)}</b> high: ${why(info.hiI)}</span><span><b>${dLong(info.loI)}</b> low: ${why(info.loI)}</span>`;
+document.getElementById("fcnote").innerHTML = `Forecast ${dShort(TODAY + 1)} – ${dShort(TODAY + 7)}: each day is the average of the same weekday over the last 8 weeks; likely = 10%–90% from how much those weekdays varied.` +
+  (f.recent > f.usual * 1.1 ? ` The last week ran ${kRM(f.recent)} a day, above the usual ${kRM(f.usual)}, so the dashed line comes down.` : "");
+const cats = Object.keys(DATA.categories).map(c => ({ c, tot: total(DATA.categories[c], start, len), m: matched(DATA.categories[c], start, len) }));
+const top4 = cats.sort((a, b) => b.tot - a.tot).slice(0, 4), tints = ["#EDF1F6", "#F6F1EA", "#F1EFF6", "#EEF4F3"];
+const max = Math.max(...top4.flatMap(t => rolling(DATA.categories[t.c]).slice(start, start + len).filter(v => v != null)));
+document.getElementById("cats").innerHTML = top4.map((t, i) => `<div class="mini" style="background:${tints[i]}"><div class="t">${t.c}<span>›</span></div>
+  <div style="margin-top:10px">${spark(DATA.categories[t.c], start, len, 232, 52, max)}</div>
+  <div class="v">RM ${int(t.tot)}</div><div class="ch">${pct(t.m.pct)} vs prior · ${t.m.n} matched days</div></div>`).join("");
+</script>
+</body></html>

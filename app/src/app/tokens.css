@@ -31,12 +31,31 @@
   --landing-ink: #142740;
   --landing-gold: #FFDA78;
 
+  /* The customer shop only (pic/v3-customer, grilling-log Q55): black and white. Never Owner or Staff chrome. */
+  --cust-ink: #000000;
+  --cust-paper: #FFFFFF;
+  --cust-box: #F4F4F4;
+  --cust-field: #F2F2F2;
+  --cust-line: #E8E8E8;
+  --cust-chip-line: #D6D6D6;
+  --cust-mute: #6B6B6B;
+  --cust-off: #E4E4E4;
+  --cust-off-ink: #767676;
+  --cust-photo: #F1EDE6;
+  --cust-backdrop: #E6E6E6;
+
   /* Sample photo drawings only (demo store, pic/07 screen 2): the "photos" judges pick. Never UI chrome. */
   --sample-egg: #E9D3B0;
   --sample-egg-shade: #C9A777;
   --sample-tray: #B9A486;
   --sample-paper: #FAF7F0;
   --sample-blue: #2B5DA8;
+
+  /* Charts (Reports sales trend, DESIGN.md §2 "Charts"): the forecast line, its pill, the plot grid. */
+  --chart-forecast: #8F6B00;
+  --chart-forecast-ink: #7A5C00;
+  --chart-forecast-bg: #FFF8DB;
+  --chart-grid: #EEF1F5;
 
   --radius-card: 16px;
   --radius-photo: 8px;

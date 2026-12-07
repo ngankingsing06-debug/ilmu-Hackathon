@@ -1,0 +1,82 @@
+/* The trust ladder's Owner screens (ticket real-shop/19, ADR-0014): pic/stockvia-shop-9-trust-and-waste.png 44–47
+   and 53, source result/prototypes/customer-shop/trust-waste.html. Colours are tokens from src/app/tokens.css only. */
+
+/* 44 · Suppliers: each one's track record. */
+.trust-section { display: grid; gap: 8px; min-width: 0; }
+.trust-section > .heading { margin: 8px 0 0; color: var(--navy); }
+.trust-section > .caption { margin: 0; }
+.trust-section .supplier-list, .trust-auto .supplier-list { padding: 0; }
+.trust-card { display: grid; gap: 6px; min-width: 0; }
+.trust-card.card.gold { background: var(--white); box-shadow: inset 0 0 0 1px var(--gray-100); border-inline-start: 5px solid var(--gold); }
+.trust-card .caption { margin: 0; overflow-wrap: anywhere; }
+.trust-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+.trust-head b { color: var(--navy); font-size: 16px; line-height: 22px; overflow-wrap: anywhere; }
+.trust-head .chip { flex: none; }
+.trust-head .chip.solid { background: var(--navy); color: var(--white); }
+.trust-head > .caption { flex: none; }
+.trust-card .btn { margin-top: 4px; }
+
+/* The count of 5 as a bar: one step per reading read right in a row. */
+.trust-bar { display: flex; gap: 3px; margin: 2px 0; }
+.trust-bar span { flex: 1; height: 8px; border-radius: 4px; background: var(--gray-100); }
+.trust-bar span.on { background: var(--navy); }
+
+/* 46 · what waited, and the orders Stockvia placed by itself: their two taps side by side. */
+.trust-message { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--gray-50); border-radius: 10px; padding: 8px 10px; }
+.trust-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+.trust-actions .act-form, .trust-actions .act-done, .trust-actions .trust-ready-message { min-width: 0; }
+.trust-actions > .trust-ready-message { grid-column: 1 / -1; }
+.trust-auto { display: grid; gap: 10px; }
+.trust-auto-order { display: grid; gap: 6px; padding-block: 10px; border-top: 1px solid var(--gray-100); }
+.trust-auto-order:first-child { border-top: 0; padding-top: 0; }
+.trust-auto-order .caption, .trust-auto .caption { margin: 0; }
+
+/* 45 · allow one Supplier: what it means. */
+.trust-allow { display: grid; gap: 10px; }
+.trust-allow .heading { margin: 0 0 6px; color: var(--navy); }
+.trust-rules { margin: 0; padding-inline-start: 18px; font-size: 14px; line-height: 20px; color: var(--black); }
+.trust-rules li { margin: 0 0 6px; }
+
+/* 47 · track records under the shift report: always one full row, also where the report has three columns. */
+.trust-sep { grid-column: 1 / -1; border: 0; border-top: 1px solid var(--gray-100); margin: 8px 0 6px; width: 100%; }
+.trust-records { grid-column: 1 / -1; }
+
+/* 53 · check a delivery: W and D side by side, R under them, two big option buttons. */
+.trust-check { display: grid; gap: 12px; min-width: 0; }
+.trust-check > .caption { margin: 0; }
+.trust-check-line { display: grid; gap: 8px; min-width: 0; margin: 0; border: 0; }
+.trust-check-line > legend { float: left; width: 100%; padding: 0; }
+.trust-line-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.trust-line-head b { color: var(--navy); font-size: 16px; line-height: 22px; overflow-wrap: anywhere; }
+.trust-line-head .caption { flex: none; }
+.trust-compare { clear: both; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.trust-compare > label { display: grid; gap: 4px; align-content: start; min-width: 0; background: var(--gray-50); border-radius: 10px; padding: 8px 10px; }
+.card.amber .trust-compare > label { background: var(--white); }
+.trust-compare-head { font-size: 12px; line-height: 16px; font-weight: 700; color: var(--gray-600); overflow-wrap: anywhere; }
+.trust-compare .field { min-height: 40px; font-weight: 700; }
+.trust-ordered { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.trust-ordered > .caption { margin: 0; color: var(--black); font-size: 13px; line-height: 18px; }
+.trust-came { display: flex; align-items: center; gap: 8px; }
+.trust-came .caption { flex: none; }
+.trust-came .field { width: 88px; min-height: 40px; }
+.trust-matched { margin: 0; }
+.trust-verdicts { display: grid; gap: 8px; }
+.trust-verdict-why { margin: 0; font-size: 13px; line-height: 18px; color: var(--black); }
+.trust-verdict { display: flex; align-items: center; gap: 10px; min-height: var(--h-card-button); padding: 12px 16px; border-radius: var(--radius-card);
+  background: var(--white); color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--navy); font-size: 15px; line-height: 20px; font-weight: 700; cursor: pointer; }
+.trust-verdict.on { background: var(--gold); box-shadow: none; }
+.trust-verdict input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--navy); }
+.trust-verdict:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* The message a check or a tap made ready, with the Owner's Send. */
+.trust-ready-message { display: grid; gap: 8px; min-width: 0; }
+.trust-ready-message > .caption { margin: 0; }
+.trust-message-form { display: grid; gap: 8px; }
+.trust-message-form textarea.field { min-height: 120px; padding: 10px 12px; line-height: 22px; resize: vertical; }
+
+@media (min-width: 900px) {
+  .trust-card > .btn, .trust-card > .act-form { justify-self: start; width: min(100%, 420px); }
+  .trust-actions { max-width: 640px; }
+  .trust-check { max-width: 720px; }
+  .trust-allow { max-width: 720px; }
+}

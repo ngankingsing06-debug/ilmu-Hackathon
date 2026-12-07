@@ -1,0 +1,327 @@
+product,month,p50,retail_p50,safety_stock,order_up_to,service_level,why
+SMP-Mawar Cake flour 1 kg,2026-12,755.255,105.872,186.27,405.538,0.95,expect 755 (retail 106); safety 186 for 9 days cover
+SMP-Mawar Cake flour 1 kg,2027-01,715.622,124.677,181.324,389.085,0.95,"expect 716 (retail 125); retail x1.37 for festival buying; 2026-01 sold 741; + safety 181 (95% service, A/smooth, 2+7 days cover)"
+SMP-Mawar Bread flour 1 kg,2026-12,707.383,91.177,180.278,385.647,0.95,expect 707 (retail 91); safety 180 for 9 days cover
+SMP-Mawar Bread flour 1 kg,2027-01,588.377,118.628,164.439,335.259,0.95,"expect 588 (retail 119); retail x1.57 for festival buying; 2026-01 sold 543; + safety 164 (95% service, A/smooth, 2+7 days cover)"
+SMP-Mawar Plain flour 1 kg,2026-12,712.156,115.914,136.203,342.958,0.9,expect 712 (retail 116); safety 136 for 9 days cover
+SMP-Mawar Plain flour 1 kg,2027-01,863.094,130.046,149.926,400.502,0.9,"expect 863 (retail 130); retail x1.26 for festival buying; 2026-01 sold 820; + safety 150 (90% service, B/smooth, 2+7 days cover)"
+SMP-Bintang Gandum Cake flour 1 kg,2026-12,655.739,107.661,173.582,363.958,0.95,expect 656 (retail 108); safety 174 for 9 days cover
+SMP-Bintang Gandum Cake flour 1 kg,2027-01,791.262,122.908,190.653,420.374,0.95,"expect 791 (retail 123); retail x1.30 for festival buying; 2026-01 sold 668; + safety 191 (95% service, A/smooth, 2+7 days cover)"
+SMP-Bintang Gandum Bread flour 1 kg,2026-12,640.516,73.667,171.559,357.515,0.95,expect 641 (retail 74); safety 172 for 9 days cover
+SMP-Bintang Gandum Bread flour 1 kg,2027-01,621.906,93.888,169.052,349.605,0.95,"expect 622 (retail 94); retail x1.15 for festival buying; 2026-01 sold 732; + safety 169 (95% service, A/smooth, 2+7 days cover)"
+SMP-Bintang Gandum Plain flour 1 kg,2026-12,734.462,124.211,138.317,351.548,0.9,expect 734 (retail 124); safety 138 for 9 days cover
+SMP-Bintang Gandum Plain flour 1 kg,2027-01,730.086,128.906,137.905,349.866,0.9,"expect 730 (retail 129); retail x1.31 for festival buying; 2026-01 sold 524; + safety 138 (90% service, B/smooth, 2+7 days cover)"
+SMP-Bintang Gandum Plain flour 25 kg sack,2026-12,38.772,4.647,19.431,30.687,0.95,expect 39 (retail 5); safety 19 for 9 days cover
+SMP-Bintang Gandum Plain flour 25 kg sack,2027-01,26.016,6.509,16.014,23.567,0.95,"expect 26 (retail 7); retail x1.43 for festival buying; 2026-01 sold 16; + safety 16 (95% service, A/erratic, 2+7 days cover)"
+SMP-Mawar Self-raising flour 1 kg,2026-12,336.677,58.082,93.723,191.468,0.9,expect 337 (retail 58); safety 94 for 9 days cover
+SMP-Mawar Self-raising flour 1 kg,2027-01,346.445,53.075,95.069,195.65,0.9,"expect 346 (retail 53); retail x1.18 for festival buying; 2026-01 sold 293; + safety 95 (90% service, B/smooth, 2+7 days cover)"
+SMP-Mawar Hong Kong flour 1 kg,2026-12,281.257,47.041,85.688,167.343,0.9,expect 281 (retail 47); safety 86 for 9 days cover
+SMP-Mawar Hong Kong flour 1 kg,2027-01,291.065,51.029,87.164,171.667,0.9,"expect 291 (retail 51); retail x1.20 for festival buying; 2026-01 sold 206; + safety 87 (90% service, B/smooth, 2+7 days cover)"
+SMP-Bintang Gandum Wholemeal flour 1 kg,2026-12,257.555,39.388,82.011,156.785,0.9,expect 258 (retail 39); safety 82 for 9 days cover
+SMP-Bintang Gandum Wholemeal flour 1 kg,2027-01,212.914,39.538,74.596,136.41,0.9,"expect 213 (retail 40); retail x1.78 for festival buying; 2026-01 sold 247; + safety 75 (90% service, B/smooth, 2+7 days cover)"
+SMP-Mawar Pau flour premix 1 kg,2026-12,266.18,28.803,83.368,160.646,0.9,expect 266 (retail 29); safety 83 for 9 days cover
+SMP-Mawar Pau flour premix 1 kg,2027-01,362.155,30.974,97.195,202.336,0.9,"expect 362 (retail 31); retail x1.27 for festival buying; 2026-01 sold 292; + safety 97 (90% service, B/smooth, 2+7 days cover)"
+SMP-Bintang Gandum Rice flour 500 g,2026-12,367.213,48.93,52.42,159.03,0.8,expect 367 (retail 49); safety 52 for 9 days cover
+SMP-Bintang Gandum Rice flour 500 g,2027-01,372.202,43.128,52.774,160.832,0.8,"expect 372 (retail 43); 2026-01 sold 174; + safety 53 (80% service, C/smooth, 2+7 days cover)"
+SMP-Bintang Gandum Glutinous rice flour 500 g,2026-12,278.839,34.677,45.698,126.651,0.8,expect 279 (retail 35); safety 46 for 9 days cover
+SMP-Bintang Gandum Glutinous rice flour 500 g,2027-01,293.052,42.611,46.844,131.924,0.8,"expect 293 (retail 43); retail x1.38 for festival buying; 2026-01 sold 387; + safety 47 (80% service, C/smooth, 2+7 days cover)"
+SMP-Bintang Gandum Tapioca starch 500 g,2026-12,335.88,48.963,50.14,147.653,0.8,expect 336 (retail 49); safety 50 for 9 days cover
+SMP-Bintang Gandum Tapioca starch 500 g,2027-01,456.102,91.343,58.405,190.822,0.8,"expect 456 (retail 91); retail x3.27 for festival buying; 2026-01 sold 545; + safety 58 (80% service, C/smooth, 2+7 days cover)"
+SMP-Bintang Gandum Tapioca starch 1 kg,2026-12,310.434,38.662,90.008,180.134,0.9,expect 310 (retail 39); safety 90 for 9 days cover
+SMP-Bintang Gandum Tapioca starch 1 kg,2027-01,498.179,92.097,113.953,258.585,0.9,"expect 498 (retail 92); incl. 9 for BND Kuih Bangkit Set (mould + tapioca 1 kg) set (made in the shop); retail x3.53 for festival buying; 2026-01 sold 493; + safety 114 (90% service, B/smooth, 2+7 days cover)"
+SMP-Mawar Corn flour 400 g,2026-12,398.458,34.893,101.937,217.618,0.9,expect 398 (retail 35); safety 102 for 9 days cover
+SMP-Mawar Corn flour 400 g,2027-01,391.831,47.456,101.088,214.845,0.9,"expect 392 (retail 47); retail x1.22 for festival buying; 2026-01 sold 333; + safety 101 (90% service, B/smooth, 2+7 days cover)"
+SMP-Mawar Custard powder 300 g,2026-12,24.365,24.365,13.758,20.832,0.8,expect 24 (retail 24); safety 14 for 9 days cover
+SMP-Mawar Custard powder 300 g,2027-01,22.004,22.004,13.102,19.491,0.8,"expect 22 (retail 22); retail x1.13 for festival buying; 2026-01 sold 19; + safety 13 (80% service, C/smooth, 2+7 days cover)"
+SMP-Manis Jaya Caster sugar 1 kg,2026-12,1777.213,369.847,285.628,801.593,0.95,expect 1777 (retail 370); safety 286 for 9 days cover
+SMP-Manis Jaya Caster sugar 1 kg,2027-01,1971.519,439.761,300.829,873.206,0.95,"expect 1972 (retail 440); retail x1.40 for festival buying; 2026-01 sold 1939; + safety 301 (95% service, A/smooth, 2+7 days cover)"
+SMP-Kristal Caster sugar 1 kg,2026-12,501.372,81.817,114.316,259.876,0.9,expect 501 (retail 82); safety 114 for 9 days cover
+SMP-Kristal Caster sugar 1 kg,2027-01,479.532,89.905,111.804,251.023,0.9,"expect 480 (retail 90); retail x1.42 for festival buying; 2026-01 sold 535; + safety 112 (90% service, B/smooth, 2+7 days cover)"
+SMP-Manis Jaya Icing sugar 1 kg,2026-12,710.279,85.649,180.646,386.856,0.95,expect 710 (retail 86); safety 181 for 9 days cover
+SMP-Manis Jaya Icing sugar 1 kg,2027-01,750.223,92.126,185.649,403.456,0.95,"expect 750 (retail 92); retail x1.26 for festival buying; 2026-01 sold 831; + safety 186 (95% service, A/smooth, 2+7 days cover)"
+SMP-Manis Jaya Icing sugar 500 g,2026-12,611.586,66.256,126.235,303.792,0.9,expect 612 (retail 66); safety 126 for 9 days cover
+SMP-Manis Jaya Icing sugar 500 g,2027-01,760.538,91.233,140.748,361.549,0.9,"expect 761 (retail 91); retail x1.49 for festival buying; 2026-01 sold 635; + safety 141 (90% service, B/smooth, 2+7 days cover)"
+SMP-Kristal Brown sugar 1 kg,2026-12,477.435,69.873,111.56,250.17,0.9,expect 477 (retail 70); safety 112 for 9 days cover
+SMP-Kristal Brown sugar 1 kg,2027-01,643.518,80.428,129.483,316.311,0.9,"expect 644 (retail 80); retail x1.41 for festival buying; 2026-01 sold 615; + safety 129 (90% service, B/smooth, 2+7 days cover)"
+SMP-Kristal Fine granulated sugar 1 kg,2026-12,648.913,90.989,130.024,318.418,0.9,expect 649 (retail 91); safety 130 for 9 days cover
+SMP-Kristal Fine granulated sugar 1 kg,2027-01,626.369,97.392,127.749,309.598,0.9,"expect 626 (retail 97); retail x1.25 for festival buying; 2026-01 sold 534; + safety 128 (90% service, B/smooth, 2+7 days cover)"
+SMP-Kampung Manis Gula melaka block 500 g,2026-12,298.068,40.08,88.203,174.739,0.9,expect 298 (retail 40); safety 88 for 9 days cover
+SMP-Kampung Manis Gula melaka block 500 g,2027-01,370.672,42.445,98.328,205.942,0.9,"expect 371 (retail 42); retail x1.51 for festival buying; 2026-01 sold 422; + safety 98 (90% service, B/smooth, 2+7 days cover)"
+SMP-Kristal Rock sugar 500 g,2026-12,130.233,12.235,31.294,69.104,0.8,expect 130 (retail 12); safety 31 for 9 days cover
+SMP-Kristal Rock sugar 500 g,2027-01,175.355,23.515,36.278,87.187,0.8,"expect 175 (retail 24); retail x1.90 for festival buying; 2026-01 sold 238; + safety 36 (80% service, C/smooth, 2+7 days cover)"
+SMP-Manis Jaya Golden syrup 500 g,2026-12,199.041,20.316,72.137,129.923,0.9,expect 199 (retail 20); safety 72 for 9 days cover
+SMP-Manis Jaya Golden syrup 500 g,2027-01,156.509,23.42,64.01,109.448,0.9,"expect 157 (retail 23); retail x1.24 for festival buying; 2026-01 sold 173; + safety 64 (90% service, B/smooth, 2+7 days cover)"
+SMP-Manis Jaya Glucose syrup 1 kg,2026-12,103.751,17.482,52.2,82.322,0.9,expect 104 (retail 17); safety 52 for 9 days cover
+SMP-Manis Jaya Glucose syrup 1 kg,2027-01,117.182,23.388,55.446,89.467,0.9,"expect 117 (retail 23); retail x1.75 for festival buying; 2026-01 sold 192; + safety 55 (90% service, B/smooth, 2+7 days cover)"
+SMP-Lembu Emas Unsalted butter 250 g,2026-12,1987.487,528.497,201.363,457.813,0.95,expect 1987 (retail 528); safety 201 for 4 days cover
+SMP-Lembu Emas Unsalted butter 250 g,2027-01,2625.272,925.58,231.413,570.158,0.95,"expect 2625 (retail 926); retail x2.69 for festival buying; 2026-01 sold 2394; + safety 231 (95% service, A/smooth, 1+3 days cover)"
+SMP-Padang Hijau Unsalted butter 250 g,2026-12,766.975,130.815,125.139,224.103,0.95,expect 767 (retail 131); safety 125 for 4 days cover
+SMP-Padang Hijau Unsalted butter 250 g,2027-01,1010.66,216.787,143.627,274.034,0.95,"expect 1011 (retail 217); retail x2.65 for festival buying; 2026-01 sold 1012; + safety 144 (95% service, A/smooth, 1+3 days cover)"
+SMP-Lembu Emas Salted butter 250 g,2026-12,853.1,132.226,131.969,242.047,0.95,expect 853 (retail 132); safety 132 for 4 days cover
+SMP-Lembu Emas Salted butter 250 g,2027-01,1283.108,192.436,161.815,327.377,0.95,"expect 1283 (retail 192); retail x2.40 for festival buying; 2026-01 sold 1309; + safety 162 (95% service, A/smooth, 1+3 days cover)"
+SMP-Lembu Emas Unsalted butter block 1 kg,2026-12,299.518,29.637,78.28,116.928,0.95,expect 300 (retail 30); safety 78 for 4 days cover
+SMP-Lembu Emas Unsalted butter block 1 kg,2027-01,355.419,53.067,85.251,131.111,0.95,"expect 355 (retail 53); retail x2.08 for festival buying; 2026-01 sold 308; + safety 85 (95% service, A/smooth, 1+3 days cover)"
+SMP-Sri Wangi Ghee 400 g,2026-12,423.204,60.357,93.005,147.612,0.95,expect 423 (retail 60); safety 93 for 4 days cover
+SMP-Sri Wangi Ghee 400 g,2027-01,500.355,72.223,101.109,165.671,0.95,"expect 500 (retail 72); retail x1.34 for festival buying; 2026-01 sold 472; + safety 101 (95% service, A/smooth, 1+3 days cover)"
+SMP-Sri Wangi Ghee 800 g,2026-12,238.632,26.222,69.902,100.693,0.95,expect 239 (retail 26); safety 70 for 4 days cover
+SMP-Sri Wangi Ghee 800 g,2027-01,370.045,29.225,86.982,134.73,0.95,"expect 370 (retail 29); retail x1.28 for festival buying; 2026-01 sold 285; + safety 87 (95% service, A/smooth, 1+3 days cover)"
+SMP-Mentari Margarine 1 kg,2026-12,628.632,93.812,113.308,194.422,0.95,expect 629 (retail 94); safety 113 for 4 days cover
+SMP-Mentari Margarine 1 kg,2027-01,630.438,105.768,113.471,194.817,0.95,"expect 630 (retail 106); retail x1.37 for festival buying; 2026-01 sold 537; + safety 113 (95% service, A/smooth, 1+3 days cover)"
+SMP-Mentari Margarine 500 g,2026-12,591.352,68.549,109.903,186.206,0.95,expect 591 (retail 69); safety 110 for 4 days cover
+SMP-Mentari Margarine 500 g,2027-01,596.07,67.716,110.339,187.252,0.95,"expect 596 (retail 68); retail x1.25 for festival buying; 2026-01 sold 530; + safety 110 (95% service, A/smooth, 1+3 days cover)"
+SMP-Mentari Shortening 1 kg,2026-12,827.116,33.91,129.946,236.671,0.95,expect 827 (retail 34); safety 130 for 4 days cover
+SMP-Mentari Shortening 1 kg,2027-01,941.016,44.857,138.595,260.016,0.95,"expect 941 (retail 45); retail x1.72 for festival buying; 2026-01 sold 737; + safety 139 (95% service, A/smooth, 1+3 days cover)"
+SMP-Mentari Pastry margarine 1 kg,2026-12,151.622,20.732,55.786,75.35,0.95,expect 152 (retail 21); safety 56 for 4 days cover
+SMP-Mentari Pastry margarine 1 kg,2027-01,119.367,25.281,49.542,64.944,0.95,"expect 119 (retail 25); 2026-01 sold 90; + safety 50 (95% service, A/smooth, 1+3 days cover)"
+SMP-Padang Hijau Butter blend 1 kg,2026-12,206.688,21.133,65.076,91.746,0.95,expect 207 (retail 21); safety 65 for 4 days cover
+SMP-Padang Hijau Butter blend 1 kg,2027-01,202.526,25.212,64.421,90.553,0.95,"expect 203 (retail 25); retail x1.19 for festival buying; 2026-01 sold 155; + safety 64 (95% service, A/smooth, 1+3 days cover)"
+SMP-Susu Sejuk Whipping cream 1 L,2026-12,1121.639,188.719,151.3,296.027,0.95,expect 1122 (retail 189); safety 151 for 4 days cover
+SMP-Susu Sejuk Whipping cream 1 L,2027-01,1011.509,146.609,143.687,274.204,0.95,"expect 1012 (retail 147); retail x1.55 for festival buying; 2026-01 sold 885; + safety 144 (95% service, A/smooth, 1+3 days cover)"
+SMP-Susu Sejuk Cooking cream 1 L,2026-12,431.833,65.638,93.946,149.666,0.95,expect 432 (retail 66); safety 94 for 4 days cover
+SMP-Susu Sejuk Cooking cream 1 L,2027-01,331.254,60.064,82.31,125.052,0.95,"expect 331 (retail 60); retail x1.62 for festival buying; 2026-01 sold 362; + safety 82 (95% service, A/smooth, 1+3 days cover)"
+SMP-Susu Sejuk Cream cheese 250 g,2026-12,723.864,98.039,121.576,214.977,0.95,expect 724 (retail 98); safety 122 for 4 days cover
+SMP-Susu Sejuk Cream cheese 250 g,2027-01,704.903,106.565,119.975,210.93,0.95,"expect 705 (retail 107); retail x1.49 for festival buying; 2026-01 sold 605; + safety 120 (95% service, A/smooth, 1+3 days cover)"
+SMP-Susu Sejuk Cream cheese block 1 kg,2026-12,187.893,25.927,62.062,86.306,0.95,expect 188 (retail 26); safety 62 for 4 days cover
+SMP-Susu Sejuk Cream cheese block 1 kg,2027-01,202.444,31.404,64.408,90.53,0.95,"expect 202 (retail 31); retail x1.57 for festival buying; 2026-01 sold 201; + safety 64 (95% service, A/smooth, 1+3 days cover)"
+SMP-Susu Sejuk Mascarpone 250 g,2026-12,142.897,18.402,40.788,59.226,0.9,expect 143 (retail 18); safety 41 for 4 days cover
+SMP-Susu Sejuk Mascarpone 250 g,2027-01,112.354,17.917,36.201,50.699,0.9,"expect 112 (retail 18); 2026-01 sold 63; + safety 36 (90% service, B/smooth, 1+3 days cover)"
+SMP-Awan Putih Non-dairy whipping cream 1 kg,2026-12,342.979,50.16,83.75,128.005,0.95,expect 343 (retail 50); safety 84 for 4 days cover
+SMP-Awan Putih Non-dairy whipping cream 1 kg,2027-01,461.669,50.787,97.13,156.7,0.95,"expect 462 (retail 51); retail x1.43 for festival buying; 2026-01 sold 405; + safety 97 (95% service, A/smooth, 1+3 days cover)"
+SMP-Awan Putih Sweetened condensed milk 500 g,2026-12,534.377,67.977,78.675,147.627,0.9,expect 534 (retail 68); safety 79 for 4 days cover
+SMP-Awan Putih Sweetened condensed milk 500 g,2027-01,555.713,68.881,80.227,151.932,0.9,"expect 556 (retail 69); retail x1.39 for festival buying; 2026-01 sold 764; + safety 80 (90% service, B/smooth, 1+3 days cover)"
+SMP-Awan Putih Evaporated milk 390 g,2026-12,285.065,42.542,57.509,94.292,0.9,expect 285 (retail 43); safety 58 for 4 days cover
+SMP-Awan Putih Evaporated milk 390 g,2027-01,293.706,50.384,58.371,96.269,0.9,"expect 294 (retail 50); retail x1.16 for festival buying; 2026-01 sold 256; + safety 58 (90% service, B/smooth, 1+3 days cover)"
+SMP-Awan Putih Full cream milk powder 500 g,2026-12,208.53,24.567,65.364,92.271,0.95,expect 209 (retail 25); safety 65 for 4 days cover
+SMP-Awan Putih Full cream milk powder 500 g,2027-01,157.394,28.79,56.831,77.14,0.95,"expect 157 (retail 29); retail x1.22 for festival buying; 2026-01 sold 185; + safety 57 (95% service, A/smooth, 1+3 days cover)"
+SMP-Kampung Manis Coconut milk UHT 1 L,2026-12,202.885,41.897,64.478,90.657,0.95,expect 203 (retail 42); safety 64 for 4 days cover
+SMP-Kampung Manis Coconut milk UHT 1 L,2027-01,230.709,44.359,68.737,98.506,0.95,"expect 231 (retail 44); retail x1.38 for festival buying; 2026-01 sold 279; + safety 69 (95% service, A/smooth, 1+3 days cover)"
+SMP-Kakao Mas Cocoa powder 500 g,2026-12,841.05,110.673,285.584,801.066,0.95,expect 841 (retail 111); safety 286 for 19 days cover
+SMP-Kakao Mas Cocoa powder 500 g,2027-01,470.357,76.67,213.668,501.951,0.95,"expect 470 (retail 77); retail x1.29 for festival buying; 2026-01 sold 420; + safety 214 (95% service, A/smooth, 5+14 days cover)"
+SMP-Kakao Mas Cocoa powder 1 kg,2026-12,413.346,65.396,200.33,453.672,0.95,expect 413 (retail 65); safety 200 for 19 days cover
+SMP-Kakao Mas Cocoa powder 1 kg,2027-01,406.653,43.525,198.706,447.944,0.95,"expect 407 (retail 44); retail x1.62 for festival buying; 2026-01 sold 300; + safety 199 (95% service, A/smooth, 5+14 days cover)"
+SMP-Kakao Mas Dark compound chocolate 1 kg,2026-12,621.285,102.214,245.504,626.292,0.95,expect 621 (retail 102); safety 246 for 19 days cover
+SMP-Kakao Mas Dark compound chocolate 1 kg,2027-01,558.188,78.767,232.725,574.841,0.95,"expect 558 (retail 79); retail x1.42 for festival buying; 2026-01 sold 627; + safety 233 (95% service, A/smooth, 5+14 days cover)"
+SMP-Kakao Mas Milk compound chocolate 1 kg,2026-12,293.214,32.57,168.809,348.521,0.95,expect 293 (retail 33); safety 169 for 19 days cover
+SMP-Kakao Mas Milk compound chocolate 1 kg,2027-01,324.594,33.145,177.584,376.528,0.95,"expect 325 (retail 33); retail x1.23 for festival buying; 2026-01 sold 285; + safety 178 (95% service, A/smooth, 5+14 days cover)"
+SMP-Kakao Mas White compound chocolate 1 kg,2026-12,266.161,25.507,160.861,323.992,0.95,expect 266 (retail 26); safety 161 for 19 days cover
+SMP-Kakao Mas White compound chocolate 1 kg,2027-01,267.245,30.514,161.187,324.983,0.95,"expect 267 (retail 31); 2026-01 sold 216; + safety 161 (95% service, A/smooth, 5+14 days cover)"
+SMP-Kakao Mas Dark couverture 55% 500 g,2026-12,299.116,28.774,170.494,353.823,0.95,expect 299 (retail 29); safety 170 for 19 days cover
+SMP-Kakao Mas Dark couverture 55% 500 g,2027-01,245.37,23.871,154.475,304.864,0.95,"expect 245 (retail 24); retail x1.21 for festival buying; 2026-01 sold 358; + safety 154 (95% service, A/smooth, 5+14 days cover)"
+SMP-Kakao Mas Chocolate chips 200 g,2026-12,474.763,54.416,214.664,505.648,0.95,expect 475 (retail 54); safety 215 for 19 days cover
+SMP-Kakao Mas Chocolate chips 200 g,2027-01,461.626,73.618,211.68,494.612,0.95,"expect 462 (retail 74); retail x1.26 for festival buying; 2026-01 sold 435; + safety 212 (95% service, A/smooth, 5+14 days cover)"
+SMP-Kakao Mas Chocolate chips 1 kg,2026-12,180.771,14.114,132.687,243.481,0.95,expect 181 (retail 14); safety 133 for 19 days cover
+SMP-Kakao Mas Chocolate chips 1 kg,2027-01,237.834,18.907,152.094,297.864,0.95,"expect 238 (retail 19); retail x1.19 for festival buying; 2026-01 sold 308; + safety 152 (95% service, A/smooth, 5+14 days cover)"
+SMP-Kakao Mas Chocolate rice 200 g,2026-12,162.373,24.242,94.72,194.239,0.9,expect 162 (retail 24); safety 95 for 19 days cover
+SMP-Kakao Mas Chocolate rice 200 g,2027-01,225.433,33.469,111.512,249.681,0.9,"expect 225 (retail 33); retail x1.29 for festival buying; 2026-01 sold 307; + safety 112 (90% service, B/smooth, 5+14 days cover)"
+SMP-Pelangi Rainbow sprinkles 200 g,2026-12,363.421,31.445,141.466,364.208,0.9,expect 363 (retail 31); safety 141 for 19 days cover
+SMP-Pelangi Rainbow sprinkles 200 g,2027-01,308.87,44.961,130.449,319.757,0.9,"expect 309 (retail 45); retail x1.63 for festival buying; 2026-01 sold 247; + safety 130 (90% service, B/smooth, 5+14 days cover)"
+SMP-Kakao Mas Cocoa butter 500 g,2026-12,62.577,10.49,78.472,116.826,0.95,expect 63 (retail 10); safety 78 for 19 days cover
+SMP-Kakao Mas Cocoa butter 500 g,2027-01,92.72,10.471,95.276,152.104,0.95,"expect 93 (retail 10); retail x1.65 for festival buying; 2026-01 sold 129; + safety 95 (95% service, A/smooth, 5+14 days cover)"
+SMP-Daun Hijau Matcha powder 100 g,2026-12,17.68,17.68,17.155,27.991,0.8,expect 18 (retail 18); safety 17 for 19 days cover
+SMP-Daun Hijau Matcha powder 100 g,2027-01,22.958,22.958,19.428,33.499,0.8,"expect 23 (retail 23); retail x1.13 for festival buying; 2026-01 sold 31; + safety 19 (80% service, C/smooth, 5+14 days cover)"
+SMP-Pelangi Fondant white 1 kg,2026-12,2.76,2.76,7.696,9.388,0.8,expect 3 (retail 3); safety 8 for 19 days cover
+SMP-Pelangi Fondant white 1 kg,2027-01,4.684,4.684,9.463,12.334,0.8,"expect 5 (retail 5); retail x1.71 for festival buying; 2026-01 sold 5; + safety 9 (80% service, C/smooth, 5+14 days cover)"
+SMP-Pelangi Edible gold leaf 10 sheets,2026-12,0.0,0.0,0.0,0.0,0.8,expect 0 (retail 0); safety 0 for 19 days cover
+SMP-Pelangi Edible gold leaf 10 sheets,2027-01,0.0,0.0,0.0,0.0,0.8,"expect 0 (retail 0); out of season: no safety stock; 2026-01 sold 0; + safety 0 (80% service, C/intermittent, 5+14 days cover)"
+SMP-Mak Teh Pineapple jam (weighed) per kg,2026-12,116.411,29.8,58.254,95.806,0.9,expect 116 (retail 30); safety 58 for 10 days cover
+SMP-Mak Teh Pineapple jam (weighed) per kg,2027-01,249.214,74.106,85.041,165.433,0.9,"expect 249 (retail 74); retail x4.93 for festival buying; 2026-01 sold 263; + safety 85 (90% service, B/smooth, 3+7 days cover)"
+SMP-Mak Teh Pineapple jam 500 g tub,2026-12,373.04,68.172,138.085,258.421,0.95,expect 373 (retail 68); safety 138 for 10 days cover
+SMP-Mak Teh Pineapple jam 500 g tub,2027-01,838.995,165.561,206.931,477.575,0.95,"expect 839 (retail 166); retail x5.67 for festival buying; 2026-01 sold 833; + safety 207 (95% service, A/smooth, 3+7 days cover)"
+SMP-Mak Teh White lotus paste (weighed) per kg,2026-12,36.809,9.248,13.013,24.887,0.9,expect 37 (retail 9); safety 13 for 10 days cover
+SMP-Mak Teh White lotus paste (weighed) per kg,2027-01,49.786,11.612,15.082,31.142,0.9,"expect 50 (retail 12); retail x1.21 for festival buying; 2026-01 sold 71; + safety 15 (90% service, B/erratic, 3+7 days cover)"
+SMP-Mak Teh Lotus paste 500 g tub,2026-12,418.567,69.374,146.248,281.269,0.95,expect 419 (retail 69); safety 146 for 10 days cover
+SMP-Mak Teh Lotus paste 500 g tub,2027-01,758.44,165.482,196.759,441.417,0.95,"expect 758 (retail 165); retail x6.39 for festival buying; 2026-01 sold 802; + safety 197 (95% service, A/smooth, 3+7 days cover)"
+SMP-Mak Teh Red bean paste (weighed) per kg,2026-12,49.639,12.326,38.258,54.27,0.9,expect 50 (retail 12); safety 38 for 10 days cover
+SMP-Mak Teh Red bean paste (weighed) per kg,2027-01,67.199,15.181,44.398,66.075,0.9,"expect 67 (retail 15); retail x1.24 for festival buying; 2026-01 sold 35; + safety 44 (90% service, B/smooth, 3+7 days cover)"
+SMP-Mak Teh Mung bean paste (weighed) per kg,2026-12,30.308,7.13,16.112,25.889,0.8,expect 30 (retail 7); safety 16 for 10 days cover
+SMP-Mak Teh Mung bean paste (weighed) per kg,2027-01,50.979,10.702,20.76,37.205,0.8,"expect 51 (retail 11); retail x1.41 for festival buying; 2026-01 sold 29; + safety 21 (80% service, C/smooth, 3+7 days cover)"
+SMP-Mak Teh Pandan kaya 500 g jar,2026-12,249.707,40.946,85.125,165.676,0.9,expect 250 (retail 41); safety 85 for 10 days cover
+SMP-Mak Teh Pandan kaya 500 g jar,2027-01,274.03,39.197,89.159,177.555,0.9,"expect 274 (retail 39); retail x1.20 for festival buying; 2026-01 sold 258; + safety 89 (90% service, B/smooth, 3+7 days cover)"
+SMP-Mak Teh Coconut kaya 500 g jar,2026-12,202.372,24.009,76.669,141.95,0.9,expect 202 (retail 24); safety 77 for 10 days cover
+SMP-Mak Teh Coconut kaya 500 g jar,2027-01,180.283,28.337,72.386,130.542,0.9,"expect 180 (retail 28); retail x1.31 for festival buying; 2026-01 sold 265; + safety 72 (90% service, B/smooth, 3+7 days cover)"
+SMP-Mak Teh Date paste 1 kg,2026-12,117.07,13.173,58.418,96.182,0.9,expect 117 (retail 13); safety 58 for 10 days cover
+SMP-Mak Teh Date paste 1 kg,2027-01,130.472,14.066,61.644,103.732,0.9,"expect 130 (retail 14); retail x1.36 for festival buying; 2026-01 sold 157; + safety 62 (90% service, B/smooth, 3+7 days cover)"
+SMP-Kebun Raya Almond slices 100 g,2026-12,38.269,38.269,17.119,28.229,0.8,expect 38 (retail 38); safety 17 for 9 days cover
+SMP-Kebun Raya Almond slices 100 g,2027-01,56.441,56.441,20.704,37.09,0.8,"expect 56 (retail 56); retail x1.44 for festival buying; 2026-01 sold 65; + safety 21 (80% service, C/smooth, 2+7 days cover)"
+SMP-Kebun Raya Almond nibs 100 g,2026-12,34.771,34.771,16.338,26.433,0.8,expect 35 (retail 35); safety 16 for 9 days cover
+SMP-Kebun Raya Almond nibs 100 g,2027-01,46.765,46.765,18.88,32.457,0.8,"expect 47 (retail 47); retail x1.65 for festival buying; 2026-01 sold 54; + safety 19 (80% service, C/smooth, 2+7 days cover)"
+SMP-Kebun Raya Ground almond 100 g,2026-12,43.121,43.121,18.145,30.664,0.8,expect 43 (retail 43); safety 18 for 9 days cover
+SMP-Kebun Raya Ground almond 100 g,2027-01,62.767,62.767,21.814,40.037,0.8,"expect 63 (retail 63); retail x1.69 for festival buying; 2026-01 sold 42; + safety 22 (80% service, C/smooth, 2+7 days cover)"
+SMP-Kebun Raya Cashew nuts 100 g,2026-12,21.986,21.986,13.097,19.48,0.8,expect 22 (retail 22); safety 13 for 9 days cover
+SMP-Kebun Raya Cashew nuts 100 g,2027-01,26.515,26.515,14.33,22.028,0.8,"expect 27 (retail 27); retail x1.30 for festival buying; 2026-01 sold 21; + safety 14 (80% service, C/smooth, 2+7 days cover)"
+SMP-Kebun Raya Walnuts 100 g,2026-12,27.297,27.297,14.532,22.457,0.8,expect 27 (retail 27); safety 15 for 9 days cover
+SMP-Kebun Raya Walnuts 100 g,2027-01,36.979,36.979,16.835,27.571,0.8,"expect 37 (retail 37); retail x1.77 for festival buying; 2026-01 sold 35; + safety 17 (80% service, C/smooth, 2+7 days cover)"
+SMP-Kebun Raya Pecans 100 g,2026-12,11.391,11.391,9.616,12.923,0.8,expect 11 (retail 11); safety 10 for 9 days cover
+SMP-Kebun Raya Pecans 100 g,2027-01,18.185,18.185,11.965,17.245,0.8,"expect 18 (retail 18); retail x1.45 for festival buying; 2026-01 sold 16; + safety 12 (80% service, C/smooth, 2+7 days cover)"
+SMP-Kebun Raya Raisins 100 g,2026-12,51.883,51.883,19.866,34.928,0.8,expect 52 (retail 52); safety 20 for 9 days cover
+SMP-Kebun Raya Raisins 100 g,2027-01,45.209,45.209,18.57,31.695,0.8,"expect 45 (retail 45); retail x1.48 for festival buying; 2026-01 sold 33; + safety 19 (80% service, C/smooth, 2+7 days cover)"
+SMP-Kebun Raya Dried cranberries 100 g,2026-12,43.475,43.475,18.218,30.84,0.8,expect 43 (retail 43); safety 18 for 9 days cover
+SMP-Kebun Raya Dried cranberries 100 g,2027-01,35.26,35.26,16.45,26.687,0.8,"expect 35 (retail 35); retail x1.66 for festival buying; 2026-01 sold 32; + safety 16 (80% service, C/smooth, 2+7 days cover)"
+SMP-Kebun Raya Melon seeds 100 g,2026-12,47.443,47.443,7.862,21.636,0.8,expect 47 (retail 47); safety 8 for 9 days cover
+SMP-Kebun Raya Melon seeds 100 g,2027-01,102.273,102.273,11.479,41.171,0.8,"expect 102 (retail 102); retail x5.86 for festival buying; 2026-01 sold 76; + safety 11 (80% service, C/erratic, 2+7 days cover)"
+SMP-Kebun Raya White sesame 100 g,2026-12,21.487,21.487,12.954,19.192,0.8,expect 21 (retail 21); safety 13 for 9 days cover
+SMP-Kebun Raya White sesame 100 g,2027-01,31.696,31.696,15.62,24.823,0.8,"expect 32 (retail 32); retail x1.61 for festival buying; 2026-01 sold 43; + safety 16 (80% service, C/smooth, 2+7 days cover)"
+SMP-Kebun Raya Candied fruit mix 100 g,2026-12,34.019,34.019,16.166,26.042,0.8,expect 34 (retail 34); safety 16 for 9 days cover
+SMP-Kebun Raya Candied fruit mix 100 g,2027-01,20.451,20.451,12.652,18.589,0.8,"expect 20 (retail 20); retail x1.65 for festival buying; 2026-01 sold 21; + safety 13 (80% service, C/smooth, 2+7 days cover)"
+SMP-Kebun Raya Roasted peanuts 500 g,2026-12,18.153,18.153,11.955,17.226,0.8,expect 18 (retail 18); safety 12 for 9 days cover
+SMP-Kebun Raya Roasted peanuts 500 g,2027-01,25.517,25.517,14.067,21.475,0.8,"expect 26 (retail 26); retail x1.48 for festival buying; 2026-01 sold 25; + safety 14 (80% service, C/smooth, 2+7 days cover)"
+SMP-Kampung Manis Desiccated coconut 250 g,2026-12,27.615,27.615,14.613,22.63,0.8,expect 28 (retail 28); safety 15 for 9 days cover
+SMP-Kampung Manis Desiccated coconut 250 g,2027-01,28.045,28.045,14.722,22.864,0.8,"expect 28 (retail 28); retail x1.53 for festival buying; 2026-01 sold 29; + safety 15 (80% service, C/smooth, 2+7 days cover)"
+SMP-Ragi Mas Baking powder 100 g,2026-12,536.801,80.132,118.279,274.124,0.9,expect 537 (retail 80); safety 118 for 9 days cover
+SMP-Ragi Mas Baking powder 100 g,2027-01,431.154,76.28,106.027,231.201,0.9,"expect 431 (retail 76); retail x1.33 for festival buying; 2026-01 sold 421; + safety 106 (90% service, B/smooth, 2+7 days cover)"
+SMP-Ragi Mas Baking powder 500 g,2026-12,257.565,27.597,108.917,183.694,0.95,expect 258 (retail 28); safety 109 for 9 days cover
+SMP-Ragi Mas Baking powder 500 g,2027-01,260.074,31.684,109.444,184.949,0.95,"expect 260 (retail 32); retail x1.36 for festival buying; 2026-01 sold 177; + safety 109 (95% service, A/smooth, 2+7 days cover)"
+SMP-Ragi Mas Baking soda 100 g,2026-12,484.972,55.732,60.221,201.02,0.8,expect 485 (retail 56); safety 60 for 9 days cover
+SMP-Ragi Mas Baking soda 100 g,2027-01,490.351,59.103,60.554,202.914,0.8,"expect 490 (retail 59); retail x1.38 for festival buying; 2026-01 sold 307; + safety 61 (80% service, C/smooth, 2+7 days cover)"
+SMP-Ragi Mas Instant yeast 500 g,2026-12,519.888,46.065,154.59,305.525,0.95,expect 520 (retail 46); safety 155 for 9 days cover
+SMP-Ragi Mas Instant yeast 500 g,2027-01,412.855,44.256,137.795,257.656,0.95,"expect 413 (retail 44); retail x1.24 for festival buying; 2026-01 sold 309; + safety 138 (95% service, A/smooth, 2+7 days cover)"
+SMP-Ragi Mas Instant yeast 3 × 11 g,2026-12,236.143,41.251,78.542,147.099,0.9,expect 236 (retail 41); safety 79 for 9 days cover
+SMP-Ragi Mas Instant yeast 3 × 11 g,2027-01,292.337,52.297,87.353,172.225,0.9,"expect 292 (retail 52); retail x1.54 for festival buying; 2026-01 sold 236; + safety 87 (90% service, B/smooth, 2+7 days cover)"
+SMP-Ragi Mas Cream of tartar 50 g,2026-12,128.302,8.622,31.063,68.312,0.8,expect 128 (retail 9); safety 31 for 9 days cover
+SMP-Ragi Mas Cream of tartar 50 g,2027-01,138.277,15.815,32.239,72.384,0.8,"expect 138 (retail 16); retail x1.55 for festival buying; 2026-01 sold 203; + safety 32 (80% service, C/smooth, 2+7 days cover)"
+SMP-Ragi Mas Gelatine powder 50 g,2026-12,189.327,22.212,70.363,125.329,0.9,expect 189 (retail 22); safety 70 for 9 days cover
+SMP-Ragi Mas Gelatine powder 50 g,2027-01,225.021,22.429,76.678,142.006,0.9,"expect 225 (retail 22); retail x1.53 for festival buying; 2026-01 sold 143; + safety 77 (90% service, B/smooth, 2+7 days cover)"
+SMP-Ragi Mas Agar-agar powder 10 g × 10,2026-12,145.977,24.362,61.833,104.213,0.9,expect 146 (retail 24); safety 62 for 9 days cover
+SMP-Ragi Mas Agar-agar powder 10 g × 10,2027-01,201.439,26.291,72.568,131.05,0.9,"expect 201 (retail 26); retail x1.63 for festival buying; 2026-01 sold 277; + safety 73 (90% service, B/smooth, 2+7 days cover)"
+SMP-Ragi Mas Bread improver 500 g,2026-12,624.814,10.436,169.446,350.844,0.95,expect 625 (retail 10); safety 169 for 9 days cover
+SMP-Ragi Mas Bread improver 500 g,2027-01,755.381,13.295,186.286,405.59,0.95,"expect 755 (retail 13); retail x1.55 for festival buying; 2026-01 sold 656; + safety 186 (95% service, A/smooth, 2+7 days cover)"
+SMP-Ragi Mas Ammonium bicarbonate 100 g,2026-12,162.98,11.635,14.465,61.781,0.8,expect 163 (retail 12); safety 14 for 9 days cover
+SMP-Ragi Mas Ammonium bicarbonate 100 g,2027-01,284.715,28.635,19.093,101.753,0.8,"expect 285 (retail 29); retail x4.11 for festival buying; 2026-01 sold 213; + safety 19 (80% service, C/erratic, 2+7 days cover)"
+SMP-Wangi Vanilla essence 30 ml,2026-12,54.676,54.676,29.616,63.127,0.8,expect 55 (retail 55); safety 30 for 19 days cover
+SMP-Wangi Vanilla essence 30 ml,2027-01,63.462,63.462,31.868,70.763,0.8,"expect 63 (retail 63); retail x1.34 for festival buying; 2026-01 sold 63; + safety 32 (80% service, C/smooth, 5+14 days cover)"
+SMP-Wangi Pure vanilla extract 100 ml,2026-12,19.129,19.129,17.808,29.532,0.8,expect 19 (retail 19); safety 18 for 19 days cover
+SMP-Wangi Pure vanilla extract 100 ml,2027-01,13.627,13.627,15.18,23.532,0.8,"expect 14 (retail 14); retail x1.14 for festival buying; 2026-01 sold 13; + safety 15 (80% service, C/smooth, 5+14 days cover)"
+SMP-Wangi Pandan paste 25 ml,2026-12,34.133,34.133,23.527,44.447,0.8,expect 34 (retail 34); safety 24 for 19 days cover
+SMP-Wangi Pandan paste 25 ml,2027-01,39.369,39.369,25.219,49.348,0.8,"expect 39 (retail 39); retail x1.34 for festival buying; 2026-01 sold 28; + safety 25 (80% service, C/smooth, 5+14 days cover)"
+SMP-Wangi Rose essence 30 ml,2026-12,0.98,0.98,1.822,2.422,0.8,expect 1 (retail 1); safety 2 for 19 days cover
+SMP-Wangi Rose essence 30 ml,2027-01,0.387,0.387,0.0,0.237,0.8,"expect 0 (retail 0); out of season: no safety stock; 2026-01 sold 0; + safety 0 (80% service, C/intermittent, 5+14 days cover)"
+SMP-Wangi Butter vanilla flavour 30 ml,2026-12,19.728,19.728,18.071,30.162,0.8,expect 20 (retail 20); safety 18 for 19 days cover
+SMP-Wangi Butter vanilla flavour 30 ml,2027-01,23.459,23.459,19.63,34.008,0.8,"expect 23 (retail 23); 2026-01 sold 34; + safety 20 (80% service, C/smooth, 5+14 days cover)"
+SMP-Wangi Ube paste 25 ml,2026-12,13.141,13.141,14.926,22.98,0.8,expect 13 (retail 13); safety 15 for 19 days cover
+SMP-Wangi Ube paste 25 ml,2027-01,20.927,20.927,18.586,31.412,0.8,"expect 21 (retail 21); retail x2.45 for festival buying; 2026-01 sold 22; + safety 19 (80% service, C/smooth, 5+14 days cover)"
+SMP-Wangi Almond essence 30 ml,2026-12,10.078,10.078,13.211,19.388,0.8,expect 10 (retail 10); safety 13 for 19 days cover
+SMP-Wangi Almond essence 30 ml,2027-01,11.752,11.752,14.174,21.377,0.8,"expect 12 (retail 12); retail x1.12 for festival buying; 2026-01 sold 8; + safety 14 (80% service, C/smooth, 5+14 days cover)"
+SMP-Wangi Red velvet emulsion 30 ml,2026-12,24.177,24.177,19.916,34.734,0.8,expect 24 (retail 24); safety 20 for 19 days cover
+SMP-Wangi Red velvet emulsion 30 ml,2027-01,24.21,24.21,19.929,34.767,0.8,"expect 24 (retail 24); retail x1.67 for festival buying; 2026-01 sold 16; + safety 20 (80% service, C/smooth, 5+14 days cover)"
+SMP-Pelangi Gel colour red 20 g,2026-12,12.489,12.489,14.578,22.233,0.8,expect 12 (retail 12); safety 15 for 19 days cover
+SMP-Pelangi Gel colour red 20 g,2027-01,13.262,13.262,14.99,23.118,0.8,"expect 13 (retail 13); retail x1.33 for festival buying; 2026-01 sold 12; + safety 15 (80% service, C/smooth, 5+14 days cover)"
+SMP-Pelangi Gel colour green 20 g,2026-12,14.524,14.524,15.639,24.54,0.8,expect 15 (retail 15); safety 16 for 19 days cover
+SMP-Pelangi Gel colour green 20 g,2027-01,17.177,17.177,16.922,27.45,0.8,"expect 17 (retail 17); retail x1.70 for festival buying; 2026-01 sold 19; + safety 17 (80% service, C/smooth, 5+14 days cover)"
+SMP-Pelangi Gel colour yellow 20 g,2026-12,10.739,10.739,13.599,20.182,0.8,expect 11 (retail 11); safety 14 for 19 days cover
+SMP-Pelangi Gel colour yellow 20 g,2027-01,12.581,12.581,14.628,22.339,0.8,"expect 13 (retail 13); 2026-01 sold 14; + safety 15 (80% service, C/smooth, 5+14 days cover)"
+SMP-Pelangi Gel colour blue 20 g,2026-12,15.872,15.872,16.304,26.032,0.8,expect 16 (retail 16); safety 16 for 19 days cover
+SMP-Pelangi Gel colour blue 20 g,2027-01,12.529,12.529,14.599,22.278,0.8,"expect 13 (retail 13); 2026-01 sold 14; + safety 15 (80% service, C/smooth, 5+14 days cover)"
+SMP-Pelangi Gel colour black 20 g,2026-12,19.698,19.698,18.058,30.131,0.8,expect 20 (retail 20); safety 18 for 19 days cover
+SMP-Pelangi Gel colour black 20 g,2027-01,22.032,22.032,19.049,32.553,0.8,"expect 22 (retail 22); retail x1.66 for festival buying; 2026-01 sold 17; + safety 19 (80% service, C/smooth, 5+14 days cover)"
+SMP-Pelangi Gel colour pink 20 g,2026-12,16.557,16.557,16.631,26.779,0.8,expect 17 (retail 17); safety 17 for 19 days cover
+SMP-Pelangi Gel colour pink 20 g,2027-01,21.914,21.914,19.0,32.431,0.8,"expect 22 (retail 22); retail x1.83 for festival buying; 2026-01 sold 17; + safety 19 (80% service, C/smooth, 5+14 days cover)"
+SMP-Pelangi Gel colour purple 20 g,2026-12,14.961,14.961,15.857,25.027,0.8,expect 15 (retail 15); safety 16 for 19 days cover
+SMP-Pelangi Gel colour purple 20 g,2027-01,14.739,14.739,15.747,24.781,0.8,"expect 15 (retail 15); retail x1.47 for festival buying; 2026-01 sold 10; + safety 16 (80% service, C/smooth, 5+14 days cover)"
+SMP-Dapur Ayu Pineapple tart mould 1 pc,2026-12,19.106,19.106,9.4,34.053,0.8,expect 19 (retail 19); safety 9 for 40 days cover
+SMP-Dapur Ayu Pineapple tart mould 1 pc,2027-01,47.522,47.522,14.603,75.922,0.8,"expect 48 (retail 48); retail x6.62 for festival buying; 2026-01 sold 36; + safety 15 (80% service, C/erratic, 10+30 days cover)"
+SMP-Dapur Ayu Pineapple tart mould large 1 pc,2026-12,10.703,10.703,7.172,20.982,0.8,expect 11 (retail 11); safety 7 for 40 days cover
+SMP-Dapur Ayu Pineapple tart mould large 1 pc,2027-01,29.482,29.482,11.574,49.616,0.8,"expect 29 (retail 29); retail x6.27 for festival buying; 2026-01 sold 31; + safety 12 (80% service, C/erratic, 10+30 days cover)"
+SMP-Dapur Ayu Cookie press 1 pc,2026-12,5.6,5.6,13.025,20.25,0.8,expect 6 (retail 6); safety 13 for 40 days cover
+SMP-Dapur Ayu Cookie press 1 pc,2027-01,9.488,9.488,16.419,28.663,0.8,"expect 9 (retail 9); retail x2.45 for festival buying; 2026-01 sold 7; + safety 16 (80% service, C/smooth, 10+30 days cover)"
+SMP-Dapur Ayu Kuih bangkit mould 1 pc,2026-12,11.486,11.486,7.408,22.229,0.8,expect 11 (retail 11); safety 7 for 40 days cover
+SMP-Dapur Ayu Kuih bangkit mould 1 pc,2027-01,26.101,26.101,10.914,44.592,0.8,"expect 26 (retail 26); incl. 9 for BND Kuih Bangkit Set (mould + tapioca 1 kg) set (made in the shop); retail x7.81 for festival buying; 2026-01 sold 23; + safety 11 (80% service, C/erratic, 10+30 days cover)"
+SMP-Dapur Ayu Dahlia cookie mould 1 pc,2026-12,2.099,2.099,3.691,6.4,0.8,expect 2 (retail 2); safety 4 for 40 days cover
+SMP-Dapur Ayu Dahlia cookie mould 1 pc,2027-01,1.743,1.743,3.472,5.722,0.8,"expect 2 (retail 2); 2026-01 sold 0; + safety 3 (80% service, C/erratic, 10+30 days cover)"
+SMP-Dapur Ayu Mooncake mould 50 g,2026-12,0.12,0.12,0.0,0.155,0.8,expect 0 (retail 0); safety 0 for 40 days cover
+SMP-Dapur Ayu Mooncake mould 50 g,2027-01,0.139,0.139,0.0,0.18,0.8,"expect 0 (retail 0); retail x1.41 for festival buying; out of season: no safety stock; 2026-01 sold 0; + safety 0 (80% service, C/lumpy, 10+30 days cover)"
+SMP-Dapur Ayu Mooncake mould 100 g,2026-12,0.079,0.079,0.0,0.102,0.8,expect 0 (retail 0); safety 0 for 40 days cover
+SMP-Dapur Ayu Mooncake mould 100 g,2027-01,0.092,0.092,0.0,0.118,0.8,"expect 0 (retail 0); retail x1.41 for festival buying; out of season: no safety stock; 2026-01 sold 0; + safety 0 (80% service, C/intermittent, 10+30 days cover)"
+SMP-Dapur Ayu Mooncake mould 150 g,2026-12,0.12,0.12,0.0,0.155,0.8,expect 0 (retail 0); safety 0 for 40 days cover
+SMP-Dapur Ayu Mooncake mould 150 g,2027-01,0.14,0.14,0.0,0.18,0.8,"expect 0 (retail 0); retail x1.41 for festival buying; out of season: no safety stock; 2026-01 sold 0; + safety 0 (80% service, C/intermittent, 10+30 days cover)"
+SMP-Dapur Ayu Murukku press 1 pc,2026-12,0.095,0.095,0.0,0.123,0.8,expect 0 (retail 0); safety 0 for 40 days cover
+SMP-Dapur Ayu Murukku press 1 pc,2027-01,0.111,0.111,0.0,0.143,0.8,"expect 0 (retail 0); retail x1.41 for festival buying; out of season: no safety stock; 2026-01 sold 0; + safety 0 (80% service, C/intermittent, 10+30 days cover)"
+SMP-Dapur Ayu Piping bags 100 pcs,2026-12,54.797,54.797,37.871,108.577,0.8,expect 55 (retail 55); safety 38 for 40 days cover
+SMP-Dapur Ayu Piping bags 100 pcs,2027-01,64.143,64.143,40.92,123.685,0.8,"expect 64 (retail 64); retail x1.34 for festival buying; 2026-01 sold 51; + safety 41 (80% service, C/smooth, 10+30 days cover)"
+SMP-Dapur Ayu Nozzle set 24 pcs,2026-12,42.35,42.35,62.323,116.968,0.9,expect 42 (retail 42); safety 62 for 40 days cover
+SMP-Dapur Ayu Nozzle set 24 pcs,2027-01,53.021,53.021,69.572,137.986,0.9,"expect 53 (retail 53); retail x1.37 for festival buying; 2026-01 sold 51; + safety 70 (90% service, B/smooth, 10+30 days cover)"
+SMP-Dapur Ayu Silicone spatula 1 pc,2026-12,12.372,12.372,18.539,34.503,0.8,expect 12 (retail 12); safety 19 for 40 days cover
+SMP-Dapur Ayu Silicone spatula 1 pc,2027-01,15.169,15.169,20.386,39.959,0.8,"expect 15 (retail 15); retail x1.37 for festival buying; 2026-01 sold 20; + safety 20 (80% service, C/smooth, 10+30 days cover)"
+SMP-Dapur Ayu Balloon whisk 1 pc,2026-12,9.848,9.848,16.699,29.407,0.8,expect 10 (retail 10); safety 17 for 40 days cover
+SMP-Dapur Ayu Balloon whisk 1 pc,2027-01,10.543,10.543,17.225,30.829,0.8,"expect 11 (retail 11); 2026-01 sold 14; + safety 17 (80% service, C/smooth, 10+30 days cover)"
+SMP-Dapur Ayu Rolling pin 1 pc,2026-12,8.516,8.516,15.639,26.627,0.8,expect 9 (retail 9); safety 16 for 40 days cover
+SMP-Dapur Ayu Rolling pin 1 pc,2027-01,11.933,11.933,18.233,33.63,0.8,"expect 12 (retail 12); retail x1.22 for festival buying; 2026-01 sold 18; + safety 18 (80% service, C/smooth, 10+30 days cover)"
+SMP-Dapur Ayu Dough scraper 1 pc,2026-12,16.985,16.985,21.501,43.417,0.8,expect 17 (retail 17); safety 22 for 40 days cover
+SMP-Dapur Ayu Dough scraper 1 pc,2027-01,14.676,14.676,20.073,39.01,0.8,"expect 15 (retail 15); retail x1.42 for festival buying; 2026-01 sold 19; + safety 20 (80% service, C/smooth, 10+30 days cover)"
+SMP-Dapur Ayu Cake turntable 1 pc,2026-12,2.664,2.664,9.705,13.142,0.8,expect 3 (retail 3); safety 10 for 40 days cover
+SMP-Dapur Ayu Cake turntable 1 pc,2027-01,3.634,3.634,10.914,15.604,0.8,"expect 4 (retail 4); 2026-01 sold 7; + safety 11 (80% service, C/smooth, 10+30 days cover)"
+SMP-Dapur Ayu Offset spatula 1 pc,2026-12,6.224,6.224,13.627,21.658,0.8,expect 6 (retail 6); safety 14 for 40 days cover
+SMP-Dapur Ayu Offset spatula 1 pc,2027-01,8.515,8.515,15.639,26.626,0.8,"expect 9 (retail 9); retail x1.90 for festival buying; 2026-01 sold 4; + safety 16 (80% service, C/smooth, 10+30 days cover)"
+SMP-Dapur Ayu Cooling rack 1 pc,2026-12,3.106,3.106,10.274,14.282,0.8,expect 3 (retail 3); safety 10 for 40 days cover
+SMP-Dapur Ayu Cooling rack 1 pc,2027-01,5.006,5.006,12.425,18.884,0.8,"expect 5 (retail 5); 2026-01 sold 3; + safety 12 (80% service, C/smooth, 10+30 days cover)"
+SMP-Dapur Ayu Digital kitchen scale 1 pc,2026-12,4.294,4.294,11.665,17.205,0.8,expect 4 (retail 4); safety 12 for 40 days cover
+SMP-Dapur Ayu Digital kitchen scale 1 pc,2027-01,5.668,5.668,13.092,20.406,0.8,"expect 6 (retail 6); 2026-01 sold 6; + safety 13 (80% service, C/smooth, 10+30 days cover)"
+SMP-Dapur Ayu Pastry brush 1 pc,2026-12,13.343,13.343,19.201,36.418,0.8,expect 13 (retail 13); safety 19 for 40 days cover
+SMP-Dapur Ayu Pastry brush 1 pc,2027-01,17.113,17.113,21.577,43.658,0.8,"expect 17 (retail 17); retail x1.99 for festival buying; 2026-01 sold 17; + safety 22 (80% service, C/smooth, 10+30 days cover)"
+SMP-Dapur Ayu Fondant smoother 1 pc,2026-12,2.084,2.084,8.903,11.592,0.8,expect 2 (retail 2); safety 9 for 40 days cover
+SMP-Dapur Ayu Fondant smoother 1 pc,2027-01,2.546,2.546,9.547,12.833,0.8,"expect 3 (retail 3); retail x1.42 for festival buying; 2026-01 sold 1; + safety 10 (80% service, C/smooth, 10+30 days cover)"
+SMP-Dapur Ayu Gold dust brush 1 pc,2026-12,0.0,0.0,0.0,0.0,0.8,expect 0 (retail 0); safety 0 for 40 days cover
+SMP-Dapur Ayu Gold dust brush 1 pc,2027-01,0.0,0.0,0.0,0.0,0.8,"expect 0 (retail 0); out of season: no safety stock; 2026-01 sold 0; + safety 0 (80% service, C/intermittent, 10+30 days cover)"
+SMP-Dapur Ayu Round cake tin 6-inch,2026-12,24.898,24.898,25.801,57.928,0.8,expect 25 (retail 25); safety 26 for 40 days cover
+SMP-Dapur Ayu Round cake tin 6-inch,2027-01,14.685,14.685,20.079,39.028,0.8,"expect 15 (retail 15); 2026-01 sold 14; + safety 20 (80% service, C/smooth, 10+30 days cover)"
+SMP-Dapur Ayu Round cake tin 8-inch,2026-12,47.852,47.852,35.436,97.181,0.8,expect 48 (retail 48); safety 35 for 40 days cover
+SMP-Dapur Ayu Round cake tin 8-inch,2027-01,53.384,53.384,37.389,106.271,0.8,"expect 53 (retail 53); retail x1.41 for festival buying; 2026-01 sold 45; + safety 37 (80% service, C/smooth, 10+30 days cover)"
+SMP-Dapur Ayu Round cake tin 9-inch,2026-12,24.879,24.879,25.792,57.894,0.8,expect 25 (retail 25); safety 26 for 40 days cover
+SMP-Dapur Ayu Round cake tin 9-inch,2027-01,19.852,19.852,23.151,48.767,0.8,"expect 20 (retail 20); retail x1.30 for festival buying; 2026-01 sold 16; + safety 23 (80% service, C/smooth, 10+30 days cover)"
+SMP-Dapur Ayu Round cake tin 10-inch,2026-12,13.856,13.856,19.541,37.42,0.8,expect 14 (retail 14); safety 20 for 40 days cover
+SMP-Dapur Ayu Round cake tin 10-inch,2027-01,13.114,13.114,19.047,35.968,0.8,"expect 13 (retail 13); 2026-01 sold 13; + safety 19 (80% service, C/smooth, 10+30 days cover)"
+SMP-Dapur Ayu Square cake tin 6-inch,2026-12,9.329,9.329,16.294,28.331,0.8,expect 9 (retail 9); safety 16 for 40 days cover
+SMP-Dapur Ayu Square cake tin 6-inch,2027-01,13.338,13.338,19.198,36.409,0.8,"expect 13 (retail 13); retail x1.37 for festival buying; 2026-01 sold 11; + safety 19 (80% service, C/smooth, 10+30 days cover)"
+SMP-Dapur Ayu Square cake tin 8-inch,2026-12,17.041,17.041,21.535,43.523,0.8,expect 17 (retail 17); safety 22 for 40 days cover
+SMP-Dapur Ayu Square cake tin 8-inch,2027-01,14.94,14.94,20.242,39.519,0.8,"expect 15 (retail 15); retail x1.11 for festival buying; 2026-01 sold 17; + safety 20 (80% service, C/smooth, 10+30 days cover)"
+SMP-Dapur Ayu Square cake tin 9-inch,2026-12,11.344,11.344,17.813,32.451,0.8,expect 11 (retail 11); safety 18 for 40 days cover
+SMP-Dapur Ayu Square cake tin 9-inch,2027-01,17.274,17.274,21.673,43.962,0.8,"expect 17 (retail 17); retail x1.44 for festival buying; 2026-01 sold 15; + safety 22 (80% service, C/smooth, 10+30 days cover)"
+SMP-Dapur Ayu Square cake tin 10-inch,2026-12,17.961,17.961,22.077,45.252,0.8,expect 18 (retail 18); safety 22 for 40 days cover
+SMP-Dapur Ayu Square cake tin 10-inch,2027-01,16.742,16.742,21.355,42.958,0.8,"expect 17 (retail 17); retail x1.32 for festival buying; 2026-01 sold 9; + safety 21 (80% service, C/smooth, 10+30 days cover)"
+SMP-Dapur Ayu Log cake tin 12-inch,2026-12,3.363,3.363,3.454,7.793,0.8,expect 3 (retail 3); safety 3 for 40 days cover
+SMP-Dapur Ayu Log cake tin 12-inch,2027-01,0.976,0.976,2.325,3.584,0.8,"expect 1 (retail 1); retail x12.41 for festival buying; 2026-01 sold 0; + safety 2 (80% service, C/intermittent, 10+30 days cover)"
+SMP-Dapur Ayu Cupcake tray 12-hole,2026-12,16.403,16.403,21.15,42.315,0.8,expect 16 (retail 16); safety 21 for 40 days cover
+SMP-Dapur Ayu Cupcake tray 12-hole,2027-01,19.758,19.758,23.099,48.593,0.8,"expect 20 (retail 20); retail x1.67 for festival buying; 2026-01 sold 18; + safety 23 (80% service, C/smooth, 10+30 days cover)"
+SMP-Dapur Ayu Tart tins set of 6 4-inch,2026-12,8.661,8.661,15.759,26.935,0.8,expect 9 (retail 9); safety 16 for 40 days cover
+SMP-Dapur Ayu Tart tins set of 6 4-inch,2027-01,12.87,12.87,18.882,35.488,0.8,"expect 13 (retail 13); retail x1.53 for festival buying; 2026-01 sold 9; + safety 19 (80% service, C/smooth, 10+30 days cover)"
+SMP-Ceria Cake board round 6-inch,2026-12,182.391,22.582,38.995,97.831,0.8,expect 182 (retail 23); safety 39 for 10 days cover
+SMP-Ceria Cake board round 6-inch,2027-01,196.032,27.674,40.42,103.656,0.8,"expect 196 (retail 28); retail x1.44 for festival buying; 2026-01 sold 309; + safety 40 (80% service, C/smooth, 3+7 days cover)"
+SMP-Ceria Cake board round 8-inch,2026-12,409.34,55.853,58.33,190.376,0.8,expect 409 (retail 56); safety 58 for 10 days cover
+SMP-Ceria Cake board round 8-inch,2027-01,437.785,72.056,60.318,201.539,0.8,"expect 438 (retail 72); retail x1.28 for festival buying; 2026-01 sold 359; + safety 60 (80% service, C/smooth, 3+7 days cover)"
+SMP-Ceria Cake board round 9-inch,2026-12,241.386,21.245,44.831,122.697,0.8,expect 241 (retail 21); safety 45 for 10 days cover
+SMP-Ceria Cake board round 9-inch,2027-01,221.343,26.947,42.937,114.338,0.8,"expect 221 (retail 27); retail x1.53 for festival buying; 2026-01 sold 146; + safety 43 (80% service, C/smooth, 3+7 days cover)"
+SMP-Ceria Cake board round 10-inch,2026-12,198.875,26.808,40.71,104.863,0.8,expect 199 (retail 27); safety 41 for 10 days cover
+SMP-Ceria Cake board round 10-inch,2027-01,217.629,31.724,42.577,112.78,0.8,"expect 218 (retail 32); retail x1.55 for festival buying; 2026-01 sold 125; + safety 43 (80% service, C/smooth, 3+7 days cover)"
+SMP-Ceria Cake box 6-inch,2026-12,262.091,28.627,46.706,131.252,0.8,expect 262 (retail 29); safety 47 for 10 days cover
+SMP-Ceria Cake box 6-inch,2027-01,225.377,28.766,43.325,116.027,0.8,"expect 225 (retail 29); retail x1.29 for festival buying; 2026-01 sold 161; + safety 43 (80% service, C/smooth, 3+7 days cover)"
+SMP-Ceria Cake box 8-inch,2026-12,243.859,33.271,45.059,123.723,0.8,expect 244 (retail 33); safety 45 for 10 days cover
+SMP-Ceria Cake box 8-inch,2027-01,233.532,28.664,44.099,119.432,0.8,"expect 234 (retail 29); retail x1.39 for festival buying; 2026-01 sold 89; + safety 44 (80% service, C/smooth, 3+7 days cover)"
+SMP-Ceria Cake box 9-inch,2026-12,263.362,25.639,46.819,131.775,0.8,expect 263 (retail 26); safety 47 for 10 days cover
+SMP-Ceria Cake box 9-inch,2027-01,251.066,34.732,45.717,126.706,0.8,"expect 251 (retail 35); retail x1.41 for festival buying; 2026-01 sold 311; + safety 46 (80% service, C/smooth, 3+7 days cover)"
+SMP-Ceria Cake box 10-inch,2026-12,242.588,25.389,83.908,162.162,0.9,expect 243 (retail 25); safety 84 for 10 days cover
+SMP-Ceria Cake box 10-inch,2027-01,243.506,30.742,84.066,162.616,0.9,"expect 244 (retail 31); retail x1.45 for festival buying; 2026-01 sold 238; + safety 84 (90% service, B/smooth, 3+7 days cover)"
+SMP-Ceria Cupcake box 4-hole,2026-12,242.507,25.53,44.934,123.162,0.8,expect 243 (retail 26); safety 45 for 10 days cover
+SMP-Ceria Cupcake box 4-hole,2027-01,281.758,28.323,48.421,139.31,0.8,"expect 282 (retail 28); retail x1.41 for festival buying; 2026-01 sold 243; + safety 48 (80% service, C/smooth, 3+7 days cover)"
+SMP-Ceria Cupcake box 6-hole,2026-12,198.934,26.082,40.716,104.888,0.8,expect 199 (retail 26); safety 41 for 10 days cover
+SMP-Ceria Cupcake box 6-hole,2027-01,150.999,22.799,35.501,84.211,0.8,"expect 151 (retail 23); retail x1.19 for festival buying; 2026-01 sold 68; + safety 36 (80% service, C/smooth, 3+7 days cover)"
+SMP-Ceria Tart box 20 pcs,2026-12,25.323,2.69,4.819,12.988,0.8,expect 25 (retail 3); safety 5 for 10 days cover
+SMP-Ceria Tart box 20 pcs,2027-01,86.648,10.554,8.794,36.745,0.8,"expect 87 (retail 11); retail x147.41 for festival buying; 2026-01 sold 210; + safety 9 (80% service, C/intermittent, 3+7 days cover)"
+SMP-Ceria Cookie jar 500 ml,2026-12,695.972,69.409,141.933,366.44,0.9,expect 696 (retail 69); safety 142 for 10 days cover
+SMP-Ceria Cookie jar 500 ml,2027-01,1123.733,184.274,180.302,542.796,0.9,"expect 1124 (retail 184); retail x6.87 for festival buying; 2026-01 sold 1055; + safety 180 (90% service, B/smooth, 3+7 days cover)"
+SMP-Ceria Cookie jar 1 L,2026-12,128.511,25.508,13.55,55.006,0.8,expect 129 (retail 26); safety 14 for 10 days cover
+SMP-Ceria Cookie jar 1 L,2027-01,345.744,60.229,22.172,133.702,0.8,"expect 346 (retail 60); retail x9.89 for festival buying; 2026-01 sold 287; + safety 22 (80% service, C/erratic, 3+7 days cover)"
+SMP-Ceria Mooncake box 4 pcs,2026-12,0.19,0.115,0.0,0.061,0.8,expect 0 (retail 0); safety 0 for 10 days cover
+SMP-Ceria Mooncake box 4 pcs,2027-01,0.214,0.134,0.0,0.069,0.8,"expect 0 (retail 0); retail x1.41 for festival buying; out of season: no safety stock; 2026-01 sold 0; + safety 0 (80% service, C/lumpy, 3+7 days cover)"
+SMP-Ceria Christmas cookie tin 1 pc,2026-12,13.818,3.378,3.616,8.073,0.8,expect 14 (retail 3); safety 4 for 10 days cover
+SMP-Ceria Christmas cookie tin 1 pc,2027-01,2.839,1.046,1.84,2.756,0.8,"expect 3 (retail 1); retail x14.41 for festival buying; 2026-01 sold 0; + safety 2 (80% service, C/intermittent, 3+7 days cover)"
+SMP-Ceria Muffin cases 100 pcs,2026-12,430.532,50.333,111.682,250.563,0.9,expect 431 (retail 50); safety 112 for 10 days cover
+SMP-Ceria Muffin cases 100 pcs,2027-01,432.187,56.619,111.895,251.31,0.9,"expect 432 (retail 57); retail x1.34 for festival buying; 2026-01 sold 511; + safety 112 (90% service, B/smooth, 3+7 days cover)"
+SMP-Ceria Cupcake cases 100 pcs,2026-12,349.174,44.727,100.604,213.241,0.9,expect 349 (retail 45); safety 101 for 10 days cover
+SMP-Ceria Cupcake cases 100 pcs,2027-01,388.533,52.341,106.108,231.441,0.9,"expect 389 (retail 52); retail x1.39 for festival buying; 2026-01 sold 371; + safety 106 (90% service, B/smooth, 3+7 days cover)"
+SMP-Ceria Baking paper roll 10 m,2026-12,354.197,43.29,101.323,215.58,0.9,expect 354 (retail 43); safety 101 for 10 days cover
+SMP-Ceria Baking paper roll 10 m,2027-01,351.535,53.063,100.943,214.341,0.9,"expect 352 (retail 53); retail x1.43 for festival buying; 2026-01 sold 292; + safety 101 (90% service, B/smooth, 3+7 days cover)"
+SMP-Ceria Baking paper roll 50 m,2026-12,115.248,6.083,22.818,59.994,0.9,expect 115 (retail 6); safety 23 for 10 days cover
+SMP-Ceria Baking paper roll 50 m,2027-01,96.112,11.356,20.855,51.859,0.9,"expect 96 (retail 11); retail x1.59 for festival buying; 2026-01 sold 231; + safety 21 (90% service, B/erratic, 3+7 days cover)"
+SMP-Ceria Plastic container 500 ml 50 pcs,2026-12,117.23,15.264,58.457,96.273,0.9,expect 117 (retail 15); safety 58 for 10 days cover
+SMP-Ceria Plastic container 500 ml 50 pcs,2027-01,117.89,19.778,58.62,96.65,0.9,"expect 118 (retail 20); retail x1.54 for festival buying; 2026-01 sold 35; + safety 59 (90% service, B/smooth, 3+7 days cover)"
+SMP-BND Kuih Bangkit Set (mould + tapioca 1 kg) set,2026-12,0.0,0.0,0.0,0.0,0.8,made in the shop from Dapur Ayu Kuih bangkit mould 1 pc + Bintang Gandum Tapioca starch 1 kg: bought as its parts
+SMP-BND Kuih Bangkit Set (mould + tapioca 1 kg) set,2027-01,0.0,0.0,0.0,0.0,0.8,made in the shop from Dapur Ayu Kuih bangkit mould 1 pc + Bintang Gandum Tapioca starch 1 kg: bought as its parts

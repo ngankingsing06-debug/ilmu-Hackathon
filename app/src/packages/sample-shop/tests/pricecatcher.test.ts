@@ -42,6 +42,32 @@ describe("price levels", () => {
     expect(priceOf(shop.files, "SMP-Lembu Emas Unsalted butter 250 g").price).toBe(11.5);
   });
 
+  test("real item names: peanut butter is not butter; sweetened creamer and filled condensed milk are condensed milk", () => {
+    // Names and units as in data.gov.my's lookup_item.csv (downloaded 2026-12-06).
+    const lookupItemCsv = [
+      "item_code,item,unit,item_group,item_category",
+      "1615,MENTEGA ANCHOR (SALTED),227g,BARANGAN BERBUNGKUS,MENTEGA",
+      "1144,MENTEGA KACANG HALUS LADY'S CHOICE,340 g,BARANGAN BERBUNGKUS,SAPUAN (SPREADS)",
+      "1618,SUSU ISIAN PEKAT MANIS CAP F & N,500 g,BARANGAN BERBUNGKUS,KRIMER DAN SUSU TEPUNG",
+      "884,KRIMER MANIS CAP GOLD COIN,500 g,BARANGAN BERBUNGKUS,KRIMER DAN SUSU TEPUNG",
+      "1952,KRIMER SEJAT CAP F&N,390g,BARANGAN BERBUNGKUS,KRIMER DAN SUSU TEPUNG",
+    ].join("\n");
+    const pricesCsv = [
+      "date,premise_code,item_code,price",
+      "2026-11-01,1,1615,10.0", // 44.05 per kg
+      "2026-11-01,1,1144,9.0", // peanut butter: 26.47 per kg, must not pull butter down
+      "2026-11-01,1,1618,4.0", // 8.00 per kg
+      "2026-11-01,1,884,3.0", // 6.00 per kg
+      "2026-11-01,1,1952,3.9", // 10.00 per kg
+    ].join("\n");
+    const shop = generateSampleShop({ seed: 1, priceCatcher: { lookupItemCsv, pricesCsv, pricesFileName: "pricecatcher_2026-11.csv" } });
+    const anchors = JSON.parse(shop.files["manifest.json"]!).prices.anchors as { anchor: string; rmPerKg: number; observations: number }[];
+    const anchor = (k: string) => anchors.find((a) => a.anchor === k);
+    expect(anchor("butter")).toMatchObject({ rmPerKg: 44.05, observations: 1 });
+    expect(anchor("condensed")).toMatchObject({ rmPerKg: 7, observations: 2 });
+    expect(anchor("evaporated")).toMatchObject({ rmPerKg: 10, observations: 1 });
+  });
+
   test("a file in another shape is refused with what was expected", () => {
     expect(() => generateSampleShop({ priceCatcher: { ...priceCatcher, lookupItemCsv: "code,name\n1,x\n" } })).toThrow(/item_code/);
     expect(() => generateSampleShop({ priceCatcher: { ...priceCatcher, pricesCsv: "a,b\n" } })).toThrow(/item_code and price/);

@@ -41,7 +41,7 @@ export interface Alerts {
  */
 const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /^updates\.push\.services\.mozilla\.com$/, /^web\.push\.apple\.com$/, /^[a-z0-9-]+\.push\.apple\.com$/, /^[a-z0-9-]+\.notify\.windows\.com$/];
 
-function subscriptionFrom(value: unknown): { endpoint: string; p256dh: string; auth: string } {
+export function subscriptionFrom(value: unknown): { endpoint: string; p256dh: string; auth: string } {
   const v = value as { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } } | null;
   const endpoint = typeof v?.endpoint === "string" ? v.endpoint : "";
   const p256dh = typeof v?.keys?.p256dh === "string" ? v.keys.p256dh : "";
@@ -52,7 +52,8 @@ function subscriptionFrom(value: unknown): { endpoint: string; p256dh: string; a
   } catch {
     url = null;
   }
-  if (!url || url.protocol !== "https:" || endpoint.length > 1000 || !PUSH_HOSTS.some((h) => h.test(url.hostname))) {
+  // No port and no user name either: a push service's address has neither (review r1: the database caught it, with a vague message).
+  if (!url || url.protocol !== "https:" || url.port !== "" || url.username !== "" || url.password !== "" || endpoint.length > 1000 || !PUSH_HOSTS.some((h) => h.test(url.hostname))) {
     throw new Error("This browser's alert address is not a known push service");
   }
   if (!/^[A-Za-z0-9_-]{87}$/.test(p256dh) || !/^[A-Za-z0-9_-]{22}$/.test(auth)) throw new Error("This browser's alert keys are not valid");

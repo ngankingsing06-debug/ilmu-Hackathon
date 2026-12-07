@@ -1,8 +1,10 @@
 /**
- * `npm run simulate`: the Stockvia retail shop's purchasing evening first (the AI Purchasing
- * Assistant, review r4 nit), then the engine underneath on a full day (receiving with photos, POS,
- * stock, planning). Everything is invented demo data in an in-memory database; photos are answered by
- * the mock Vision (scripted replies), not by a model. Nothing is sent to anyone.
+ * `npm run simulate`: the real shop's week first (shop mode, build review round 2: the sample shop set up through
+ * the Owner's own steps, quotes on Telegram read by Stockvia's own reader, Yes, the 12-hour reminder, booking-in
+ * and a customer's pickup), then the Stockvia retail demo's purchasing evening (the AI Purchasing Assistant,
+ * review r4 nit), then the engine underneath on a full day (receiving with photos, POS, stock, planning).
+ * Everything is invented sample or demo data in an in-memory database; photos are answered by the mock Vision
+ * (scripted replies), not by a model. Nothing is sent to anyone.
  */
 import { openBakery } from "../src/packages/day/index.js";
 import { openDb, OWNER, STAFF } from "../src/packages/db/index.js";
@@ -10,9 +12,14 @@ import { DEMO, DEMO_PHOTOS, demoPosCsvForToday, seedDemoBakery } from "../src/pa
 import { mockVision } from "../src/packages/vision/mock.js";
 import { openDemoStore } from "../src/packages/screens/index.js";
 import { RETAIL_REPLY } from "../src/packages/screens/retail-demo-data.js";
+import { runShopStory } from "../src/packages/screens/shop-story.js";
 
 const title = (text: string) => console.log(`\n=== ${text} ===`);
 const rm = (n: number | null) => (n === null ? "price unknown" : `RM ${n.toFixed(2)}`);
+
+// The real shop's week (STOCKVIA_MODE=shop): the same screens' functions the shop's pages call.
+console.log("Stockvia real shop (shop mode, the sample baking-supplies shop; no ILMU, Telegram and payments in memory)");
+await runShopStory({ log: (line) => console.log(`  ${line}`) });
 
 // The Stockvia retail demo's purchasing evening (AI Purchasing Assistant, pic/stockvia-quotes-*):
 // the same screens the Owner uses, with the amount at each step.

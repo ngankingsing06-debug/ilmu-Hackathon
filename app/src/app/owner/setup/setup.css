@@ -1,6 +1,7 @@
 /* Setup and imports (pic/stockvia-shop-4-purchasing.png, screens 16, 20, 21; ticket real-shop/09). Tokens only. */
 .setup-page section { display: grid; gap: 10px; }
-.setup-page ul { list-style: none; margin: 0; padding: 0; }
+/* :where keeps this reset at zero specificity, so a list with its own class (a .card, .connect-guide) keeps its padding. */
+:where(.setup-page) ul { list-style: none; margin: 0; padding: 0; }
 .upload-drop {
   display: grid;
   gap: 4px;

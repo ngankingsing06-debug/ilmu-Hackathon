@@ -1,0 +1,26 @@
+/* The month's buy plan (owner/buy/month): Stockvia navy + gold, the Buy page's cards. */
+.month-plan { display: flex; flex-direction: column; gap: 12px; }
+.month-hero { display: grid; gap: 4px; border-inline-start: 4px solid var(--gold); }
+.month-hero .caption { color: var(--gray-100); }
+.month-total { font-size: 32px; line-height: 38px; font-weight: 800; color: var(--gold); }
+.month-gap { display: grid; gap: 8px; }
+.month-gap b { color: var(--black); }
+.month-empty { display: grid; gap: 8px; }
+.month-supplier { display: grid; gap: 8px; }
+.month-supplier summary { display: grid; gap: 2px; cursor: pointer; list-style: none; min-height: var(--touch-min); }
+.month-supplier summary::-webkit-details-marker { display: none; }
+.month-supplier-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.month-supplier-head b { color: var(--navy); font-size: 16px; }
+.month-supplier-head b::before { content: "›"; display: inline-block; inline-size: 14px; color: var(--gray-500); transition: transform 0.15s; }
+.month-supplier[open] .month-supplier-head b::before { transform: rotate(90deg); }
+.month-supplier-total { font-weight: 700; color: var(--navy); white-space: nowrap; }
+.month-supplier[open] summary { border-block-end: 1px solid var(--gray-100); padding-block-end: 8px; }
+.month-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.month-lines li { display: grid; gap: 2px; padding-block-end: 10px; border-block-end: 1px solid var(--gray-50); }
+.month-lines li:last-child { border-block-end: 0; padding-block-end: 0; }
+.month-line-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.month-product { font-size: 14px; line-height: 20px; font-weight: 600; overflow-wrap: anywhere; }
+.month-packs { font-size: 14px; font-weight: 700; color: var(--navy); white-space: nowrap; }
+.month-why { color: var(--gray-500); overflow-wrap: anywhere; }
+.month-late { color: var(--red-ink); font-weight: 600; }
+.month-then { color: var(--navy); }

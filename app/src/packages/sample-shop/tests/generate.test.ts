@@ -59,3 +59,42 @@ describe("same seed, same files", () => {
     expect(a.receiptParts.length).toBeGreaterThan(1);
   });
 });
+
+describe("product names", () => {
+  test("say each size once: 'Mooncake box 4 pcs', never '… 4 pcs 4 pcs' (review r2 nit)", () => {
+    const { products } = generateSampleShop({ seed: 7 });
+    const repeated = products.map((p) => p.name).filter((name) => /\b(\d+(?:\.\d+)? ?[a-z]+)\s+\1$/i.test(name));
+    expect(repeated).toEqual([]);
+    expect(products.map((p) => p.name)).toContain("SMP-Ceria Mooncake box 4 pcs");
+    // Names stay unique: the size was the only thing that told two variants apart.
+    expect(new Set(products.map((p) => p.name)).size).toBe(products.length);
+  });
+});
+
+describe("trade customers buy like a small shop's trade customers (owner/supplier session, task 1)", () => {
+  // A 19-day quote request asked Kakao Prima for 348 × cocoa powder 1 kg (about RM 37k): trade lines drew
+  // 6-48 units of any item, so 1.8 trade receipts a day were 83% of the shop's sales (RM 8,800 a day).
+  const shop = generateSampleShop({ seed: 7 });
+  const lines = shop.receiptParts.flatMap((p) => rows(shop.files[p]!)).map((l) => l.split(","));
+  const byReceipt = new Map<string, string[][]>();
+  for (const c of lines) byReceipt.set(c[0]!, [...(byReceipt.get(c[0]!) ?? []), c]);
+  // The import's own rule: marked `trade`, or more than 15 lines.
+  const isTrade = (cs: string[][]) => cs.some((c) => c[5] === "trade") || cs.length > 15;
+  const value = (c: string[]) => Number(c[3]) * Number(c[4]);
+
+  test("trade is 20-45% of sales, not most of them", () => {
+    let trade = 0, all = 0;
+    for (const cs of byReceipt.values()) {
+      const v = cs.reduce((s, c) => s + value(c), 0);
+      all += v;
+      if (isTrade(cs)) trade += v;
+    }
+    expect(trade / all).toBeGreaterThanOrEqual(0.2);
+    expect(trade / all).toBeLessThanOrEqual(0.45);
+  });
+
+  test("no trade line is worth more than RM 300 (48 × 1 kg cocoa powder was RM 2,400)", () => {
+    const dearest = Math.max(...[...byReceipt.values()].filter(isTrade).flat().map(value));
+    expect(dearest).toBeLessThanOrEqual(300);
+  });
+});

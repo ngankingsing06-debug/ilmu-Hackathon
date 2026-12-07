@@ -155,10 +155,11 @@ describe("the status transition table", () => {
     expect(happened.sort()).toEqual(Object.entries(ALLOWED).flatMap(([status, events]) => events.map((e) => `${status} ${e}`)).sort());
     expect(refused).toHaveLength(Object.keys(ALLOWED).length * EVENTS.length - happened.length);
     // The table in the database is the same list for these statuses, Staff's and the customer's taps (the online-payment
-    // statuses and the gateway's and the Owner's events are ticket 12's, tested in payment.test.ts).
+    // statuses and the gateway's and the Owner's events are ticket 12's, tested in payment.test.ts; "pay online now" for
+    // a pickup is Q57's, tested in pickup-payment.test.ts).
     const rows = await s.owner.query<{ row: string }>(
       `select from_status || ' ' || event as row from online_order_transitions
-       where who in ('staff', 'customer') and from_status = any($1::text[]) and event <> 'paid_online' order by 1`, [Object.keys(ALLOWED)]);
+       where who in ('staff', 'customer') and from_status = any($1::text[]) and event not in ('paid_online', 'pay_online') order by 1`, [Object.keys(ALLOWED)]);
     expect(rows.map((r) => r.row)).toEqual(happened.sort());
   }, 120_000);
 });

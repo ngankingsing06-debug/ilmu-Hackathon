@@ -1,0 +1,32 @@
+/* Less waste (pic/stockvia-shop-9-trust-and-waste.png, 48–52; ticket real-shop/20). Tokens only. */
+.waste-page { max-width: 560px; width: 100%; margin: 0 auto; display: grid; gap: 12px; align-content: start; }
+.waste-card { display: grid; gap: 8px; }
+.waste-card .strong, .waste-card h2.strong { font-weight: 700; font-size: 16px; margin: 0; }
+.card.waste-gold { box-shadow: inset 0 0 0 2px var(--gold); }
+.waste-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.waste-line { font-weight: 600; }
+.waste-ink { color: var(--black); }
+.waste-price { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.waste-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.waste-buttons form, .waste-buttons .btn, .waste-buttons form .btn { width: 100%; margin: 0; }
+.waste-done { display: grid; gap: 6px; padding: 10px 12px; border-radius: 12px; background: var(--gray-50); }
+.waste-stat { padding: 3px 0; }
+.waste-stat .num { font-weight: 700; white-space: nowrap; }
+.waste-sep { height: 1px; background: var(--gray-100); margin: 4px 0; }
+.waste-big { font-size: 26px; line-height: 30px; font-weight: 800; color: var(--navy); }
+.waste-note { border: 1.5px dashed var(--gray-400); border-radius: 12px; padding: 10px 12px; }
+.waste-msg { background: var(--white); border: 1px solid var(--gray-100); border-radius: 12px; padding: 12px; line-height: 1.45; }
+.waste-field { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
+.waste-field .field { max-width: 220px; }
+.waste-took { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.waste-tasks { display: grid; gap: 12px; }
+.waste-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.waste-list a { color: var(--navy); font-weight: 600; }
+.waste-grid, .waste-split, .waste-stack { display: grid; gap: 12px; align-items: start; align-content: start; }
+/* Review r1: on a desktop the screens use the full width beside the rail; phones keep the single column above. */
+@media (min-width: 1024px) {
+  .waste-page { max-width: none; margin: 0; gap: var(--workspace-gap); }
+  .waste-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: var(--workspace-gap); }
+  .waste-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--workspace-gap); }
+  .waste-page > .waste-note { max-width: 960px; }
+}

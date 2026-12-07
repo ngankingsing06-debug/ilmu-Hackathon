@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { oldPurchasingPage } from "../../../old-purchasing";
 import { EveningSteps } from "../../../../../ui/owner/evening-steps";
 import { QuoteEntry } from "../../../../../ui/owner/quote-entry";
 import { PageHeader } from "../../../../../ui/page-header";
@@ -15,6 +16,7 @@ export const dynamic = "force-dynamic";
 // Add a quote / paste their quote (review 2026-12-04 r1, B3): a Supplier's reply or price list for one item.
 export default async function OwnerAddQuotePage({ params, searchParams }: { params: Promise<{ item: string }>; searchParams: Promise<{ supplier?: string }> }) {
   await requireRole("owner");
+  oldPurchasingPage();
   const id = Number((await params).item);
   const supplier = Number((await searchParams).supplier);
   const [locale, entry] = await Promise.all([currentLanguage(), (await appStore()).owner().purchasing.quoteEntry(id).catch(() => null)]);

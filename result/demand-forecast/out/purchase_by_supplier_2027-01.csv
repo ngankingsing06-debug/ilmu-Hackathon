@@ -1,0 +1,7 @@
+supplier,items,packs,p50_cost_rm,cost_rm,first_order_by,orders_in_jan,lead_days,order_cycle,minimum_order_rm,free_delivery_above_rm,avg_order_rm,each_order_meets_minimum
+SMP-Alat Bakeri Global,33,90,5405.02,14414.4,2026-12-22,2,10,monthly,400,600,7207.2,True
+SMP-Jem Nanas Mak Teh,9,246,27852.75,36931.1,2026-12-29,5,3,"weekly, order by Thursday",150,400,7386.22,True
+SMP-Kakao Prima Trading,29,423,96490.67,152024.1,2026-12-27,3,5,every two weeks,500,1000,50674.7,True
+SMP-Kilang Tepung Seri Jaya,50,1309,73486.0,96077.52,2026-12-30,5,2,"weekly, order by Monday",300,500,19215.5,True
+SMP-Kotak Ceria Packaging,20,159,12183.04,15480.52,2026-12-29,5,3,"weekly, order by Wednesday",200,300,3096.1,True
+SMP-Sejuk Dairy Supplies,21,752,218418.34,261557.88,2026-12-31,11,1,"twice a week, Tuesday and Friday",0,800,23777.99,True

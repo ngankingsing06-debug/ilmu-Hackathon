@@ -17,6 +17,7 @@ import {
   type OwnerTracking,
 } from "../../packages/screens/index";
 import { appStore } from "../store";
+import { refuseOrderDraftInShop } from "./old-purchasing";
 import { currentLanguage } from "../language";
 import { asResult, requireRole } from "../session";
 
@@ -82,7 +83,7 @@ export async function switchMessage(id: unknown, on: unknown): Promise<Result<Ow
 
 export async function markSent(id: unknown): Promise<Result<void>> {
   if (!isText(id)) return bad("Could not read that message");
-  return run((o) => o.markSent(id));
+  return run((o) => { refuseOrderDraftInShop(id); return o.markSent(id); });
 }
 
 export async function skipMessage(id: unknown): Promise<Result<void>> {
@@ -259,7 +260,7 @@ export async function declineOrderAsk(supplierId: unknown): Promise<Result<Owner
 
 /** "Next · messages": tonight's drafts become the whole-order comparison's orders. */
 export async function useComparison(): Promise<Result<void>> {
-  return run((o) => o.purchasing.useComparison());
+  return run((o) => { refuseOrderDraftInShop("order:"); return o.purchasing.useComparison(); });
 }
 
 /**

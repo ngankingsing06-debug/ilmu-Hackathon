@@ -121,9 +121,10 @@ export async function markOrderSent(_previous: ActResult, form: FormData): Promi
 export async function setAutomaticSending(_previous: ActResult, form: FormData): Promise<ActResult> {
   return act(async () => {
     const on = form.get("on") === "1";
-    const { released } = await (await loop()).setAutomaticSending(on);
+    const { waiting } = await (await loop()).setAutomaticSending(on);
+    // On again, nothing that waited goes by itself (ADR-0014): the Owner sends or cancels each.
     return on
-      ? { done: released ? "Automatic sending is on. {count} waiting messages went out." : "Automatic sending is on.", values: { count: released } }
+      ? { done: waiting ? "Automatic sending is on. {count} waiting: choose Send or Cancel for each." : "Automatic sending is on.", values: { count: waiting } }
       : { done: "Automatic sending is off. Nothing goes out until you turn it on." };
   });
 }

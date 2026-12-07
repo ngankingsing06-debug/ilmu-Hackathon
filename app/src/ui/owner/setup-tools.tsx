@@ -14,7 +14,7 @@ export type Check = {
 };
 export type CheckResult = { check: Check } | { error: string } | null;
 export type SheetResult = { done: string; values: Record<string, number> } | { error: string } | null;
-export type ChatPrice = { at: string; line: number | null; messageId: number | null; words: string; item: string | null; statedPrice: number; per: string; unitPrice: number | null; status: string; holdReason: string | null };
+export type ChatPrice = { at: string; line: number | null; messageId: number | null; words: string; item: string | null; statedPrice: number; per: string; unitPrice: number | null; status: string; holdReason: string | null; tier?: string | null };
 export type ChatResult = { reading: { supplier: string; you: string; messages: number; prices: number; matched: number; held: number; baselines: number; readings: ChatPrice[] } } | { error: string } | null;
 
 function useT() {
@@ -178,6 +178,7 @@ export function ChatImportForm({ suppliers, action }: { suppliers: { id: number;
                 </div>
                 <p className="price-words">
                   {p.status === "held" ? `${t("Held")}: ${t(p.holdReason ?? "")} · ` : p.status === "superseded" ? `${t("Corrected later")} · ` : ""}
+                  {p.tier ? `${t("Only for {tier}: history, not the baseline", { tier: p.tier })} · ` : ""}
                   {p.line !== null ? t("line {line}", { line: p.line }) : t("message {id}", { id: p.messageId ?? 0 })}: “{p.words}”
                 </p>
               </li>

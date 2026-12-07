@@ -31,6 +31,8 @@ export interface ChatPrice {
   holdReason: string | null;
   /** Index in `prices` of the price this one corrects. */
   supersedes: number | null;
+  /** The quantity the price is only for ("5 ctn and above"): kept as history, never the baseline. */
+  tier: string | null;
 }
 
 export interface ChatReading {
@@ -100,7 +102,7 @@ export function chatImportsFor(session: Session, options: { now: () => string })
     const prices: ChatPrice[] = readings.map((r) => ({
       at: r.at, line: r.line, messageId: r.messageId, words: r.words, item: r.item ? named.get(r.item.supplierItemId)! : null,
       statedPrice: r.statedPrice, per: r.per, unitsPerPack: r.unitsPerPack, unitPrice: r.unitPrice, validUntil: r.validUntil,
-      status: r.status, holdReason: r.holdReason, supersedes: r.supersedes,
+      status: r.status, holdReason: r.holdReason, supersedes: r.supersedes, tier: r.tier,
     }));
     const reading: ChatReading = {
       supplier: supplier.name, format: chat.format, dateOrder: chat.dateOrder, senders, you, messages: chat.messages.length,
@@ -125,11 +127,12 @@ export function chatImportsFor(session: Session, options: { now: () => string })
           [input.supplierId, fileName, sha, at, reading.messages, reading.prices, reading.matched, reading.held],
         );
         const importId = Number(row!.id);
-        // The baseline: per item, the newest kept price (a pack price before a per-kg one at the same time),
+        // The baseline: per item, the newest kept price for any quantity (never a tier: "RM 204 if 5 ctn and
+        // above" says nothing of what a smaller order costs; a pack price before a per-kg one at the same time),
         // when it is newer than the price on record. It is written first, so its history row can point to it.
         const newest = new Map<number, number>();
         raw.forEach((r, i) => {
-          if (r.status !== "kept" || !r.item) return;
+          if (r.status !== "kept" || !r.item || r.tier) return;
           const was = newest.get(r.item.ingredientId);
           const w = was === undefined ? null : raw[was]!;
           if (!w || r.at > w.at || (r.at === w.at && w.per !== "pack" && r.per === "pack")) newest.set(r.item.ingredientId, i);
@@ -152,10 +155,10 @@ export function chatImportsFor(session: Session, options: { now: () => string })
         for (const [i, r] of raw.entries()) {
           const [saved] = await tx.query<{ id: number }>(
             `insert into price_history (chat_import_id, supplier_id, supplier_item_id, ingredient_id, quoted_at, stated_price, per, units_per_pack,
-               unit_price, valid_until, source_line, source_message, source_words, status, hold_reason, supersedes, price_id)
-             values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17) returning id`,
+               unit_price, valid_until, source_line, source_message, source_words, status, hold_reason, supersedes, price_id, tier)
+             values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) returning id`,
             [importId, input.supplierId, r.item?.supplierItemId ?? null, r.item?.ingredientId ?? null, r.at, r.statedPrice, r.per, r.unitsPerPack,
-              r.unitPrice, r.validUntil, r.line, r.messageId, r.words, r.status, r.holdReason, r.supersedes === null ? null : ids[r.supersedes]!, priceOf.get(i) ?? null],
+              r.unitPrice, r.validUntil, r.line, r.messageId, r.words, r.status, r.holdReason, r.supersedes === null ? null : ids[r.supersedes]!, priceOf.get(i) ?? null, r.tier],
           );
           ids.push(Number(saved!.id));
         }
@@ -168,11 +171,11 @@ export function chatImportsFor(session: Session, options: { now: () => string })
       owner();
       const rows = await session.query<{
         id: number; at: Date; line: number | null; messageId: number | null; words: string; item: string | null; statedPrice: number; per: ChatPrice["per"];
-        unitsPerPack: number | null; unitPrice: number | null; validUntil: string | null; status: ChatPrice["status"]; holdReason: string | null; supersedes: number | null; file: string;
+        unitsPerPack: number | null; unitPrice: number | null; validUntil: string | null; status: ChatPrice["status"]; holdReason: string | null; supersedes: number | null; tier: string | null; file: string;
       }>(
         `select h.id, h.quoted_at as at, h.source_line as line, h.source_message as "messageId", h.source_words as words, i.name as item,
                 h.stated_price as "statedPrice", h.per, h.units_per_pack as "unitsPerPack", h.unit_price as "unitPrice", h.valid_until::text as "validUntil",
-                h.status, h.hold_reason as "holdReason", h.supersedes, c.file_name as file
+                h.status, h.hold_reason as "holdReason", h.supersedes, h.tier, c.file_name as file
          from price_history h join chat_imports c on c.id = h.chat_import_id left join ingredients i on i.id = h.ingredient_id
          where h.supplier_id = $1 order by h.quoted_at desc, h.id desc`, [supplierId],
       );

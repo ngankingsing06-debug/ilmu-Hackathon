@@ -6,6 +6,7 @@ import type { MyOrder } from "../../packages/customer-shop/index";
 import { explainShop, translate, type Locale } from "../locale";
 import { arrivesWords, serviceName } from "./delivery-options";
 import { rm, timeOf } from "./format";
+import { orderSteps } from "./order-steps";
 
 type T = (text: string, values?: Record<string, string | number>) => string;
 
@@ -115,29 +116,34 @@ export function OnlineOrderView({ locale, order: o, token, checking }: { locale:
     : sent ? (byRider ? "Rider on the way" : "With the courier")
     : "Paid ✓";
 
-  const steps = [
-    { label: "Paid", detail: o.paidAt ? timeOf(o.paidAt, locale) : "", done: paid },
-    { label: "Packing", detail: o.packedAt ? timeOf(o.packedAt, locale) : t(o.lines.length === 1 ? "Staff are packing {count} item" : "Staff are packing {count} items", { count: o.lines.reduce((n, l) => n + l.quantity, 0) }), done: o.packedAt !== null },
-    { label: byRider ? "Rider on the way" : "With the courier", detail: o.tracking ? t("Tracking number {number}", { number: o.tracking }) : o.riderLink ? "" : t(byRider ? "The tracking link appears here" : "The tracking number appears here"), done: sent },
-    { label: "Delivered", detail: d ? arrivesWords(d.arrives, locale, now) : "", done: false },
-  ];
+  // The ticked steps come from the order's real status (ui/shop/order-steps.ts); here only their details.
+  const detail = (key: string): string =>
+    key === "placed" ? timeOf(o.placedAt, locale)
+    : key === "paid" ? (o.paidAt ? timeOf(o.paidAt, locale) : "")
+    : key === "packing" ? (o.packedAt ? timeOf(o.packedAt, locale) : t(o.lines.length === 1 ? "Staff are packing {count} item" : "Staff are packing {count} items", { count: o.lines.reduce((n, l) => n + l.quantity, 0) }))
+    : key === "sent" ? (o.tracking ? t("Tracking number {number}", { number: o.tracking }) : o.riderLink ? "" : t(byRider ? "The tracking link appears here" : "The tracking number appears here"))
+    : key === "delivered" ? (d ? arrivesWords(d.arrives, locale, now) : "")
+    : "";
+  const steps = orderSteps(o);
 
   return (
     <>
       {!checking && (
-        <section className={`shop-card ${o.status === "cancelled" ? "amber" : "gold"}`} aria-live="polite">
+        <section className={`shop-card ${o.status === "cancelled" ? "notice" : "gold"}`} aria-live="polite">
           <p className="shop-note">{t("Order number")}</p>
           <p className="shop-number">{o.orderNumber}</p>
           <p className="shop-price big">{t(headline)}</p>
           {paid && o.paidAt && <p className="strong">{t("{amount} confirmed by HitPay, {time}", { amount: rm(o.total), time: timeOf(o.paidAt, locale) })}</p>}
           {waiting && <p className="strong">{t("Your items stay held until {time}, then go back on the shelf.", { time: timeOf(o.holdUntil, locale) })}</p>}
-          {o.status === "cancelled" && o.reason === "unpaid" && <p className="shop-note">{t("HitPay did not confirm a payment in 30 minutes, so the items went back on the shelf. Nothing was charged. You can order again.")}</p>}
+          {/* Paid after the order was closed (review r2 R2-5): the money comes back, said plainly. */}
+          {o.status === "cancelled" && o.refundDue !== null && <p className="shop-note">{t("Your payment of {amount} came in after this order was closed. The shop will refund it the way you paid, and it shows here once done.", { amount: rm(o.refundDue) })}</p>}
+          {o.status === "cancelled" && o.reason === "unpaid" && o.refundDue === null && <p className="shop-note">{t("HitPay did not confirm a payment in 30 minutes, so the items went back on the shelf. Nothing was charged. You can order again.")}</p>}
           <p className="shop-note">{t("Order number {order}: keep it. You don't need to send a screenshot.", { order: o.orderNumber })}</p>
         </section>
       )}
 
       {o.refund && (
-        <section className="shop-card amber" role="status">
+        <section className="shop-card notice" role="status">
           <p className="strong">{t("Refunded {amount}", { amount: rm(o.refund.amount) })}</p>
           <p className="shop-note">{t(o.refund.way === "bank_transfer" ? "Sent by bank transfer to the DuitNow number of this order." : "Refunded through HitPay to how you paid. It can take a few working days to show.")}</p>
           {o.shortNote && <p className="shop-note">{t("{item} is short", { item: o.shortNote })}</p>}
@@ -148,10 +154,10 @@ export function OnlineOrderView({ locale, order: o, token, checking }: { locale:
         <section className="shop-card">
           <ol className="shop-timeline">
             {steps.map((s) => (
-              <li key={s.label} className={s.done ? "done" : undefined}>
+              <li key={s.key} className={s.done ? "done" : undefined}>
                 <span className="step">{t(s.label)}</span>
-                {s.detail && <span className="shop-note" style={{ display: "block" }}>{s.detail}</span>}
-                {s.label === "Rider on the way" && o.riderLink && <a className="shop-link" style={{ display: "block" }} href={o.riderLink} target="_blank" rel="noreferrer">{t("Follow the rider")}</a>}
+                {detail(s.key) && <span className="shop-note" style={{ display: "block" }}>{detail(s.key)}</span>}
+                {s.key === "sent" && byRider && o.riderLink && <a className="shop-link" style={{ display: "block" }} href={o.riderLink} target="_blank" rel="noreferrer">{t("Follow the rider")}</a>}
               </li>
             ))}
           </ol>
@@ -164,7 +170,7 @@ export function OnlineOrderView({ locale, order: o, token, checking }: { locale:
         ))}
         {o.saving > 0 && <div className="shop-row"><span>{t("Set saving")}</span><span className="shop-price">−{rm(o.saving)}</span></div>}
         {d && <div className="shop-row"><span>{serviceName(d, t)}{d.chilled ? ` · ${t("insulated bag")}` : ""}</span><span className="shop-price">{rm(o.deliveryFee)}</span></div>}
-        <div className="shop-row" style={{ borderTop: "1px solid var(--gray-100)", paddingTop: 8 }}>
+        <div className="shop-row" style={{ borderTop: "1px solid var(--cust-line)", paddingTop: 8 }}>
           <span className="strong">{t("Total")}</span>
           <span className="shop-price">{rm(o.total)}</span>
         </div>

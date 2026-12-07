@@ -277,6 +277,8 @@ export interface OwnerPlanItem {
   reason: string;
   /** Ingredients for one, RM, at the default Suppliers' latest prices; null when a price is unknown. */
   costPerUnit: number | null;
+  /** A sample item's brand, shown above the rest of its name; null when the name is shown whole. */
+  brand: string | null;
 }
 
 export interface OwnerPlan {

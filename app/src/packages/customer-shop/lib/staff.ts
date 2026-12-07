@@ -38,9 +38,12 @@ export function staffOnlineFor(session: Session, options: { now: () => string; c
       delivery: orderDelivery(o.delivery), packedAt: iso(o.packedAt), riderBooked: o.riderBooked === true, riderHeld: o.riderHeld === true,
       riderLink: text(o.riderLink), tracking: text(o.tracking),
       // Paid online: nothing to collect, so no amount at all on Staff's screens (Q47).
-      collect: o.kind === "delivery" ? 0 : money(o.total), collectDelivery: o.kind === "delivery" ? 0 : money(o.deliveryFee),
+      // Q57: a pickup paid online before pickup has nothing to collect either.
+      collect: o.kind === "delivery" || o.tender === "online" ? 0 : money(o.total), collectDelivery: o.kind === "delivery" ? 0 : money(o.deliveryFee),
       contact: contact ? { name: contact.name, phone: contact.phone, postcode: contact.postcode ?? null, address: contact.address ?? null } : null,
-      putBack: o.putBackAt === null && ((status === "cancelled" && o.setAsideAt !== null) || status === "not_home" || (status === "refunded" && o.packedAt !== null)),
+      putBack: o.putBackAt === null && ((status === "cancelled" && o.setAsideAt !== null) || status === "not_home" || (status === "refunded" && (o.packedAt !== null || o.setAsideAt !== null)
+        // Handed over or out with the rider: the goods are with the customer, nothing to put back (review r2 R2-1).
+        && o.outAt === null && !(o.kind === "pickup" && o.rungUpAt !== null))),
     };
   };
 

@@ -74,9 +74,11 @@ const FESTIVAL_WORDS: Record<FestivalKey, Record<"en" | "zh" | "ms", string>> = 
   christmas: { en: "Christmas", zh: "圣诞节", ms: "Krismas" },
 };
 
+const MONEY = new Intl.NumberFormat("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
 /** The kit's share message: festival, batch, price, saving and the kit's link. Names no customer, sends nothing. */
 export function kitShareText(kit: Pick<PublishedKit, "festival" | "title" | "batch" | "batchUnit" | "price" | "saving">, link: string, locale: "en" | "zh" | "ms"): string {
-  const rm = (n: number) => `RM ${n.toFixed(2)}`;
+  const rm = (n: number) => `RM ${MONEY.format(n)}`;
   const festival = FESTIVAL_WORDS[kit.festival][locale];
   const save = kit.saving > 0;
   if (locale === "zh") return `${festival}快到了：${kit.title}材料包，可做 ${kit.batch}${kit.batchUnit === "cakes" ? " 个蛋糕" : " 个"}，${rm(kit.price)}${save ? `（省 ${rm(kit.saving)}）` : ""}。已经有的材料可以不选，价格跟着变：

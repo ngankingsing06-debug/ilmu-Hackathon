@@ -41,7 +41,7 @@ export function ConnectSwitch({ counts, action }: { counts: Counts; action: (pre
         <dl className="setup-rows">
           {rows.map(([label, value]) => <div key={label}><dt>{t(label)}</dt><dd>{n(value)}</dd></div>)}
         </dl>
-        <p className="caption ink">{t("Only rows named SMP- and what was made from them ({rows} rows in all). Your sign-in, Staff, phones, upload links and language stay.", { rows: n(counts.rows) })}</p>
+        <p className="caption ink">{t("Only the sample data and what was made from it ({rows} rows in all). Your sign-in, Staff, phones, upload links and language stay.", { rows: n(counts.rows) })}</p>
       </div>
       <label className="connect-check">
         <input type="checkbox" name="confirm" value="yes" checked={ticked} onChange={(e) => setTicked(e.target.checked)} />

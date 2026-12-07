@@ -1,0 +1,133 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Reports: sales trend on a phone (design)</title>
+<link rel="stylesheet" href="board.css"><style>
+body { width:1620px; }
+.phones { display:flex; gap:28px; }
+.lab { font-size:13px; font-weight:800; color:var(--navy); margin:0 0 8px 6px; }
+.phone { width:375px; height:812px; background:var(--gray-50); border-radius:28px; overflow:hidden; border:1px solid var(--gray-100); box-shadow:0 2px 10px rgb(0 0 0 / .08); position:relative; }
+.bar { background:var(--navy); color:#fff; height:52px; display:flex; align-items:center; justify-content:space-between; padding:0 16px; font-weight:800; }
+.bar small { font-size:12px; color:var(--gold); font-weight:700; }
+.pb { padding:12px 16px 90px; font-size:14px; }
+.pb h1 { font-size:24px; font-weight:800; color:var(--navy); letter-spacing:-.02em; }
+.sels { display:grid; grid-template-columns:1fr 1.4fr; gap:8px; margin-top:10px; }
+.psel { background:#fff; border:1px solid var(--gray-400); border-radius:12px; height:48px; padding:0 12px; font-size:14px; display:flex; align-items:center; justify-content:space-between; }
+.psel b { color:var(--navy); }
+.pcard { background:#fff; border:1px solid var(--gray-100); border-radius:18px; padding:14px 14px 12px; margin-top:12px; }
+.ins { font-size:14px; line-height:20px; color:var(--gray-800); background:#FFFBEB; border-left:4px solid var(--gold); border-radius:8px; padding:8px 10px; margin-bottom:10px; }
+.ins b { color:var(--navy); }
+.big { font-size:30px; line-height:36px; font-weight:800; color:var(--navy); letter-spacing:-.03em; }
+.big small { font-size:15px; margin-right:3px; }
+.segm { display:grid; grid-template-columns:repeat(3, 1fr); background:var(--gray-50); border-radius:12px; padding:3px; margin:10px 0 6px; font-size:14px; text-align:center; }
+.segm span { height:48px; display:grid; place-items:center; border-radius:9px; color:var(--gray-800); }
+.segm .on { background:#fff; color:var(--navy); font-weight:800; box-shadow:0 1px 3px rgb(23 42 67 / .14); }
+.whop { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin:8px 0 4px; }
+.whop span { height:52px; border:1px solid var(--gray-100); border-radius:12px; display:flex; flex-direction:column; justify-content:center; padding:0 10px; font-size:14px; line-height:18px; color:var(--gray-800); }
+.whop span i { font-style:normal; font-size:13px; color:var(--gray-600); }
+.whop .on { border:2px solid var(--navy); color:var(--navy); font-weight:800; }
+.whop .on i { color:var(--navy); }
+.read { margin-top:8px; border:1px solid var(--gray-100); border-radius:12px; padding:9px 12px; font-size:14px; line-height:20px; color:var(--gray-800); background:var(--gray-50); }
+.read b { color:var(--navy); }
+.why { row-gap:2px; margin-top:4px; font-size:14px; }
+.mc { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px; }
+.mc .mini { padding:10px 12px; }
+.mc .mini .t { font-size:14px; line-height:18px; min-height:36px; }
+.mc .mini .v { font-size:18px; }
+.nav { position:absolute; bottom:0; left:0; right:0; height:64px; background:#fff; border-top:1px solid var(--gray-100); display:grid; grid-template-columns:repeat(4, 1fr); font-size:12px; text-align:center; color:var(--gray-600); padding-top:10px; }
+.nav .on { color:var(--navy); font-weight:800; }
+</style></head>
+<body>
+<div class="board">
+  <div class="side">
+    <span class="tag">📈 Owner · Reports · 3/4 手机</span>
+    <h1>手机上的趋势图（375 px）</h1>
+    <div class="sub">店长主要用手机看，所以单独设计，不是把电脑版缩小</div>
+    <ol>
+      <li><span class="n">1</span><span><b>能点的都 ≥ 48 px</b>（DESIGN.md）：范围和商品改成两个下拉框，一行放得下，不截断；分段按钮和客人按钮都 48 px 以上。</span></li>
+      <li><span class="n">2</span><span><b>先看门市和批发</b>：三个客人按钮（All / Shop / Trade）各写自己的涨跌，点一下图、读数和分类卡片都换。</span></li>
+      <li><span class="n">3</span><span><b>字号</b>：正文和可以点的文字 14 px；图上的轴和标注 12 px（图按手机实际宽度画，不缩小）。</span></li>
+      <li><span class="n">4</span><span><b>最高、最低点</b>：手机太窄，标注放不进图里，所以只在线上标出（金点 = 最高，空心 = 最低），图下一行写日期和金额；图顶只留预测。</span></li>
+      <li><span class="n">5</span><span><b>点一下看当天</b>：读数固定在图下面，拆门市和批发，和平常的同一个星期几比，再写原因。</span></li>
+      <li><span class="n">7</span><span><b>7 天（C）</b>：店长在手机上最常看的范围。直接画每天，日期标签按实际宽度排，放不下就隔一天一个，Today 那格不放别的日期。</span></li>
+      <li><span class="n">6</span><span><b>分类小卡 2 × 2</b>，同一比例尺；标题留两行高，格子对齐；点一张就把上面的范围切过去。</span></li>
+    </ol>
+  </div>
+  <div class="phones">
+    <div><div class="lab">A · Open Reports</div><div class="phone">
+      <div class="bar">Stockvia <small>Sample data</small></div>
+      <div class="pb">
+        <h1>Reports</h1>
+        <div class="sels"><div class="psel"><b>28 days</b><span>▾</span></div><div class="psel"><span>All products</span><span>▾</span></div></div>
+        <div class="pcard">
+          <div class="ins" id="insA"></div>
+          <div class="cap">Revenue · 10 Nov – 7 Dec</div>
+          <div class="big" id="bigA"></div>
+          <div class="whop" id="whoA"></div>
+          <div class="segm"><span class="on">Revenue</span><span>Receipts</span><span>Packs</span></div>
+          <div class="legend" style="gap:10px"><span><i class="line"></i>7-day avg</span><span><i class="fc"></i>Forecast</span><span><i class="gap"></i>Not imported</span></div>
+          <div id="cA"></div>
+          <div class="why" id="hlA"></div>
+        </div>
+      </div>
+      <div class="nav"><span>Today</span><span>Restock</span><span>Orders</span><span class="on">Manage</span></div>
+    </div></div>
+    <div><div class="lab">B · A day tapped, scrolled to categories</div><div class="phone">
+      <div class="bar">Stockvia <small>Sample data</small></div>
+      <div class="pb" style="padding-top:4px">
+        <div class="pcard" style="margin-top:8px">
+          <div class="segm" style="margin-top:0"><span class="on">Revenue</span><span>Receipts</span><span>Packs</span></div>
+          <div id="cB"></div>
+          <div class="why" id="hlB"></div>
+          <div class="read" id="readB"></div>
+        </div>
+        <div class="sec" style="margin-top:14px"><h3>By category</h3><span class="cap">same scale</span></div>
+        <div class="mc" id="catsB"></div>
+      </div>
+      <div class="nav"><span>Today</span><span>Restock</span><span>Orders</span><span class="on">Manage</span></div>
+    </div></div>
+    <div><div class="lab">C · 7 days</div><div class="phone">
+      <div class="bar">Stockvia <small>Sample data</small></div>
+      <div class="pb">
+        <h1>Reports</h1>
+        <div class="sels"><div class="psel"><b>7 days</b><span>▾</span></div><div class="psel"><span>All products</span><span>▾</span></div></div>
+        <div class="pcard">
+          <div class="cap">Revenue · 1 – 7 Dec · POS imported to Fri 4 Dec</div>
+          <div class="big" id="bigC"></div>
+          <div class="cap" id="chC"></div>
+          <div class="whop" id="whoC"></div>
+          <div class="segm"><span class="on">Revenue</span><span>Receipts</span><span>Packs</span></div>
+          <div class="legend" style="gap:10px"><span><i class="line"></i>Each day</span><span><i class="fc"></i>Forecast</span><span><i class="gap"></i>Not imported</span></div>
+          <div id="cC"></div>
+          <div class="read" id="readC"></div>
+        </div>
+      </div>
+      <div class="nav"><span>Today</span><span>Restock</span><span>Orders</span><span class="on">Manage</span></div>
+    </div></div>
+  </div>
+</div>
+<script src="data.js"></script><script src="trend.js"></script>
+<script>
+const start = idx("2026-11-10"), len = 28, rev = series("revenue"), c = matched(rev, start, len);
+document.getElementById("insA").innerHTML = summary(start, len, { short: true });
+document.getElementById("bigA").innerHTML = "<small>RM</small>" + money(total(rev, start, len));
+document.getElementById("whoA").innerHTML = Object.keys(WHO).map(k => `<span class="${k === "all" ? "on" : ""}">${k === "all" ? "All" : k === "walkin" ? "Shop" : "Trade"}<i>${pct(matched(series("revenue", null, k), start, len).pct)}</i></span>`).join("");
+const infoA = drawTrend(document.getElementById("cA"), 313, 240, { start, len, forecast: true, compact: true });
+const hl = f => `<span class="hi"><b>High ${dShort(f.hiI)}</b> · ${kRM(DATA.daily[f.hiI][0])}</span><span><b>Low ${dShort(f.loI)}</b> · ${kRM(DATA.daily[f.loI][0])}</span>`;
+document.getElementById("hlA").innerHTML = hl(infoA);
+const h = idx("2026-11-30");
+const info = drawTrend(document.getElementById("cB"), 313, 240, { start, len, forecast: true, compact: true, hover: h - start });
+document.getElementById("hlB").innerHTML = hl(info);
+document.getElementById("readB").innerHTML = readout(h, info, { lines: true }) + `<br><span style="color:#536176">${why(h)}</span>`;
+const cats = Object.keys(DATA.categories).map(k => ({ k, tot: total(DATA.categories[k], start, len), m: matched(DATA.categories[k], start, len) }));
+const top4 = cats.sort((a, b) => b.tot - a.tot).slice(0, 4), tints = ["#EDF1F6", "#F6F1EA", "#F1EFF6", "#EEF4F3"];
+const max = Math.max(...top4.flatMap(t => rolling(DATA.categories[t.k]).slice(start, start + len).filter(v => v != null)));
+document.getElementById("catsB").innerHTML = top4.map((t, i) => `<div class="mini" style="background:${tints[i]}"><div class="t">${t.k}</div>
+  <div style="margin-top:6px">${spark(DATA.categories[t.k], start, len, 128, 36, max)}</div>
+  <div class="v">RM ${int(t.tot)}</div><div class="ch">${pct(t.m.pct)} · ${t.m.n} days</div></div>`).join("");
+const s7 = idx("2026-12-01"), c7 = matched(rev, s7, 7);
+document.getElementById("bigC").innerHTML = "<small>RM</small>" + money(total(rev, s7, 7));
+document.getElementById("chC").textContent = `${pct(c7.pct)} vs prior · ${c7.n} matched days`;
+document.getElementById("whoC").innerHTML = Object.keys(WHO).map(k => `<span class="${k === "all" ? "on" : ""}">${k === "all" ? "All" : k === "walkin" ? "Shop" : "Trade"}<i>${pct(matched(series("revenue", null, k), s7, 7).pct)}</i></span>`).join("");
+const h7 = idx("2026-12-02"), info7 = drawTrend(document.getElementById("cC"), 313, 240, { start: s7, len: 7, forecast: true, compact: true, hover: h7 - s7 });
+document.getElementById("readC").innerHTML = readout(h7, info7, { lines: true });
+</script>
+</body></html>

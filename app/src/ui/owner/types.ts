@@ -25,6 +25,8 @@ export interface PlanItem {
   lastWeek: number | null;
   reason: string;
   costPerUnit: number | null;
+  /** Shown on its own line above the rest of the name (a sample item's brand). */
+  brand?: string | null;
 }
 export interface Plan {
   date: string;

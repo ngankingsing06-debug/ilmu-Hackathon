@@ -6,6 +6,7 @@
 export const shopStrings: Record<string, [string, string]> = {
   // ---- the frame of every customer page
   "Cart {count}": ["购物车 {count}", "Troli {count}"],
+  "Sample shop: you can try ordering, but nothing is charged or delivered": ["样例商店：可以试着下单，但不会真的收款或发货", "Kedai contoh: anda boleh cuba membuat pesanan, tetapi tiada bayaran dikutip dan tiada barang dihantar"],
   "Sample data: a generated baking-supplies shop, not a real one": ["样本数据：这是生成的烘焙用品店，不是真实店铺", "Data contoh: kedai bekalan bakeri yang dijana, bukan kedai sebenar"],
   "SSM {number}": ["SSM {number}", "SSM {number}"],
   "Open": ["营业时间", "Waktu buka"],

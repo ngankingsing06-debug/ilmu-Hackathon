@@ -129,7 +129,7 @@ Stock as Stockvia believes it is now: the ledger as of the last POS import, minu
 _Avoid_: live stock, real-time stock
 
 **Autonomy Ladder (信任阶梯)**:
-Per Supplier, the step from "draft only" to "send within limits", earned with 5 readings the Owner confirmed without correction and lost on any correction (ADR-0010).
+Per Supplier, the count of replies read right in a row (one reply is one reading; it counts when the Owner says Yes to it unchanged, or a delivery matches the order). After 5, the Owner may allow that Supplier: Stockvia then orders the round's best offer from them without the Yes, inside the per-order limit and the weekly total, when nothing is held. "Stockvia read it wrong" puts the Supplier back to 0 (ADR-0010, amended by ADR-0014).
 _Avoid_: auto mode
 
 **Upload-only Link (只能上传的链接)**:
@@ -150,3 +150,39 @@ _Avoid_: recipe (a Recipe is the bakery's secret product formula), bundle (the s
 
 **Festival Calendar (节日日历)**:
 The year's festivals with dates: lunar festivals computed, others from the official gazetted list, confirmed by the Owner once; drives kit suggestions and festival stock prediction.
+
+**Trade Order (批发单)**:
+A bulk order from a business customer: many lines of 6–48 units each. Marked by the POS on only part of them; the forecast also counts a receipt with 16 or more lines, or 12–15 lines whose middle line quantity is 6 or more. About 84% of the sample shop's units, and the main source of forecast error: a few bulk orders a day, so one month can be 30% above the next by chance. Festival seasons bring more of them (about +22% in the Chinese New Year window on the sample shop), not the 2–6× that some retail items get.
+_Avoid_: wholesale price (a trade order is about who buys, not the price list)
+
+**Monthly Forecast (月度预测)**:
+How much of each product the shop expects to sell in a calendar month (P50, the middle), retail and trade forecast separately and added, made by `result/demand-forecast/pipeline.py` and saved in the database as a forecast run.
+_Avoid_: Bake Plan (one day, one product to bake), Buy list (one order)
+
+**Safety Stock (安全库存)**:
+Stock kept against a forecast miss until the next delivery can arrive (the Supplier's lead days + order cycle), sized for the item's service level (A items 95%, B 90%, C 80%) from past forecast errors of items like it, larger in festival months. It does not cover a whole month: the next order can correct.
+_Avoid_: buffer (the ingredient's fixed `buffer_quantity` set by hand)
+
+**Batch (批次)**:
+One stock item with one expiry date, however many deliveries brought it. What a full-price sale came from is worked out first-expired-first-out; Waste and a Donation name their batch.
+_Avoid_: lot (the ledger's word for one delivery line)
+
+**Clearance (清货)**:
+Every pack of a batch at one lower price, from 4 days before its date, always above what the shop paid (20% off, rounded up to 10 sen). Rung up on a CLR key the Owner adds in the POS; Staff move the packs to the clearance basket. A clearance set pairs the batch with an item bought with it and may pass the set limit, never cost (ADR-0015).
+_Avoid_: markdown, discount, promotion
+
+**Donation (捐赠)**:
+A batch still within its date, with 3 or more days left, given to the Owner's food bank: Stockvia prepares the message, the Owner sends it from their own WhatsApp, Staff hand it over, the Owner records how many were taken. Never anything past its date.
+_Avoid_: write-off
+
+**Less waste (减少浪费)**:
+The monthly card and ESG export of how many fewer packs were thrown away than the forecast expected (expected left on the date minus thrown), in kg and RM at what the shop paid, split by clearance, sets and donation. Clearance sales are shown apart and never counted whole; no CO2e without a cited factor.
+_Avoid_: saved sales, profit saved
+
+**Delivery Check (送货核对)**:
+The Owner's check of a delivery against the Supplier's own words (ticket 19, design 53): what they wrote (W), what Stockvia read and ordered (R), and the delivery note (D). D = W but not R: Stockvia read it wrong, the Supplier goes back to 0 and the shop pays what they wrote. R = W but not D: the Supplier changed it or sent less, the count is kept. D = R: one more reading right. Pre-selected by these rules; the Owner confirms. Owner only.
+_Avoid_: receiving check (that is the Staff's count on Receive)
+
+**Weekly Total (每周上限)**:
+The most all of Stockvia's own orders (those placed without the Yes) may come to in one week, Monday to Sunday in Malaysia, all Suppliers together; default RM 1,500, set in Limits. Over it, the order waits for "Yes, order anyway" (ADR-0014).
+_Avoid_: budget

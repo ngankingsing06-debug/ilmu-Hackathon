@@ -38,6 +38,18 @@ export function parseCart(text: string | undefined): Cart {
   return cart;
 }
 
+/** The most of one item or set one order may take: the shop's own limit, never above 20 (a kit: 20 too). */
+export const lineMost = (lineLimit: number) => Math.min(lineLimit, 20);
+
+/** Every line brought down to what one order may take, so the cart never says more than the order will accept. */
+export function capCart(cart: Cart, most: number): Cart {
+  return {
+    items: cart.items.map((l) => ({ ...l, quantity: Math.min(l.quantity, most) })),
+    sets: cart.sets.map((l) => ({ ...l, quantity: Math.min(l.quantity, most) })),
+    ...(cart.kits ? { kits: cart.kits.map((l) => ({ ...l, quantity: Math.min(l.quantity, 20) })) } : {}),
+  };
+}
+
 export const cartText = (cart: Cart) => JSON.stringify({
   i: cart.items.map((l) => [l.productId, l.quantity]), s: cart.sets.map((l) => [l.setId, l.quantity]),
   ...(cart.kits?.length ? { k: cart.kits.map((l) => [l.kitId, l.quantity, l.without]) } : {}),

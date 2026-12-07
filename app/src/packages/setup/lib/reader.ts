@@ -34,6 +34,11 @@ export interface Reading {
   holdReason: string | null;
   /** Index (in the returned list) of the reading this one corrects. */
   supersedes: number | null;
+  /**
+   * The quantity the price is only for ("5 ctn and above", "10 kotak ke atas", "5箱以上"): a tier is history,
+   * never the baseline, because a smaller order costs more.
+   */
+  tier: string | null;
 }
 
 const CJK = /[㐀-鿿]/;
@@ -96,9 +101,47 @@ function hits(text: string, items: ItemForReading[]): Hit[] {
   return out.sort((a, b) => a.start - b.start);
 }
 
+const SIZE = /^\d+(?:\.\d+)?(?:kg|g|ml|l)$/;
+const escape = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * One name, several sizes: "cocoa powder 1kg RM52.00, 500g RM24.50" names the 500 g size only by its size. A size
+ * right after another size's price shares the name before it, when this Supplier sells that name in that size
+ * ("… RM52.00, cocoa powder 500g RM24.50"); any other bare size is left as it is. Works on the reply as written,
+ * so ILMU and the code reader read the same words.
+ */
+export function withSharedNames(text: string, items: ItemForReading[]): string {
+  const sizeKey = (x: string) => x.toLowerCase().replace(/\s+/g, "").replace(/gm$/, "g");
+  const sizes = new Map<string, Set<string>>();
+  for (const item of items) for (const raw of item.names) {
+    const words = normalise(raw).split(" ");
+    if (words.length < 2 || !SIZE.test(words.at(-1)!)) continue;
+    const base = words.slice(0, -1).join(" ");
+    sizes.set(base, (sizes.get(base) ?? new Set()).add(sizeKey(words.at(-1)!)));
+  }
+  const size = String.raw`\d+(?:\.\d+)?\s*(?:kg|gm|g|ml|l)`;
+  let out = text;
+  for (const [base, sold] of sizes) {
+    if (sold.size < 2) continue;
+    const name = base.split(" ").map(escape).join(String.raw`\s+`);
+    const pattern = new RegExp(
+      String.raw`((${name})\s*${size}(?![a-z])(?:(?!${name})[^\n]){0,40}?rm\s?\d+(?:\.\d{1,2})?\S*\s*(?:(?:,|;|/|-|&|\+|and|dan)\s*)*)(${size})(?![a-z])`,
+      "gi",
+    );
+    for (let pass = 0; pass < 5; pass++) {
+      const next = out.replace(pattern, (whole, head: string, named: string, bare: string) => (sold.has(sizeKey(bare)) ? `${head}${named} ${bare}` : whole));
+      if (next === out) break;
+      out = next;
+    }
+  }
+  return out;
+}
+
 const PRICE = /rm\s?(\d{1,6}(?:,\d{3})*(?:\.\d{1,2})?)/g;
 /** Words just before an amount that make it a term, not an item's price. */
-const TERM_BEFORE = /(min\.?|minimum|order|above|atas|over|满|melebihi|lebih)\s*$/;
+const TERM_BEFORE = /(min\.?|minimum|order|above|atas|over|满|melebihi|lebih|delivery|hantar|transport|caj|运费)\s*$/;
+/** Words shortly before an amount that make it an old price ("last time RM2.10", "harga lama", "之前"). */
+const STALE = /(last time|previous|harga lama|old price|sebelum ini|之前|以前|原价|上次)/;
 /** Words just before an amount that say it is the wrong one ("RM 18.50, not RM 19.70"). */
 const NEGATED = /(bukan|not|instead of|不是)\s*$/;
 const CORRECTION = /\b(silap|salah|sorry|typo|correction|should be|wrong)\b|打错|应该是|更正|搞错/;
@@ -108,11 +151,13 @@ const COUNTS = [
   /(?:ctn|carton|box|kotak|sekotak|sebal|bal|一箱|一捆|一包|一盒|of)\s?(\d{1,4})(?!\d|\.\d|kg|g\b|ml|l\b|inch)/g,
   /\b(\d{1,4})\s?(?:per|se|\/)\s?(?:ctn|carton|box|kotak)/g,
 ];
+/** A price only for a quantity and up, in the words after the amount: "if 5 ctn and above", "10 kotak ke atas", "5箱以上". */
+const TIER = /(?:(?:above|over|atas|melebihi|满|买)\s?(\d{1,4})\s?(?:ctn|cartons?|box(?:es)?|kotak|pkt|bags?|beg|pcs|箱|包|件))|(?:(\d{1,4})\s?(?:ctn|cartons?|box(?:es)?|kotak|pkt|bags?|beg|pcs|箱|包|件)\s?(?:and above|& above|or more|and more|\+|ke atas|keatas|dan ke atas|dan lebih|或以上|以上|起))/;
 const WEIGHT = /(\d+(?:\.\d+)?)(kg|g)\b/g;
 
 function perOf(after: string): Reading["per"] {
   if (/^\s*(\/|per\s?|se)\s?kg\b/.test(after) || /^\s*(一公斤|每公斤)/.test(after)) return "kg";
-  if (/^\s*((\/|per\s?)(pc|pcs|piece|unit|biji)\b|each\b|sebiji|seunit|一个|每个)/.test(after)) return "unit";
+  if (/^\s*((\/|per\s?)(pc|pcs|piece|unit|biji)\b|each\b|satu\b|sebiji|seunit|一个|每个)/.test(after)) return "unit";
   return "pack";
 }
 
@@ -158,7 +203,7 @@ export function readPrices(messages: ChatMessage[], you: string, items: ItemForR
     return recent.at(-1) ?? null;
   };
   messages.forEach((message, index) => {
-    const text = normalise(message.text);
+    const text = normalise(withSharedNames(message.text, items));
     if (message.sender === you) return;
     const day = message.at.slice(0, 10);
     const until = validUntilIn(message.text, day);
@@ -180,12 +225,17 @@ export function readPrices(messages: ChatMessage[], you: string, items: ItemForR
     for (const segment of segments) {
       for (const m of segment.body.matchAll(PRICE)) {
         const before = segment.body.slice(Math.max(0, m.index! - 20), m.index!);
-        if (TERM_BEFORE.test(before) || NEGATED.test(before)) continue;
+        const abs = (found.length ? found[segments.indexOf(segment)]!.end : 0) + m.index!;
+        if (TERM_BEFORE.test(before) || NEGATED.test(before) || STALE.test(text.slice(Math.max(0, abs - 30), abs))) continue;
         priced = true;
         const stated = Number(m[1]!.replace(/,/g, ""));
         const after = segment.body.slice(m.index! + m[0].length, m.index! + m[0].length + 16);
         const per = perOf(after);
-        const base = { message: index, at: message.at, line: message.line, messageId: message.messageId, words: message.text.slice(0, 2000), statedPrice: stated, per, validUntil: until, supersedes: null as number | null };
+        // Until the next amount: "RM 204 per ctn if 5 ctn and above, RM 208 below" puts the tier on the first only.
+        const rest = segment.body.slice(m.index! + m[0].length);
+        const tierMatch = rest.slice(0, rest.search(/rm\s?\d/) === -1 ? 60 : Math.min(60, rest.search(/rm\s?\d/))).match(TIER);
+        const tier = tierMatch ? tierMatch[0].trim() : null;
+        const base = { message: index, at: message.at, line: message.line, messageId: message.messageId, words: message.text.slice(0, 2000), statedPrice: stated, per, validUntil: until, supersedes: null as number | null, tier };
         const held = (reason: string, item: ItemForReading | null = null): Reading => ({ ...base, item, unitsPerPack: null, unitPrice: null, status: "held", holdReason: reason });
         if (!(stated > 0)) continue;
         // Which item: one name → that item; a name two items share → the one quoted lately in this chat.

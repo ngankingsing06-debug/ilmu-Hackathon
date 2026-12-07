@@ -27,6 +27,23 @@ export function connectionsPage(env: Env): ConnectionRow[] {
   return rows;
 }
 
+/** The AI Purchasing Assistant on the home page, when the shop's Telegram bot is connected: the agent asks and counters. */
+export const ASSISTANT_TELEGRAM =
+  "Asks each Supplier for prices on Telegram, counters within your limits, reads their replies, and brings you the best offers. Nothing is ordered until you tap Yes.";
+/** The same card without Telegram: the agent drafts, the Owner sends each message (prefilled WhatsApp). */
+export const ASSISTANT_BY_HAND =
+  "Compares every Supplier's quotes as one order, drafts one counter-offer within your limits, reads their reply, and hands anything else to you. Until Telegram is connected, you send each message yourself.";
+
+/**
+ * What the home page says the AI Purchasing Assistant does: the agent negotiates on Telegram and the Owner's Yes
+ * orders, or, without Telegram, the Owner sends each message (review r2 nit: it said "You send every message"
+ * while the agent was negotiating on Telegram).
+ */
+export function assistantWords(env: Env): string {
+  const telegram = connectionsFromEnv(env).status.find((s) => s.service === "telegram")?.state;
+  return telegram === "connected" || telegram === "test" ? ASSISTANT_TELEGRAM : ASSISTANT_BY_HAND;
+}
+
 /** Where Telegram posts the bot's updates (src/app/api/hooks/telegram/route.ts). */
 export const TELEGRAM_WEBHOOK_PATH = "/api/hooks/telegram";
 

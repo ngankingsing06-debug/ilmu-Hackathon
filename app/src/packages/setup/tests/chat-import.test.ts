@@ -86,7 +86,8 @@ describe("the sample shop's Supplier chats become price history", () => {
       `select s.name as supplier, i.name as item, p.unit_price as price, p.quoted_on::text as day
        from supplier_prices p join suppliers s on s.id = p.supplier_id join ingredients i on i.id = p.ingredient_id`,
     );
-    const kept = quotes.filter((q) => !quotes.some((x) => x.supersedes === q.id));
+    // A price only for N packs and above ("if 5 ctn and above") is not the price for an ordinary order.
+    const kept = quotes.filter((q) => !quotes.some((x) => x.supersedes === q.id) && (q as unknown as { minimum: { kind: string } | null }).minimum?.kind !== "packs");
     const newest = new Map<string, Quote>();
     for (const q of kept) {
       const k = `${q.supplier}|${q.product}`;
@@ -148,6 +149,32 @@ describe("chat exports from any phone", () => {
       ["held", "The pack is not stated"],
       ["held", "No item of yours is named here"],
     ]);
+  });
+
+  test("a price only for N cartons and above is history, never the baseline: the price for the least quantity is", async () => {
+    const { db, suppliers } = await setUp();
+    const imports = chatImportsFor(db.as(OWNER), { now: () => NOW });
+    const supplierId = suppliers.get("SMP-Sejuk Dairy Supplies")!;
+    const baseline = async () => (await db.as(OWNER).query<{ price: string }>(`select unit_price::text as price from supplier_prices where supplier_id = $1`, [supplierId])).map((p) => p.price);
+    const chat = (lines: string[]) => new TextEncoder().encode(lines.join("\n"));
+    // Only the tier, and nothing else from them: unclear what a smaller order costs, so no baseline (the first
+    // price they quote later is held for the Owner as a first reading).
+    const tierOnly = await imports.commit({ supplierId, you: "SMP-Owner", fileName: "tier.txt", bytes: chat([
+      "12/01/2025, 2:50 PM - SMP-Owner: Can do RM 200 per ctn for butter? I take 5 ctn",
+      "12/01/2025, 3:10 PM - Kevin SMP-Sejuk Dairy: Ok boss butter ctn 40pcs RM 204.00 per ctn if 5 ctn and above",
+    ]) });
+    expect(tierOnly.readings.map((r) => [r.status, r.unitPrice, r.tier])).toEqual([["kept", 5.1, "5 ctn and above"]]);
+    expect(tierOnly.baselines).toBe(0);
+    expect(await baseline()).toEqual([]);
+    // The price for any quantity, then the tier (newer): the baseline is the price for any quantity.
+    const both = await imports.commit({ supplierId, you: "SMP-Owner", fileName: "both.txt", bytes: chat([
+      "12/02/2025, 2:20 PM - SMP-Owner: Hi Kevin pls quote butter",
+      "12/02/2025, 2:32 PM - Kevin SMP-Sejuk Dairy: Hi boss, Butter unsalted 250g ctn 40pcs RM 208.00",
+      "12/02/2025, 2:50 PM - SMP-Owner: Can do RM 200 per ctn for butter? I take 5 ctn",
+      "12/02/2025, 3:10 PM - Kevin SMP-Sejuk Dairy: Ok boss RM 204.00 per ctn if 5 ctn and above",
+    ]) });
+    expect(both.readings.map((r) => [r.unitPrice, r.tier])).toEqual([[5.2, null], [5.1, "5 ctn and above"]]);
+    expect(await baseline()).toEqual(["5.20"]);
   });
 
   test("the team's file import deletes the export once its prices are in; a failed import keeps it", async () => {

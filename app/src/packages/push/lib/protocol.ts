@@ -116,6 +116,8 @@ export function webPushSender(options: { vapid: VapidKeys & { subject: string };
           },
           body: new Uint8Array(body),
           signal: AbortSignal.timeout(10_000),
+          // A push service never redirects: a 3xx is a failure, not a hop to an address nobody checked (review r2 R2-7).
+          redirect: "manual",
         });
         if (response.status === 404 || response.status === 410) return { kind: "gone" };
         if (response.status >= 200 && response.status < 300) return { kind: "sent" };

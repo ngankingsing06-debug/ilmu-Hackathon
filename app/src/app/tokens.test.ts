@@ -44,7 +44,7 @@ describe("design tokens", () => {
 
   it("uses the Stockvia palette consistently in the app and install manifest", () => {
     const css = readFileSync(TOKEN_FILE, "utf8");
-    const manifest = JSON.parse(readFileSync(join(ROOT, "app", "manifest.webmanifest"), "utf8"));
+    const manifest = JSON.parse(readFileSync(join(ROOT, "..", "public", "manifest.webmanifest"), "utf8"));
     expect(css).toContain(`--navy: ${manifest.theme_color}`);
     expect(css).toContain(`--gray-50: ${manifest.background_color}`);
     expect(manifest.name).toBe("Stockvia");

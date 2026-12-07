@@ -18,7 +18,8 @@ export async function GET() {
   const scope = await scopeOf();
   if (!scope) return new Response(null, { status: 401 });
   const store = await appStore();
-  return Response.json({ scope, alerts: await store.owner().workspace.alerts() }, {
+  // The bell carries what needs the Owner, one line per kind (review r2 nit); the Actions page lists them all.
+  return Response.json({ scope, alerts: await store.owner().workspace.bell() }, {
     headers: { "Cache-Control": "private, no-store" },
   });
 }

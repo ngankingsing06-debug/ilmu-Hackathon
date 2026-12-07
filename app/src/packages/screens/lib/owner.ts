@@ -1,7 +1,9 @@
+import type { ReportCache } from "./report-cache.js";
 import { priceConfirmationMessage, whatsappLink } from "../../agent/index.js";
 import { addDays, type Bakery, type LostSale } from "../../day/index.js";
 import { BAKERY_TIME_ZONE, OWNER } from "../../db/index.js";
 import { shareSoldBy } from "../../forecast/index.js";
+import { splitSampleName } from "../../sample-shop/index.js";
 import type { NewAgentEvent } from "../../agent-events/index.js";
 import { applyComparison, draftLines, orderCode, outstanding, pinned, placedOrders, type AppliedComparison, type QuoteLine } from "./apply-quotes.js";
 import type { DeliveryMemory } from "./receiving.js";
@@ -124,6 +126,7 @@ export interface OwnerContext {
   now: () => string;
   bakeryName: string;
   demo: boolean;
+  /** Retail: what the Buy list is worked out from (lib/store-core.ts `buyInputsVersion`); it is worked out again when this changes. */
   retailStockVersion?: () => Promise<string>;
   units: Record<string, string>;
   packSizes: Record<string, number>;
@@ -157,6 +160,14 @@ export interface OwnerContext {
    * point), not tomorrow's one-day forecast. The demo keeps tomorrow's.
    */
   leadTimeReorder?: boolean;
+  /**
+   * The Owner's reports' cache (screens/lib/report-cache, migrations 0037 and 0041): results kept until a report
+   * input changes, and the weeks of sales they share, kept until a sales input does (the Buy list's draft orders
+   * are none). Today's sell-outs read nine weeks of sales and the Buy list's
+   * reorder ten. Only where those come from report inputs alone (retail: sales and the stock ledger); the bakery's
+   * sell-outs also read Bake Plans, so without it they are worked out on every look.
+   */
+  reportCache?: () => Promise<ReportCache>;
 }
 
 const OPEN_MINUTE = 8 * 60;
@@ -292,7 +303,8 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
   }
 
   async function replan() {
-    const planner = bakery.planning(OWNER);
+    // The weeks of sales are the reports' shared read (retail): Today and the Buy list read the same.
+    const planner = bakery.planning(OWNER, (await ctx.reportCache?.())?.evidence);
     const planned = retail ? await planner.forecastDay(tomorrow) : await planner.planBakeDay(tomorrow);
     if (retail) memory.retailPlan = planned.map(({ productId, product, planned, forecast }) => ({
       productId, product, planned, reason: forecast.reasons.join(" "),
@@ -349,6 +361,24 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
     return (await bakery.insights(OWNER).lostSales({ date })).map(sellOutRow);
   }
 
+  /**
+   * Today's Sell-outs (once its sales are in); when none, the latest day of the last week that had any: the Owner
+   * still sees what drives tomorrow's plan. The eight days are read in one go and kept until the sales change.
+   */
+  async function recentSellOuts(posSynced: boolean): Promise<OwnerToday["sellOuts"]> {
+    const reports = await ctx.reportCache?.();
+    const read = async () => (await bakery.insights(OWNER, reports?.evidence).lostSalesRange({ from: addDays(today, -RECENT_DAYS), to: today })).map(sellOutRow);
+    const all = reports ? await reports.fromSales("today's sell-outs", read) : await read();
+    const on = (date: string) => all.filter((l) => l.date === date).map((l) => ({ ...l }));
+    const todays = posSynced ? on(today) : [];
+    if (todays.length) return { scope: "today", items: todays };
+    for (let back = 1; back <= RECENT_DAYS; back++) {
+      const items = on(addDays(today, -back));
+      if (items.length) return { scope: "recent", items };
+    }
+    return { scope: "recent", items: [] };
+  }
+
   async function tomorrowPlan(): Promise<OwnerPlan> {
     const items = await ensurePlan();
     const lastWeek = await sales().history({ from: addDays(tomorrow, -7), to: addDays(tomorrow, -7) });
@@ -363,6 +393,7 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
           : lastWeek.find((d) => d.product === i.product)?.produced ?? null,
         reason: i.reason ?? "",
         costPerUnit: ctx.productCost[i.product] ?? null,
+        brand: splitSampleName(i.product)?.brand ?? null,
       })),
     };
   }
@@ -396,7 +427,7 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
       }
       const retailDemand = retail ? items.map((i) => ({ date: tomorrow, productId: i.productId, quantity: i.planned })) : undefined;
       const s = ctx.leadTimeReorder
-        ? await bakery.planning(OWNER).reorder({ today, season: memory.seasonRound })
+        ? await bakery.planning(OWNER, (await ctx.reportCache?.())?.evidence).reorder({ today, season: memory.seasonRound })
         : { ...(await orders().suggest({ from: tomorrow, to: tomorrow, deliverOn: tomorrow, retailDemand })), season: null, salesTo: null };
       memory.buySuggested = new Map(s.orders.flatMap((o) => o.lines.map((l) => [l.id, l.quantity] as const)));
       memory.buyExtras = {
@@ -675,13 +706,7 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
       const produced = day.products.map((p) => p.produced);
       const allBaked = !retail && posSynced && day.products.length > 0 && produced.every((p) => p !== null);
 
-      // Sell-outs: today's; when none, the last week's (the Owner still sees what drives tomorrow's plan).
-      let scope: OwnerToday["sellOuts"]["scope"] = "today";
-      let sellOuts = posSynced ? await lostOn(today) : [];
-      if (!sellOuts.length) {
-        scope = "recent";
-        for (let back = 1; back <= RECENT_DAYS && !sellOuts.length; back++) sellOuts = await lostOn(addDays(today, -back));
-      }
+      const sellOuts = await recentSellOuts(posSynced);
 
       // GLOSSARY "Checked by hand" and "Overruled", over today's closed Deliveries.
       const checks = { deliveries: 0, expected: ctx.expectedDeliveries, items: 0, byHand: 0, overruled: 0 };
@@ -714,7 +739,7 @@ export function ownerScreens(bakery: Bakery, ctx: OwnerContext): OwnerScreens & 
         posFormat: memory.posFormat,
         missingSalesDays: await missingSalesDays(),
         evening: await evening(),
-        sellOuts: { scope, items: sellOuts },
+        sellOuts,
         sales: posSynced ? { revenue: day.revenue, units: day.units, baked: allBaked ? produced.reduce<number>((s, p) => s + (p ?? 0), 0) : null } : null,
         waste: {
           value: money(waste.reduce((s, w) => s + (w.value ?? 0), 0)),

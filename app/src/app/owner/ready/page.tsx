@@ -25,21 +25,26 @@ export default async function ReadyToOrderPage() {
   if (!loop) notFound();
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
   const board = await loop.board();
+  // Every held item, whatever held it, and every item still waiting: the Owner checks or changes the price and the
+  // day (the form starts from what was read), and Stockvia decides from them (build review r2: no dead end).
   const typePrices = (o: SupplierOrderView) => {
-    const open = o.lines.filter((l) => l.status === "asked" || l.status === "countered" || l.hold?.kind === "unread" || l.hold?.kind === "no_price");
+    const open = o.lines.filter((l) => l.orderedFrom === null && (l.status === "asked" || l.status === "countered" || l.status === "held"));
     if (!open.length) return null;
+    const held = o.status === "held";
     return (
-      <ActForm action={enterPrices} label="Save the prices" busy="Saving…" className="btn sm" hidden={{ id: o.id }} formClass="act-form ready-prices">
-        <p className="caption">{t("Type the prices from their reply. Stockvia decides from them as if it had read them.")}</p>
+      <ActForm action={enterPrices} label={held ? "Save and decide" : "Save the prices"} busy="Saving…" className="btn sm" hidden={{ id: o.id }} formClass="act-form ready-prices">
+        <p className="caption">{t(held
+          ? "Check the prices and the arrival day, change what is wrong, then save. Stockvia decides from them: if a rule still holds it, you can order at these prices."
+          : "Type the prices from their reply. Stockvia decides from them as if it had read them.")}</p>
         {open.map((l) => (
           <label key={l.ingredientId}>
             {t("{item}: RM per {unit}", { item: l.item, unit: l.unit })}
-            <input className="field" name={`price-${l.ingredientId}`} inputMode="decimal" autoComplete="off" />
+            <input className="field" name={`price-${l.ingredientId}`} inputMode="decimal" autoComplete="off" defaultValue={l.suggested === null ? "" : l.suggested.toFixed(2)} />
           </label>
         ))}
         <label>
           {t("Arrives on (if they said)")}
-          <input className="field" type="date" name="arrivesOn" />
+          <input className="field" type="date" name="arrivesOn" defaultValue={o.arrivesOn ?? ""} />
         </label>
       </ActForm>
     );

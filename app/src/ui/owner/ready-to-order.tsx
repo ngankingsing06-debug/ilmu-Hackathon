@@ -20,6 +20,8 @@ export interface OfferLineView {
   firstOffer: number | null;
   counterPrice: number | null;
   unitPrice: number | null;
+  /** Where the Owner's form starts: their price, or the one read under a hold; null when nothing was read. */
+  suggested: number | null;
   arrivesOn: string | null;
   status: "asked" | "countered" | "proposed" | "held";
   hold: HoldView | null;
@@ -48,7 +50,7 @@ export interface SupplierOrderView {
 export interface RoundNoteView {
   id: number;
   at: string;
-  kind: "asked" | "read" | "countered" | "proposed" | "held" | "ordered" | "declined" | "entered";
+  kind: "asked" | "read" | "countered" | "proposed" | "held" | "ordered" | "declined" | "entered" | "chased";
   detail: Record<string, unknown>;
   /** The message the note follows (0: before every message). */
   afterMessageId: number;
@@ -65,17 +67,36 @@ const HOLD_WORDS: Record<string, string> = {
   first_price: "{item}: first price from them ({price}), nothing earlier to compare. Decide yourself.",
   baseline: "{item}: {price} is more than 30% from their last price {baseline}",
   order_limit: "The order comes to {total}, over your limit of {limit} for one order",
+  // Orders Stockvia would place by itself from an allowed Supplier (ticket real-shop/19, ADR-0014).
+  weekly_limit: "This order of {total} would take Stockvia's own orders this week past your weekly total of {cap} ({spent} so far)",
+  yes_check: "Every 5th order from {supplier} asks your Yes, so you keep seeing what Stockvia orders",
+  agreed_while_stopped: "Agreed while Stockvia was stopped: it waits for your Yes",
+  new_message: "{supplier} wrote again after this order was ready. Read their message, then decide.",
+  // Found in their words by the reader (quote reader v2); the Owner checks the price on the card's form.
+  tiered: "{item}: their price depends on the quantity ({words}). Check it is the price for your order.",
+  pack: "{item}: the pack in their reply does not match your list ({words}). Check the price per unit.",
+  sst: "{item}: their reply does not say if {price} includes SST. Ordering at this price confirms it for their later replies.",
+  disagree: "{item}: ILMU read {model}, Stockvia's own reader {code}. Check their reply.",
+};
+/** The same holds when a number or the Supplier's words are missing from the values. */
+const HOLD_WORDS_SHORT: Record<string, string> = {
+  tiered: "{item}: their price depends on the quantity. Check it is the price for your order.",
+  pack: "{item}: the pack in their reply does not match your list. Check the price per unit.",
+  sst: "{item}: their reply does not say if the price includes SST. Ordering at this price confirms it for their later replies.",
+  disagree: "{item}: Stockvia's own reader read {code}, ILMU found no price. Check their reply.",
 };
 
-const MONEY = ["price", "limit", "first", "target", "baseline", "total"];
+const MONEY = ["price", "limit", "first", "target", "baseline", "total", "model", "code", "spent", "cap"];
 const DAYS = ["arrives", "needBy"];
 
 /** A hold in the Owner's language: the rule's words with its numbers; an unknown rule keeps its English reason. */
 export function holdWords(hold: HoldView, locale: Locale): string {
   // The code reader's first reading from a Supplier (no ILMU): checked by the Owner before anything is decided.
-  const words = hold.kind === "first_price" && hold.values.reader === "code"
+  let words = hold.kind === "first_price" && hold.values.reader === "code"
     ? "{item}: {price} read by Stockvia's own reader from their first reply. Check it, then decide."
     : HOLD_WORDS[hold.kind];
+  // A value the words need is missing (no words kept, ILMU found no price): the shorter words.
+  if (words && [...words.matchAll(/\{(\w+)\}/g)].some((m) => hold.values[m[1]!] === undefined || hold.values[m[1]!] === "")) words = HOLD_WORDS_SHORT[hold.kind] ?? words;
   if (!words) return translate(locale, hold.reason);
   const values: Record<string, string | number> = {};
   for (const [key, value] of Object.entries(hold.values)) {
@@ -113,7 +134,7 @@ export function SupplierOrderCard({ o, locale, actions, tone }: { o: SupplierOrd
       ))}
       {o.status === "held" && (
         <ul className="ready-holds">
-          {o.hold?.kind === "order_limit" && <li>{holdWords(o.hold, locale)}</li>}
+          {o.hold && ["order_limit", "weekly_limit", "yes_check", "agreed_while_stopped"].includes(o.hold.kind) && <li>{holdWords(o.hold, locale)}</li>}
           {o.lines.filter((l) => l.hold).map((l) => <li key={l.ingredientId}>{holdWords(l.hold!, locale)}</li>)}
         </ul>
       )}
@@ -138,10 +159,15 @@ export function noteWords(n: RoundNoteView, locale: Locale, reader: "ilmu" | "co
   const d = n.detail;
   const money = (v: unknown) => (typeof v === "number" ? rm(v) : "–");
   switch (n.kind) {
-    case "asked":
-      return t(Number(d.suppliers ?? 1) === 1 ? "{time} · asked 1 Supplier for {items}" : "{time} · asked {count} Suppliers for {items}", {
-        time: stamp(n.at, locale), count: Number(d.suppliers ?? 1), items: list(d.items, (x) => `${x.quantity} × ${x.item}`),
+    case "asked": {
+      // What this Supplier was asked for; the others were each asked on their own (build review r2 nit).
+      const others = Number(d.suppliers ?? 1) - 1;
+      return t(others <= 0 ? "{time} · asked them to quote {items}" : others === 1 ? "{time} · asked them to quote {items} · 1 other Supplier was asked too" : "{time} · asked them to quote {items} · {count} other Suppliers were asked too", {
+        time: stamp(n.at, locale), count: others, items: list(d.items, (x) => `${x.quantity} × ${x.item}`),
       });
+    }
+    case "chased":
+      return t("{time} · no reply for 12 hours → reminded them once", { time: stamp(n.at, locale) });
     case "read":
     case "entered": {
       const prices = list(d.prices, (x) => `${x.item} ${x.unitPrice === null ? t("no price") : money(x.unitPrice)}`);
@@ -157,6 +183,7 @@ export function noteWords(n: RoundNoteView, locale: Locale, reader: "ilmu" | "co
     case "held":
       return `${t("For you to decide")} · ${holdWords({ kind: String(d.kind ?? ""), reason: String(d.reason ?? ""), values: (d.values ?? {}) as Record<string, string | number> }, locale)}`;
     case "ordered":
+      if (d.by === "agent") return t(d.message === "paused" ? "Ordered by Stockvia, no Yes needed · order {total} · waiting: automatic sending is off" : "Ordered by Stockvia, no Yes needed · order {total} sent", { total: money(d.total) });
       return t(d.message === "paused" ? "You said Yes · order {total} · waiting: automatic sending is off" : d.message === "prepared" ? "You said Yes · order {total} · prepared for WhatsApp" : "You said Yes · order {total} sent", { total: money(d.total) });
     case "declined":
       return t("You said No · nothing ordered");

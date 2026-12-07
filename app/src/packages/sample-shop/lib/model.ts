@@ -13,8 +13,8 @@ export const RATES = {
   homePerDay: 34,
   /** Expected walk-in single-item receipts per day (assumption). */
   walkInPerDay: 10,
-  /** Expected trade receipts per day: about 3.5% of receipts (research note: 2-5%). */
-  tradePerDay: 1.6,
+  /** Expected trade receipts per day: about 2.5% of receipts (research note: 2-5%). */
+  tradePerDay: 1.2,
   /** Share of trade receipts the POS marks `trade` (the rest only have > 15 lines). */
   tradeFlagged: 0.6,
   tradeLines: { min: 16, max: 24 },
@@ -43,6 +43,12 @@ export const RATES = {
     [0.25, 2], [0.5, 4], [0.75, 2], [1, 3], [1.25, 1], [1.5, 1], [2, 1],
   ] as [number, number][],
   tradeQuantities: [6, 10, 12, 20, 24, 40, 48],
+  /**
+   * A trade line is worth at most this much at the trade price (assumption): a café or home business buys
+   * cheap items by the carton (48 piping bags) but dear ones a few at a time (5 × 1 kg cocoa, not 48).
+   * Without it trade was 83% of sales and a 19-day quote request asked for 348 × cocoa powder 1 kg.
+   */
+  tradeLineMaxRm: 60,
 } as const;
 
 /** Festival windows: weeks before day 1, the extra receipts that brings, and per-item uplift. */

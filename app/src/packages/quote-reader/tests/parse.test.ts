@@ -38,12 +38,13 @@ describe("a Supplier's reply read into a quote", () => {
         validUntil: "valid until 5/12",
       },
       missing: ["deliveryFee", "minimumQuantity"],
+      stated: { price: 9.6, per: "unit", unitsPerPack: null },
     });
   });
 
   test("a number whose words are not in the message is dropped, not trusted", () => {
     const reading = parseQuoteReading(
-      answer({ unitPrice: { value: 8.5, evidence: "RM8.50 per pcs" }, arrivesOn: { value: "2026-12-01", evidence: "tuesday MORNING" } }),
+      answer({ unitPrice: { value: 8.5, evidence: "RM8.50 per pcs" }, arrivesOn: { value: "2026-12-01", evidence: "can SEND tuesday MORNING" } }),
       { text: PENANG, today },
     );
     expect(reading?.unitPrice).toBeNull();
@@ -81,7 +82,7 @@ describe("a Supplier's reply read into a quote", () => {
     expect(parseQuoteReading(answer({ unitPrice: { value: 17.3, evidence: "Choc 17.30" } }), { text: bare, today })?.unitPrice).toBe(17.3);
     expect(parseQuoteReading(answer({ unitPrice: { value: 30, evidence: "Choc 17.30" } }), { text: bare, today })?.unitPrice).toBeNull();
     // Malay weekdays and month names are read too; words with no date in them hold no date.
-    const malay = parseQuoteReading(answer({ arrivesOn: { value: "2026-12-01", evidence: "hantar Selasa" }, validUntil: { value: "2026-12-05", evidence: "sampai 5 Dec" } }),
+    const malay = parseQuoteReading(answer({ arrivesOn: { value: "2026-12-01", evidence: "hantar Selasa" }, validUntil: { value: "2026-12-05", evidence: "harga sampai 5 Dec" } }),
       { text: "Boleh hantar Selasa, harga sampai 5 Dec", today });
     expect([malay?.arrivesOn, malay?.validUntil]).toEqual(["2026-12-01", "2026-12-05"]);
     expect(parseQuoteReading(answer({ arrivesOn: { value: "2026-12-01", evidence: "send soon" } }), { text: "Can send soon", today })?.arrivesOn).toBeNull();

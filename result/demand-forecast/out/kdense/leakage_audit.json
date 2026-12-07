@@ -1,0 +1,375 @@
+{
+  "analysis": {
+    "audit_type": "missingness_group_and_split_leakage",
+    "automatic_imputation_or_deletion": false,
+    "leakage_audit": {
+      "entity_tokens_in_multiple_splits": 163,
+      "group_tokens_in_multiple_splits": 0,
+      "identical_row_hashes_in_multiple_splits": 0,
+      "overlapping_split_time_interval_pairs": 0,
+      "rows_with_missing_split": 15648,
+      "scope_warning": "No finding is not proof of no leakage, especially for truncated scans or unprovided entity/group/time roles.",
+      "status": "potential_leakage_detected",
+      "tracking_truncated": false,
+      "unparseable_nonmissing_time_values": 0
+    },
+    "maximum_group_missingness_gaps": [],
+    "missing_code_policy": {
+      "additional_token_count": 0,
+      "empty_or_whitespace_is_missing": true,
+      "tokens_are_not_emitted": true
+    },
+    "missingness_by_group": [],
+    "missingness_by_split": [
+      {
+        "column_missingness": [
+          {
+            "column_id": "sku",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "channel",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "origin",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "target",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "h",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "split",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "y",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "base_roll12",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "fest_mult_t",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "lag12_rate",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "yoy",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "price_rel",
+            "missing_count": 356,
+            "missing_fraction": 0.06066802999318337
+          }
+        ],
+        "row_count": 5868,
+        "split_token": "split_2aefc8423ce0c051"
+      },
+      {
+        "column_missingness": [
+          {
+            "column_id": "sku",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "channel",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "origin",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "target",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "h",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "split",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "y",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "base_roll12",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "fest_mult_t",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "lag12_rate",
+            "missing_count": 5542,
+            "missing_fraction": 1.0
+          },
+          {
+            "column_id": "yoy",
+            "missing_count": 5542,
+            "missing_fraction": 1.0
+          },
+          {
+            "column_id": "price_rel",
+            "missing_count": 360,
+            "missing_fraction": 0.06495849873691809
+          }
+        ],
+        "row_count": 5542,
+        "split_token": "split_41a66972230ffd15"
+      },
+      {
+        "column_missingness": [
+          {
+            "column_id": "sku",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "channel",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "origin",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "target",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "h",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "split",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "y",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "base_roll12",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "fest_mult_t",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "lag12_rate",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "yoy",
+            "missing_count": 2282,
+            "missing_fraction": 0.7
+          },
+          {
+            "column_id": "price_rel",
+            "missing_count": 170,
+            "missing_fraction": 0.05214723926380368
+          }
+        ],
+        "row_count": 3260,
+        "split_token": "split_4860c3e7e4e0c04d"
+      },
+      {
+        "column_missingness": [
+          {
+            "column_id": "sku",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "channel",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "origin",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "target",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "h",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "split",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "y",
+            "missing_count": 978,
+            "missing_fraction": 1.0
+          },
+          {
+            "column_id": "base_roll12",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "fest_mult_t",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "lag12_rate",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "yoy",
+            "missing_count": 0,
+            "missing_fraction": 0.0
+          },
+          {
+            "column_id": "price_rel",
+            "missing_count": 54,
+            "missing_fraction": 0.05521472392638037
+          }
+        ],
+        "row_count": 978,
+        "split_token": "split_e940749c333c4241"
+      }
+    ],
+    "overall_missingness": [
+      {
+        "column_id": "sku",
+        "missing_count": 15648,
+        "missing_fraction": 0.5
+      },
+      {
+        "column_id": "channel",
+        "missing_count": 15648,
+        "missing_fraction": 0.5
+      },
+      {
+        "column_id": "origin",
+        "missing_count": 15648,
+        "missing_fraction": 0.5
+      },
+      {
+        "column_id": "target",
+        "missing_count": 15648,
+        "missing_fraction": 0.5
+      },
+      {
+        "column_id": "h",
+        "missing_count": 15648,
+        "missing_fraction": 0.5
+      },
+      {
+        "column_id": "split",
+        "missing_count": 15648,
+        "missing_fraction": 0.5
+      },
+      {
+        "column_id": "y",
+        "missing_count": 16626,
+        "missing_fraction": 0.53125
+      },
+      {
+        "column_id": "base_roll12",
+        "missing_count": 15648,
+        "missing_fraction": 0.5
+      },
+      {
+        "column_id": "fest_mult_t",
+        "missing_count": 15648,
+        "missing_fraction": 0.5
+      },
+      {
+        "column_id": "lag12_rate",
+        "missing_count": 21190,
+        "missing_fraction": 0.6770833333333334
+      },
+      {
+        "column_id": "yoy",
+        "missing_count": 23472,
+        "missing_fraction": 0.75
+      },
+      {
+        "column_id": "price_rel",
+        "missing_count": 16588,
+        "missing_fraction": 0.5300357873210634
+      }
+    ],
+    "raw_values_emitted": false,
+    "row_limit_reached": false,
+    "rows_scanned": 31296
+  },
+  "capability": {
+    "dependency": "Python standard library",
+    "depth": "bounded schema, aggregate profile, missingness, and sensitivity audit",
+    "format": "CSV",
+    "reference": "references/general_scientific_formats.md",
+    "suffix": ".csv",
+    "tier": "automated_core"
+  },
+  "interpretation": {
+    "domain_design_review_required": true,
+    "no_overlap_found_is_not_proof_of_independence": true,
+    "potential_overlap_is_not_proof_of_model_leakage": true
+  },
+  "schema_version": "1.1",
+  "security": {
+    "embedded_instructions_followed": false,
+    "file_text_is_untrusted_data": true,
+    "local_only": true,
+    "raw_values_paths_and_entity_ids_emitted": false
+  }
+}

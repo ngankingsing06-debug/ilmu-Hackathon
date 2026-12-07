@@ -1,0 +1,601 @@
+product,month,p50,retail_p50,safety_stock,order_up_to,service_level,why
+WHITE HANGING HEART T-LIGHT HOLDER,2011-12,4142.055,3607.621,1322.249,3192.854,0.95,expect 4142 (retail 3608); safety 1322 for 14 days cover
+WHITE HANGING HEART T-LIGHT HOLDER,2012-01,3888.381,3354.159,1281.13,3037.172,0.95,"expect 3888 (retail 3354); 2011-01 sold 5524; + safety 1281 (95% service, A/smooth, 7+7 days cover)"
+WORLD WAR 2 GLIDERS ASSTD DESIGNS,2011-12,5249.329,4371.482,1488.491,3859.155,0.95,expect 5249 (retail 4371); safety 1488 for 14 days cover
+WORLD WAR 2 GLIDERS ASSTD DESIGNS,2012-01,4418.623,3507.093,1365.669,3361.176,0.95,"expect 4419 (retail 3507); 2011-01 sold 2896; + safety 1366 (95% service, A/smooth, 7+7 days cover)"
+BROCADE RING PURSE,2011-12,1402.22,1174.299,890.604,1523.865,0.9,expect 1402 (retail 1174); safety 891 for 14 days cover
+BROCADE RING PURSE,2012-01,1497.008,1292.357,920.193,1596.261,0.9,"expect 1497 (retail 1292); 2011-01 sold 3181; + safety 920 (90% service, B/erratic, 7+7 days cover)"
+ASSORTED COLOUR BIRD ORNAMENT,2011-12,3758.955,3320.47,1259.633,2957.226,0.95,expect 3759 (retail 3320); safety 1260 for 14 days cover
+ASSORTED COLOUR BIRD ORNAMENT,2012-01,3434.462,3000.385,1204.053,2755.1,0.95,"expect 3434 (retail 3000); 2011-01 sold 1747; + safety 1204 (95% service, A/smooth, 7+7 days cover)"
+PACK OF 72 RETRO SPOT CAKE CASES,2011-12,7.093,4.414,0.0,3.203,0.8,expect 7 (retail 4); safety 0 for 14 days cover
+PACK OF 72 RETRO SPOT CAKE CASES,2012-01,6.445,4.055,0.0,2.911,0.8,"expect 6 (retail 4); 2011-01 sold 0; + safety 0 (80% service, C/intermittent, 7+7 days cover)"
+60 TEATIME FAIRY CAKE CASES,2011-12,1430.101,1081.352,777.12,1422.972,0.95,expect 1430 (retail 1081); safety 777 for 14 days cover
+60 TEATIME FAIRY CAKE CASES,2012-01,1364.456,1003.654,759.087,1375.293,0.95,"expect 1364 (retail 1004); 2011-01 sold 1109; + safety 759 (95% service, A/smooth, 7+7 days cover)"
+SMALL POPCORN HOLDER,2011-12,536.922,421.765,848.929,1091.41,0.95,expect 537 (retail 422); safety 849 for 14 days cover
+SMALL POPCORN HOLDER,2012-01,462.141,389.885,787.713,996.423,0.95,"expect 462 (retail 390); 2011-01 sold 1809; + safety 788 (95% service, A/erratic, 7+7 days cover)"
+PACK OF 60 PINK PAISLEY CAKE CASES,2011-12,2095.818,1863.345,940.661,1887.159,0.95,expect 2096 (retail 1863); safety 941 for 14 days cover
+PACK OF 60 PINK PAISLEY CAKE CASES,2012-01,1865.37,1630.334,887.466,1729.891,0.95,"expect 1865 (retail 1630); 2011-01 sold 757; + safety 887 (95% service, A/smooth, 7+7 days cover)"
+STRAWBERRY CERAMIC TRINKET BOX,2011-12,1038.563,850.673,662.336,1131.365,0.95,expect 1039 (retail 851); safety 662 for 14 days cover
+STRAWBERRY CERAMIC TRINKET BOX,2012-01,956.421,784.773,635.63,1067.562,0.95,"expect 956 (retail 785); 2011-01 sold 642; + safety 636 (95% service, A/smooth, 7+7 days cover)"
+PACK OF 72 SKULL CAKE CASES,2011-12,1028.897,739.384,659.249,1123.912,0.95,expect 1029 (retail 739); safety 659 for 14 days cover
+PACK OF 72 SKULL CAKE CASES,2012-01,977.514,696.298,642.593,1084.051,0.95,"expect 978 (retail 696); 2011-01 sold 971; + safety 643 (95% service, A/smooth, 7+7 days cover)"
+PACK OF 12 SUKI TISSUES,2011-12,671.204,484.63,289.52,592.644,0.8,expect 671 (retail 485); safety 290 for 14 days cover
+PACK OF 12 SUKI TISSUES,2012-01,648.098,464.563,284.5,577.19,0.8,"expect 648 (retail 465); 2011-01 sold 386; + safety 285 (80% service, C/erratic, 7+7 days cover)"
+COLOUR GLASS T-LIGHT HOLDER HANGING,2011-12,974.866,766.455,641.724,1081.986,0.95,expect 975 (retail 766); safety 642 for 14 days cover
+COLOUR GLASS T-LIGHT HOLDER HANGING,2012-01,967.664,753.54,639.351,1076.361,0.95,"expect 968 (retail 754); 2011-01 sold 564; + safety 639 (95% service, A/smooth, 7+7 days cover)"
+72 SWEETHEART FAIRY CAKE CASES,2011-12,981.903,768.829,457.029,900.469,0.9,expect 982 (retail 769); safety 457 for 14 days cover
+72 SWEETHEART FAIRY CAKE CASES,2012-01,942.27,706.15,447.72,873.262,0.9,"expect 942 (retail 706); 2011-01 sold 1385; + safety 448 (90% service, B/smooth, 7+7 days cover)"
+GIRLS ALPHABET IRON ON PATCHES,2011-12,891.776,734.62,333.656,736.393,0.8,expect 892 (retail 735); safety 334 for 14 days cover
+GIRLS ALPHABET IRON ON PATCHES,2012-01,866.358,716.177,328.872,720.13,0.8,"expect 866 (retail 716); 2011-01 sold 72; + safety 329 (80% service, C/erratic, 7+7 days cover)"
+ASSORTED COLOURS SILK FAN,2011-12,950.726,812.135,1129.191,1558.551,0.95,expect 951 (retail 812); safety 1129 for 14 days cover
+ASSORTED COLOURS SILK FAN,2012-01,938.899,796.088,1122.153,1546.172,0.95,"expect 939 (retail 796); 2011-01 sold 377; + safety 1122 (95% service, A/erratic, 7+7 days cover)"
+PACK OF 12 PINK PAISLEY TISSUES,2011-12,213.511,81.122,163.551,259.975,0.8,expect 214 (retail 81); safety 164 for 14 days cover
+PACK OF 12 PINK PAISLEY TISSUES,2012-01,199.352,80.686,158.061,248.09,0.8,"expect 199 (retail 81); 2011-01 sold 53; + safety 158 (80% service, C/erratic, 7+7 days cover)"
+JUMBO BAG STRAWBERRY,2011-12,1069.708,920.388,672.184,1155.278,0.95,expect 1070 (retail 920); safety 672 for 14 days cover
+JUMBO BAG STRAWBERRY,2012-01,1120.871,967.606,688.057,1194.256,0.95,"expect 1121 (retail 968); 2011-01 sold 1432; + safety 688 (95% service, A/smooth, 7+7 days cover)"
+PACK OF 12 WOODLAND TISSUES,2011-12,316.576,161.449,198.999,341.969,0.8,expect 317 (retail 161); safety 199 for 14 days cover
+PACK OF 12 WOODLAND TISSUES,2012-01,311.721,143.48,197.472,338.249,0.8,"expect 312 (retail 143); 2011-01 sold 422; + safety 197 (80% service, C/erratic, 7+7 days cover)"
+HANGING JAM JAR T-LIGHT HOLDER,2011-12,267.103,217.034,336.359,456.986,0.95,expect 267 (retail 217); safety 336 for 14 days cover
+HANGING JAM JAR T-LIGHT HOLDER,2012-01,267.605,221.41,336.674,457.529,0.95,"expect 268 (retail 221); 2011-01 sold 871; + safety 337 (95% service, A/smooth, 7+7 days cover)"
+ANTIQUE SILVER TEA GLASS ETCHED,2011-12,199.545,139.019,0.0,90.117,0.9,expect 200 (retail 139); safety 0 for 14 days cover
+ANTIQUE SILVER TEA GLASS ETCHED,2012-01,117.183,95.929,0.0,52.922,0.9,"expect 117 (retail 96); 2011-01 sold 803; + safety 0 (90% service, B/intermittent, 7+7 days cover)"
+ASSTD DESIGN BUBBLE GUM RING,2011-12,7.639,4.414,0.0,3.45,0.8,expect 8 (retail 4); safety 0 for 14 days cover
+ASSTD DESIGN BUBBLE GUM RING,2012-01,6.125,4.055,0.0,2.766,0.8,"expect 6 (retail 4); 2011-01 sold 0; + safety 0 (80% service, C/intermittent, 7+7 days cover)"
+PACK OF 60 DINOSAUR CAKE CASES,2011-12,837.535,644.292,422.133,800.375,0.9,expect 838 (retail 644); safety 422 for 14 days cover
+PACK OF 60 DINOSAUR CAKE CASES,2012-01,800.605,605.653,412.733,774.296,0.9,"expect 801 (retail 606); 2011-01 sold 438; + safety 413 (90% service, B/smooth, 7+7 days cover)"
+PACK OF 12 HEARTS DESIGN TISSUES,2011-12,550.177,372.72,558.171,806.638,0.9,expect 550 (retail 373); safety 558 for 14 days cover
+PACK OF 12 HEARTS DESIGN TISSUES,2012-01,642.07,435.427,602.908,892.875,0.9,"expect 642 (retail 435); 2011-01 sold 1404; + safety 603 (90% service, B/erratic, 7+7 days cover)"
+HANGING HEART ZINC T-LIGHT HOLDER,2011-12,560.695,400.38,486.859,740.076,0.95,expect 561 (retail 400); safety 487 for 14 days cover
+HANGING HEART ZINC T-LIGHT HOLDER,2012-01,554.694,392.261,484.251,734.758,0.95,"expect 555 (retail 392); 2011-01 sold 708; + safety 484 (95% service, A/smooth, 7+7 days cover)"
+JUMBO BAG BAROQUE BLACK WHITE,2011-12,1211.717,941.441,715.373,1262.6,0.95,expect 1212 (retail 941); safety 715 for 14 days cover
+JUMBO BAG BAROQUE BLACK WHITE,2012-01,1182.985,924.047,706.848,1241.099,0.95,"expect 1183 (retail 924); 2011-01 sold 840; + safety 707 (95% service, A/smooth, 7+7 days cover)"
+VICTORIAN GLASS HANGING T-LIGHT,2011-12,1809.273,1483.256,874.027,1691.118,0.95,expect 1809 (retail 1483); safety 874 for 14 days cover
+VICTORIAN GLASS HANGING T-LIGHT,2012-01,1756.827,1433.054,861.273,1654.679,0.95,"expect 1757 (retail 1433); 2011-01 sold 1282; + safety 861 (95% service, A/smooth, 7+7 days cover)"
+BOYS ALPHABET IRON ON PATCHES,2011-12,119.075,21.076,122.364,176.14,0.8,expect 119 (retail 21); safety 122 for 14 days cover
+BOYS ALPHABET IRON ON PATCHES,2012-01,117.767,23.397,121.696,174.881,0.8,"expect 118 (retail 23); 2011-01 sold 50; + safety 122 (80% service, C/erratic, 7+7 days cover)"
+SMALL CHINESE STYLE SCISSOR,2011-12,1919.225,1871.65,1041.833,1908.58,0.9,expect 1919 (retail 1872); safety 1042 for 14 days cover
+SMALL CHINESE STYLE SCISSOR,2012-01,1739.741,1693.039,991.948,1777.637,0.9,"expect 1740 (retail 1693); 2011-01 sold 10; + safety 992 (90% service, B/erratic, 7+7 days cover)"
+JUMBO STORAGE BAG SUKI,2011-12,997.697,679.925,649.187,1099.76,0.95,expect 998 (retail 680); safety 649 for 14 days cover
+JUMBO STORAGE BAG SUKI,2012-01,1010.762,692.171,653.419,1109.893,0.95,"expect 1011 (retail 692); 2011-01 sold 987; + safety 653 (95% service, A/smooth, 7+7 days cover)"
+PAPER CHAIN KIT 50'S CHRISTMAS,2011-12,4189.026,2975.078,2369.299,4261.117,0.95,expect 4189 (retail 2975); safety 2369 for 14 days cover
+PAPER CHAIN KIT 50'S CHRISTMAS,2012-01,3579.428,2492.862,2190.176,3806.692,0.95,"expect 3579 (retail 2493); 2011-01 sold 24; + safety 2190 (95% service, A/erratic, 7+7 days cover)"
+LUNCH BAG RED SPOTTY,2011-12,9.297,6.618,0.0,4.199,0.8,expect 9 (retail 7); safety 0 for 14 days cover
+LUNCH BAG RED SPOTTY,2012-01,20.843,18.452,0.0,9.413,0.8,"expect 21 (retail 18); 2011-01 sold 200; + safety 0 (80% service, C/intermittent, 7+7 days cover)"
+RED TOADSTOOL LED NIGHT LIGHT,2011-12,1489.782,1069.305,793.158,1465.963,0.95,expect 1490 (retail 1069); safety 793 for 14 days cover
+RED TOADSTOOL LED NIGHT LIGHT,2012-01,1349.306,930.247,754.864,1364.228,0.95,"expect 1349 (retail 930); 2011-01 sold 799; + safety 755 (95% service, A/smooth, 7+7 days cover)"
+RED HARMONICA IN BOX,2011-12,3566.927,3014.088,1227.046,2837.916,0.95,expect 3567 (retail 3014); safety 1227 for 14 days cover
+RED HARMONICA IN BOX,2012-01,2943.422,2389.267,1114.687,2443.974,0.95,"expect 2943 (retail 2389); 2011-01 sold 618; + safety 1115 (95% service, A/smooth, 7+7 days cover)"
+JUMBO BAG PINK VINTAGE PAISLEY,2011-12,709.744,460.473,547.658,868.187,0.95,expect 710 (retail 460); safety 548 for 14 days cover
+JUMBO BAG PINK VINTAGE PAISLEY,2012-01,718.663,463.053,551.083,875.641,0.95,"expect 719 (retail 463); 2011-01 sold 867; + safety 551 (95% service, A/smooth, 7+7 days cover)"
+JUMBO SHOPPER VINTAGE RED PAISLEY,2011-12,1095.034,729.059,680.088,1174.619,0.95,expect 1095 (retail 729); safety 680 for 14 days cover
+JUMBO SHOPPER VINTAGE RED PAISLEY,2012-01,1056.046,696.824,667.882,1144.806,0.95,"expect 1056 (retail 697); 2011-01 sold 517; + safety 668 (95% service, A/smooth, 7+7 days cover)"
+REGENCY CAKESTAND 3 TIER,2011-12,996.751,787.397,648.879,1099.025,0.95,expect 997 (retail 787); safety 649 for 14 days cover
+REGENCY CAKESTAND 3 TIER,2012-01,903.132,716.694,617.687,1025.553,0.95,"expect 903 (retail 717); 2011-01 sold 943; + safety 618 (95% service, A/smooth, 7+7 days cover)"
+"ASSORTED FLOWER COLOUR ""LEIS""",2011-12,702.967,668.91,630.809,948.278,0.9,expect 703 (retail 669); safety 631 for 14 days cover
+"ASSORTED FLOWER COLOUR ""LEIS""",2012-01,643.718,583.353,603.68,894.391,0.9,"expect 644 (retail 583); 2011-01 sold 545; + safety 604 (90% service, B/erratic, 7+7 days cover)"
+JUMBO BAG SCANDINAVIAN PAISLEY,2011-12,83.548,52.25,0.0,37.731,0.9,expect 84 (retail 52); safety 0 for 14 days cover
+JUMBO BAG SCANDINAVIAN PAISLEY,2012-01,70.56,49.675,0.0,31.866,0.9,"expect 71 (retail 50); 2011-01 sold 630; + safety 0 (90% service, B/intermittent, 7+7 days cover)"
+GRAND CHOCOLATECANDLE,2011-12,662.11,532.118,528.988,828.005,0.95,expect 662 (retail 532); safety 529 for 14 days cover
+GRAND CHOCOLATECANDLE,2012-01,690.785,558.228,540.304,852.272,0.95,"expect 691 (retail 558); 2011-01 sold 1132; + safety 540 (95% service, A/smooth, 7+7 days cover)"
+ZINC METAL HEART DECORATION,2011-12,610.94,458.871,360.615,636.523,0.9,expect 611 (retail 459); safety 361 for 14 days cover
+ZINC METAL HEART DECORATION,2012-01,574.687,421.218,349.769,609.305,0.9,"expect 575 (retail 421); 2011-01 sold 318; + safety 350 (90% service, B/smooth, 7+7 days cover)"
+LUNCH BAG BLACK SKULL.,2011-12,1029.662,679.899,659.494,1124.503,0.95,expect 1030 (retail 680); safety 659 for 14 days cover
+LUNCH BAG BLACK SKULL.,2012-01,1025.696,657.267,658.224,1121.441,0.95,"expect 1026 (retail 657); 2011-01 sold 702; + safety 658 (95% service, A/smooth, 7+7 days cover)"
+SET/20 RED SPOTTY PAPER NAPKINS,2011-12,7.093,4.414,0.0,3.203,0.8,expect 7 (retail 4); safety 0 for 14 days cover
+SET/20 RED SPOTTY PAPER NAPKINS,2012-01,6.445,4.055,0.0,2.911,0.8,"expect 6 (retail 4); 2011-01 sold 0; + safety 0 (80% service, C/intermittent, 7+7 days cover)"
+SWEETHEART CERAMIC TRINKET BOX,2011-12,586.399,441.369,353.31,618.135,0.9,expect 586 (retail 441); safety 353 for 14 days cover
+SWEETHEART CERAMIC TRINKET BOX,2012-01,569.021,425.684,348.044,605.021,0.9,"expect 569 (retail 426); 2011-01 sold 711; + safety 348 (90% service, B/smooth, 7+7 days cover)"
+PACK OF 60 SPACEBOY CAKE CASES,2011-12,624.53,316.33,364.597,646.643,0.9,expect 625 (retail 316); safety 365 for 14 days cover
+PACK OF 60 SPACEBOY CAKE CASES,2012-01,603.456,295.635,358.403,630.931,0.9,"expect 603 (retail 296); 2011-01 sold 591; + safety 358 (90% service, B/smooth, 7+7 days cover)"
+ROTATING SILVER ANGELS T-LIGHT HLDR,2011-12,1564.765,894.21,1448.354,2155.022,0.95,expect 1565 (retail 894); safety 1448 for 14 days cover
+ROTATING SILVER ANGELS T-LIGHT HLDR,2012-01,1395.524,849.908,1367.841,1998.078,0.95,"expect 1396 (retail 850); 2011-01 sold 33; + safety 1368 (95% service, A/erratic, 7+7 days cover)"
+PLEASE ONE PERSON METAL SIGN,2011-12,1411.623,1182.46,772.086,1409.593,0.95,expect 1412 (retail 1182); safety 772 for 14 days cover
+PLEASE ONE PERSON METAL SIGN,2012-01,1235.983,1040.477,722.495,1280.681,0.95,"expect 1236 (retail 1040); 2011-01 sold 607; + safety 722 (95% service, A/smooth, 7+7 days cover)"
+PLACE SETTING WHITE HEART,2011-12,817.677,638.728,417.105,786.378,0.9,expect 818 (retail 639); safety 417 for 14 days cover
+PLACE SETTING WHITE HEART,2012-01,821.885,642.964,418.175,789.349,0.9,"expect 822 (retail 643); 2011-01 sold 771; + safety 418 (90% service, B/smooth, 7+7 days cover)"
+MINI HIGHLIGHTER PENS,2011-12,33.922,24.174,0.0,15.319,0.8,expect 34 (retail 24); safety 0 for 14 days cover
+MINI HIGHLIGHTER PENS,2012-01,25.555,22.556,0.0,11.541,0.8,"expect 26 (retail 23); 2011-01 sold 120; + safety 0 (80% service, C/lumpy, 7+7 days cover)"
+VINTAGE SNAP CARDS,2011-12,1953.179,1402.546,908.103,1790.184,0.95,expect 1953 (retail 1403); safety 908 for 14 days cover
+VINTAGE SNAP CARDS,2012-01,1767.002,1220.216,863.762,1661.763,0.95,"expect 1767 (retail 1220); 2011-01 sold 597; + safety 864 (95% service, A/smooth, 7+7 days cover)"
+LUNCH BAG SUKI DESIGN,2011-12,850.339,553.585,599.382,983.406,0.95,expect 850 (retail 554); safety 599 for 14 days cover
+LUNCH BAG SUKI DESIGN,2012-01,852.264,561.762,600.06,984.953,0.95,"expect 852 (retail 562); 2011-01 sold 806; + safety 600 (95% service, A/smooth, 7+7 days cover)"
+WOODLAND CHARLOTTE BAG,2011-12,969.562,357.222,639.977,1077.844,0.95,expect 970 (retail 357); safety 640 for 14 days cover
+WOODLAND CHARLOTTE BAG,2012-01,936.271,353.425,628.905,1051.737,0.95,"expect 936 (retail 353); 2011-01 sold 837; + safety 629 (95% service, A/smooth, 7+7 days cover)"
+LUNCH BAG CARS BLUE,2011-12,877.411,608.39,608.838,1005.088,0.95,expect 877 (retail 608); safety 609 for 14 days cover
+LUNCH BAG CARS BLUE,2012-01,876.117,602.71,608.389,1004.055,0.95,"expect 876 (retail 603); 2011-01 sold 640; + safety 608 (95% service, A/smooth, 7+7 days cover)"
+MULTI COLOUR SILVER T-LIGHT HOLDER,2011-12,1334.91,1052.793,750.83,1353.693,0.95,expect 1335 (retail 1053); safety 751 for 14 days cover
+MULTI COLOUR SILVER T-LIGHT HOLDER,2012-01,1176.585,928.997,704.935,1236.296,0.95,"expect 1177 (retail 929); 2011-01 sold 372; + safety 705 (95% service, A/smooth, 7+7 days cover)"
+BOX OF 24 COCKTAIL PARASOLS,2011-12,730.072,455.373,394.157,723.867,0.9,expect 730 (retail 455); safety 394 for 14 days cover
+BOX OF 24 COCKTAIL PARASOLS,2012-01,688.185,420.147,382.698,693.492,0.9,"expect 688 (retail 420); 2011-01 sold 695; + safety 383 (90% service, B/smooth, 7+7 days cover)"
+PACK OF 6 BIRDY GIFT TAGS,2011-12,761.584,542.131,656.547,1000.488,0.9,expect 762 (retail 542); safety 657 for 14 days cover
+PACK OF 6 BIRDY GIFT TAGS,2012-01,633.367,475.693,598.814,884.851,0.9,"expect 633 (retail 476); 2011-01 sold 292; + safety 599 (90% service, B/erratic, 7+7 days cover)"
+LUNCH BAG WOODLAND,2011-12,694.232,383.779,541.649,855.173,0.95,expect 694 (retail 384); safety 542 for 14 days cover
+LUNCH BAG WOODLAND,2012-01,684.948,381.632,538.02,847.351,0.95,"expect 685 (retail 382); 2011-01 sold 573; + safety 538 (95% service, A/smooth, 7+7 days cover)"
+PINK CREAM FELT CRAFT TRINKET BOX,2011-12,774.655,628.974,572.12,921.964,0.95,expect 775 (retail 629); safety 572 for 14 days cover
+PINK CREAM FELT CRAFT TRINKET BOX,2012-01,759.369,613.376,566.455,909.396,0.95,"expect 759 (retail 613); 2011-01 sold 516; + safety 566 (95% service, A/smooth, 7+7 days cover)"
+CHINESE DRAGON PAPER LANTERNS,2011-12,183.345,164.435,151.615,234.417,0.8,expect 183 (retail 164); safety 152 for 14 days cover
+CHINESE DRAGON PAPER LANTERNS,2012-01,272.466,247.793,184.663,307.712,0.8,"expect 272 (retail 248); 2011-01 sold 2128; + safety 185 (80% service, C/erratic, 7+7 days cover)"
+RED SPOTS WRAP,2011-12,7.093,4.414,0.0,3.203,0.8,expect 7 (retail 4); safety 0 for 14 days cover
+RED SPOTS WRAP,2012-01,6.445,4.055,0.0,2.911,0.8,"expect 6 (retail 4); 2011-01 sold 0; + safety 0 (80% service, C/intermittent, 7+7 days cover)"
+SINGLE HEART ZINC T-LIGHT HOLDER,2011-12,425.195,242.287,300.949,492.973,0.9,expect 425 (retail 242); safety 301 for 14 days cover
+SINGLE HEART ZINC T-LIGHT HOLDER,2012-01,418.212,238.144,298.473,487.343,0.9,"expect 418 (retail 238); 2011-01 sold 356; + safety 298 (90% service, B/smooth, 7+7 days cover)"
+HEART FILIGREE DOVE SMALL,2011-12,477.156,303.735,318.767,534.257,0.9,expect 477 (retail 304); safety 319 for 14 days cover
+HEART FILIGREE DOVE SMALL,2012-01,437.52,276.676,305.269,502.859,0.9,"expect 438 (retail 277); 2011-01 sold 347; + safety 305 (90% service, B/smooth, 7+7 days cover)"
+BAG 250g SWIRLY MARBLES,2011-12,553.954,456.28,560.08,810.253,0.9,expect 554 (retail 456); safety 560 for 14 days cover
+BAG 250g SWIRLY MARBLES,2012-01,528.398,430.953,547.032,785.663,0.9,"expect 528 (retail 431); 2011-01 sold 127; + safety 547 (90% service, B/erratic, 7+7 days cover)"
+SET/6 RED SPOTTY PAPER PLATES,2011-12,505.472,331.038,328.07,556.348,0.9,expect 505 (retail 331); safety 328 for 14 days cover
+SET/6 RED SPOTTY PAPER PLATES,2012-01,510.504,312.051,329.696,560.246,0.9,"expect 511 (retail 312); 2011-01 sold 652; + safety 330 (90% service, B/smooth, 7+7 days cover)"
+RED HANGING HEART T-LIGHT HOLDER,2011-12,1005.079,853.635,651.582,1105.489,0.95,expect 1005 (retail 854); safety 652 for 14 days cover
+RED HANGING HEART T-LIGHT HOLDER,2012-01,1033.914,877.712,660.853,1127.782,0.95,"expect 1034 (retail 878); 2011-01 sold 1584; + safety 661 (95% service, A/smooth, 7+7 days cover)"
+PARTY BUNTING,2011-12,954.794,731.119,1131.602,1562.799,0.95,expect 955 (retail 731); safety 1132 for 14 days cover
+PARTY BUNTING,2012-01,954.626,728.307,1131.502,1562.623,0.95,"expect 955 (retail 728); 2011-01 sold 485; + safety 1132 (95% service, A/erratic, 7+7 days cover)"
+WRAP PINK FAIRY CAKES,2011-12,461.491,362.504,183.303,391.719,0.8,expect 461 (retail 363); safety 183 for 14 days cover
+WRAP PINK FAIRY CAKES,2012-01,464.935,360.655,183.984,393.955,0.8,"expect 465 (retail 361); 2011-01 sold 350; + safety 184 (80% service, C/smooth, 7+7 days cover)"
+GIN + TONIC DIET METAL SIGN,2011-12,998.89,833.812,649.575,1100.686,0.95,expect 999 (retail 834); safety 650 for 14 days cover
+GIN + TONIC DIET METAL SIGN,2012-01,1245.727,1086.614,725.335,1287.921,0.95,"expect 1246 (retail 1087); 2011-01 sold 2410; + safety 725 (95% service, A/smooth, 7+7 days cover)"
+CREAM HEART CARD HOLDER,2011-12,673.316,628.102,950.48,1254.558,0.95,expect 673 (retail 628); safety 950 for 14 days cover
+CREAM HEART CARD HOLDER,2012-01,500.839,457.824,819.962,1046.147,0.95,"expect 501 (retail 458); 2011-01 sold 170; + safety 820 (95% service, A/erratic, 7+7 days cover)"
+RED SPOTTY CHARLOTTE BAG,2011-12,7.093,4.414,0.0,3.203,0.8,expect 7 (retail 4); safety 0 for 14 days cover
+RED SPOTTY CHARLOTTE BAG,2012-01,6.445,4.055,0.0,2.911,0.8,"expect 6 (retail 4); 2011-01 sold 0; + safety 0 (80% service, C/intermittent, 7+7 days cover)"
+JUMBO BAG OWLS,2011-12,831.521,615.104,592.721,968.247,0.95,expect 832 (retail 615); safety 593 for 14 days cover
+JUMBO BAG OWLS,2012-01,820.281,624.282,588.706,959.156,0.95,"expect 820 (retail 624); 2011-01 sold 706; + safety 589 (95% service, A/smooth, 7+7 days cover)"
+PACK OF 12 SKULL TISSUES,2011-12,323.005,189.46,201.003,346.877,0.8,expect 323 (retail 189); safety 201 for 14 days cover
+PACK OF 12 SKULL TISSUES,2012-01,325.507,194.128,201.778,348.781,0.8,"expect 326 (retail 194); 2011-01 sold 454; + safety 202 (80% service, C/erratic, 7+7 days cover)"
+PINK BLUE FELT CRAFT TRINKET BOX,2011-12,1148.503,790.762,1240.985,1759.664,0.95,expect 1149 (retail 791); safety 1241 for 14 days cover
+PINK BLUE FELT CRAFT TRINKET BOX,2012-01,1114.065,767.65,1222.254,1725.381,0.95,"expect 1114 (retail 768); 2011-01 sold 607; + safety 1222 (95% service, A/erratic, 7+7 days cover)"
+HANGING HEART JAR T-LIGHT HOLDER,2011-12,974.038,602.699,641.451,1081.34,0.95,expect 974 (retail 603); safety 641 for 14 days cover
+HANGING HEART JAR T-LIGHT HOLDER,2012-01,994.142,617.545,648.03,1096.998,0.95,"expect 994 (retail 618); 2011-01 sold 898; + safety 648 (95% service, A/smooth, 7+7 days cover)"
+CACTI T-LIGHT CANDLES,2011-12,437.311,322.688,178.447,375.942,0.8,expect 437 (retail 323); safety 178 for 14 days cover
+CACTI T-LIGHT CANDLES,2012-01,453.608,316.022,181.734,386.589,0.8,"expect 454 (retail 316); 2011-01 sold 450; + safety 182 (80% service, C/smooth, 7+7 days cover)"
+RECYCLING BAG RETROSPOT,2011-12,487.034,354.639,453.814,673.764,0.95,expect 487 (retail 355); safety 454 for 14 days cover
+RECYCLING BAG RETROSPOT,2012-01,510.692,390.005,464.684,695.319,0.95,"expect 511 (retail 390); 2011-01 sold 983; + safety 465 (95% service, A/smooth, 7+7 days cover)"
+LUNCH BAG SPACEBOY DESIGN,2011-12,1036.573,623.909,661.702,1129.832,0.95,expect 1037 (retail 624); safety 662 for 14 days cover
+LUNCH BAG SPACEBOY DESIGN,2012-01,1050.505,640.179,666.129,1140.551,0.95,"expect 1051 (retail 640); 2011-01 sold 716; + safety 666 (95% service, A/smooth, 7+7 days cover)"
+PACK OF 60 MUSHROOM CAKE CASES,2011-12,305.957,173.637,255.404,393.578,0.9,expect 306 (retail 174); safety 255 for 14 days cover
+PACK OF 60 MUSHROOM CAKE CASES,2012-01,318.382,165.174,260.522,404.307,0.9,"expect 318 (retail 165); 2011-01 sold 620; + safety 261 (90% service, B/smooth, 7+7 days cover)"
+COOK WITH WINE METAL SIGN,2011-12,1249.046,1084.613,726.3,1290.385,0.95,expect 1249 (retail 1085); safety 726 for 14 days cover
+COOK WITH WINE METAL SIGN,2012-01,1179.115,1032.497,705.692,1238.196,0.95,"expect 1179 (retail 1032); 2011-01 sold 391; + safety 706 (95% service, A/smooth, 7+7 days cover)"
+VINTAGE HEADS AND TAILS CARD GAME,2011-12,1031.404,670.391,660.051,1125.847,0.95,expect 1031 (retail 670); safety 660 for 14 days cover
+VINTAGE HEADS AND TAILS CARD GAME,2012-01,942.231,593.883,630.902,1056.426,0.95,"expect 942 (retail 594); 2011-01 sold 371; + safety 631 (95% service, A/smooth, 7+7 days cover)"
+SPACEBOY BIRTHDAY CARD,2011-12,613.795,341.455,361.455,638.653,0.9,expect 614 (retail 341); safety 361 for 14 days cover
+SPACEBOY BIRTHDAY CARD,2012-01,628.343,326.772,365.706,649.474,0.9,"expect 628 (retail 327); 2011-01 sold 718; + safety 366 (90% service, B/smooth, 7+7 days cover)"
+SET/5 RED SPOTTY LID GLASS BOWLS,2011-12,10.771,8.092,0.0,4.864,0.8,expect 11 (retail 8); safety 0 for 14 days cover
+SET/5 RED SPOTTY LID GLASS BOWLS,2012-01,27.662,25.271,0.0,12.492,0.8,"expect 28 (retail 25); 2011-01 sold 288; + safety 0 (80% service, C/intermittent, 7+7 days cover)"
+SET/6 RED SPOTTY PAPER CUPS,2011-12,510.939,399.369,329.836,560.583,0.9,expect 511 (retail 399); safety 330 for 14 days cover
+SET/6 RED SPOTTY PAPER CUPS,2012-01,519.385,388.94,332.545,567.106,0.9,"expect 519 (retail 389); 2011-01 sold 528; + safety 333 (90% service, B/smooth, 7+7 days cover)"
+WOODEN FRAME ANTIQUE WHITE,2011-12,747.79,578.936,562.125,899.837,0.95,expect 748 (retail 579); safety 562 for 14 days cover
+WOODEN FRAME ANTIQUE WHITE,2012-01,683.02,523.988,537.263,845.724,0.95,"expect 683 (retail 524); 2011-01 sold 398; + safety 537 (95% service, A/smooth, 7+7 days cover)"
+AGED GLASS SILVER T-LIGHT HOLDER,2011-12,1034.6,829.011,469.121,936.36,0.9,expect 1035 (retail 829); safety 469 for 14 days cover
+AGED GLASS SILVER T-LIGHT HOLDER,2012-01,929.26,741.886,444.622,864.288,0.9,"expect 929 (retail 742); 2011-01 sold 430; + safety 445 (90% service, B/smooth, 7+7 days cover)"
+HEART IVORY TRELLIS SMALL,2011-12,302.359,176.195,253.903,390.452,0.9,expect 302 (retail 176); safety 254 for 14 days cover
+HEART IVORY TRELLIS SMALL,2012-01,289.543,178.846,248.481,379.243,0.9,"expect 290 (retail 179); 2011-01 sold 285; + safety 248 (90% service, B/smooth, 7+7 days cover)"
+DISCO BALL CHRISTMAS DECORATION,2011-12,2440.437,1865.564,551.76,1653.893,0.8,expect 2440 (retail 1866); safety 552 for 14 days cover
+DISCO BALL CHRISTMAS DECORATION,2012-01,2098.321,1621.627,511.643,1459.271,0.8,"expect 2098 (retail 1622); 2011-01 sold 78; + safety 512 (80% service, C/erratic, 7+7 days cover)"
+BATHROOM METAL SIGN,2011-12,408.101,272.584,294.852,479.156,0.9,expect 408 (retail 273); safety 295 for 14 days cover
+BATHROOM METAL SIGN,2012-01,426.374,294.838,301.365,493.921,0.9,"expect 426 (retail 295); 2011-01 sold 485; + safety 301 (90% service, B/smooth, 7+7 days cover)"
+GROW YOUR OWN PLANT IN A CAN,2011-12,44.251,27.714,0.0,19.984,0.8,expect 44 (retail 28); safety 0 for 14 days cover
+GROW YOUR OWN PLANT IN A CAN,2012-01,23.818,17.179,0.0,10.756,0.8,"expect 24 (retail 17); 2011-01 sold 135; + safety 0 (80% service, C/lumpy, 7+7 days cover)"
+BLACK RECORD COVER FRAME,2011-12,1528.367,1424.85,1431.421,2121.651,0.95,expect 1528 (retail 1425); safety 1431 for 14 days cover
+BLACK RECORD COVER FRAME,2012-01,1275.263,1174.057,1307.62,1883.545,0.95,"expect 1275 (retail 1174); 2011-01 sold 230; + safety 1308 (95% service, A/erratic, 7+7 days cover)"
+6 RIBBONS RUSTIC CHARM,2011-12,958.141,712.213,636.201,1068.91,0.95,expect 958 (retail 712); safety 636 for 14 days cover
+6 RIBBONS RUSTIC CHARM,2012-01,924.999,698.903,625.112,1042.854,0.95,"expect 925 (retail 699); 2011-01 sold 570; + safety 625 (95% service, A/smooth, 7+7 days cover)"
+STRAWBERRY CHARLOTTE BAG,2011-12,802.022,360.404,582.126,944.329,0.95,expect 802 (retail 360); safety 582 for 14 days cover
+STRAWBERRY CHARLOTTE BAG,2012-01,795.41,364.929,579.724,938.942,0.95,"expect 795 (retail 365); 2011-01 sold 442; + safety 580 (95% service, A/smooth, 7+7 days cover)"
+FANCY FONTS BIRTHDAY WRAP,2011-12,739.792,617.472,396.768,730.868,0.9,expect 740 (retail 617); safety 397 for 14 days cover
+FANCY FONTS BIRTHDAY WRAP,2012-01,759.544,633.752,402.023,745.043,0.9,"expect 760 (retail 634); 2011-01 sold 275; + safety 402 (90% service, B/smooth, 7+7 days cover)"
+HAND OVER THE CHOCOLATE SIGN,2011-12,815.952,665.74,587.153,955.647,0.95,expect 816 (retail 666); safety 587 for 14 days cover
+HAND OVER THE CHOCOLATE SIGN,2012-01,732.426,596.074,556.328,887.101,0.95,"expect 732 (retail 596); 2011-01 sold 208; + safety 556 (95% service, A/smooth, 7+7 days cover)"
+JUMBO BAG SPACEBOY DESIGN,2011-12,613.977,383.444,509.427,786.707,0.95,expect 614 (retail 383); safety 509 for 14 days cover
+JUMBO BAG SPACEBOY DESIGN,2012-01,647.493,418.718,523.125,815.541,0.95,"expect 647 (retail 419); 2011-01 sold 654; + safety 523 (95% service, A/smooth, 7+7 days cover)"
+PLASTERS IN TIN SPACEBOY,2011-12,852.467,450.075,600.131,985.116,0.95,expect 852 (retail 450); safety 600 for 14 days cover
+PLASTERS IN TIN SPACEBOY,2012-01,911.465,454.443,620.527,1032.156,0.95,"expect 911 (retail 454); 2011-01 sold 1463; + safety 621 (95% service, A/smooth, 7+7 days cover)"
+DINOSAUR KEYRINGS ASSORTED,2011-12,243.047,191.055,133.154,242.917,0.8,expect 243 (retail 191); safety 133 for 14 days cover
+DINOSAUR KEYRINGS ASSORTED,2012-01,257.412,204.944,137.017,253.268,0.8,"expect 257 (retail 205); 2011-01 sold 581; + safety 137 (80% service, C/smooth, 7+7 days cover)"
+FOLKART ZINC HEART CHRISTMAS DEC,2011-12,225.504,127.638,168.06,269.901,0.8,expect 226 (retail 128); safety 168 for 14 days cover
+FOLKART ZINC HEART CHRISTMAS DEC,2012-01,206.864,112.991,160.997,254.42,0.8,"expect 207 (retail 113); 2011-01 sold 141; + safety 161 (80% service, C/erratic, 7+7 days cover)"
+JUMBO BAG WOODLAND ANIMALS,2011-12,742.198,399.512,560.022,895.208,0.95,expect 742 (retail 400); safety 560 for 14 days cover
+JUMBO BAG WOODLAND ANIMALS,2012-01,736.707,389.389,557.949,890.655,0.95,"expect 737 (retail 389); 2011-01 sold 437; + safety 558 (95% service, A/smooth, 7+7 days cover)"
+HOME SWEET HOME MUG,2011-12,372.475,303.751,281.721,449.936,0.9,expect 372 (retail 304); safety 282 for 14 days cover
+HOME SWEET HOME MUG,2012-01,374.553,312.342,282.504,451.657,0.9,"expect 375 (retail 312); 2011-01 sold 219; + safety 283 (90% service, B/smooth, 7+7 days cover)"
+WOODEN PICTURE FRAME WHITE FINISH,2011-12,847.376,674.182,598.338,981.024,0.95,expect 847 (retail 674); safety 598 for 14 days cover
+WOODEN PICTURE FRAME WHITE FINISH,2012-01,801.215,621.557,581.833,943.672,0.95,"expect 801 (retail 622); 2011-01 sold 454; + safety 582 (95% service, A/smooth, 7+7 days cover)"
+CHILLI LIGHTS,2011-12,1482.244,1253.269,1409.671,2079.072,0.95,expect 1482 (retail 1253); safety 1410 for 14 days cover
+CHILLI LIGHTS,2012-01,1368.74,1139.391,1354.661,1972.801,0.95,"expect 1369 (retail 1139); 2011-01 sold 1311; + safety 1355 (95% service, A/erratic, 7+7 days cover)"
+JUMBO BAG TOYS,2011-12,354.349,247.852,387.24,547.269,0.95,expect 354 (retail 248); safety 387 for 14 days cover
+JUMBO BAG TOYS,2012-01,367.764,272.661,394.482,560.569,0.95,"expect 368 (retail 273); 2011-01 sold 564; + safety 394 (95% service, A/smooth, 7+7 days cover)"
+MOROCCAN TEA GLASS,2011-12,111.968,96.522,154.941,205.507,0.9,expect 112 (retail 97); safety 155 for 14 days cover
+MOROCCAN TEA GLASS,2012-01,106.895,92.57,151.422,199.698,0.9,"expect 107 (retail 93); 2011-01 sold 477; + safety 151 (90% service, B/smooth, 7+7 days cover)"
+ROUND SNACK BOXES SET OF4 WOODLAND,2011-12,762.481,452.768,567.612,911.959,0.95,expect 762 (retail 453); safety 568 for 14 days cover
+ROUND SNACK BOXES SET OF4 WOODLAND,2012-01,776.788,434.757,572.906,923.713,0.95,"expect 777 (retail 435); 2011-01 sold 804; + safety 573 (95% service, A/smooth, 7+7 days cover)"
+MAGIC DRAWING SLATE SPACEBOY,2011-12,459.744,276.331,239.694,447.32,0.8,expect 460 (retail 276); safety 240 for 14 days cover
+MAGIC DRAWING SLATE SPACEBOY,2012-01,423.446,269.344,230.059,421.292,0.8,"expect 423 (retail 269); 2011-01 sold 196; + safety 230 (80% service, C/erratic, 7+7 days cover)"
+PLASTERS IN TIN CIRCUS PARADE,2011-12,564.382,333.013,488.454,743.337,0.95,expect 564 (retail 333); safety 488 for 14 days cover
+PLASTERS IN TIN CIRCUS PARADE,2012-01,561.145,338.983,487.054,740.474,0.95,"expect 561 (retail 339); 2011-01 sold 497; + safety 487 (95% service, A/smooth, 7+7 days cover)"
+ROUND SNACK BOXES SET OF 4 FRUITS,2011-12,601.819,464.242,504.367,776.156,0.95,expect 602 (retail 464); safety 504 for 14 days cover
+ROUND SNACK BOXES SET OF 4 FRUITS,2012-01,483.005,332.331,451.937,670.068,0.95,"expect 483 (retail 332); 2011-01 sold 456; + safety 452 (95% service, A/smooth, 7+7 days cover)"
+ANTIQUE SILVER TEA GLASS ENGRAVED,2011-12,962.358,857.672,637.598,1072.211,0.95,expect 962 (retail 858); safety 638 for 14 days cover
+ANTIQUE SILVER TEA GLASS ENGRAVED,2012-01,930.4,835.755,626.933,1047.113,0.95,"expect 930 (retail 836); 2011-01 sold 402; + safety 627 (95% service, A/smooth, 7+7 days cover)"
+PINK HEART SHAPE EGG FRYING PAN,2011-12,219.063,166.67,352.691,451.623,0.9,expect 219 (retail 167); safety 353 for 14 days cover
+PINK HEART SHAPE EGG FRYING PAN,2012-01,180.128,137.285,319.974,401.322,0.9,"expect 180 (retail 137); 2011-01 sold 510; + safety 320 (90% service, B/erratic, 7+7 days cover)"
+ASSORTED INCENSE PACK,2011-12,396.286,311.577,222.576,401.545,0.8,expect 396 (retail 312); safety 223 for 14 days cover
+ASSORTED INCENSE PACK,2012-01,272.592,188.835,184.705,307.811,0.8,"expect 273 (retail 189); 2011-01 sold 0; + safety 185 (80% service, C/erratic, 7+7 days cover)"
+SET 12 KIDS COLOUR CHALK STICKS,2011-12,427.305,285.438,301.693,494.669,0.9,expect 427 (retail 285); safety 302 for 14 days cover
+SET 12 KIDS COLOUR CHALK STICKS,2012-01,437.654,277.531,305.316,502.967,0.9,"expect 438 (retail 278); 2011-01 sold 503; + safety 305 (90% service, B/smooth, 7+7 days cover)"
+JUMBO STORAGE BAG SKULLS,2011-12,556.349,338.328,484.972,736.226,0.95,expect 556 (retail 338); safety 485 for 14 days cover
+JUMBO STORAGE BAG SKULLS,2012-01,530.989,315.251,473.81,713.611,0.95,"expect 531 (retail 315); 2011-01 sold 336; + safety 474 (95% service, A/smooth, 7+7 days cover)"
+SPACEBOY GIFT WRAP,2011-12,650.567,484.832,217.569,511.373,0.8,expect 651 (retail 485); safety 218 for 14 days cover
+SPACEBOY GIFT WRAP,2012-01,659.21,489.66,219.007,516.715,0.8,"expect 659 (retail 490); 2011-01 sold 350; + safety 219 (80% service, C/smooth, 7+7 days cover)"
+SILVER HANGING T-LIGHT HOLDER,2011-12,577.472,477.07,350.614,611.408,0.9,expect 577 (retail 477); safety 351 for 14 days cover
+SILVER HANGING T-LIGHT HOLDER,2012-01,499.036,399.302,325.979,551.35,0.9,"expect 499 (retail 399); 2011-01 sold 213; + safety 326 (90% service, B/smooth, 7+7 days cover)"
+NATURAL SLATE HEART CHALKBOARD,2011-12,713.752,510.141,549.2,871.539,0.95,expect 714 (retail 510); safety 549 for 14 days cover
+NATURAL SLATE HEART CHALKBOARD,2012-01,711.372,513.228,548.285,869.55,0.95,"expect 711 (retail 513); 2011-01 sold 792; + safety 548 (95% service, A/smooth, 7+7 days cover)"
+IVORY HANGING DECORATION HEART,2011-12,191.613,106.784,202.317,288.852,0.9,expect 192 (retail 107); safety 202 for 14 days cover
+IVORY HANGING DECORATION HEART,2012-01,211.964,115.01,212.736,308.462,0.9,"expect 212 (retail 115); 2011-01 sold 534; + safety 213 (90% service, B/smooth, 7+7 days cover)"
+TRADITIONAL MODELLING CLAY,2011-12,934.098,811.059,628.176,1050.027,0.95,expect 934 (retail 811); safety 628 for 14 days cover
+TRADITIONAL MODELLING CLAY,2012-01,879.501,746.56,609.562,1006.756,0.95,"expect 880 (retail 747); 2011-01 sold 465; + safety 610 (95% service, A/smooth, 7+7 days cover)"
+SWALLOWS GREETING CARD,2011-12,618.203,537.795,212.097,491.285,0.8,expect 618 (retail 538); safety 212 for 14 days cover
+SWALLOWS GREETING CARD,2012-01,592.017,523.071,207.564,474.926,0.8,"expect 592 (retail 523); 2011-01 sold 196; + safety 208 (80% service, C/smooth, 7+7 days cover)"
+BLACK HEART CARD HOLDER,2011-12,405.994,385.576,738.424,921.776,0.95,expect 406 (retail 386); safety 738 for 14 days cover
+BLACK HEART CARD HOLDER,2012-01,260.429,241.54,591.818,709.432,0.95,"expect 260 (retail 242); 2011-01 sold 55; + safety 592 (95% service, A/erratic, 7+7 days cover)"
+PAPER BUNTING RETRO SPOTS,2011-12,7.093,4.414,0.0,3.203,0.8,expect 7 (retail 4); safety 0 for 14 days cover
+PAPER BUNTING RETRO SPOTS,2012-01,6.445,4.055,0.0,2.911,0.8,"expect 6 (retail 4); 2011-01 sold 0; + safety 0 (80% service, C/intermittent, 7+7 days cover)"
+SET/6 FRUIT SALAD PAPER CUPS,2011-12,89.279,73.44,106.101,146.42,0.8,expect 89 (retail 73); safety 106 for 14 days cover
+SET/6 FRUIT SALAD PAPER CUPS,2012-01,90.926,72.83,107.065,148.129,0.8,"expect 91 (retail 73); 2011-01 sold 28; + safety 107 (80% service, C/erratic, 7+7 days cover)"
+EDWARDIAN PARASOL NATURAL,2011-12,242.304,201.183,320.426,429.853,0.95,expect 242 (retail 201); safety 320 for 14 days cover
+EDWARDIAN PARASOL NATURAL,2012-01,238.929,198.389,318.195,426.099,0.95,"expect 239 (retail 198); 2011-01 sold 140; + safety 318 (95% service, A/smooth, 7+7 days cover)"
+FILIGRIS HEART WITH BUTTERFLY,2011-12,281.732,101.766,245.119,372.352,0.9,expect 282 (retail 102); safety 245 for 14 days cover
+FILIGRIS HEART WITH BUTTERFLY,2012-01,285.715,99.961,246.839,375.872,0.9,"expect 286 (retail 100); 2011-01 sold 215; + safety 247 (90% service, B/smooth, 7+7 days cover)"
+RED WOOLLY HOTTIE WHITE HEART.,2011-12,918.068,679.882,1109.648,1524.259,0.95,expect 918 (retail 680); safety 1110 for 14 days cover
+RED WOOLLY HOTTIE WHITE HEART.,2012-01,671.469,519.279,949.178,1252.422,0.95,"expect 671 (retail 519); 2011-01 sold 28; + safety 949 (95% service, A/erratic, 7+7 days cover)"
+COLOUR GLASS. STAR T-LIGHT HOLDER,2011-12,499.653,449.76,818.992,1044.642,0.95,expect 500 (retail 450); safety 819 for 14 days cover
+COLOUR GLASS. STAR T-LIGHT HOLDER,2012-01,430.315,385.522,760.167,954.503,0.95,"expect 430 (retail 386); 2011-01 sold -3; + safety 760 (95% service, A/erratic, 7+7 days cover)"
+SET OF 72 RETRO SPOT PAPER DOILIES,2011-12,7.093,4.414,0.0,3.203,0.8,expect 7 (retail 4); safety 0 for 14 days cover
+SET OF 72 RETRO SPOT PAPER DOILIES,2012-01,6.445,4.055,0.0,2.911,0.8,"expect 6 (retail 4); 2011-01 sold 0; + safety 0 (80% service, C/intermittent, 7+7 days cover)"
+TEA PARTY BIRTHDAY CARD,2011-12,368.706,238.297,163.887,330.4,0.8,expect 369 (retail 238); safety 164 for 14 days cover
+TEA PARTY BIRTHDAY CARD,2012-01,385.9,244.199,167.655,341.933,0.8,"expect 386 (retail 244); 2011-01 sold 376; + safety 168 (80% service, C/smooth, 7+7 days cover)"
+PARTY CONE CHRISTMAS DECORATION,2011-12,551.508,145.994,262.48,511.549,0.8,expect 552 (retail 146); safety 262 for 14 days cover
+PARTY CONE CHRISTMAS DECORATION,2012-01,527.181,133.858,256.637,494.718,0.8,"expect 527 (retail 134); 2011-01 sold 0; + safety 257 (80% service, C/erratic, 7+7 days cover)"
+NO SINGING METAL SIGN,2011-12,194.205,139.062,287.011,374.716,0.95,expect 194 (retail 139); safety 287 for 14 days cover
+NO SINGING METAL SIGN,2012-01,180.567,135.819,276.803,358.349,0.95,"expect 181 (retail 136); 2011-01 sold 282; + safety 277 (95% service, A/smooth, 7+7 days cover)"
+FELTCRAFT 6 FLOWER FRIENDS,2011-12,302.66,255.226,357.97,494.655,0.95,expect 303 (retail 255); safety 358 for 14 days cover
+FELTCRAFT 6 FLOWER FRIENDS,2012-01,281.739,240.682,345.418,472.655,0.95,"expect 282 (retail 241); 2011-01 sold 159; + safety 345 (95% service, A/smooth, 7+7 days cover)"
+WHITE SPOT RED CERAMIC DRAWER KNOB,2011-12,295.538,204.421,251.032,384.5,0.9,expect 296 (retail 204); safety 251 for 14 days cover
+WHITE SPOT RED CERAMIC DRAWER KNOB,2012-01,284.124,188.672,246.153,374.467,0.9,"expect 284 (retail 189); 2011-01 sold 334; + safety 246 (90% service, B/smooth, 7+7 days cover)"
+PACK 20 ENGLISH ROSE PAPER NAPKINS,2011-12,24.238,19.531,0.0,10.946,0.8,expect 24 (retail 20); safety 0 for 14 days cover
+PACK 20 ENGLISH ROSE PAPER NAPKINS,2012-01,30.024,21.467,0.0,13.559,0.8,"expect 30 (retail 21); 2011-01 sold 307; + safety 0 (80% service, C/lumpy, 7+7 days cover)"
+FELTCRAFT BUTTERFLY HEARTS,2011-12,596.742,509.286,356.406,625.903,0.9,expect 597 (retail 509); safety 356 for 14 days cover
+FELTCRAFT BUTTERFLY HEARTS,2012-01,529.773,445.59,335.848,575.101,0.9,"expect 530 (retail 446); 2011-01 sold 144; + safety 336 (90% service, B/smooth, 7+7 days cover)"
+POTTING SHED TEA MUG,2011-12,151.65,121.368,180.11,248.597,0.9,expect 152 (retail 121); safety 180 for 14 days cover
+POTTING SHED TEA MUG,2012-01,140.909,115.573,173.657,237.293,0.9,"expect 141 (retail 116); 2011-01 sold 232; + safety 174 (90% service, B/smooth, 7+7 days cover)"
+SMALL GLASS HEART TRINKET POT,2011-12,377.397,279.101,399.601,570.038,0.95,expect 377 (retail 279); safety 400 for 14 days cover
+SMALL GLASS HEART TRINKET POT,2012-01,336.294,249.037,377.274,529.149,0.95,"expect 336 (retail 249); 2011-01 sold 276; + safety 377 (95% service, A/smooth, 7+7 days cover)"
+HEART IVORY TRELLIS LARGE,2011-12,235.529,155.057,224.198,330.566,0.9,expect 236 (retail 155); safety 224 for 14 days cover
+HEART IVORY TRELLIS LARGE,2012-01,218.195,150.559,215.826,314.366,0.9,"expect 218 (retail 151); 2011-01 sold 203; + safety 216 (90% service, B/smooth, 7+7 days cover)"
+PLASTERS IN TIN WOODLAND ANIMALS,2011-12,834.557,350.424,593.801,970.698,0.95,expect 835 (retail 350); safety 594 for 14 days cover
+PLASTERS IN TIN WOODLAND ANIMALS,2012-01,885.157,340.639,611.517,1011.265,0.95,"expect 885 (retail 341); 2011-01 sold 1052; + safety 612 (95% service, A/smooth, 7+7 days cover)"
+INFLATABLE POLITICAL GLOBE,2011-12,34.893,26.662,0.0,15.758,0.8,expect 35 (retail 27); safety 0 for 14 days cover
+INFLATABLE POLITICAL GLOBE,2012-01,34.207,15.248,0.0,15.448,0.8,"expect 34 (retail 15); 2011-01 sold 340; + safety 0 (80% service, C/intermittent, 7+7 days cover)"
+WOODEN BOX OF DOMINOES,2011-12,1000.222,698.411,1158.182,1609.895,0.95,expect 1000 (retail 698); safety 1158 for 14 days cover
+WOODEN BOX OF DOMINOES,2012-01,909.376,617.993,1104.389,1515.074,0.95,"expect 909 (retail 618); 2011-01 sold 247; + safety 1104 (95% service, A/erratic, 7+7 days cover)"
+EDWARDIAN PARASOL BLACK,2011-12,226.319,185.297,551.861,654.069,0.95,expect 226 (retail 185); safety 552 for 14 days cover
+EDWARDIAN PARASOL BLACK,2012-01,219.787,178.342,543.873,643.132,0.95,"expect 220 (retail 178); 2011-01 sold 196; + safety 544 (95% service, A/erratic, 7+7 days cover)"
+PAPER CHAIN KIT RETRO SPOT,2011-12,7.093,4.414,0.0,3.203,0.8,expect 7 (retail 4); safety 0 for 14 days cover
+PAPER CHAIN KIT RETRO SPOT,2012-01,6.445,4.055,0.0,2.911,0.8,"expect 6 (retail 4); 2011-01 sold 0; + safety 0 (80% service, C/intermittent, 7+7 days cover)"
+12 PENCILS SMALL TUBE SKULL,2011-12,619.967,490.655,363.264,643.249,0.9,expect 620 (retail 491); safety 363 for 14 days cover
+12 PENCILS SMALL TUBE SKULL,2012-01,606.168,484.032,359.206,632.959,0.9,"expect 606 (retail 484); 2011-01 sold 348; + safety 359 (90% service, B/smooth, 7+7 days cover)"
+MAGIC DRAWING SLATE DOLLY GIRL,2011-12,547.936,295.9,261.63,509.085,0.8,expect 548 (retail 296); safety 262 for 14 days cover
+MAGIC DRAWING SLATE DOLLY GIRL,2012-01,515.431,277.871,253.766,486.541,0.8,"expect 515 (retail 278); 2011-01 sold 266; + safety 254 (80% service, C/erratic, 7+7 days cover)"
+HOT WATER BOTTLE TEA AND SYMPATHY,2011-12,1218.092,715.826,1277.996,1828.102,0.95,expect 1218 (retail 716); safety 1278 for 14 days cover
+HOT WATER BOTTLE TEA AND SYMPATHY,2012-01,940.929,569.705,1123.364,1548.3,0.95,"expect 941 (retail 570); 2011-01 sold 3; + safety 1123 (95% service, A/erratic, 7+7 days cover)"
+SET OF 3 HEART COOKIE CUTTERS,2011-12,793.13,680.531,1031.471,1389.659,0.95,expect 793 (retail 681); safety 1031 for 14 days cover
+SET OF 3 HEART COOKIE CUTTERS,2012-01,901.022,756.957,1099.31,1506.223,0.95,"expect 901 (retail 757); 2011-01 sold 1091; + safety 1099 (95% service, A/erratic, 7+7 days cover)"
+12 PENCILS SMALL TUBE RED SPOTTY,2011-12,7.093,4.414,0.0,3.203,0.8,expect 7 (retail 4); safety 0 for 14 days cover
+12 PENCILS SMALL TUBE RED SPOTTY,2012-01,6.445,4.055,0.0,2.911,0.8,"expect 6 (retail 4); 2011-01 sold 0; + safety 0 (80% service, C/intermittent, 7+7 days cover)"
+WHITE SPOT BLUE CERAMIC DRAWER KNOB,2011-12,323.954,202.004,262.785,409.087,0.9,expect 324 (retail 202); safety 263 for 14 days cover
+WHITE SPOT BLUE CERAMIC DRAWER KNOB,2012-01,301.88,180.75,253.702,390.035,0.9,"expect 302 (retail 181); 2011-01 sold 344; + safety 254 (90% service, B/smooth, 7+7 days cover)"
+SET 12 RETRO WHITE CHALK STICKS,2011-12,281.493,211.398,187.686,314.812,0.8,expect 281 (retail 211); safety 188 for 14 days cover
+SET 12 RETRO WHITE CHALK STICKS,2012-01,281.581,215.522,187.715,314.88,0.8,"expect 282 (retail 216); 2011-01 sold 179; + safety 188 (80% service, C/erratic, 7+7 days cover)"
+WRAP ENGLISH ROSE,2011-12,516.381,421.288,331.584,564.788,0.9,expect 516 (retail 421); safety 332 for 14 days cover
+WRAP ENGLISH ROSE,2012-01,553.024,454.6,343.125,592.878,0.9,"expect 553 (retail 455); 2011-01 sold 451; + safety 343 (90% service, B/smooth, 7+7 days cover)"
+PLASTERS IN TIN VINTAGE PAISLEY,2011-12,455.088,252.355,438.71,644.233,0.95,expect 455 (retail 252); safety 439 for 14 days cover
+PLASTERS IN TIN VINTAGE PAISLEY,2012-01,485.48,267.819,453.091,672.34,0.95,"expect 485 (retail 268); 2011-01 sold 634; + safety 453 (95% service, A/smooth, 7+7 days cover)"
+"FANCY FONT BIRTHDAY CARD,",2011-12,419.062,261.458,174.693,363.946,0.8,expect 419 (retail 261); safety 175 for 14 days cover
+"FANCY FONT BIRTHDAY CARD,",2012-01,382.958,244.422,167.017,339.966,0.8,"expect 383 (retail 244); 2011-01 sold 203; + safety 167 (80% service, C/smooth, 7+7 days cover)"
+SAVE THE PLANET MUG,2011-12,533.887,446.244,337.147,578.257,0.9,expect 534 (retail 446); safety 337 for 14 days cover
+SAVE THE PLANET MUG,2012-01,503.386,423.792,327.394,554.729,0.9,"expect 503 (retail 424); 2011-01 sold 95; + safety 327 (90% service, B/smooth, 7+7 days cover)"
+PLASTERS IN TIN STRONGMAN,2011-12,549.467,383.366,481.968,730.114,0.95,expect 549 (retail 383); safety 482 for 14 days cover
+PLASTERS IN TIN STRONGMAN,2012-01,506.663,361.819,462.85,691.666,0.95,"expect 507 (retail 362); 2011-01 sold 281; + safety 463 (95% service, A/smooth, 7+7 days cover)"
+CHOCOLATE THIS WAY METAL SIGN,2011-12,288.756,181.595,349.679,480.085,0.95,expect 289 (retail 182); safety 350 for 14 days cover
+CHOCOLATE THIS WAY METAL SIGN,2012-01,272.748,173.318,339.882,463.059,0.95,"expect 273 (retail 173); 2011-01 sold 188; + safety 340 (95% service, A/smooth, 7+7 days cover)"
+HOT BATHS METAL SIGN,2011-12,776.132,585.916,572.665,923.176,0.95,expect 776 (retail 586); safety 573 for 14 days cover
+HOT BATHS METAL SIGN,2012-01,720.164,549.144,551.658,876.893,0.95,"expect 720 (retail 549); 2011-01 sold 227; + safety 552 (95% service, A/smooth, 7+7 days cover)"
+SLEEPING CAT ERASERS,2011-12,612.988,464.115,211.202,488.035,0.8,expect 613 (retail 464); safety 211 for 14 days cover
+SLEEPING CAT ERASERS,2012-01,577.379,457.591,204.986,465.738,0.8,"expect 577 (retail 458); 2011-01 sold 393; + safety 205 (80% service, C/smooth, 7+7 days cover)"
+LARGE CIRCULAR MIRROR MOBILE,2011-12,561.938,467.773,564.095,817.873,0.9,expect 562 (retail 468); safety 564 for 14 days cover
+LARGE CIRCULAR MIRROR MOBILE,2012-01,561.939,468.221,564.095,817.874,0.9,"expect 562 (retail 468); 2011-01 sold 36; + safety 564 (90% service, B/erratic, 7+7 days cover)"
+CHOCOLATE HOT WATER BOTTLE,2011-12,1062.569,824.37,1193.698,1673.568,0.95,expect 1063 (retail 824); safety 1194 for 14 days cover
+CHOCOLATE HOT WATER BOTTLE,2012-01,830.255,659.92,1055.307,1430.261,0.95,"expect 830 (retail 660); 2011-01 sold 167; + safety 1055 (95% service, A/erratic, 7+7 days cover)"
+SET/10 RED SPOTTY PARTY CANDLES,2011-12,7.093,4.414,0.0,3.203,0.8,expect 7 (retail 4); safety 0 for 14 days cover
+SET/10 RED SPOTTY PARTY CANDLES,2012-01,6.445,4.055,0.0,2.911,0.8,"expect 6 (retail 4); 2011-01 sold 0; + safety 0 (80% service, C/intermittent, 7+7 days cover)"
+LOVEBIRD HANGING DECORATION WHITE,2011-12,449.559,314.582,309.432,512.459,0.9,expect 450 (retail 315); safety 309 for 14 days cover
+LOVEBIRD HANGING DECORATION WHITE,2012-01,443.589,307.287,307.375,507.706,0.9,"expect 444 (retail 307); 2011-01 sold 305; + safety 307 (90% service, B/smooth, 7+7 days cover)"
+12 PENCIL SMALL TUBE WOODLAND,2011-12,874.172,581.778,703.345,1098.133,0.9,expect 874 (retail 582); safety 703 for 14 days cover
+12 PENCIL SMALL TUBE WOODLAND,2012-01,813.254,537.964,678.425,1045.701,0.9,"expect 813 (retail 538); 2011-01 sold 183; + safety 678 (90% service, B/erratic, 7+7 days cover)"
+BLUE STRIPE CERAMIC DRAWER KNOB,2011-12,381.195,206.697,284.991,457.144,0.9,expect 381 (retail 207); safety 285 for 14 days cover
+BLUE STRIPE CERAMIC DRAWER KNOB,2012-01,398.016,216.379,291.195,470.944,0.9,"expect 398 (retail 216); 2011-01 sold 391; + safety 291 (90% service, B/smooth, 7+7 days cover)"
+HEART DECORATION PAINTED ZINC,2011-12,172.352,65.627,147.025,224.862,0.8,expect 172 (retail 66); safety 147 for 14 days cover
+HEART DECORATION PAINTED ZINC,2012-01,154.898,64.569,139.427,209.381,0.8,"expect 155 (retail 65); 2011-01 sold 80; + safety 139 (80% service, C/erratic, 7+7 days cover)"
+BLUE SPOTS WRAP,2011-12,7.093,4.414,0.0,3.203,0.8,expect 7 (retail 4); safety 0 for 14 days cover
+BLUE SPOTS WRAP,2012-01,6.445,4.055,0.0,2.911,0.8,"expect 6 (retail 4); 2011-01 sold 0; + safety 0 (80% service, C/intermittent, 7+7 days cover)"
+HEART FILIGREE DOVE LARGE,2011-12,294.839,117.042,250.736,383.889,0.9,expect 295 (retail 117); safety 251 for 14 days cover
+HEART FILIGREE DOVE LARGE,2012-01,253.992,89.107,232.783,347.489,0.9,"expect 254 (retail 89); 2011-01 sold 166; + safety 233 (90% service, B/smooth, 7+7 days cover)"
+PAINTED METAL PEARS ASSORTED,2011-12,448.667,338.044,435.611,638.235,0.95,expect 449 (retail 338); safety 436 for 14 days cover
+PAINTED METAL PEARS ASSORTED,2012-01,434.806,329.947,428.844,625.208,0.95,"expect 435 (retail 330); 2011-01 sold 160; + safety 429 (95% service, A/smooth, 7+7 days cover)"
+RED SPOT CERAMIC DRAWER KNOB,2011-12,337.803,219.792,268.326,420.882,0.9,expect 338 (retail 220); safety 268 for 14 days cover
+RED SPOT CERAMIC DRAWER KNOB,2012-01,325.62,205.388,263.457,410.511,0.9,"expect 326 (retail 205); 2011-01 sold 299; + safety 263 (90% service, B/smooth, 7+7 days cover)"
+SCOTTIE DOG HOT WATER BOTTLE,2011-12,799.896,602.621,1035.856,1397.099,0.95,expect 800 (retail 603); safety 1036 for 14 days cover
+SCOTTIE DOG HOT WATER BOTTLE,2012-01,633.576,479.012,922.047,1208.178,0.95,"expect 634 (retail 479); 2011-01 sold 302; + safety 922 (95% service, A/erratic, 7+7 days cover)"
+WOODEN SCHOOL COLOURING SET,2011-12,619.058,478.135,511.527,791.102,0.95,expect 619 (retail 478); safety 512 for 14 days cover
+WOODEN SCHOOL COLOURING SET,2012-01,599.022,459.944,503.195,773.721,0.95,"expect 599 (retail 460); 2011-01 sold 166; + safety 503 (95% service, A/smooth, 7+7 days cover)"
+FAIRY CAKE FLANNEL ASSORTED COLOUR,2011-12,1139.185,1023.397,1235.945,1750.415,0.95,expect 1139 (retail 1023); safety 1236 for 14 days cover
+FAIRY CAKE FLANNEL ASSORTED COLOUR,2012-01,1522.587,1422.282,1428.713,2116.333,0.95,"expect 1523 (retail 1422); 2011-01 sold 3246; + safety 1429 (95% service, A/erratic, 7+7 days cover)"
+BLUE HARMONICA IN BOX,2011-12,1047.047,694.816,1184.955,1657.815,0.95,expect 1047 (retail 695); safety 1185 for 14 days cover
+BLUE HARMONICA IN BOX,2012-01,1012.593,675.095,1165.315,1622.615,0.95,"expect 1013 (retail 675); 2011-01 sold 425; + safety 1165 (95% service, A/erratic, 7+7 days cover)"
+PACK OF 20 SKULL PAPER NAPKINS,2011-12,189.676,114.676,154.197,239.857,0.8,expect 190 (retail 115); safety 154 for 14 days cover
+PACK OF 20 SKULL PAPER NAPKINS,2012-01,178.368,101.102,149.555,230.108,0.8,"expect 178 (retail 101); 2011-01 sold 153; + safety 150 (80% service, C/erratic, 7+7 days cover)"
+MULTICOLOUR SPRING FLOWER MUG,2011-12,237.495,168.962,172.452,279.707,0.8,expect 237 (retail 169); safety 172 for 14 days cover
+MULTICOLOUR SPRING FLOWER MUG,2012-01,237.799,169.758,172.561,279.954,0.8,"expect 238 (retail 170); 2011-01 sold 18; + safety 173 (80% service, C/erratic, 7+7 days cover)"
+LARGE POPCORN HOLDER,2011-12,71.908,47.19,0.0,32.475,0.8,expect 72 (retail 47); safety 0 for 14 days cover
+LARGE POPCORN HOLDER,2012-01,26.5,14.989,0.0,11.968,0.8,"expect 27 (retail 15); 2011-01 sold 131; + safety 0 (80% service, C/lumpy, 7+7 days cover)"
+RED STRIPE CERAMIC DRAWER KNOB,2011-12,385.265,196.892,403.734,577.725,0.95,expect 385 (retail 197); safety 404 for 14 days cover
+RED STRIPE CERAMIC DRAWER KNOB,2012-01,430.003,221.116,426.475,620.67,0.95,"expect 430 (retail 221); 2011-01 sold 556; + safety 426 (95% service, A/smooth, 7+7 days cover)"
+POTTERING IN THE SHED METAL SIGN,2011-12,434.272,354.903,428.581,624.704,0.95,expect 434 (retail 355); safety 429 for 14 days cover
+POTTERING IN THE SHED METAL SIGN,2012-01,428.6,355.94,425.78,619.341,0.95,"expect 429 (retail 356); 2011-01 sold 167; + safety 426 (95% service, A/smooth, 7+7 days cover)"
+3 HEARTS HANGING DECORATION RUSTIC,2011-12,770.07,443.715,1016.386,1364.159,0.95,expect 770 (retail 444); safety 1016 for 14 days cover
+3 HEARTS HANGING DECORATION RUSTIC,2012-01,683.295,373.963,957.488,1266.073,0.95,"expect 683 (retail 374); 2011-01 sold 10; + safety 957 (95% service, A/erratic, 7+7 days cover)"
+BEWARE OF THE CAT METAL SIGN,2011-12,359.871,212.497,276.927,439.449,0.9,expect 360 (retail 212); safety 277 for 14 days cover
+BEWARE OF THE CAT METAL SIGN,2012-01,354.068,222.733,274.691,434.593,0.9,"expect 354 (retail 223); 2011-01 sold 251; + safety 275 (90% service, B/smooth, 7+7 days cover)"
+MINI JIGSAW SPACEBOY,2011-12,401.444,330.346,170.99,352.287,0.8,expect 401 (retail 330); safety 171 for 14 days cover
+MINI JIGSAW SPACEBOY,2012-01,388.177,325.065,168.148,343.454,0.8,"expect 388 (retail 325); 2011-01 sold 373; + safety 168 (80% service, C/smooth, 7+7 days cover)"
+BAG 125g SWIRLY MARBLES,2011-12,1166.326,1045.769,812.303,1339.03,0.9,expect 1166 (retail 1046); safety 812 for 14 days cover
+BAG 125g SWIRLY MARBLES,2012-01,1084.148,973.755,783.188,1272.804,0.9,"expect 1084 (retail 974); 2011-01 sold 148; + safety 783 (90% service, B/erratic, 7+7 days cover)"
+SET OF 3 BUTTERFLY COOKIE CUTTERS,2011-12,456.362,324.816,439.322,645.42,0.95,expect 456 (retail 325); safety 439 for 14 days cover
+SET OF 3 BUTTERFLY COOKIE CUTTERS,2012-01,472.532,363.429,447.021,660.422,0.95,"expect 473 (retail 363); 2011-01 sold 583; + safety 447 (95% service, A/smooth, 7+7 days cover)"
+COWBOYS AND INDIANS BIRTHDAY CARD,2011-12,276.887,147.882,142.086,267.132,0.8,expect 277 (retail 148); safety 142 for 14 days cover
+COWBOYS AND INDIANS BIRTHDAY CARD,2012-01,276.987,146.397,142.112,267.203,0.8,"expect 277 (retail 146); 2011-01 sold 191; + safety 142 (80% service, C/smooth, 7+7 days cover)"
+"ELEPHANT, BIRTHDAY CARD,",2011-12,53.569,31.392,62.964,87.157,0.8,expect 54 (retail 31); safety 63 for 14 days cover
+"ELEPHANT, BIRTHDAY CARD,",2012-01,55.937,28.752,64.316,89.578,0.8,"expect 56 (retail 29); 2011-01 sold 375; + safety 64 (80% service, C/smooth, 7+7 days cover)"
+CHRYSANTHEMUM POCKET BOOK,2011-12,24.716,9.9,56.628,67.79,0.8,expect 25 (retail 10); safety 57 for 14 days cover
+CHRYSANTHEMUM POCKET BOOK,2012-01,23.697,9.978,55.495,66.197,0.8,"expect 24 (retail 10); 2011-01 sold 3; + safety 55 (80% service, C/erratic, 7+7 days cover)"
+CREAM CUPID HEARTS COAT HANGER,2011-12,133.116,95.747,168.822,228.938,0.9,expect 133 (retail 96); safety 169 for 14 days cover
+CREAM CUPID HEARTS COAT HANGER,2012-01,106.485,72.594,151.135,199.225,0.9,"expect 106 (retail 73); 2011-01 sold 177; + safety 151 (90% service, B/smooth, 7+7 days cover)"
+ASSORTED LAQUERED INCENSE HOLDERS,2011-12,168.053,164.552,145.191,221.085,0.8,expect 168 (retail 165); safety 145 for 14 days cover
+ASSORTED LAQUERED INCENSE HOLDERS,2012-01,65.515,60.423,91.073,120.66,0.8,"expect 66 (retail 60); 2011-01 sold 199; + safety 91 (80% service, C/erratic, 7+7 days cover)"
+HOME BUILDING BLOCK WORD,2011-12,226.035,170.076,309.528,411.608,0.95,expect 226 (retail 170); safety 310 for 14 days cover
+HOME BUILDING BLOCK WORD,2012-01,217.115,162.199,303.386,401.438,0.95,"expect 217 (retail 162); 2011-01 sold 301; + safety 303 (95% service, A/smooth, 7+7 days cover)"
+RETRO COFFEE MUGS ASSORTED,2011-12,98.572,83.781,145.465,189.981,0.9,expect 99 (retail 84); safety 145 for 14 days cover
+RETRO COFFEE MUGS ASSORTED,2012-01,92.523,79.344,140.977,182.762,0.9,"expect 93 (retail 79); 2011-01 sold 470; + safety 141 (90% service, B/smooth, 7+7 days cover)"
+SET/10 PINK SPOTTY PARTY CANDLES,2011-12,7.093,4.414,0.0,3.203,0.8,expect 7 (retail 4); safety 0 for 14 days cover
+SET/10 PINK SPOTTY PARTY CANDLES,2012-01,6.445,4.055,0.0,2.911,0.8,"expect 6 (retail 4); 2011-01 sold 0; + safety 0 (80% service, C/intermittent, 7+7 days cover)"
+ESSENTIAL BALM 3.5g TIN IN ENVELOPE,2011-12,134.175,130.365,129.83,190.425,0.8,expect 134 (retail 130); safety 130 for 14 days cover
+ESSENTIAL BALM 3.5g TIN IN ENVELOPE,2012-01,130.41,126.124,128.009,186.904,0.8,"expect 130 (retail 126); 2011-01 sold 29; + safety 128 (80% service, C/erratic, 7+7 days cover)"
+SOMBRERO,2011-12,205.95,197.489,342.022,435.032,0.9,expect 206 (retail 197); safety 342 for 14 days cover
+SOMBRERO,2012-01,177.875,169.21,317.977,398.308,0.9,"expect 178 (retail 169); 2011-01 sold 38; + safety 318 (90% service, B/erratic, 7+7 days cover)"
+"KEY FOB , SHED",2011-12,199.771,103.858,120.772,210.992,0.8,expect 200 (retail 104); safety 121 for 14 days cover
+"KEY FOB , SHED",2012-01,197.947,103.671,120.223,209.618,0.8,"expect 198 (retail 104); 2011-01 sold 213; + safety 120 (80% service, C/smooth, 7+7 days cover)"
+PACK OF 6 SKULL PAPER PLATES,2011-12,228.625,168.096,169.214,272.465,0.8,expect 229 (retail 168); safety 169 for 14 days cover
+PACK OF 6 SKULL PAPER PLATES,2012-01,269.711,209.228,183.73,305.535,0.8,"expect 270 (retail 209); 2011-01 sold 298; + safety 184 (80% service, C/erratic, 7+7 days cover)"
+SET OF 36 TEATIME PAPER DOILIES,2011-12,286.769,204.354,247.292,376.801,0.9,expect 287 (retail 204); safety 247 for 14 days cover
+SET OF 36 TEATIME PAPER DOILIES,2012-01,287.358,205.345,247.545,377.32,0.9,"expect 287 (retail 205); 2011-01 sold 115; + safety 248 (90% service, B/smooth, 7+7 days cover)"
+MAGIC DRAWING SLATE PURDEY,2011-12,372.58,303.389,215.834,384.095,0.8,expect 373 (retail 303); safety 216 for 14 days cover
+MAGIC DRAWING SLATE PURDEY,2012-01,254.747,196.519,178.58,293.627,0.8,"expect 255 (retail 197); 2011-01 sold 197; + safety 179 (80% service, C/erratic, 7+7 days cover)"
+LADIES & GENTLEMEN METAL SIGN,2011-12,419.168,345.289,421.08,610.381,0.95,expect 419 (retail 345); safety 421 for 14 days cover
+LADIES & GENTLEMEN METAL SIGN,2012-01,359.416,295.698,389.991,552.308,0.95,"expect 359 (retail 296); 2011-01 sold 294; + safety 390 (95% service, A/smooth, 7+7 days cover)"
+BLUE SPOT CERAMIC DRAWER KNOB,2011-12,428.41,234.086,302.082,495.558,0.9,expect 428 (retail 234); safety 302 for 14 days cover
+BLUE SPOT CERAMIC DRAWER KNOB,2012-01,412.658,209.565,296.489,482.851,0.9,"expect 413 (retail 210); 2011-01 sold 310; + safety 296 (90% service, B/smooth, 7+7 days cover)"
+GARDEN PATH POCKET BOOK,2011-12,21.179,9.994,52.589,62.154,0.8,expect 21 (retail 10); safety 53 for 14 days cover
+GARDEN PATH POCKET BOOK,2012-01,20.179,9.918,51.391,60.504,0.8,"expect 20 (retail 10); 2011-01 sold 0; + safety 51 (80% service, C/erratic, 7+7 days cover)"
+TOILET METAL SIGN,2011-12,279.963,186.87,142.87,269.305,0.8,expect 280 (retail 187); safety 143 for 14 days cover
+TOILET METAL SIGN,2012-01,321.746,221.848,153.126,298.431,0.8,"expect 322 (retail 222); 2011-01 sold 467; + safety 153 (80% service, C/smooth, 7+7 days cover)"
+ASSORTED CREEPY CRAWLIES,2011-12,114.492,89.788,91.599,143.305,0.8,expect 114 (retail 90); safety 92 for 14 days cover
+ASSORTED CREEPY CRAWLIES,2012-01,107.555,86.946,88.806,137.379,0.8,"expect 108 (retail 87); 2011-01 sold 384; + safety 89 (80% service, C/smooth, 7+7 days cover)"
+TEATIME PEN CASE & PENS,2011-12,11.62,7.34,39.669,44.917,0.8,expect 12 (retail 7); safety 40 for 14 days cover
+TEATIME PEN CASE & PENS,2012-01,10.024,6.202,37.077,41.604,0.8,"expect 10 (retail 6); 2011-01 sold 0; + safety 37 (80% service, C/erratic, 7+7 days cover)"
+I CAN ONLY PLEASE ONE PERSON MUG,2011-12,59.177,38.784,66.12,92.845,0.8,expect 59 (retail 39); safety 66 for 14 days cover
+I CAN ONLY PLEASE ONE PERSON MUG,2012-01,40.39,26.552,54.836,73.077,0.8,"expect 40 (retail 27); 2011-01 sold 173; + safety 55 (80% service, C/smooth, 7+7 days cover)"
+ABSTRACT CIRCLES POCKET BOOK,2011-12,34.202,11.898,66.254,81.7,0.8,expect 34 (retail 12); safety 66 for 14 days cover
+ABSTRACT CIRCLES POCKET BOOK,2012-01,32.058,11.983,64.205,78.682,0.8,"expect 32 (retail 12); 2011-01 sold 6; + safety 64 (80% service, C/erratic, 7+7 days cover)"
+WHITE DOVE HONEYCOMB PAPER GARLAND,2011-12,6.344,3.665,0.0,2.865,0.8,expect 6 (retail 4); safety 0 for 14 days cover
+WHITE DOVE HONEYCOMB PAPER GARLAND,2012-01,5.641,3.251,0.0,2.548,0.8,"expect 6 (retail 3); 2011-01 sold 0; + safety 0 (80% service, C/intermittent, 7+7 days cover)"
+PAPER BUNTING WHITE LACE,2011-12,382.323,317.169,402.194,574.856,0.95,expect 382 (retail 317); safety 402 for 14 days cover
+PAPER BUNTING WHITE LACE,2012-01,394.562,316.966,408.564,586.753,0.95,"expect 395 (retail 317); 2011-01 sold 332; + safety 409 (95% service, A/smooth, 7+7 days cover)"
+RED DAISY POCKET BOOK,2011-12,52.974,41.214,82.039,105.963,0.8,expect 53 (retail 41); safety 82 for 14 days cover
+RED DAISY POCKET BOOK,2012-01,49.017,38.275,78.974,101.111,0.8,"expect 49 (retail 38); 2011-01 sold 0; + safety 79 (80% service, C/erratic, 7+7 days cover)"
+FAWN BLUE HOT WATER BOTTLE,2011-12,501.057,364.222,820.14,1046.424,0.95,expect 501 (retail 364); safety 820 for 14 days cover
+FAWN BLUE HOT WATER BOTTLE,2012-01,364.093,269.687,699.38,863.81,0.95,"expect 364 (retail 270); 2011-01 sold 58; + safety 699 (95% service, A/erratic, 7+7 days cover)"
+EMPIRE GIFT WRAP,2011-12,359.497,279.01,161.834,324.187,0.8,expect 359 (retail 279); safety 162 for 14 days cover
+EMPIRE GIFT WRAP,2012-01,364.522,282.543,162.958,327.58,0.8,"expect 365 (retail 283); 2011-01 sold 225; + safety 163 (80% service, C/smooth, 7+7 days cover)"
+SMALL HEART FLOWERS HOOK,2011-12,118.453,62.495,93.157,146.652,0.8,expect 118 (retail 62); safety 93 for 14 days cover
+SMALL HEART FLOWERS HOOK,2012-01,116.133,59.609,92.248,144.695,0.8,"expect 116 (retail 60); 2011-01 sold 130; + safety 92 (80% service, C/smooth, 7+7 days cover)"
+RIBBON REEL STRIPES DESIGN,2011-12,307.558,223.636,256.069,394.966,0.9,expect 308 (retail 224); safety 256 for 14 days cover
+RIBBON REEL STRIPES DESIGN,2012-01,292.685,214.595,249.821,382.001,0.9,"expect 293 (retail 215); 2011-01 sold 185; + safety 250 (90% service, B/smooth, 7+7 days cover)"
+PINK DOUGHNUT TRINKET POT,2011-12,163.914,104.137,143.402,217.428,0.8,expect 164 (retail 104); safety 143 for 14 days cover
+PINK DOUGHNUT TRINKET POT,2012-01,153.185,100.995,138.659,207.839,0.8,"expect 153 (retail 101); 2011-01 sold 113; + safety 139 (80% service, C/erratic, 7+7 days cover)"
+BIG DOUGHNUT FRIDGE MAGNETS,2011-12,61.77,43.723,67.53,95.426,0.8,expect 62 (retail 44); safety 68 for 14 days cover
+BIG DOUGHNUT FRIDGE MAGNETS,2012-01,48.014,34.413,59.673,81.357,0.8,"expect 48 (retail 34); 2011-01 sold 82; + safety 60 (80% service, C/smooth, 7+7 days cover)"
+COLOURING PENCILS BROWN TUBE,2011-12,282.38,234.931,400.227,527.753,0.9,expect 282 (retail 235); safety 400 for 14 days cover
+COLOURING PENCILS BROWN TUBE,2012-01,288.539,225.028,404.553,534.861,0.9,"expect 289 (retail 225); 2011-01 sold 773; + safety 405 (90% service, B/erratic, 7+7 days cover)"
+MAGIC DRAWING SLATE CIRCUS PARADE,2011-12,338.844,254.18,205.858,358.884,0.8,expect 339 (retail 254); safety 206 for 14 days cover
+MAGIC DRAWING SLATE CIRCUS PARADE,2012-01,327.882,251.507,202.51,350.586,0.8,"expect 328 (retail 252); 2011-01 sold 176; + safety 203 (80% service, C/erratic, 7+7 days cover)"
+KINGS CHOICE MUG,2011-12,114.099,90.831,119.802,171.331,0.8,expect 114 (retail 91); safety 120 for 14 days cover
+KINGS CHOICE MUG,2012-01,113.291,90.344,119.381,170.544,0.8,"expect 113 (retail 90); 2011-01 sold 132; + safety 119 (80% service, C/erratic, 7+7 days cover)"
+SET OF 36 PAISLEY FLOWER DOILIES,2011-12,210.787,161.192,212.148,307.342,0.9,expect 211 (retail 161); safety 212 for 14 days cover
+SET OF 36 PAISLEY FLOWER DOILIES,2012-01,213.436,165.484,213.47,309.861,0.9,"expect 213 (retail 165); 2011-01 sold 119; + safety 213 (90% service, B/smooth, 7+7 days cover)"
+RED GINGHAM ROSE JEWELLERY BOX,2011-12,253.632,186.221,232.619,347.162,0.9,expect 254 (retail 186); safety 233 for 14 days cover
+RED GINGHAM ROSE JEWELLERY BOX,2012-01,231.636,164.222,222.345,326.954,0.9,"expect 232 (retail 164); 2011-01 sold 181; + safety 222 (90% service, B/smooth, 7+7 days cover)"
+JAPANESE CROCHETED ANIMAL,2011-12,7.093,4.414,0.0,3.203,0.8,expect 7 (retail 4); safety 0 for 14 days cover
+JAPANESE CROCHETED ANIMAL,2012-01,6.445,4.055,0.0,2.911,0.8,"expect 6 (retail 4); 2011-01 sold 0; + safety 0 (80% service, C/intermittent, 7+7 days cover)"
+SET OF 72 PINK HEART PAPER DOILIES,2011-12,416.072,351.988,297.71,485.614,0.9,expect 416 (retail 352); safety 298 for 14 days cover
+SET OF 72 PINK HEART PAPER DOILIES,2012-01,420.025,350.631,299.118,488.807,0.9,"expect 420 (retail 351); 2011-01 sold 418; + safety 299 (90% service, B/smooth, 7+7 days cover)"
+TRADITIONAL WOODEN CATCH CUP GAME,2011-12,411.019,280.767,482.593,668.214,0.9,expect 411 (retail 281); safety 483 for 14 days cover
+TRADITIONAL WOODEN CATCH CUP GAME,2012-01,396.707,269.222,474.137,653.295,0.9,"expect 397 (retail 269); 2011-01 sold 82; + safety 474 (90% service, B/erratic, 7+7 days cover)"
+KNITTED UNION FLAG HOT WATER BOTTLE,2011-12,588.019,422.872,888.334,1153.891,0.95,expect 588 (retail 423); safety 888 for 14 days cover
+KNITTED UNION FLAG HOT WATER BOTTLE,2012-01,427.192,322.599,757.41,950.335,0.95,"expect 427 (retail 323); 2011-01 sold 186; + safety 757 (95% service, A/erratic, 7+7 days cover)"
+VINTAGE UNION JACK MEMOBOARD,2011-12,238.82,227.328,566.832,674.686,0.95,expect 239 (retail 227); safety 567 for 14 days cover
+VINTAGE UNION JACK MEMOBOARD,2012-01,166.507,156.18,473.727,548.923,0.95,"expect 167 (retail 156); 2011-01 sold 24; + safety 474 (95% service, A/erratic, 7+7 days cover)"
+VINTAGE UNION JACK BUNTING,2011-12,143.494,115.031,246.932,311.735,0.95,expect 143 (retail 115); safety 247 for 14 days cover
+VINTAGE UNION JACK BUNTING,2012-01,169.086,137.026,267.909,344.27,0.95,"expect 169 (retail 137); 2011-01 sold 451; + safety 268 (95% service, A/smooth, 7+7 days cover)"
+YOU'RE CONFUSING ME METAL SIGN,2011-12,417.371,288.887,298.174,486.664,0.9,expect 417 (retail 289); safety 298 for 14 days cover
+YOU'RE CONFUSING ME METAL SIGN,2012-01,415.76,296.564,297.599,485.362,0.9,"expect 416 (retail 297); 2011-01 sold 154; + safety 298 (90% service, B/smooth, 7+7 days cover)"
+BLUE PAISLEY POCKET BOOK,2011-12,83.813,54.259,102.839,140.69,0.8,expect 84 (retail 54); safety 103 for 14 days cover
+BLUE PAISLEY POCKET BOOK,2012-01,81.019,53.495,101.131,137.72,0.8,"expect 81 (retail 53); 2011-01 sold 0; + safety 101 (80% service, C/erratic, 7+7 days cover)"
+SET/20 STRAWBERRY PAPER NAPKINS,2011-12,76.065,57.899,98.029,132.381,0.8,expect 76 (retail 58); safety 98 for 14 days cover
+SET/20 STRAWBERRY PAPER NAPKINS,2012-01,84.357,53.99,103.169,141.265,0.8,"expect 84 (retail 54); 2011-01 sold 284; + safety 103 (80% service, C/erratic, 7+7 days cover)"
+SET/10 BLUE SPOTTY PARTY CANDLES,2011-12,7.093,4.414,0.0,3.203,0.8,expect 7 (retail 4); safety 0 for 14 days cover
+SET/10 BLUE SPOTTY PARTY CANDLES,2012-01,6.445,4.055,0.0,2.911,0.8,"expect 6 (retail 4); 2011-01 sold 0; + safety 0 (80% service, C/intermittent, 7+7 days cover)"
+HANGING METAL HEART LANTERN,2011-12,276.687,231.82,242.922,367.877,0.9,expect 277 (retail 232); safety 243 for 14 days cover
+HANGING METAL HEART LANTERN,2012-01,272.58,226.932,241.119,364.219,0.9,"expect 273 (retail 227); 2011-01 sold 174; + safety 241 (90% service, B/smooth, 7+7 days cover)"
+EDWARDIAN PARASOL RED,2011-12,178.835,131.516,490.849,571.613,0.95,expect 179 (retail 132); safety 491 for 14 days cover
+EDWARDIAN PARASOL RED,2012-01,167.965,121.656,475.784,551.639,0.95,"expect 168 (retail 122); 2011-01 sold 145; + safety 476 (95% service, A/erratic, 7+7 days cover)"
+SET 12 KIDS WHITE CHALK STICKS,2011-12,283.672,163.88,143.81,271.92,0.8,expect 284 (retail 164); safety 144 for 14 days cover
+SET 12 KIDS WHITE CHALK STICKS,2012-01,324.074,166.617,153.677,300.033,0.8,"expect 324 (retail 167); 2011-01 sold 462; + safety 154 (80% service, C/smooth, 7+7 days cover)"
+VINTAGE KID DOLLY CARD,2011-12,175.427,110.687,113.214,192.439,0.8,expect 175 (retail 111); safety 113 for 14 days cover
+VINTAGE KID DOLLY CARD,2012-01,178.709,113.736,114.262,194.97,0.8,"expect 179 (retail 114); 2011-01 sold 194; + safety 114 (80% service, C/smooth, 7+7 days cover)"
+SET OF 20 KIDS COOKIE CUTTERS,2011-12,490.836,347.399,455.578,677.246,0.95,expect 491 (retail 347); safety 456 for 14 days cover
+SET OF 20 KIDS COOKIE CUTTERS,2012-01,506.492,373.042,462.772,691.51,0.95,"expect 506 (retail 373); 2011-01 sold 642; + safety 463 (95% service, A/smooth, 7+7 days cover)"
+GIN & TONIC DIET GREETING CARD,2011-12,277.824,216.587,142.326,267.795,0.8,expect 278 (retail 217); safety 142 for 14 days cover
+GIN & TONIC DIET GREETING CARD,2012-01,285.847,220.34,144.359,273.451,0.8,"expect 286 (retail 220); 2011-01 sold 272; + safety 144 (80% service, C/smooth, 7+7 days cover)"
+LAVENDER SCENTED FABRIC HEART,2011-12,119.012,74.68,93.375,147.122,0.8,expect 119 (retail 75); safety 93 for 14 days cover
+LAVENDER SCENTED FABRIC HEART,2012-01,111.621,66.107,90.454,140.863,0.8,"expect 112 (retail 66); 2011-01 sold 124; + safety 90 (80% service, C/smooth, 7+7 days cover)"
+RED SPOTTY CUP,2011-12,7.093,4.414,0.0,3.203,0.8,expect 7 (retail 4); safety 0 for 14 days cover
+RED SPOTTY CUP,2012-01,6.445,4.055,0.0,2.911,0.8,"expect 6 (retail 4); 2011-01 sold 0; + safety 0 (80% service, C/intermittent, 7+7 days cover)"
+WHITE JEWELLED HEART DECORATION,2011-12,204.233,165.993,122.107,214.342,0.8,expect 204 (retail 166); safety 122 for 14 days cover
+WHITE JEWELLED HEART DECORATION,2012-01,201.773,165.556,121.373,212.496,0.8,"expect 202 (retail 166); 2011-01 sold 170; + safety 121 (80% service, C/smooth, 7+7 days cover)"
+FENG SHUI PILLAR CANDLE,2011-12,296.15,168.529,192.493,326.238,0.8,expect 296 (retail 169); safety 192 for 14 days cover
+FENG SHUI PILLAR CANDLE,2012-01,284.18,156.473,188.576,316.915,0.8,"expect 284 (retail 156); 2011-01 sold 66; + safety 189 (80% service, C/erratic, 7+7 days cover)"
+ASSORTED COLOUR T-LIGHT HOLDER,2011-12,368.528,281.144,214.66,381.092,0.8,expect 369 (retail 281); safety 215 for 14 days cover
+ASSORTED COLOUR T-LIGHT HOLDER,2012-01,228.776,151.143,169.27,272.588,0.8,"expect 229 (retail 151); 2011-01 sold 90; + safety 169 (80% service, C/erratic, 7+7 days cover)"
+HOME SWEET HOME METAL SIGN,2011-12,108.919,59.844,152.836,202.025,0.9,expect 109 (retail 60); safety 153 for 14 days cover
+HOME SWEET HOME METAL SIGN,2012-01,106.387,59.557,151.065,199.111,0.9,"expect 106 (retail 60); 2011-01 sold 93; + safety 151 (90% service, B/smooth, 7+7 days cover)"
+3 STRIPEY MICE FELTCRAFT,2011-12,329.74,270.032,432.379,581.294,0.9,expect 330 (retail 270); safety 432 for 14 days cover
+3 STRIPEY MICE FELTCRAFT,2012-01,304.569,246.127,415.601,553.149,0.9,"expect 305 (retail 246); 2011-01 sold 119; + safety 416 (90% service, B/erratic, 7+7 days cover)"
+VINTAGE RED TEATIME MUG,2011-12,17.435,12.943,47.946,55.82,0.8,expect 17 (retail 13); safety 48 for 14 days cover
+VINTAGE RED TEATIME MUG,2012-01,19.185,14.962,50.17,58.835,0.8,"expect 19 (retail 15); 2011-01 sold 64; + safety 50 (80% service, C/erratic, 7+7 days cover)"
+TRADITIONAL WOODEN SKIPPING ROPE,2011-12,888.655,771.911,1091.748,1493.076,0.95,expect 889 (retail 772); safety 1092 for 14 days cover
+TRADITIONAL WOODEN SKIPPING ROPE,2012-01,907.277,792.407,1103.114,1512.852,0.95,"expect 907 (retail 792); 2011-01 sold 259; + safety 1103 (95% service, A/erratic, 7+7 days cover)"
+PACK OF 6 SKULL PAPER CUPS,2011-12,245.239,188.825,175.229,285.982,0.8,expect 245 (retail 189); safety 175 for 14 days cover
+PACK OF 6 SKULL PAPER CUPS,2012-01,245.583,189.603,175.351,286.26,0.8,"expect 246 (retail 190); 2011-01 sold 99; + safety 175 (80% service, C/erratic, 7+7 days cover)"
+PINK PAPER PARASOL,2011-12,37.732,24.149,69.496,86.536,0.8,expect 38 (retail 24); safety 69 for 14 days cover
+PINK PAPER PARASOL,2012-01,38.227,24.73,69.939,87.203,0.8,"expect 38 (retail 25); 2011-01 sold 20; + safety 70 (80% service, C/erratic, 7+7 days cover)"
+"KEY FOB , BACK DOOR",2011-12,136.537,83.627,130.96,192.622,0.8,expect 137 (retail 84); safety 131 for 14 days cover
+"KEY FOB , BACK DOOR",2012-01,133.343,84.128,129.43,189.649,0.8,"expect 133 (retail 84); 2011-01 sold 89; + safety 129 (80% service, C/erratic, 7+7 days cover)"
+WASHROOM METAL SIGN,2011-12,332.381,262.728,266.17,416.277,0.9,expect 332 (retail 263); safety 266 for 14 days cover
+WASHROOM METAL SIGN,2012-01,319.439,255.982,260.952,405.215,0.9,"expect 319 (retail 256); 2011-01 sold 80; + safety 261 (90% service, B/smooth, 7+7 days cover)"
+WHITE BIRD GARDEN DESIGN MUG,2011-12,5.781,3.595,0.0,2.611,0.8,expect 6 (retail 4); safety 0 for 14 days cover
+WHITE BIRD GARDEN DESIGN MUG,2012-01,5.539,3.635,0.0,2.501,0.8,"expect 6 (retail 4); 2011-01 sold 6; + safety 0 (80% service, C/lumpy, 7+7 days cover)"
+TEA PARTY WRAPPING PAPER,2011-12,202.816,177.604,121.685,213.279,0.8,expect 203 (retail 178); safety 122 for 14 days cover
+TEA PARTY WRAPPING PAPER,2012-01,223.601,198.499,127.739,228.72,0.8,"expect 224 (retail 198); 2011-01 sold 175; + safety 128 (80% service, C/smooth, 7+7 days cover)"
+SMALL HEART MEASURING SPOONS,2011-12,325.513,231.782,154.017,301.023,0.8,expect 326 (retail 232); safety 154 for 14 days cover
+SMALL HEART MEASURING SPOONS,2012-01,319.104,224.91,152.498,296.609,0.8,"expect 319 (retail 225); 2011-01 sold 278; + safety 152 (80% service, C/smooth, 7+7 days cover)"
+SET/6 PINK BUTTERFLY T-LIGHTS,2011-12,167.048,149.852,188.975,264.416,0.9,expect 167 (retail 150); safety 189 for 14 days cover
+SET/6 PINK BUTTERFLY T-LIGHTS,2012-01,117.888,100.732,158.949,212.189,0.9,"expect 118 (retail 101); 2011-01 sold 50; + safety 159 (90% service, B/smooth, 7+7 days cover)"
+PAPER CHAIN KIT EMPIRE,2011-12,97.98,83.83,364.154,408.403,0.95,expect 98 (retail 84); safety 364 for 14 days cover
+PAPER CHAIN KIT EMPIRE,2012-01,101.268,85.816,370.153,415.887,0.95,"expect 101 (retail 86); 2011-01 sold 172; + safety 370 (95% service, A/erratic, 7+7 days cover)"
+RAIN HAT WITH RED SPOTS,2011-12,7.093,4.414,0.0,3.203,0.8,expect 7 (retail 4); safety 0 for 14 days cover
+RAIN HAT WITH RED SPOTS,2012-01,6.445,4.055,0.0,2.911,0.8,"expect 6 (retail 4); 2011-01 sold 0; + safety 0 (80% service, C/lumpy, 7+7 days cover)"
+STRAWBERRY SHOPPER BAG,2011-12,191.517,104.623,202.266,288.757,0.9,expect 192 (retail 105); safety 202 for 14 days cover
+STRAWBERRY SHOPPER BAG,2012-01,222.027,101.16,217.704,317.974,0.9,"expect 222 (retail 101); 2011-01 sold 730; + safety 218 (90% service, B/smooth, 7+7 days cover)"
+SUKI SHOULDER BAG,2011-12,408.435,131.235,294.972,479.427,0.9,expect 408 (retail 131); safety 295 for 14 days cover
+SUKI SHOULDER BAG,2012-01,410.457,144.18,295.7,481.067,0.9,"expect 410 (retail 144); 2011-01 sold 405; + safety 296 (90% service, B/smooth, 7+7 days cover)"
+"KEY FOB , GARAGE DESIGN",2011-12,37.546,19.823,69.33,86.286,0.8,expect 38 (retail 20); safety 69 for 14 days cover
+"KEY FOB , GARAGE DESIGN",2012-01,38.391,23.431,70.085,87.423,0.8,"expect 38 (retail 23); 2011-01 sold 165; + safety 70 (80% service, C/erratic, 7+7 days cover)"
+PLASTERS IN TIN SKULLS,2011-12,471.599,261.624,316.91,529.89,0.9,expect 472 (retail 262); safety 317 for 14 days cover
+PLASTERS IN TIN SKULLS,2012-01,464.84,248.317,314.635,524.563,0.9,"expect 465 (retail 248); 2011-01 sold 317; + safety 315 (90% service, B/smooth, 7+7 days cover)"
+PENS ASSORTED FUNNY FACE,2011-12,1231.537,846.033,392.037,948.215,0.8,expect 1232 (retail 846); safety 392 for 14 days cover
+PENS ASSORTED FUNNY FACE,2012-01,1167.019,804.36,381.639,908.679,0.8,"expect 1167 (retail 804); 2011-01 sold 435; + safety 382 (80% service, C/erratic, 7+7 days cover)"
+HEART DECORATION WITH PEARLS,2011-12,203.981,117.534,159.876,251.997,0.8,expect 204 (retail 118); safety 160 for 14 days cover
+HEART DECORATION WITH PEARLS,2012-01,216.13,129.099,164.546,262.153,0.8,"expect 216 (retail 129); 2011-01 sold 234; + safety 165 (80% service, C/erratic, 7+7 days cover)"
+ZINC WILLIE WINKIE CANDLE STICK,2011-12,440.579,322.919,234.656,433.627,0.8,expect 441 (retail 323); safety 235 for 14 days cover
+ZINC WILLIE WINKIE CANDLE STICK,2012-01,417.443,301.53,228.426,416.948,0.8,"expect 417 (retail 302); 2011-01 sold 118; + safety 228 (80% service, C/erratic, 7+7 days cover)"
+SKULLS WATER TRANSFER TATTOOS,2011-12,181.957,96.98,115.29,197.465,0.8,expect 182 (retail 97); safety 115 for 14 days cover
+SKULLS WATER TRANSFER TATTOOS,2012-01,180.995,98.23,114.987,196.726,0.8,"expect 181 (retail 98); 2011-01 sold 84; + safety 115 (80% service, C/smooth, 7+7 days cover)"
+"RECORD FRAME 7"" SINGLE SIZE",2011-12,518.227,457.126,468.092,702.13,0.95,expect 518 (retail 457); safety 468 for 14 days cover
+"RECORD FRAME 7"" SINGLE SIZE",2012-01,465.155,401.727,443.525,653.595,0.95,"expect 465 (retail 402); 2011-01 sold 198; + safety 444 (95% service, A/smooth, 7+7 days cover)"
+EMPIRE DESIGN ROSETTE,2011-12,95.651,86.933,233.736,276.933,0.9,expect 96 (retail 87); safety 234 for 14 days cover
+EMPIRE DESIGN ROSETTE,2012-01,93.826,86.68,231.518,273.891,0.9,"expect 94 (retail 87); 2011-01 sold 5; + safety 232 (90% service, B/erratic, 7+7 days cover)"
+PACK OF 12 BLUE PAISLEY TISSUES,2011-12,198.003,108.164,120.24,209.661,0.8,expect 198 (retail 108); safety 120 for 14 days cover
+PACK OF 12 BLUE PAISLEY TISSUES,2012-01,203.36,121.379,121.847,213.687,0.8,"expect 203 (retail 121); 2011-01 sold 176; + safety 122 (80% service, C/smooth, 7+7 days cover)"
+ANGEL DECORATION 3 BUTTONS,2011-12,793.656,664.525,314.787,673.213,0.8,expect 794 (retail 665); safety 315 for 14 days cover
+ANGEL DECORATION 3 BUTTONS,2012-01,603.012,493.881,274.442,546.77,0.8,"expect 603 (retail 494); 2011-01 sold 10; + safety 274 (80% service, C/erratic, 7+7 days cover)"
+NATURAL SLATE RECTANGLE CHALKBOARD,2011-12,268.704,162.569,239.404,360.755,0.9,expect 269 (retail 163); safety 239 for 14 days cover
+NATURAL SLATE RECTANGLE CHALKBOARD,2012-01,273.361,164.917,241.463,364.916,0.9,"expect 273 (retail 165); 2011-01 sold 187; + safety 241 (90% service, B/smooth, 7+7 days cover)"
+RED 3 PIECE MINI DOTS CUTLERY SET,2011-12,7.093,4.414,0.0,3.203,0.8,expect 7 (retail 4); safety 0 for 14 days cover
+RED 3 PIECE MINI DOTS CUTLERY SET,2012-01,6.445,4.055,0.0,2.911,0.8,"expect 6 (retail 4); 2011-01 sold 0; + safety 0 (80% service, C/intermittent, 7+7 days cover)"
+LOVE BUILDING BLOCK WORD,2011-12,162.27,119.466,262.486,335.769,0.95,expect 162 (retail 119); safety 262 for 14 days cover
+LOVE BUILDING BLOCK WORD,2012-01,180.046,135.084,276.406,357.717,0.95,"expect 180 (retail 135); 2011-01 sold 322; + safety 276 (95% service, A/smooth, 7+7 days cover)"
+MINI JIGSAW CIRCUS PARADE,2011-12,164.459,89.819,143.639,217.911,0.8,expect 164 (retail 90); safety 144 for 14 days cover
+MINI JIGSAW CIRCUS PARADE,2012-01,157.396,95.177,140.54,211.622,0.8,"expect 157 (retail 95); 2011-01 sold 184; + safety 141 (80% service, C/erratic, 7+7 days cover)"
+60 GOLD AND SILVER FAIRY CAKE CASES,2011-12,6.209,3.53,0.0,2.804,0.8,expect 6 (retail 4); safety 0 for 14 days cover
+60 GOLD AND SILVER FAIRY CAKE CASES,2012-01,5.636,3.246,0.0,2.545,0.8,"expect 6 (retail 3); 2011-01 sold 0; + safety 0 (80% service, C/lumpy, 7+7 days cover)"
+PARTY METAL SIGN,2011-12,331.229,244.463,265.71,415.297,0.9,expect 331 (retail 244); safety 266 for 14 days cover
+PARTY METAL SIGN,2012-01,319.728,237.453,261.07,405.463,0.9,"expect 320 (retail 237); 2011-01 sold 0; + safety 261 (90% service, B/smooth, 7+7 days cover)"
+BAKING SET 9 PIECE RETROSPOT,2011-12,676.968,565.71,534.881,840.609,0.95,expect 677 (retail 566); safety 535 for 14 days cover
+BAKING SET 9 PIECE RETROSPOT,2012-01,688.508,570.875,539.414,850.353,0.95,"expect 689 (retail 571); 2011-01 sold 222; + safety 539 (95% service, A/smooth, 7+7 days cover)"
+PLACE SETTING WHITE STAR,2011-12,539.345,248.564,259.575,503.15,0.8,expect 539 (retail 249); safety 260 for 14 days cover
+PLACE SETTING WHITE STAR,2012-01,522.895,243.775,255.593,491.74,0.8,"expect 523 (retail 244); 2011-01 sold 106; + safety 256 (80% service, C/erratic, 7+7 days cover)"
+GLASS HEART T-LIGHT HOLDER,2011-12,261.611,151.166,236.236,354.383,0.9,expect 262 (retail 151); safety 236 for 14 days cover
+GLASS HEART T-LIGHT HOLDER,2012-01,272.085,154.354,240.901,363.778,0.9,"expect 272 (retail 154); 2011-01 sold 335; + safety 241 (90% service, B/smooth, 7+7 days cover)"
+SCANDINAVIAN REDS RIBBONS,2011-12,384.172,264.655,466.605,640.102,0.9,expect 384 (retail 265); safety 467 for 14 days cover
+SCANDINAVIAN REDS RIBBONS,2012-01,346.403,242.978,443.138,599.578,0.9,"expect 346 (retail 243); 2011-01 sold 87; + safety 443 (90% service, B/erratic, 7+7 days cover)"
+"HOOK, 1 HANGER ,MAGIC GARDEN",2011-12,30.828,18.257,48.087,62.009,0.8,expect 31 (retail 18); safety 48 for 14 days cover
+"HOOK, 1 HANGER ,MAGIC GARDEN",2012-01,47.092,22.353,59.109,80.376,0.8,"expect 47 (retail 22); 2011-01 sold 451; + safety 59 (80% service, C/smooth, 7+7 days cover)"
+LOVE HEART POCKET WARMER,2011-12,256.325,206.737,179.13,294.89,0.8,expect 256 (retail 207); safety 179 for 14 days cover
+LOVE HEART POCKET WARMER,2012-01,268.599,232.181,183.352,304.655,0.8,"expect 269 (retail 232); 2011-01 sold 1420; + safety 183 (80% service, C/erratic, 7+7 days cover)"
+MAGIC DRAWING SLATE DINOSAUR,2011-12,243.125,145.106,174.475,284.274,0.8,expect 243 (retail 145); safety 174 for 14 days cover
+MAGIC DRAWING SLATE DINOSAUR,2012-01,241.959,145.257,174.058,283.33,0.8,"expect 242 (retail 145); 2011-01 sold 82; + safety 174 (80% service, C/erratic, 7+7 days cover)"
+EMPIRE BIRTHDAY CARD,2011-12,114.524,60.501,91.612,143.333,0.8,expect 115 (retail 61); safety 92 for 14 days cover
+EMPIRE BIRTHDAY CARD,2012-01,110.241,57.764,89.898,139.685,0.8,"expect 110 (retail 58); 2011-01 sold 53; + safety 90 (80% service, C/smooth, 7+7 days cover)"
+SET/20 FRUIT SALAD PAPER NAPKINS,2011-12,7.66,4.381,0.0,3.459,0.8,expect 8 (retail 4); safety 0 for 14 days cover
+SET/20 FRUIT SALAD PAPER NAPKINS,2012-01,8.531,4.329,0.0,3.853,0.8,"expect 9 (retail 4); 2011-01 sold 17; + safety 0 (80% service, C/lumpy, 7+7 days cover)"
+PICTURE DOMINOES,2011-12,529.224,389.655,335.675,574.679,0.9,expect 529 (retail 390); safety 336 for 14 days cover
+PICTURE DOMINOES,2012-01,455.905,319.877,311.603,517.496,0.9,"expect 456 (retail 320); 2011-01 sold 68; + safety 312 (90% service, B/smooth, 7+7 days cover)"
+RETRO SPOT TEA SET CERAMIC 11 PC,2011-12,7.093,4.414,0.0,3.203,0.8,expect 7 (retail 4); safety 0 for 14 days cover
+RETRO SPOT TEA SET CERAMIC 11 PC,2012-01,6.445,4.055,0.0,2.911,0.8,"expect 6 (retail 4); 2011-01 sold 0; + safety 0 (80% service, C/intermittent, 7+7 days cover)"
+PINK PARTY BAGS,2011-12,97.964,85.734,145.02,189.262,0.9,expect 98 (retail 86); safety 145 for 14 days cover
+PINK PARTY BAGS,2012-01,112.016,90.559,154.974,205.562,0.9,"expect 112 (retail 91); 2011-01 sold 319; + safety 155 (90% service, B/smooth, 7+7 days cover)"
+POSY CANDY BAG,2011-12,6.431,4.127,0.0,2.905,0.8,expect 6 (retail 4); safety 0 for 14 days cover
+POSY CANDY BAG,2012-01,5.997,3.788,0.0,2.708,0.8,"expect 6 (retail 4); 2011-01 sold 3; + safety 0 (80% service, C/lumpy, 7+7 days cover)"
+TOY TIDY SPACEBOY,2011-12,99.422,53.119,111.903,156.804,0.8,expect 99 (retail 53); safety 112 for 14 days cover
+TOY TIDY SPACEBOY,2012-01,101.135,52.38,112.854,158.527,0.8,"expect 101 (retail 52); 2011-01 sold 115; + safety 113 (80% service, C/erratic, 7+7 days cover)"
+ROUND CONTAINER SET OF 5 RETROSPOT,2011-12,104.939,67.309,87.729,135.121,0.8,expect 105 (retail 67); safety 88 for 14 days cover
+ROUND CONTAINER SET OF 5 RETROSPOT,2012-01,108.966,67.392,89.381,138.591,0.8,"expect 109 (retail 67); 2011-01 sold 111; + safety 89 (80% service, C/smooth, 7+7 days cover)"
+KITCHEN METAL SIGN,2011-12,122.743,71.372,94.815,150.248,0.8,expect 123 (retail 71); safety 95 for 14 days cover
+KITCHEN METAL SIGN,2012-01,120.39,68.635,93.909,148.279,0.8,"expect 120 (retail 69); 2011-01 sold 88; + safety 94 (80% service, C/smooth, 7+7 days cover)"
+GLAMOROUS MUG,2011-12,298.407,241.918,193.223,327.987,0.8,expect 298 (retail 242); safety 193 for 14 days cover
+GLAMOROUS MUG,2012-01,290.062,235.289,190.511,321.507,0.8,"expect 290 (retail 235); 2011-01 sold 16; + safety 191 (80% service, C/erratic, 7+7 days cover)"
+BLUE 3 PIECE MINI DOTS CUTLERY SET,2011-12,7.093,4.414,0.0,3.203,0.8,expect 7 (retail 4); safety 0 for 14 days cover
+BLUE 3 PIECE MINI DOTS CUTLERY SET,2012-01,6.445,4.055,0.0,2.911,0.8,"expect 6 (retail 4); 2011-01 sold 0; + safety 0 (80% service, C/intermittent, 7+7 days cover)"
+CAMOUFLAGE LED TORCH,2011-12,332.833,235.188,434.396,584.708,0.9,expect 333 (retail 235); safety 434 for 14 days cover
+CAMOUFLAGE LED TORCH,2012-01,288.298,195.463,404.384,534.584,0.9,"expect 288 (retail 195); 2011-01 sold 13; + safety 404 (90% service, B/erratic, 7+7 days cover)"
+STAR DECORATION RUSTIC,2011-12,591.714,438.095,271.863,539.088,0.8,expect 592 (retail 438); safety 272 for 14 days cover
+STAR DECORATION RUSTIC,2012-01,458.475,318.67,239.364,446.417,0.8,"expect 458 (retail 319); 2011-01 sold 2; + safety 239 (80% service, C/erratic, 7+7 days cover)"
+20 DOLLY PEGS RETROSPOT,2011-12,222.753,174.434,218.058,318.656,0.9,expect 223 (retail 174); safety 218 for 14 days cover
+20 DOLLY PEGS RETROSPOT,2012-01,175.642,142.163,193.748,273.07,0.9,"expect 176 (retail 142); 2011-01 sold 72; + safety 194 (90% service, B/smooth, 7+7 days cover)"
+SMALL HANGING IVORY/RED WOOD BIRD,2011-12,572.76,370.38,267.481,526.147,0.8,expect 573 (retail 370); safety 267 for 14 days cover
+SMALL HANGING IVORY/RED WOOD BIRD,2012-01,512.975,326.152,253.162,484.828,0.8,"expect 513 (retail 326); 2011-01 sold 65; + safety 253 (80% service, C/erratic, 7+7 days cover)"
+TEA TIME PARTY BUNTING,2011-12,52.32,26.498,267.274,290.903,0.95,expect 52 (retail 26); safety 267 for 14 days cover
+TEA TIME PARTY BUNTING,2012-01,67.919,35.587,303.865,334.538,0.95,"expect 68 (retail 36); 2011-01 sold 287; + safety 304 (95% service, A/erratic, 7+7 days cover)"
+RAINY LADIES BIRTHDAY CARD,2011-12,196.549,91.23,119.799,208.563,0.8,expect 197 (retail 91); safety 120 for 14 days cover
+RAINY LADIES BIRTHDAY CARD,2012-01,207.557,81.609,123.092,216.827,0.8,"expect 208 (retail 82); 2011-01 sold 364; + safety 123 (80% service, C/smooth, 7+7 days cover)"
+PAPER POCKET TRAVELING FAN,2011-12,463.327,229.444,240.624,449.869,0.8,expect 463 (retail 229); safety 241 for 14 days cover
+PAPER POCKET TRAVELING FAN,2012-01,474.899,222.489,243.604,458.075,0.8,"expect 475 (retail 222); 2011-01 sold 177; + safety 244 (80% service, C/erratic, 7+7 days cover)"
+FROSTED BOX 9 WHITE T-LIGHT CANDLES,2011-12,7.093,4.414,0.0,3.203,0.8,expect 7 (retail 4); safety 0 for 14 days cover
+FROSTED BOX 9 WHITE T-LIGHT CANDLES,2012-01,6.445,4.055,0.0,2.911,0.8,"expect 6 (retail 4); 2011-01 sold 0; + safety 0 (80% service, C/intermittent, 7+7 days cover)"
+GIN AND TONIC MUG,2011-12,432.801,346.73,495.185,690.643,0.9,expect 433 (retail 347); safety 495 for 14 days cover
+GIN AND TONIC MUG,2012-01,412.133,332.583,483.245,669.369,0.9,"expect 412 (retail 333); 2011-01 sold 89; + safety 483 (90% service, B/erratic, 7+7 days cover)"
+MINI CAKE STAND HANGING STRAWBERY,2011-12,100.442,80.346,112.47,157.831,0.8,expect 100 (retail 80); safety 112 for 14 days cover
+MINI CAKE STAND HANGING STRAWBERY,2012-01,86.812,65.749,104.641,143.847,0.8,"expect 87 (retail 66); 2011-01 sold 103; + safety 105 (80% service, C/erratic, 7+7 days cover)"
+TEA TIME TEA TOWELS,2011-12,52.01,49.332,0.0,23.489,0.9,expect 52 (retail 49); safety 0 for 14 days cover
+TEA TIME TEA TOWELS,2012-01,123.188,120.797,0.0,55.633,0.9,"expect 123 (retail 121); 2011-01 sold 1300; + safety 0 (90% service, B/lumpy, 7+7 days cover)"
+VINTAGE BILLBOARD DRINK ME MUG,2011-12,63.071,43.875,89.384,117.867,0.8,expect 63 (retail 44); safety 89 for 14 days cover
+VINTAGE BILLBOARD DRINK ME MUG,2012-01,51.849,33.813,81.179,104.595,0.8,"expect 52 (retail 34); 2011-01 sold 146; + safety 81 (80% service, C/erratic, 7+7 days cover)"

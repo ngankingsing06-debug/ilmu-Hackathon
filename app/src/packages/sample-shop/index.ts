@@ -16,6 +16,7 @@ import { generateReceipts, type Receipt } from "./lib/receipts.js";
 import { buildTruth, type TruthItem } from "./lib/truth.js";
 
 export { GROUND_TRUTH_CHECKS } from "./lib/truth.js";
+export { splitSampleName } from "./lib/catalogue.js";
 export type { CheckId, Ticket, TruthItem } from "./lib/truth.js";
 export type { QuoteTruth } from "./lib/chats.js";
 
@@ -172,6 +173,18 @@ export function generateSampleShop(options: SampleShopOptions = {}): SampleShop 
   files["setup/opening-stock.csv"] = csvFile(
     ["product", "quantity", "expiry"],
     managed.map((s) => [s.name, s.pack.units * 2, food(s) && s.shelfLifeDays ? expiryAfter(Math.round(s.shelfLifeDays / 2)) : ""]),
+  );
+  // The rest of what the shop buys (every product but the bundles made in the shop), on the same sheets: a shop
+  // that sets all of them up gets a whole monthly buy plan (result/demand-forecast/README.md §9). Separate files,
+  // so the judges' copy and its story keep the chat-quoted items only; `npm run sample-shop -- setup-rest` adds them.
+  const rest = catalogue.filter((s) => s.role !== "bundle" && !supplierNames.has(s.code));
+  files["setup/items-rest.csv"] = csvFile(
+    ["product", "unit", "pack_size", "supplier", "supplier_names", "supplier_code", "units_per_pack", "pack_label", "contract", "needs_expiry", "shelf_days", "safety_stock"],
+    rest.map((s) => [s.name, s.unit, s.pack.units, SUPPLIERS.find((x) => x.code === s.supplier)!.name, s.name, s.code, s.pack.units, s.pack.label, "no", food(s) ? "yes" : "no", s.shelfLifeDays ?? "", 0]),
+  );
+  files["setup/opening-stock-rest.csv"] = csvFile(
+    ["product", "quantity", "expiry"],
+    rest.map((s) => [s.name, s.pack.units * 2, food(s) && s.shelfLifeDays ? expiryAfter(Math.round(s.shelfLifeDays / 2)) : ""]),
   );
 
   const truthItems = buildTruth({ seed, catalogue, generated, quotes, festivals: generated.festivals });

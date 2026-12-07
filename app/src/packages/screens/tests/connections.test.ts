@@ -9,6 +9,7 @@ describe("the Connections page", () => {
     expect(connectionsPage({}).map((row) => [row.label, row.state, row.until])).toEqual([
       ["Telegram (Suppliers)", "not-yet", "Until then: Stockvia prepares each message and you send it on WhatsApp."],
       ["ILMU (reading replies)", "not-yet", "Until then: you type the prices from each reply."],
+      ["WhatsApp Business (Suppliers)", "not-yet", "Until then: Stockvia cannot send on WhatsApp itself; you send the prepared message."],
       ["Lalamove (transport)", "not-yet", "Until then: you book Lalamove in its app and tap Booked."],
       ["Billplz (paying Suppliers)", "not-yet", "Until then: you pay in your bank app and tap Paid."],
       ["HitPay (customers paying)", "not-yet", "Until then: pickup and door delivery, paid in person."],

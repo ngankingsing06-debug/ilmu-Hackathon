@@ -68,6 +68,31 @@ describe("starting in shop mode", () => {
     expect(() => register()).not.toThrow();
   });
 
+  it("a production shop refuses to start without STOCKVIA_SHOP_URL; a local run may go without it (review r2 nit)", async () => {
+    vi.stubEnv("STOCKVIA_MODE", "shop");
+    vi.stubEnv("SESSION_SECRET", SESSION);
+    vi.stubEnv("COOKIE_SECRET", COOKIE);
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("STOCKVIA_SHOP_URL", "");
+    const { register } = await import("../instrumentation");
+    expect(() => register()).toThrow(/STOCKVIA_SHOP_URL is missing/);
+    vi.stubEnv("STOCKVIA_SHOP_URL", "not a url");
+    expect(() => register()).toThrow(/STOCKVIA_SHOP_URL must be the shop's https:\/\/ address/);
+    vi.stubEnv("STOCKVIA_SHOP_URL", "https://kedai.example/shop");
+    expect(() => register()).not.toThrow();
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("STOCKVIA_SHOP_URL", "");
+    expect(() => register()).not.toThrow();
+  });
+
+  it("the shop's own origin comes from STOCKVIA_SHOP_URL, never a request header; locally it is localhost", async () => {
+    const { shopOriginFrom } = await import("./mode");
+    expect(shopOriginFrom({ STOCKVIA_SHOP_URL: "https://kedai.example/shop", NODE_ENV: "production" })).toBe("https://kedai.example");
+    expect(shopOriginFrom({ NODE_ENV: "development", PORT: "3999" })).toBe("http://localhost:3999");
+    expect(shopOriginFrom({ NODE_ENV: "development" })).toBe("http://localhost:3000");
+    expect(() => shopOriginFrom({ NODE_ENV: "production" })).toThrow(/STOCKVIA_SHOP_URL is missing/);
+  });
+
   it("refuses a mode it does not know, instead of quietly running the demo", async () => {
     vi.stubEnv("STOCKVIA_MODE", "shopp");
     const { register } = await import("../instrumentation");

@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { oldPurchasingPage } from "../../../old-purchasing";
 import { EveningSteps } from "../../../../../ui/owner/evening-steps";
 import { ReplyReader } from "../../../../../ui/owner/reply-reader";
 import { timeOf } from "../../../../../ui/owner/quote-format";
@@ -16,6 +17,7 @@ export const dynamic = "force-dynamic";
 // Read a Supplier's reply to the counter-offer (pic/stockvia-quotes-2).
 export default async function OwnerReadReplyPage({ params }: { params: Promise<{ negotiation: string }> }) {
   await requireRole("owner");
+  oldPurchasingPage();
   const id = Number((await params).negotiation);
   const owner = (await appStore()).owner();
   const [locale, negotiation] = await Promise.all([currentLanguage(), owner.purchasing.negotiation(id).catch(() => null)]);

@@ -13,7 +13,7 @@ const sample = generateSampleShop({ seed: DEFAULT_SEED });
 const RECENT = sample.files["receipts/receipts-2026-05-01_to_2026-12-04.csv"]!
   .split(/\r?\n/).filter((line, i) => i === 0 || line.split(",")[1]! >= "2026-09-25").join("\n");
 
-async function setUp() {
+async function setUp(options: { chats?: boolean } = {}) {
   const db = await openDb();
   const store = await openShopStore({ db, now: () => new Date("2026-12-05T21:00:00+08:00") });
   const setup = store.setup();
@@ -21,12 +21,15 @@ async function setUp() {
   await setup.itemsSheet(sample.files["setup/items.csv"]!, "2026-12-05");
   await setup.openingStock(sample.files["setup/opening-stock.csv"]!, "2026-12-05");
   await openBakery({ db, vision: mockVision({}), retail: true }).sales(OWNER).importPosCsv(RECENT);
-  const suppliers = await setup.chatSuppliers();
-  for (const [file, text] of Object.entries(sample.files).filter(([f]) => f.startsWith("chats/"))) {
-    const supplier = suppliers.find((s) => file.replace(/-/g, " ").includes(s.name.replace(/-/g, " ")))!;
-    await setup.importChat({ supplierId: supplier.id, fileName: file.split("/").at(-1)!, bytes: new TextEncoder().encode(text) });
-  }
-  return { db, store };
+  const importChats = async () => {
+    const suppliers = await setup.chatSuppliers();
+    for (const [file, text] of Object.entries(sample.files).filter(([f]) => f.startsWith("chats/"))) {
+      const supplier = suppliers.find((s) => file.replace(/-/g, " ").includes(s.name.replace(/-/g, " ")))!;
+      await setup.importChat({ supplierId: supplier.id, fileName: file.split("/").at(-1)!, bytes: new TextEncoder().encode(text) });
+    }
+  };
+  if (options.chats !== false) await importChats();
+  return { db, store, importChats };
 }
 
 describe("default limits: the last known price + 10%, confirmed in one tap", () => {
@@ -46,9 +49,10 @@ describe("default limits: the last known price + 10%, confirmed in one tap", () 
       expect(i.lastPrice).toBe(latest.get(i.ingredientId));
       expect(Math.abs(i.suggested! - i.lastPrice! * 1.1)).toBeLessThanOrEqual(0.05);
     }
-    // + 10%, to the nearest 10 sen: butter RM 11.60 → 12.76 → 12.80; the 25 kg sack RM 52.25 → 57.475 → 57.50.
+    // + 10%, to the nearest 10 sen: butter RM 11.83 (RM 473.20 a carton of 40; RM 11.60 is only "if 5 ctn and above",
+    // never the baseline: review r2 nit) → 13.013 → 13.00; the 25 kg sack RM 52.25 → 57.475 → 57.50.
     const at = (name: string) => before.items.find((i) => i.item === name)!;
-    expect([at("SMP-Lembu Emas Unsalted butter 250 g").lastPrice, at("SMP-Lembu Emas Unsalted butter 250 g").suggested]).toEqual([11.6, 12.8]);
+    expect([at("SMP-Lembu Emas Unsalted butter 250 g").lastPrice, at("SMP-Lembu Emas Unsalted butter 250 g").suggested]).toEqual([11.83, 13]);
     expect([at("SMP-Bintang Gandum Plain flour 25 kg sack").lastPrice, at("SMP-Bintang Gandum Plain flour 25 kg sack").suggested]).toEqual([52.25, 57.5]);
     expect(before.unpriced).toEqual(before.items.filter((i) => !i.contract && !latest.has(i.ingredientId)).map((i) => i.item));
 
@@ -79,10 +83,52 @@ describe("default limits: the last known price + 10%, confirmed in one tap", () 
     const lines = buy.orders.flatMap((o) => o.lines).filter((l) => known.has(l.ingredient));
     expect(lines.length).toBeGreaterThan(0);
     expect(lines.filter((l) => l.unitPrice === null).map((l) => l.ingredient)).toEqual([]);
-    // The one item no chat prices (the jam tub) is named, and the rest still add up: not a bare "price unknown".
-    expect(buy.total).toBeNull();
-    expect(buy.unpriced).toEqual(["SMP-Mak Teh Pineapple jam 500 g tub"]);
+    // Items no chat prices are named, and the rest still add up: not a bare "price unknown". (Which items are
+    // on tonight's list depends on the sample's sales, so the list is computed, not typed in.)
+    const unpriced = buy.orders.flatMap((o) => o.lines).filter((l) => !known.has(l.ingredient)).map((l) => l.ingredient);
+    expect([...(buy.unpriced ?? [])].sort()).toEqual([...unpriced].sort());
+    expect(buy.total === null).toBe(unpriced.length > 0);
     const goods = buy.orders.flatMap((o) => o.lines).reduce((n, l) => n + l.quantity * (l.unitPrice ?? 0), 0);
     expect(buy.pricedSoFar!).toBeGreaterThanOrEqual(Math.round(goods * 100) / 100 - 0.01);
+  });
+
+  test("a Buy list opened before the chats were imported is priced after the import (review r2 I-4)", async () => {
+    const { store, importChats } = await setUp({ chats: false });
+    const before = await store.owner().whatToBuy();
+    expect(before.orders.flatMap((o) => o.lines).length).toBeGreaterThan(0);
+    expect(before.unpriced?.length).toBeGreaterThan(1);
+    expect(before.pricedSoFar).toBe(0);
+
+    await importChats();
+    // The next page load (a new request: the Owner's memory comes from the database again).
+    const after = await store.owner().whatToBuy();
+    expect(after.unpriced?.length ?? 0).toBeLessThan(before.unpriced!.length);
+    expect(after.pricedSoFar).toBeGreaterThan(0);
+  });
+
+  test("a limit saved and confirmed keeps the Buy list's prices and the Owner's edits (review r2 I-4)", async () => {
+    const { store } = await setUp();
+    const owner = store.owner();
+    const first = await owner.whatToBuy();
+    const line = first.orders.flatMap((o) => o.lines).find((l) => l.unitPrice !== null)!;
+    await owner.setBuyQuantity(line.id, line.quantity + line.packSize);
+    await store.owner().purchasing.confirmSuggestedLimits();
+    const again = await store.owner().whatToBuy();
+    expect(again.unpriced ?? []).toEqual(first.unpriced ?? []);
+    expect(again.pricedSoFar).toBeGreaterThan(0);
+    expect(again.orders.flatMap((o) => o.lines).find((l) => l.ingredient === line.ingredient)!.quantity).toBe(line.quantity + line.packSize);
+  });
+
+  test("stock that changes in place (the Owner keeps a held extra: decide_extra adds it to the received row) moves the Buy list", async () => {
+    const { db, store } = await setUp();
+    const first = await store.owner().whatToBuy();
+    const line = first.orders.flatMap((o) => o.lines).find((l) => l.quantity > 0)!;
+    // What decide_extra does on Keep: the received movement's quantity grows; no new row.
+    await db.as(OWNER).query(
+      `update stock_movements set quantity = quantity + 100000 where id = (select max(m.id) from stock_movements m join ingredients i on i.id = m.ingredient_id where i.name = $1)`,
+      [line.ingredient],
+    );
+    const again = await store.owner().whatToBuy();
+    expect(again.orders.flatMap((o) => o.lines).find((l) => l.ingredient === line.ingredient)).toBeUndefined();
   });
 });

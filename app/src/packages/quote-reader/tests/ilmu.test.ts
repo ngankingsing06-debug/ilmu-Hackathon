@@ -21,7 +21,7 @@ function fakeFetch(answers: (string | number)[]) {
 const GOOD = JSON.stringify({
   unitPrice: { value: 9.6, evidence: "RM9.60/pcs" },
   quantity: { value: 12, evidence: "for 12" },
-  arrivesOn: { value: "2026-12-01", evidence: "Tuesday morning" },
+  arrivesOn: { value: "2026-12-01", evidence: "Can send Tuesday morning" },
 });
 
 describe("reading a Supplier's reply with ILMU", () => {

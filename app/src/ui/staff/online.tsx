@@ -68,7 +68,8 @@ function Lines({ order, t }: { order: StaffOrder; t: T }) {
 export function OnlineList({ locale, orders, now }: { locale: Locale; orders: StaffOrder[]; now: string }) {
   const t: T = (text, values) => translate(locale, text, values);
   const at = new Date(now);
-  const pickups = orders.filter((o) => o.kind === "pickup" && o.status === "awaiting_payment_at_pickup");
+  // Q57: a pickup paid online is still a pickup to set aside and hand over (nothing to collect).
+  const pickups = orders.filter((o) => o.kind === "pickup" && (o.status === "awaiting_payment_at_pickup" || o.status === "paid"));
   const doors = orders.filter((o) => o.kind === "door" && (o.status === "awaiting_payment_at_door" || o.status === "on_run" || (o.status === "handed_over" && !o.rungUpAt)));
   const back = orders.filter((o) => o.putBack);
   // Paid online (ticket 12): to pack, then to hand to the rider or the courier. Nothing to collect, so no amount.
@@ -95,10 +96,10 @@ export function OnlineList({ locale, orders, now }: { locale: Locale; orders: St
         <section key={o.orderNumber} className="card white stack" aria-label={o.orderNumber}>
           <div className="card-head">
             <h2 className="heading">{o.orderNumber} · {t(units(o) === 1 ? "{count} item" : "{count} items", { count: units(o) })}</h2>
-            <span className="chip line-chip">{t("Not paid · pickup")}</span>
+            <span className="chip line-chip">{t(o.tender === "online" ? "Paid online · pickup" : "Not paid · pickup")}</span>
           </div>
           <p className="caption">
-            {o.contact ? t("{name} picks up by {time} {day} and pays at the counter", { name: o.contact.name, time: timeOf(o.holdUntil, locale), day: dayOf(o.holdUntil, at, locale) }) : ""}
+            {o.contact ? t(o.tender === "online" ? "{name} picks up by {time} {day}: paid online, nothing to collect" : "{name} picks up by {time} {day} and pays at the counter", { name: o.contact.name, time: timeOf(o.holdUntil, locale), day: dayOf(o.holdUntil, at, locale) }) : ""}
             <span style={{ display: "block" }}>{itemsLine(o)}</span>
           </p>
           {o.shortNote && <p className="caption">{t("Marked short: {item}", { item: o.shortNote })}</p>}
@@ -152,15 +153,17 @@ export function PickupOrder({ locale, order, now, act }: { locale: Locale; order
   const t: T = (text, values) => translate(locale, text, values);
   const at = new Date(now);
   const keys = posKeys(order);
+  // Paid online before pickup (Q57): rung up as "Online" at handover, no tender to choose.
+  const prepaid = order.tender === "online";
   if (order.putBack) return <PutBack locale={locale} order={order} act={act} />;
   return (
     <>
       <section className="card white stack online-order">
         <div className="card-head">
           <h2 className="heading">{order.contact?.name ?? order.orderNumber} · {t("by {time} {day}", { time: timeOf(order.holdUntil, locale), day: dayOf(order.holdUntil, at, locale) })}</h2>
-          <span className="chip line-chip">{t("Not paid")}</span>
+          <span className="chip line-chip">{t(prepaid ? "Paid online" : "Not paid")}</span>
         </div>
-        <Collect order={order} t={t} />
+        {prepaid ? <span className="strong">{t("Paid online: nothing to collect")}</span> : <Collect order={order} t={t} />}
         {keys.length > 0 && <p className="caption">{t("Ring the set up with POS key {keys}", { keys: keys.join(", ") })}</p>}
         <p className="caption">
           {order.setAsideAt ? t("Set aside ✓ {time}", { time: timeOf(order.setAsideAt, locale) }) : t("Not set aside yet.")}{" · "}
@@ -174,21 +177,25 @@ export function PickupOrder({ locale, order, now, act }: { locale: Locale; order
         <form action={act} className="card white stack">
           <input type="hidden" name="order" value={order.orderNumber} />
           <input type="hidden" name="event" value="hand_over" />
-          <fieldset className="online-tender">
-            <legend className="heading">{t("How did the customer pay?")}</legend>
-            {(["cash", "duitnow_at_counter", "card_at_counter"] as const).map((tender) => (
-              <label key={tender} className="chip-select line"><input type="radio" name="tender" value={tender} required /> {t(TENDER_WORDS[tender])}</label>
-            ))}
-          </fieldset>
+          {!prepaid && (
+            <fieldset className="online-tender">
+              <legend className="heading">{t("How did the customer pay?")}</legend>
+              {(["cash", "duitnow_at_counter", "card_at_counter"] as const).map((tender) => (
+                <label key={tender} className="chip-select line"><input type="radio" name="tender" value={tender} required /> {t(TENDER_WORDS[tender])}</label>
+              ))}
+            </fieldset>
+          )}
           <label className="online-check">
             <input type="checkbox" name="rungUp" value="true" required />
-            <span><span className="strong">{t("Rung up in the POS with how the customer paid")}</span><span className="caption" style={{ display: "block" }}>{t("{order} in the POS note, so the sale is counted once", { order: order.orderNumber })}</span></span>
+            <span><span className="strong">{t(prepaid ? "Rung up in the POS as “Online”" : "Rung up in the POS with how the customer paid")}</span><span className="caption" style={{ display: "block" }}>{t("{order} in the POS note, so the sale is counted once", { order: order.orderNumber })}</span></span>
           </label>
           <button type="submit" className="btn primary">{t("Handed over")}</button>
         </form>
       )}
       <Short locale={locale} order={order} act={act} />
-      <p className="card dashed caption">{t("If the customer doesn't come, the hold ends at {time} {day} by itself; then put the items back on the shelf.", { time: timeOf(order.holdUntil, locale), day: dayOf(order.holdUntil, at, locale) })}</p>
+      <p className="card dashed caption">{t(prepaid
+        ? "If the customer doesn't come, the hold ends at {time} {day} by itself; then put the items back on the shelf. The Owner refunds the payment."
+        : "If the customer doesn't come, the hold ends at {time} {day} by itself; then put the items back on the shelf.", { time: timeOf(order.holdUntil, locale), day: dayOf(order.holdUntil, at, locale) })}</p>
     </>
   );
 }

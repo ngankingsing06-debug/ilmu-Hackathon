@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { money } from "../../../../ui/owner/format";
 import { wordsFor } from "../../../errors";
 import { requireRole } from "../../../session";
 import { shopFulfilment } from "../../../store";
@@ -46,9 +47,9 @@ const datesOf = (form: FormData) =>
 
 const bookedIn = (r: { due: number; again: boolean; payment: { status: string } | null }): Exclude<ActResult, null | { error: string }> =>
   r.again ? { done: "Already booked in: nothing changed." }
-    : r.payment?.status === "submitted" ? { done: "Booked in. Billplz is paying RM {due}.", values: { due: r.due.toFixed(2) } }
+    : r.payment?.status === "submitted" ? { done: "Booked in. Billplz is paying RM {due}.", values: { due: money(r.due) } }
     : !r.payment ? { done: "Booked in. More arrived than you ordered: keep it or send it back, then payment follows." }
-    : { done: "Booked in. RM {due} is due for what you accepted.", values: { due: r.due.toFixed(2) } };
+    : { done: "Booked in. RM {due} is due for what you accepted.", values: { due: money(r.due) } };
 
 export async function bookedByHand(_previous: ActResult, form: FormData): Promise<ActResult> {
   return act(form, async (order) => {
@@ -76,7 +77,7 @@ export async function decideExtra(_previous: ActResult, form: FormData): Promise
   return act(form, async (order) => {
     const keep = form.get("decision") === "keep";
     const r = await (await orders()).decideExtra(order, Number(form.get("item")), keep ? "keep" : "return");
-    const due = { due: r.due.toFixed(2) };
+    const due = { due: money(r.due) };
     if (!r.payment) return { done: keep ? "Kept. Decide the other extra items, then payment follows." : "Sending it back. Decide the other extra items, then payment follows." };
     return r.payment.status === "submitted"
       ? { done: keep ? "Kept. Billplz is paying RM {due}." : "Sending it back. Billplz is paying RM {due}.", values: due }

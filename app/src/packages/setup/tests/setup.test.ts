@@ -87,4 +87,8 @@ describe("setting the sample shop up from its files", () => {
     expect(() => parseItemsSheet("product,unit,pack_size,supplier,units_per_pack\nFlour,bag,1,A,1\n")).toThrow(/Line 2: unit "bag"/);
     expect(() => parseSuppliersSheet("supplier,whatsapp,lead_days,order_cycle_days\nA,12,1,7\n")).toThrow(/Line 2: WhatsApp/);
   });
+
+  test("a local WhatsApp number is kept as WhatsApp writes it, 60… (review r1, I-6)", () => {
+    expect(parseSuppliersSheet("supplier,whatsapp,lead_days,order_cycle_days\nA,011-1000 003,1,7\nB,+60 12 345 6789,1,7\n").map((r) => r.whatsapp)).toEqual(["60111000003", "60123456789"]);
+  });
 });

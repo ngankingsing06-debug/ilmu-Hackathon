@@ -1,0 +1,283 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="board.css"><title>Trust ladder and less waste</title>
+<style>
+.board { width: 3444px; }
+.btn.small, .btn.secondary { padding: 14px 10px; line-height: 20px; }
+.rule { font-size: 14px; line-height: 20px; color: var(--black); }
+.rule li { margin: 0 0 6px 18px; }
+.step2 { display:flex; align-items:center; gap:10px; }
+.pm { width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid var(--navy); display:flex; align-items:center; justify-content:center; font-weight:800; color: var(--navy); }
+.btn.primary:not(.small) { padding: 17px 10px; }
+.chip, .top .tag { font-size: 12px !important; }
+.stat { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
+.bar { display: flex; gap: 3px; margin: 6px 0 2px; }
+.bar div { flex: 1; height: 8px; border-radius: 4px; background: var(--gray-100); }
+.bar div.on { background: var(--navy); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.wa { background: #fff; border: 1px solid var(--gray-100); border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 18px; }
+.price { font-weight: 800; }
+.old { text-decoration: line-through; color: var(--gray-600); font-weight: 500; font-size: 12px; }
+.kg { font-size: 26px; font-weight: 800; line-height: 30px; color: var(--navy); }
+.sw { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; color: var(--navy); }
+.toggle { width: 42px; height: 24px; border-radius: 12px; background: var(--navy); position: relative; flex: 0 0 42px; }
+.toggle::after { content: ''; position: absolute; right: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--gold); }
+.field { background: #fff; border: 1.5px solid var(--gray-500); border-radius: 12px; padding: 9px 12px; margin-bottom: 6px; display: flex; justify-content: space-between; font-size: 13px; }
+.field .cap { font-size: 12px; }
+</style></head>
+<body><div class="board">
+
+<!-- 44 Suppliers with track record -->
+<div class="col"><div class="label">44 · Owner · Suppliers: each one's track record</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <div class="crumb">‹ Manage</div>
+    <h1>Suppliers</h1>
+    <div class="cap" style="margin:-4px 0 8px">You may allow a Supplier after 5 replies in a row read right.</div>
+    <div class="card gold">
+      <div class="row"><span class="strong">Supplier B</span><span class="chip navy">Orders by itself</span></div>
+      <div class="cap mt">Telegram ✓ · butter, chocolate · 7 in a row read right · next Yes check: order 3 of 5</div>
+      <div class="cap">Last check: delivery of Thu 3 Dec matched what they wrote ✓</div>
+      <div class="btn secondary">Stop: every order waits for me</div>
+    </div>
+    <div class="card focus">
+      <div class="row"><span class="strong">Supplier A</span><span class="cap">5 of 5</span></div>
+      <div class="bar"><div class="on"></div><div class="on"></div><div class="on"></div><div class="on"></div><div class="on"></div></div>
+      <div class="cap">Telegram ✓ · tins, boards · read right 5 times in a row</div>
+      <div class="btn primary small">Let Stockvia order from A ›</div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="strong">Supplier D</span><span class="cap">4 of 5</span></div>
+      <div class="bar"><div class="on"></div><div class="on"></div><div class="on"></div><div class="on"></div><div></div></div>
+      <div class="cap">Flour, sugar · every order waits for your Yes for now</div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="strong">Supplier C</span><span class="cap">0 of 5</span></div>
+      <div class="bar"><div></div><div></div><div></div><div></div><div></div></div>
+      <div class="cap">Back to 0: you marked cocoa powder 1 kg as read wrong (RM 25.00, it was RM 52.00) on Mon 7 Dec.</div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="strong">Automatic sending</span><span class="sw">On <span class="toggle"></span></span></div>
+      <div class="cap mt">Off: nothing goes out. When you turn it on again, you see each order and message that waited and choose Send or Cancel. Only a Supplier on Telegram can be allowed.</div>
+    </div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><span>Orders</span><b>Manage</b></div>
+</div></div>
+
+<!-- 45 Promote -->
+<div class="col"><div class="label">45 · Owner · allow one Supplier: what it means</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <div class="crumb">‹ Suppliers</div>
+    <h1>Let Stockvia order from Supplier A?</h1>
+    <div class="card">
+      <div class="strong">Without asking you, only when</div>
+      <ul class="rule mt">
+        <li>A's offer is the <b>best of the round</b>, after every Supplier asked has replied or the round closed (12 shop hours after asking, as for reminders);</li>
+        <li>nothing was held: <b>one held line and the whole order waits</b>;</li>
+        <li>the order is at most <b>RM 600</b>, and all of Stockvia's own orders this week stay under <b>RM 1,500</b>.</li>
+      </ul>
+      <div class="cap">Both amounts and the round's hours are for all Suppliers (week = Mon–Sun): Manage → Limits.</div>
+    </div>
+    <div class="card">
+      <div class="strong">Each order is checked when it arrives</div>
+      <div class="rule mt">If the delivery differs from what A wrote, you say why: Stockvia read it wrong (A goes back to 0), or A changed it or delivered short (A keeps its count). Every 5th order still asks your Yes.</div>
+    </div>
+    <div class="card gold">
+      <div class="strong">It stops by itself</div>
+      <div class="rule mt">One wrong reading and A is back to 0 of 5: every order waits for your Yes again, including any being negotiated.</div>
+    </div>
+    <div class="grid2"><div class="btn primary" style="margin:0">Yes, allow</div><div class="btn secondary" style="margin:0;padding:17px 10px">Not now</div></div>
+  </div>
+  <div class="tabs"><span>Today</span><span>Restock</span><span>Orders</span><b>Manage</b></div>
+</div></div>
+
+<!-- 46 Ordered without the Yes -->
+<div class="col"><div class="label">46 · Owner · Today: ordered without the Yes</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <h1>Good morning</h1>
+    <div class="card gold">
+      <div class="cap strong" style="color:var(--navy)">Ordered by Stockvia, no Yes needed</div>
+      <div class="row"><span class="strong">Supplier B</span><span class="price">RM 239.20</span></div>
+      <div class="cap mt" style="color:var(--black)">Dark chocolate 500 g × 8 at RM 17.30 · milk chocolate 500 g × 6 at RM 16.80 · delivers Thu</div>
+      <div class="cap mt">Round closed 9:00 am, best of 3 replies. Butter is not on it: the 12 in stock cover sales to Thu 17 Dec. Sent 9:14 am.</div>
+      <div class="grid2 mt"><div class="btn secondary small" style="margin:0">Read wrong</div><div class="btn secondary small" style="margin:0">Cancel order</div></div>
+      <div class="cap mt">Each shows a message to B; Stockvia sends it on Telegram when you tap Send. "Read wrong" also puts B back to 0.</div>
+    </div>
+    <div class="card amber">
+      <div class="row"><span class="strong">! Supplier A</span><span class="price">RM 687.00</span></div>
+      <div class="cap mt" style="color:var(--black)">8" round tins × 30 at RM 14.90 · 8" boards × 20 packs at RM 12.00 · you collect</div>
+      <div class="cap mt" style="color:var(--black)">Over your RM 600 limit for one order. Held for you.</div>
+      <div class="grid2 mt"><div class="btn primary small" style="margin:0">Yes, order anyway</div><div class="btn secondary small" style="margin:0">No</div></div>
+    </div>
+    <div class="card amber">
+      <div class="row"><span class="strong">! Supplier C · cocoa powder 1 kg</span><span>›</span></div>
+      <div class="cap mt" style="color:var(--black)">They now ask RM 54.00, more than the RM 52.00 agreed. Their whole order waits for you.</div>
+    </div>
+  </div>
+  <div class="tabs"><b>Today</b><span>Restock</span><span>Orders</span><span>Manage</span></div>
+</div></div>
+
+<!-- 47 Shift report -->
+<div class="col"><div class="label">47 · Owner · shift report: what it did, the track records</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <div class="crumb">‹ Today</div>
+    <h1>While you were away</h1>
+    <div class="card">
+      <div class="row"><span>Replies read</span><span class="strong">5</span></div>
+      <div class="row"><span>Ordered by Stockvia</span><span class="strong">1 · RM 239.20</span></div>
+      <div class="cap">Supplier B, best of 3 replies</div>
+      <div class="row mt"><span>Its orders this week</span><span class="strong">RM 239 of 1,500</span></div>
+      <div class="cap">Stockvia's own orders, all Suppliers together: RM 239.20</div>
+      <div class="row mt"><span>Waiting for your Yes</span><span class="strong">2</span></div>
+      <div class="cap">Supplier A, over RM 600 · Supplier C, a price held</div>
+      <div class="row mt"><span>Your Yes taps saved this week</span><span class="strong">1</span></div>
+    </div>
+    <h2>Track records</h2>
+    <div class="card">
+      <div class="row"><span>Supplier B</span><span class="strong">orders by itself · 7</span></div>
+      <div class="row"><span>Supplier A</span><span class="strong">5 of 5 · you can allow</span></div>
+      <div class="row"><span>Supplier D</span><span>4 of 5</span></div>
+      <div class="row"><span>Supplier C</span><span>0 of 5 (read wrong)</span></div>
+    </div>
+    <div class="note">How it counts: one reply is one reading. It counts when you say Yes to it unchanged, or confirm a held reading unchanged. A delivery that matches what they wrote counts too. "Read wrong" puts the Supplier back to 0; a short delivery does not. Asking for a better price, or saying No, changes nothing.</div>
+  </div>
+  <div class="tabs"><b>Today</b><span>Restock</span><span>Orders</span><span>Manage</span></div>
+</div></div>
+
+<!-- 48 Near expiry suggestions -->
+<div class="col"><div class="label">48 · Owner · Today: stock near its date</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <div class="crumb">‹ Today</div>
+    <h1>Sell before it expires</h1>
+    <div class="card gold">
+      <div class="row"><span class="strong">Butter 250 g · 12 left</span><span class="cap">10 days · Thu 17 Dec</span></div>
+      <div class="cap mt" style="color:var(--black)">At usual sales 7 go before then; <b>5 would be left</b>. Clear just those 5:</div>
+      <div class="row mt"><span>Clearance price</span><span><span class="old">RM 10.50</span> <span class="price">RM 8.90</span></span></div>
+      <div class="cap">Above the RM 7.60 you paid for this batch</div>
+      <div class="btn primary small">Clear these 5 ›</div>
+      <div class="cap mt">Add the key CLR-BUTTER at RM 8.90 in your POS, then Done; the Staff stick the labels. Also on the shop page, with its date.</div>
+    </div>
+    <div class="card gold">
+      <div class="row"><span class="strong">Cream 1 L · 4 left</span><span class="cap">3 days · Thu 10 Dec</span></div>
+      <div class="cap mt" style="color:var(--black)">At usual sales (1 a week) <b>none go</b> before then, so a clearance price alone would not clear them.</div>
+      <div class="row mt"><span>Set with dark chocolate 500 g</span><span class="price">RM 31.90</span></div>
+      <div class="cap">Usually RM 37.80: 16% off (clearance sets may pass your 5% limit, never below cost) · cost RM 29.30, you keep RM 2.60 · chocolate: 9 in stock · key CLR-SET-CREAM</div>
+      <div class="grid2 mt"><div class="btn secondary small" style="margin:0">Make the set ›</div><div class="btn secondary small" style="margin:0">Donate ›</div></div>
+    </div>
+    <div class="card amber">
+      <div class="row"><span class="strong">Plain flour 1 kg · 2 left</span><span class="cap">expired yesterday</span></div>
+      <div class="cap mt" style="color:var(--black)">Past its date: not for sale or donation. Staff record it as thrown away.</div>
+    </div>
+    <div class="note">Clearance from 10 days left; a set or donation from 5; donation only while 3+ remain (you can change these). Never below cost. Goods sell through their date; the day after, Staff pull them.</div>
+  </div>
+  <div class="tabs"><b>Today</b><span>Restock</span><span>Orders</span><span>Manage</span></div>
+</div></div>
+
+<!-- 49 Donation message -->
+<div class="col"><div class="label">49 · Owner · donate: a prepared message, you send it</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <div class="crumb">‹ Sell before it expires</div>
+    <h1>Donate to a food bank</h1>
+    <div class="card">
+      <div class="strong">Your food bank (added once)</div>
+      <div class="field mt"><span>Name</span><span class="strong">Food Aid Foundation</span></div>
+      <div class="field"><span>WhatsApp</span><span class="strong">added ✓</span></div>
+      <div class="field" style="margin-bottom:0"><span>Days they need before the date</span><span class="strong">2</span></div>
+      <div class="cap mt">Klang Valley food banks that take shop stock: Food Aid Foundation, The Lost Food Project, Kechara Soup Kitchen. Ask yours once what they take.</div>
+    </div>
+    <div class="wa">Hi, this is Bakeware Corner SS2. We can give <b>4 × cream 1 L</b> (about 4 kg), sealed, kept chilled, <b>expires Thu 10 Dec</b>. Pickup by <b>Tue 8 Dec, 6 pm</b>, or we drop it off chilled. Can you take it?</div>
+    <div class="btn primary">Send from my WhatsApp</div>
+    <div class="strong" style="margin-top:12px">When it is collected</div>
+    <div class="step2 mt"><div class="pm">−</div><div class="strong" style="flex:1;text-align:center">Took 4 of 4</div><div class="pm">+</div></div>
+    <div class="btn secondary small">Donated ✓</div>
+    <div class="cap mt">Fewer taken: the rest goes back to the list. No reply by Tue noon, or not collected by 6 pm: back on the list. Recorded as donated, about 4 kg (1 L ≈ 1 kg), RM 48.00 at what you paid.</div>
+  </div>
+  <div class="tabs"><b>Today</b><span>Restock</span><span>Orders</span><span>Manage</span></div>
+</div></div>
+
+<!-- 50 What happened -->
+<div class="col"><div class="label">50 · Owner · what happened to one batch</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <div class="crumb">‹ Less waste</div>
+    <h1>Butter 250 g · batch to 17 Dec</h1>
+    <div class="card">
+      <div class="stat"><span>Came in (RM 7.60 each)</span><span class="strong">24</span></div>
+      <div class="stat"><span>Sold at full price</span><span>16</span></div>
+      <div class="stat"><span>Sold on the clearance key</span><span class="strong">5</span></div>
+      <div class="stat"><span>Thrown away (Staff)</span><span class="strong">3</span></div>
+      <div class="sep"></div>
+      <div class="stat"><span>Saved from waste</span><span class="strong">5 · 1.25 kg · RM 38.00</span></div>
+      <div class="stat"><span>Wasted</span><span>3 · 0.75 kg · RM 22.80</span></div>
+      <div class="stat"><span>Price given up to clear</span><span>RM 8.00</span></div>
+      <div class="stat"><span class="cap">Expected left 5 → cleared 5, thrown 3</span><span class="cap">full-price sales were 4, not 7</span></div>
+    </div>
+    <div class="note">Saved counts only what would have been left: the clearance key sells just those 5 (some buyers might have paid full price). Clearance-key and set sales come from the POS; a donation is your tap; thrown away is the Staff's Waste record. Which batch a full-price sale came from is worked out first-expired-first-out. RM is what you paid for this batch.</div>
+  </div>
+  <div class="tabs"><b>Today</b><span>Restock</span><span>Orders</span><span>Manage</span></div>
+</div></div>
+
+<!-- 51 Less waste card + export -->
+<div class="col"><div class="label">51 · Owner · Today: Less waste card, ESG export</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Owner</small></div>
+  <div class="body">
+    <h1>Good morning</h1>
+    <div class="cap" style="margin:-6px 0 8px">Mon 21 Dec</div>
+    <div class="card gold">
+      <div class="strong">Less waste · 1–20 Dec</div>
+      <div class="row mt"><span class="kg">5.25 kg</span><span class="kg">RM 86.00</span></div>
+      <div class="cap">kept out of the bin, at what you paid (not profit)</div>
+      <div class="sep"></div>
+      <div class="stat"><span>On clearance keys</span><span>1.25 kg · RM 38.00</span></div>
+      <div class="stat"><span>Sold in clearance sets</span><span>0 kg</span></div>
+      <div class="stat"><span>Donated</span><span>4.0 kg · RM 48.00</span></div>
+      <div class="stat"><span>Thrown away</span><span>2.75 kg · RM 29.20</span></div>
+      <div class="cap">Butter 5 cleared; cream 4 donated; 2 flour 1 kg and 3 butter thrown away. Price given up to clear: RM 8.00.</div>
+      <div class="btn secondary small">See each batch ›</div>
+    </div>
+    <div class="btn secondary">Export ESG summary (CSV)</div>
+    <div class="cap mt">By month: kg and RM by outcome, each donation with its food bank and date. No CO2e: no Malaysian factor for food waste was found, so none is made up.</div>
+  </div>
+  <div class="tabs"><b>Today</b><span>Restock</span><span>Orders</span><span>Manage</span></div>
+</div></div>
+
+<!-- 52 Staff tasks -->
+<div class="col"><div class="label">52 · Staff · today's tasks from the Owner (no amounts)</div>
+<div class="phone">
+  <div class="top">Stockvia <small>Staff</small></div>
+  <div class="body">
+    <h1>Today</h1>
+    <div class="card gold">
+      <div class="strong">Stick clearance labels</div>
+      <div class="cap mt" style="color:var(--black)">On butter 250 g dated <b>17 Dec</b>: the labels the Owner printed. They ring up on the key CLR-BUTTER.</div>
+      <div class="btn primary small">Done</div>
+    </div>
+    <div class="card gold">
+      <div class="strong">Food bank pickup, Tue 6 pm</div>
+      <div class="cap mt" style="color:var(--black)">Food Aid Foundation collects cream 1 L dated <b>10 Dec</b>, set aside by the Owner. Keep it chilled.</div>
+      <div class="btn secondary small">Handed over</div>
+    </div>
+    <div class="state">Fri 18 Dec, the day after the date</div>
+    <div class="card amber">
+      <div class="strong">Pull butter 250 g dated 17 Dec</div>
+      <div class="cap mt" style="color:var(--black)">Take every pack with this date off the shelf and record it as thrown away (Expired). The Owner removes the CLR-BUTTER key.</div>
+      <div class="btn primary small">Record thrown away</div>
+    </div>
+    <div class="note">Staff see dates and tasks, never how many are left or any price (as in use-first).</div>
+  </div>
+  <div class="tabs"><b>Today</b><span>Receive</span><span>Orders</span><span>Use first</span></div>
+</div></div>
+
+</div></body></html>

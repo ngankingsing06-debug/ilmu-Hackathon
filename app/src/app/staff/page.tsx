@@ -6,7 +6,9 @@ import { TabBar } from "../../ui/tabbar";
 import { ThrowAway } from "../../ui/throw-away";
 import { dayLabel, shortDay } from "../../ui/thumbs";
 import { ProductPhoto } from "../../ui/product-photo";
-import { appStore, shopAlerts, shopOnline } from "../store";
+import { appStore, shopAlerts, shopOnline, shopStaffWaste } from "../store";
+import { WasteTasks } from "../../ui/staff/waste-tasks";
+import { wasteTaskDone } from "./waste-actions";
 import { PushAlerts } from "../../ui/push-alerts";
 import { pushState, subscribePush, testPush, unsubscribePush } from "../push-actions";
 import { currentLanguage } from "../language";
@@ -28,6 +30,9 @@ export default async function StaffHomePage({ searchParams }: { searchParams: Pr
   // The real shop: the customer shop's orders waiting for Staff (ticket real-shop/11).
   const online = await shopOnline();
   const onlineOrders = online ? (await online.staff(home.staffName).orders()).length : 0;
+  // The real shop: today's tasks from the Owner's Less waste (design 52; ticket real-shop/20): dates only, no amounts.
+  const wasteTasks = await shopStaffWaste(home.staffName);
+  const tasks = wasteTasks ? await wasteTasks.tasks() : [];
 
   return (
     <main>
@@ -55,6 +60,7 @@ export default async function StaffHomePage({ searchParams }: { searchParams: Pr
             <Link href="/staff/online" className="btn sm" style={{ marginTop: 12 }}><Text>{"Open online orders"}</Text> <Icon name="right" /></Link>
           </section>
         )}
+        <WasteTasks locale={locale} tasks={tasks} done={wasteTaskDone} />
         <section className="card black">
           <div className="card-head">
             <h2 className="heading with-icon">
@@ -100,7 +106,7 @@ export default async function StaffHomePage({ searchParams }: { searchParams: Pr
           </ul>
         </section>
 
-        <section className="card">
+        <section className="card" id="stock-rotation">
           <h2 className="heading with-icon">
             <Icon name="clock" size={18} />
             <Text>{"Stock rotation"}</Text>

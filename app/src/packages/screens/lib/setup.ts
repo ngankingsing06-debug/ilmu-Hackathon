@@ -161,7 +161,8 @@ export function setupScreens(bakery: Bakery, db: Db, options: {
   return {
     async imports() {
       const now = Date.parse(options.now());
-      return (await sales().imports(days(7))).map((i) => ({ ...i, canUndo: i.undoUntil !== null && Date.parse(i.undoUntil) > now }));
+      // A connected POS brings sales in all day: its checks are on Connections (design 40), not one line each here.
+      return (await sales().imports(days(7))).filter((i) => i.source !== "pos").map((i) => ({ ...i, canUndo: i.undoUntil !== null && Date.parse(i.undoUntil) > now }));
     },
     async undoImport(id) {
       const done = await sales().undoImport(id, options.now());

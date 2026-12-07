@@ -8,12 +8,13 @@
 import { kitFrontFor } from "../../festival-kits/front.js";
 import type { Bakery } from "../../day/index.js";
 import { OWNER, type Db } from "../../db/index.js";
+import { parsePushSubscription } from "../../push/index.js";
 import { sampleDataFor } from "../../sample-data/index.js";
 import type { ConnectionStatus, WebhookRequest } from "../../connections/index.js";
 import {
   bookRider, onlineCheckoutFor, ownerPaymentsFor, type CheckoutPorts, type OnlineCheckout, type OwnerPayments, type RiderResult, type ShopOrigin,
   countingFor, ownerOnlineFor, shareMessage, shopFrontFor, staffOnlineFor,
-  type CountCheck, type DoorPayment, type MatchRun, type OnlineOrderRow, type OwnerOnline, type ShareLocale, type ShareMessage, type ShopFront, type ShopProduct, type ShopSettings, type StaffOnline,
+  type CountCheck, type DoorPayment, type MatchRun, type OnlineOrderRow, type OwnerOnline, type ShareLocale, type ShareMessage, type ShopFront, type ShopProduct, type ShopSettings, type StaffOnline, type StaffEvent, type StaffOrder,
 } from "../../customer-shop/index.js";
 
 export interface OwnerOnlineHome {
@@ -69,11 +70,14 @@ export interface OwnerPaymentScreens {
 }
 
 /** Checkout with online payment on, as the customer page uses it (no session). */
-export type ShopCheckout = Pick<OnlineCheckout, "quotes" | "placeAndPay" | "payLink" | "check">;
+export type ShopCheckout = Pick<OnlineCheckout, "quotes" | "placeAndPay" | "pickupAndPay" | "payLink" | "check">;
 
 export interface OnlineShop {
   /** The customer page: no session; every read and the order itself run as the customer role. */
-  readonly front: ShopFront;
+  readonly front: Omit<ShopFront, "alerts"> & {
+    /** The customer's order alerts (Q56): the browser's subscription as it sent it, checked here (known push services only). */
+    alerts(token: string, action: "state" | "on" | "off", subscription: unknown, locale: string): Promise<boolean>;
+  };
   /** Delivery options and HitPay (ticket 12): no model call anywhere in it. */
   readonly checkout: ShopCheckout;
   /** HitPay's signed notification (api/hooks/hitpay): the only other way an order becomes paid. */
@@ -90,6 +94,18 @@ export interface OnlineShop {
   matchPos(): Promise<MatchRun>;
 }
 
+/**
+ * Which customer alert a Staff tap means (Q56): set aside for a pickup is "ready"; a door run starting, a parcel
+ * handed to the courier, or a Lalamove rider booked after packing is "on its way". Anything else: none.
+ */
+export function customerAlertFor(event: StaffEvent, after: StaffOrder): "ready" | "on_the_way" | null {
+  if (event === "set_aside" && after.kind === "pickup") return "ready";
+  if (event === "start_run" && after.status === "on_run") return "on_the_way";
+  if (event === "hand_to_carrier") return "on_the_way";
+  if (event === "pack" && after.delivery?.kind === "lalamove" && after.riderBooked) return "on_the_way";
+  return null;
+}
+
 export function onlineShop(
   bakery: Bakery,
   db: Db,
@@ -102,6 +118,11 @@ export function onlineShop(
     link: string;
     /** The new-order alert to the Owner and enrolled Staff phones: the order's kind, number and item count only. */
     newOrder: (input: { kind: "pickup" | "door" | "delivery"; orderNumber: string; items: number }) => Promise<unknown>;
+    /**
+     * The customer's own alert (grilling-log Q56), only to browsers that turned it on for this order: ready for
+     * pickup, or on its way. The order's number and what happened only.
+     */
+    customerAlert?: (input: { kind: "ready" | "on_the_way"; orderNumber: string }) => Promise<unknown>;
     /** Online payment and delivery (ticket 12): the ports, where parcels start, HitPay's currency and mode. */
     ports: CheckoutPorts;
     shop: ShopOrigin;
@@ -109,15 +130,49 @@ export function onlineShop(
     sandbox: boolean;
     /** HitPay's line on Manage → Connections (connected, test, not yet, needs setup). */
     hitpay: ConnectionStatus["state"];
+    /**
+     * STOCKVIA_SAMPLE_ORDERS (the judges' copy only): the sample shop takes pickup and door orders, each marked
+     * sample by the database (migration 0039). Online payment stays shut. Off: the sample shop takes no order.
+     */
+    sampleOrders?: boolean;
   },
 ): OnlineShop {
   const owner = () => ownerOnlineFor(db.as(OWNER));
   const face = { now: options.now, codeSecret: options.codeSecret };
   const front = shopFrontFor(db, face);
-  /** While the sample shop is loaded the page can be looked at, never ordered from (build review round 1). */
-  const realShopOnly = async () => {
-    if (await sampleDataFor(db.as(OWNER)).present()) throw new Error("This is a sample shop: you can look around, but orders open once the shop's own data is in.");
+  const isSample = () => sampleDataFor(db.as(OWNER)).present();
+  /**
+   * While the sample shop is loaded the page can be looked at, never ordered from (build review round 1), except
+   * in the judges' copy (`sampleOrders`): there pickup and door orders go through, never online payment.
+   */
+  const realShopOnly = async (what: "order" | "payment") => {
+    if ((what === "payment" || !options.sampleOrders) && (await isSample())) {
+      throw new Error("This is a sample shop: you can look around, but orders open once the shop's own data is in.");
+    }
   };
+
+  /**
+   * The judges' sample shop opens with its own page settings the first time anyone looks: every day 9 am to
+   * 9 pm, one delivery area for every postcode at RM 8, slots 11 am–1 pm and 4–6 pm. Only while the shop has no
+   * hours and no delivery area of its own, so nothing the Owner set is ever replaced.
+   */
+  let sampleOpened = false;
+  async function openSampleShop(): Promise<void> {
+    if (!options.sampleOrders || sampleOpened) return;
+    if (!(await isSample())) return;
+    const o = owner();
+    const settings = await o.settings();
+    if (settings.hours.length === 0 && settings.zones.length === 0) {
+      const days = [0, 1, 2, 3, 4, 5, 6];
+      await o.setHours(days.map((weekday) => ({ weekday, opens: "09:00", closes: "21:00" })));
+      await o.setZones([{ name: "Sample delivery area", from: "00000", to: "99999", fee: 8 }]);
+      await o.setSlots(days.flatMap((weekday) => [
+        { weekday, starts: "11:00", ends: "13:00", orderBy: "09:00" },
+        { weekday, starts: "16:00", ends: "18:00", orderBy: "14:00" },
+      ]));
+    }
+    sampleOpened = true;
+  }
 
   /**
    * The availability snapshot (spec "Availability"): the projected stock and one day's forecast per item,
@@ -147,9 +202,10 @@ export function onlineShop(
       await log.record({ kind: "held", by: "agent", at: options.now(), reason: `HitPay payment for ${order}: ${result.outcome.replace(/_/g, " ")}. Held for the Owner.` }).catch(() => undefined);
     }
     if ((result.outcome === "paid" || result.outcome === "paid_item_short") && result.orderNumber) {
-      const [row] = await db.as(OWNER).query<{ units: number }>(
-        `select coalesce(sum(l.quantity), 0)::int as units from online_order_lines l join online_orders o on o.id = l.order_id where o.order_number = $1`, [result.orderNumber]);
-      await options.newOrder({ kind: "delivery", orderNumber: result.orderNumber, items: Number(row?.units ?? 0) }).catch(async (error: unknown) => {
+      // A delivery, or (Q57) a pickup paid online: the Owner's phones hear of it once it is paid.
+      const [row] = await db.as(OWNER).query<{ units: number; kind: "pickup" | "delivery" }>(
+        `select coalesce(sum(l.quantity), 0)::int as units, min(o.kind) as kind from online_order_lines l join online_orders o on o.id = l.order_id where o.order_number = $1`, [result.orderNumber]);
+      await options.newOrder({ kind: row?.kind === "pickup" ? "pickup" : "delivery", orderNumber: result.orderNumber, items: Number(row?.units ?? 0) }).catch(async (error: unknown) => {
         await log.record({ kind: "held", by: "agent", at: options.now(), reason: `The alert for ${result.orderNumber} was not sent: ${error instanceof Error ? error.message : "unknown error"}`.slice(0, 500) }).catch(() => undefined);
       });
     }
@@ -177,11 +233,22 @@ export function onlineShop(
 
   return {
     front: {
-      info: () => front.info(),
-      pickupHold: () => front.pickupHold(),
-      doorOptions: (postcode) => front.doorOptions(postcode),
+      async info() {
+        await openSampleShop();
+        return front.info();
+      },
+      async pickupHold() {
+        await openSampleShop();
+        return front.pickupHold();
+      },
+      async doorOptions(postcode) {
+        await openSampleShop();
+        return front.doorOptions(postcode);
+      },
       order: (token) => front.order(token),
       cancel: (token) => front.cancel(token),
+      // async: a refused address is a rejected promise, as the type says (review r1 I-1).
+      alerts: async (token, action, subscription, locale) => front.alerts(token, action, parsePushSubscription(subscription), locale),
       async catalogue() {
         await fresh();
         return front.catalogue();
@@ -191,7 +258,8 @@ export function onlineShop(
         return front.cartView(cart);
       },
       async place(input) {
-        await realShopOnly();
+        await realShopOnly("order");
+        await openSampleShop();
         await fresh();
         const placed = await front.place(input);
         // Every new order: a push to the Owner and the enrolled Staff phones, with no name, phone or address.
@@ -209,13 +277,23 @@ export function onlineShop(
         return checkout.quotes(input);
       },
       async placeAndPay(input) {
-        await realShopOnly();
+        await realShopOnly("payment");
         await fresh();
         const paying = await checkout.placeAndPay(input).catch(async (error: unknown) => {
           await note(`Payment request not made: ${error instanceof Error ? error.message : "unknown error"}`);
           throw error;
         });
         await note(`Payment request for ${paying.placed.orderNumber}, RM ${paying.placed.total.toFixed(2)}, made on HitPay`);
+        return paying;
+      },
+      async pickupAndPay(input) {
+        await realShopOnly("payment");
+        await fresh();
+        const paying = await checkout.pickupAndPay(input).catch(async (error: unknown) => {
+          await note(`Payment request not made: ${error instanceof Error ? error.message : "unknown error"}`);
+          throw error;
+        });
+        await note(`Payment request for pickup ${paying.placed.orderNumber}, RM ${paying.placed.total.toFixed(2)}, made on HitPay`);
         return paying;
       },
       payLink: (token) => checkout.payLink(token),
@@ -264,7 +342,12 @@ export function onlineShop(
         ridersHeld: () => p.ridersHeld(),
         async bookRiderAnyway(orderNumber) {
           await log.record({ kind: "owner_tap", by: "person", at: options.now(), reason: `Book the rider for ${orderNumber} at Lalamove's new price` });
-          return rider(orderNumber, true);
+          const booked = await rider(orderNumber, true);
+          // The customer's "on its way" (Q56) also when the Owner books the dearer rider (review r1 I-9).
+          if (booked.kind === "booked" && options.customerAlert) {
+            await options.customerAlert({ kind: "on_the_way", orderNumber }).catch(() => undefined);
+          }
+          return booked;
         },
       };
     },
@@ -274,11 +357,18 @@ export function onlineShop(
       return {
         ...base,
         async act(orderNumber, event, payload) {
-          const after = await base.act(orderNumber, event, payload);
+          let after = await base.act(orderNumber, event, payload);
           // Packed: a Lalamove order gets its rider at once (booked as the Owner's desk, never by Staff).
           if (event === "pack" && after.delivery?.kind === "lalamove") {
             await rider(orderNumber);
-            return (await base.order(orderNumber)) ?? after;
+            after = (await base.order(orderNumber)) ?? after;
+          }
+          // The customer's alert, if they asked for one (Q56). It never fails Staff's tap.
+          const tell = customerAlertFor(event, after);
+          if (tell && options.customerAlert) {
+            await options.customerAlert({ kind: tell, orderNumber }).catch(async (error: unknown) => {
+              await log.record({ kind: "held", by: "agent", at: options.now(), reason: `The customer's alert for ${orderNumber} was not sent: ${error instanceof Error ? error.message : "unknown error"}`.slice(0, 500) }).catch(() => undefined);
+            });
           }
           return after;
         },

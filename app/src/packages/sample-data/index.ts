@@ -34,6 +34,8 @@ export interface SampleCounts {
 
 export interface SampleData {
   present(): Promise<boolean>;
+  /** Every sample name (products, Suppliers, items), each with its SMP- prefix: the screens show them without it. */
+  names(): Promise<string[]>;
   /** The switch's counts, from the switch itself rolled back: exactly what `remove` removes now. */
   preview(): Promise<SampleCounts>;
   remove(): Promise<SampleCounts>;
@@ -59,6 +61,9 @@ function counted(byTable: Record<string, number>): SampleCounts {
 const PRESENT = `select exists (select 1 from products where name like 'SMP-%')
                     or exists (select 1 from suppliers where name like 'SMP-%')
                     or exists (select 1 from ingredients where name like 'SMP-%') as present`;
+const NAMES = `select name from products where name like 'SMP-%'
+               union select name from suppliers where name like 'SMP-%'
+               union select name from ingredients where name like 'SMP-%'`;
 const OWN = `select exists (select 1 from products where name not like 'SMP-%')
                  or exists (select 1 from suppliers where name not like 'SMP-%')
                  or exists (select 1 from ingredients where name not like 'SMP-%') as present`;
@@ -71,6 +76,9 @@ export function sampleDataFor(session: Session): SampleData {
   return {
     async present() {
       return Boolean((await session.query<{ present: boolean }>(PRESENT))[0]?.present);
+    },
+    async names() {
+      return (await session.query<{ name: string }>(NAMES)).map((r) => r.name);
     },
     async preview() {
       owner();

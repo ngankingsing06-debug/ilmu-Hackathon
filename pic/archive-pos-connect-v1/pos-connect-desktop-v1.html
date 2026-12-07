@@ -1,0 +1,201 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="board.css"><title>The Owner connects the POS on the computer</title>
+<style>
+.board { width: 1770px; flex-direction: column; gap: 28px; }
+.dcol { display: flex; gap: 24px; align-items: flex-start; }
+.note-card { width: 300px; flex: 0 0 300px; background: #fff; border-radius: 16px; padding: 18px; font-size: 13px; line-height: 19px; }
+.note-card h2 { font-size: 19px; line-height: 25px; margin: 8px 0 8px; }
+.note-card .pill { display: inline-block; background: var(--navy); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; }
+.note-card ol { margin: 8px 0 0 18px; } .note-card li { margin-bottom: 6px; }
+.desk { width: 1440px; height: 900px; background: var(--gray-50); border-radius: 18px; overflow: hidden; box-shadow: 0 2px 10px rgb(0 0 0 / .08); position: relative; }
+.dtop { background: var(--navy); color: #fff; height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-weight: 800; font-size: 15px; }
+.dtop small { font-weight: 700; font-size: 12px; } .dtop u { color: var(--gold); }
+.dtop .lang { border: 1.5px solid #fff; border-radius: 8px; padding: 2px 10px; font-size: 12px; margin-left: 12px; }
+.dbody { padding: 18px 28px; }
+.dbody h1 { font-size: 30px; line-height: 38px; font-weight: 800; }
+.dtabs { display: flex; gap: 30px; border-bottom: 1px solid var(--gray-100); margin: 6px 0 16px; font-size: 15px; color: var(--gray-800); }
+.dtabs span { padding: 8px 0 10px; } .dtabs b { padding: 8px 0 8px; border-bottom: 3px solid var(--gold); }
+.crumb2 { font-size: 13px; color: var(--gray-600); margin-bottom: 2px; }
+.h2 { font-size: 22px; font-weight: 800; line-height: 28px; }
+.stepper { display: flex; gap: 8px; margin: 10px 0 14px; }
+.stepper div { flex: 1; display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--gray-600); border-top: 4px solid var(--gray-100); padding-top: 6px; }
+.stepper div.on { border-color: var(--navy); color: var(--black); font-weight: 700; }
+.stepper div.done { border-color: var(--gold); color: var(--black); }
+.grid { display: grid; gap: 18px; }
+.g3 { grid-template-columns: 360px 1fr 1fr; }
+.g2 { grid-template-columns: 1fr 1fr; }
+.g21 { grid-template-columns: 1.35fr 1fr; }
+.panel { background: #fff; border: 1px solid var(--gray-100); border-radius: 16px; padding: 16px 18px; }
+.panel.focus { border: 2px solid var(--navy); }
+.panel h3 { font-size: 16px; font-weight: 800; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
+.num { width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 24px; }
+.num.done { background: var(--gold); color: var(--navy); }
+.brand { background: #fff; border: 1.5px solid var(--gray-100); border-radius: 12px; padding: 7px 10px; margin-bottom: 6px; display: flex; gap: 10px; align-items: center; }
+.brand.sel { border: 2px solid var(--navy); background: #F7F9FC; }
+.brand .mark { width: 36px; height: 30px; border-radius: 8px; background: var(--gray-50); border: 1px solid var(--gray-100); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; color: var(--navy); flex: 0 0 36px; }
+.brand .how { font-size: 12px; color: var(--gray-600); margin-left: auto; white-space: nowrap; }
+.group { font-size: 12px; font-weight: 700; color: var(--gray-600); margin: 10px 2px 6px; text-transform: none; }
+.guide li { margin: 0 0 7px 18px; font-size: 13px; line-height: 18px; }
+.keyrow { display: flex; gap: 8px; margin: 10px 0 6px; }
+.secret { flex: 1; background: #fff; border: 1.5px solid var(--navy); border-radius: 10px; padding: 11px 12px; font-family: Consolas, monospace; font-size: 14px; letter-spacing: .06em; }
+.dbtn { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; font-weight: 700; font-size: 15px; padding: 11px 22px; }
+.dbtn.primary { background: var(--gold); color: var(--navy); }
+.dbtn.secondary { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+.dbtn.quiet { color: var(--navy); text-decoration: underline; padding: 11px 6px; }
+.stat { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--gray-100); font-size: 14px; }
+.stat:first-of-type { border-top: 0; }
+.stat b { font-variant-numeric: tabular-nums; }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
+.kpi { background: var(--gray-50); border-radius: 12px; padding: 10px 12px; }
+.kpi .v { font-size: 26px; font-weight: 800; line-height: 32px; }
+.kpi .l { font-size: 12px; color: var(--gray-600); }
+.check { display: flex; gap: 10px; align-items: center; margin: 10px 0; font-size: 14px; }
+.box { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--navy); flex: 0 0 22px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; background: var(--navy); color: #fff; }
+.cap { font-size: 13px; line-height: 18px; color: var(--gray-600); }
+.gold-l { border-left: 5px solid var(--gold); }
+.amber { background: var(--amber-bg); border: 2px solid var(--amber-line); }
+.live { width: 10px; height: 10px; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 3px var(--gold); flex: 0 0 10px; display: inline-block; }
+.chip { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 700; line-height: 20px; }
+.chip.navy { background: var(--navy); color: #fff; } .chip.gold { background: var(--gold); color: var(--navy); } .chip.amber { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-line); }
+.tl { display: flex; gap: 10px; padding: 4px 0 10px; font-size: 14px; }
+.conn { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 10px 0; border-top: 1px solid var(--gray-100); font-size: 14px; align-items: center; }
+.conn:first-of-type { border-top: 0; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.mt { margin-top: 10px; }
+</style></head>
+<body><div class="board">
+
+<!-- D1: connecting on the computer -->
+<div class="dcol">
+<div class="note-card">
+  <span class="pill">Owner · computer · 1/2</span>
+  <h2>Connect the POS on the shop computer: one page, three panels</h2>
+  <p>The same steps as phone screens 36, 37 and 38, side by side at ≥ 1024 px. Same calls, same server: the phone and the computer can each connect.</p>
+  <ol>
+    <li><b>Which POS?</b> stays open on the left; picking another brand changes the middle panel (Loyverse: key; StoreHub, Qashier and others: the daily upload, screen 41).</li>
+    <li><b>The key</b> is pasted here directly. The computer is where the Loyverse Back Office is open, so the "send the key from the shop computer" link (37b) is not needed.</li>
+    <li><b>What comes in</b> fills the right panel after "Check the key", before anything is saved. Import stays disabled until then.</li>
+  </ol>
+  <p class="mt">Under 1024 px the page is the phone flow (36 → 37 → 38), one step at a time.</p>
+</div>
+<div class="desk">
+  <div class="dtop"><span>Stockvia</span><span><small>Sample data · <u>Connect your shop's data</u></small><span class="lang">English ▾</span></span></div>
+  <div class="dbody">
+    <h1>Manage</h1>
+    <div class="dtabs"><span>Catalog</span><span>Actions</span><span>Reports</span><span>Integrations</span><b>Connections</b><span>Suppliers</span><span>Staff</span><span>Setup</span></div>
+    <div class="crumb2">‹ Connections</div>
+    <div class="h2">Connect the shop's POS</div>
+    <div class="stepper"><div class="on"><span class="num">1</span>Sales from the POS</div><div><span class="num" style="background:var(--gray-100);color:var(--gray-600)">2</span>Items you reorder, today's count</div><div><span class="num" style="background:var(--gray-100);color:var(--gray-600)">3</span>Supplier chats</div><div><span class="num" style="background:var(--gray-100);color:var(--gray-600)">4</span>Switch from sample data</div></div>
+    <div class="grid g3">
+      <div class="panel">
+        <h3>Which POS?</h3>
+        <div class="cap">Its name is on the receipt or the counter screen.</div>
+        <div class="group">Sales come in by themselves</div>
+        <div class="brand sel"><div class="mark">Loy</div><span class="strong">Loyverse</span><span class="how">access key</span></div>
+        <div class="brand"><div class="mark">Easy</div><span>EasyStore POS</span><span class="how">later</span></div>
+        <div class="brand"><div class="mark">Shpfy</div><span>Shopify POS</span><span class="how">later</span></div>
+        <div class="group">Staff upload the day's export at closing</div>
+        <div class="brand"><div class="mark">SHub</div><span>StoreHub</span><span class="how">CSV</span></div>
+        <div class="brand"><div class="mark">Qash</div><span>Qashier</span><span class="how">Excel</span></div>
+        <div class="brand"><div class="mark">AC</div><span>AutoCount POS</span><span class="how">Excel</span></div>
+        <div class="brand"><div class="mark">SQL</div><span>SQL POS</span><span class="how">CSV or Excel</span></div>
+        <div class="brand"><div class="mark">…</div><span>Another POS</span><span class="how">CSV or Excel</span></div>
+      </div>
+      <div class="panel focus">
+        <h3><span class="num">A</span>Loyverse access key</h3>
+        <ul class="guide">
+          <li>In another tab, open <b>Loyverse Back Office → Access Tokens</b>.</li>
+          <li><b>+ Add access token</b>, name it <b>Stockvia</b>, no end date, <b>Save</b>, <b>Copy</b>.</li>
+          <li>Paste it below.</li>
+        </ul>
+        <div class="keyrow"><div class="secret">●●●●●●●●●●●●●●●●●●a91f</div></div>
+        <span class="dbtn secondary">Check the key</span>
+        <div class="row mt" style="justify-content:flex-start;gap:8px"><span class="live"></span><span class="strong">Accepted · Bakeware Corner SS2 · 1 counter</span></div>
+        <div class="panel mt gold-l" style="padding:12px 14px">
+          <div class="cap">A key opens your whole Loyverse account. Stockvia reads receipts, refunds and items, adds one sale notification, changes nothing else, keeps no customers' names or phones, and stores the key encrypted.</div>
+        </div>
+        <div class="cap mt">Signing in with Loyverse (no key) comes once Loyverse approves the Stockvia app.</div>
+      </div>
+      <div class="panel">
+        <h3><span class="num">B</span>What comes in, before saving</h3>
+        <div class="kpis">
+          <div class="kpi"><div class="v">806</div><div class="l">Receipts</div></div>
+          <div class="kpi"><div class="v">2,331</div><div class="l">Lines</div></div>
+          <div class="kpi"><div class="v">212</div><div class="l">New products</div></div>
+        </div>
+        <div class="stat"><span>Sales from – to</span><b>6 Nov – today 9:57 am</b></div>
+        <div class="stat"><span>Refunds, put back into stock</span><b>4</b></div>
+        <div class="stat"><span>Cancelled receipts, left out</span><b>2</b></div>
+        <div class="stat"><span>Already imported</span><b>0</b></div>
+        <div class="stat"><span>Skipped: a custom amount, no product</span><b>3</b></div>
+        <div class="panel amber mt" style="padding:10px 12px"><div class="strong">Loyverse gave 31 days</div><div class="cap">For last year's CNY and Raya: upload old POS exports, or Loyverse's Unlimited history (USD 5/month, to Loyverse).</div></div>
+        <div class="check"><span class="box">✓</span><span>Remove the sample data and import <span class="cap">(163 products, 40,974 receipts…)</span></span></div>
+        <span class="dbtn primary">Import 2,331 lines</span>
+        <div class="cap mt">Example numbers. Undo for 24 hours after importing.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- D2: connected, on the computer -->
+<div class="dcol">
+<div class="note-card">
+  <span class="pill">Owner · computer · 2/2</span>
+  <h2>Connections → Loyverse: status, the one-sale check, trouble</h2>
+  <p>Phone screens 39, 40, 42 and 43 on one page.</p>
+  <ol>
+    <li><b>Left:</b> the status (40): last sale in, last check, what came in since. With a key: "Access key · ends a91f" and <b>Replace the key</b>.</li>
+    <li><b>Right, first 24 hours:</b> Undo this import (39) and the one-sale check: ring up one item at the counter, it shows here.</li>
+    <li><b>Trouble (43)</b> replaces the green line: "Trying again" (amber) after a failed check; "Access removed" with <b>Paste a new key</b> after two refusals. The bell has it after 3 hours, or at once when refused.</li>
+    <li><b>Below:</b> the other connections (screen 28), POS row first.</li>
+  </ol>
+</div>
+<div class="desk">
+  <div class="dtop"><span>Stockvia</span><span><small>Owner</small><span class="lang">English ▾</span></span></div>
+  <div class="dbody">
+    <h1>Manage</h1>
+    <div class="dtabs"><span>Catalog</span><span>Actions</span><span>Reports</span><span>Integrations</span><b>Connections</b><span>Suppliers</span><span>Staff</span><span>Setup</span></div>
+    <div class="grid g21">
+      <div class="panel">
+        <div class="row"><h3 style="margin:0">POS · Loyverse</h3><span class="chip navy">Connected</span></div>
+        <div class="row mt" style="justify-content:flex-start;gap:8px"><span class="live"></span><span class="strong">Sales come in by themselves</span></div>
+        <div class="mt">
+          <div class="stat"><span>Store</span><b>Bakeware Corner SS2</b></div>
+          <div class="stat"><span>Last sale in</span><b>Today 10:41 am</b></div>
+          <div class="stat"><span>Last check</span><b>10:00 am · nothing missed</b></div>
+          <div class="stat"><span>First import</span><b>806 receipts · 7 Dec</b></div>
+          <div class="stat"><span>Since then</span><b>52 receipts, 1 refund</b></div>
+          <div class="stat"><span>Sale notification</span><b>On · checked every hour too</b></div>
+          <div class="stat"><span>Access</span><b>Access key · ends a91f</b></div>
+        </div>
+        <div class="cap mt">A receipt cancelled in Loyverse is taken out here too. Nothing is counted twice. The daily upload is not needed.</div>
+        <div class="row mt" style="justify-content:flex-start;gap:12px"><span class="dbtn secondary">Replace the key</span><span class="dbtn quiet">Disconnect</span></div>
+      </div>
+      <div class="grid" style="gap:14px">
+        <div class="panel gold-l">
+          <h3>Check it: one sale at the counter</h3>
+          <div class="cap">Ring up one item and cancel it at once: Stockvia shows both.</div>
+          <div class="tl"><span class="live" style="margin-top:5px"></span><span><b>Arrived ✓ 10:07:21</b><br><span class="cap">Butter 250 g × 1 · rung up 10:07:14</span></span></div>
+          <div class="tl"><span class="live" style="margin-top:5px"></span><span><b>Cancelled ✓ 10:08:03</b><br><span class="cap">Not counted as a sale.</span></span></div>
+          <div class="row"><span class="cap">Undo this import until Tue 8 Dec, 10:05 am</span><span class="dbtn secondary" style="padding:7px 16px;font-size:13px">Undo</span></div>
+        </div>
+        <div class="panel amber">
+          <div class="row"><span class="strong">When a check has trouble</span><span class="chip amber">Trying again</span></div>
+          <div class="cap mt">No answer at 11:00 am; trying again, and on your bell after 3 hours. Until then stock after 10:41 am is estimated from usual sales.</div>
+          <div class="cap mt"><b>Refused twice:</b> "Access removed" and <b>Paste a new key</b>; sales since come in once the new key works (within 31 days).</div>
+        </div>
+      </div>
+    </div>
+    <div class="panel mt">
+      <h3>Other connections</h3>
+      <div class="conn"><span><b>Telegram (Suppliers)</b></span><span class="chip navy">Connected</span></div>
+      <div class="conn"><span><b>ILMU (reading replies)</b></span><span class="chip navy">Connected</span></div>
+      <div class="conn"><span><b>Billplz (paying Suppliers)</b> <span class="cap">· until then: you pay in your bank app and tap Paid</span></span><span class="chip amber">Waiting approval</span></div>
+      <div class="conn"><span><b>HitPay (customers paying)</b> <span class="cap">· until then: pickup and door delivery, paid in person</span></span><span class="chip" style="border:1.5px dashed var(--gray-600);color:var(--gray-600)">Not yet</span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+</div></body></html>

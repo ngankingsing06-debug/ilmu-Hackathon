@@ -1,0 +1,194 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../customer-shop/board.css"><title>Superseded 2026-12-07: customers order through the shop's Telegram bot</title>
+<style>
+.board { flex-wrap: wrap; row-gap: 30px; }
+.tg { background: #0E1621; color: #F5F5F5; }
+.tg .bar { height: 56px; background: #17212B; display: flex; align-items: center; gap: 10px; padding: 0 12px; }
+.tg .av { width: 36px; height: 36px; border-radius: 50%; background: var(--gold); color: var(--navy); font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+.tg .who { font-weight: 700; font-size: 15px; line-height: 18px; }
+.tg .who small { display: block; font-weight: 400; font-size: 12px; color: #7F91A4; }
+.tg .chat { padding: 10px 10px 70px; display: flex; flex-direction: column; gap: 6px; }
+.b { background: #182533; border-radius: 14px 14px 14px 4px; padding: 8px 10px; max-width: 300px; font-size: 13.5px; line-height: 18px; }
+.b.me { align-self: flex-end; background: #2B5278; border-radius: 14px 14px 4px 14px; }
+.b .t { font-size: 11px; color: #7F91A4; text-align: right; margin-top: 2px; }
+.b.me .t { color: #A8C6E3; }
+.b .h { font-weight: 700; font-size: 14.5px; }
+.b .g { color: #9FB3C8; font-size: 12.5px; line-height: 16px; }
+.b .pr { font-weight: 800; font-size: 16px; }
+.b .save { background: var(--gold); color: var(--navy); border-radius: 999px; padding: 0 7px; font-size: 11px; font-weight: 800; margin-left: 4px; }
+.b .old { color: #7F91A4; }
+.pic { height: 92px; border-radius: 10px; margin: -2px -4px 6px; background: linear-gradient(135deg, #3B4E63, #23364A); display: flex; align-items: center; justify-content: center; color: #9FB3C8; font-size: 11px; }
+.kb { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; max-width: 300px; margin-top: -2px; }
+.kb.one { grid-template-columns: 1fr; }
+.kb.three { grid-template-columns: 1fr 1fr 1fr; }
+.k { background: rgb(36 50 66 / .95); border-radius: 8px; text-align: center; font-size: 12.5px; font-weight: 600; padding: 7px 4px; color: #E9F1F9; }
+.k.go { background: var(--gold); color: var(--navy); font-weight: 800; }
+.k.wide { grid-column: span 2; }
+.li { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; line-height: 18px; }
+.li s { color: #7F91A4; }
+.sys { align-self: center; background: rgb(0 0 0 / .35); border-radius: 999px; padding: 2px 10px; font-size: 11.5px; color: #C9D6E2; }
+.input { position: absolute; bottom: 0; left: 0; right: 0; height: 52px; background: #17212B; display: flex; align-items: center; padding: 0 14px; color: #6D7F92; font-size: 14px; border: 0; border-radius: 0; margin: 0; }
+.reply.menu { grid-template-columns: 1fr 1fr 1fr 1fr; }
+.reply.menu div { font-size: 11.5px; padding: 8px 2px; }
+.stock { font-size: 11px; font-weight: 700; color: #7FD4A0; }
+.stock.few { color: #FFC266; }
+.stock.back { color: #9FB3C8; }
+.reply { position: absolute; bottom: 52px; left: 0; right: 0; background: #17212B; padding: 6px; display: grid; gap: 5px; }
+.reply div { background: #243240; border-radius: 8px; text-align: center; padding: 9px; font-size: 13px; font-weight: 600; }
+.why { width: 360px; }
+.why .card { font-size: 12.5px; line-height: 17px; }
+.why h3 { font-size: 14px; margin: 0 0 6px; }
+.why li { margin: 0 0 5px 16px; }
+.gone { width: 100%; background: var(--navy); color: #fff; border-radius: 12px; padding: 10px 14px; font-weight: 700; }
+</style></head>
+<body><div class="board">
+<div class="gone">Superseded on 2026-12-07 (grilling-log Q55): customers order in the shop's own app (pic/v3-customer); the Telegram bot is for Suppliers only.</div>
+
+<div class="col"><div class="label">36 · Opens the bot: recipes at once, the menu always below</div>
+<div class="phone tg">
+  <div class="bar"><div class="av">BC</div><div class="who">Bakeware Corner<small>bot</small></div></div>
+  <div class="chat">
+    <div class="b me">/start<div class="t">10:02</div></div>
+    <div class="b">Hi Mei Ling! Bakeware Corner here. Here is what home bakers are making for <b>Chinese New Year (Sat 6 Feb)</b>. Each recipe comes as a kit, one tap to the cart. Single items and bakeware are in the menu below ⬇<div class="t">10:02</div></div>
+    <div class="b"><div class="pic">photo · pineapple tarts</div><div class="h">Pineapple tarts · 100 pieces</div><div class="g">Plain flour, butter 250 g × 2, icing sugar, milk powder, corn flour, pineapple jam × 2, tart mould, 2 cookie jars</div><div class="mt"><span class="pr">RM 90.30</span> <span class="old">RM 95.00</span><span class="save">Save 4.70</span></div><div class="g">You also need: 4 egg yolks</div><div class="t">10:02</div></div>
+    <div class="kb"><div class="k go">🛒 Add kit</div><div class="k">I have some ›</div></div>
+    <div class="b"><div class="h">Kuih bangkit · 80 pieces</div><div class="g">Tapioca flour, coconut milk, icing sugar, pandan leaves, mould</div><div class="mt"><span class="pr">RM 32.30</span> <span class="old">RM 33.90</span><span class="save">Save 1.60</span></div><div class="t">10:02</div></div>
+    <div class="kb"><div class="k go">🛒 Add kit</div><div class="k">I have some ›</div></div>
+  </div>
+  <div class="reply menu"><div>📖 Recipes</div><div>🧈 Ingredients</div><div>🥧 Bakeware</div><div>🛒 Cart</div></div>
+  <div class="input">Message</div>
+</div></div>
+
+<div class="col"><div class="label">37 · "I have some": untick, the price follows</div>
+<div class="phone tg">
+  <div class="bar"><div class="av">BC</div><div class="who">Bakeware Corner<small>bot</small></div></div>
+  <div class="chat">
+    <div class="sys">the kit message changes in place</div>
+    <div class="b"><div class="h">Pineapple tarts · 100 pieces</div><div class="g">Tap what you already have at home.</div>
+      <div class="sep" style="background:#243240"></div>
+      <div class="li"><span>Plain flour 1 kg × 1</span><span>3.00</span></div>
+      <div class="li"><s>Unsalted butter 250 g × 2</s><s>26.00</s></div>
+      <div class="li"><span>Pineapple jam 500 g × 2</span><span>21.80</span></div>
+      <div class="li"><span>Icing sugar, milk powder, corn flour</span><span>26.50</span></div>
+      <div class="li"><span>Tart mould, 2 cookie jars</span><span>17.70</span></div>
+      <div class="sep" style="background:#243240"></div>
+      <div class="li"><b>7 items</b><b class="pr">RM 65.60</b></div><div class="g">RM 69.00 apart · you save RM 3.40</div><div class="t">10:03</div></div>
+    <div class="kb">
+      <div class="k">✅ Flour</div><div class="k">⬜ Butter</div>
+      <div class="k">✅ Jam</div><div class="k">✅ Sugar, milk, corn</div>
+      <div class="k">✅ Mould, jars</div><div class="k">‹ Back</div>
+      <div class="k go wide">🛒 Add 7 items · RM 65.60</div>
+    </div>
+    <div class="b me">salted butter<div class="t">10:04</div></div>
+    <div class="b">2 products match "salted butter":<div class="li"><span>Lembu Emas Salted butter 250 g</span><span>13.50</span></div><div class="li"><span>Sejuk Salted butter 454 g</span><span>22.90</span></div><div class="t">10:04</div></div>
+    <div class="kb"><div class="k">+ Lembu Emas 250 g</div><div class="k">+ Sejuk 454 g</div></div>
+  </div>
+  <div class="input">Message</div>
+</div></div>
+
+<div class="col"><div class="label">38 · Bakeware: category, then the list</div>
+<div class="phone tg">
+  <div class="bar"><div class="av">BC</div><div class="who">Bakeware Corner<small>bot</small></div></div>
+  <div class="chat">
+    <div class="b me">🥧 Bakeware<div class="t">10:10</div></div>
+    <div class="b">Bakeware and tools. Pick a shelf:<div class="t">10:10</div></div>
+    <div class="kb"><div class="k">Tins and trays · 11</div><div class="k">Tools · 22</div><div class="k">Boards and boxes · 10</div><div class="k">Packaging · 10</div><div class="k wide">Decorating · 2</div></div>
+    <div class="b me">Tins and trays<div class="t">10:10</div></div>
+    <div class="b"><div class="h">Tins and trays · 1 of 2</div>
+      <div class="li"><span>Round cake tin, 4 sizes</span><span>from 12.90</span></div><div class="stock">In stock</div>
+      <div class="li"><span>Square cake tin, 3 sizes</span><span>from 15.50</span></div><div class="stock few">Few left</div>
+      <div class="li"><span>Swiss roll tray 10 × 15 in</span><span>18.90</span></div><div class="stock">In stock</div>
+      <div class="li"><span>Tart tin 24-hole</span><span>24.90</span></div><div class="stock back">Back Thu</div>
+      <div class="li"><span>Loaf tin 2 lb</span><span>16.50</span></div><div class="stock">In stock</div>
+      <div class="t">10:10</div></div>
+    <div class="kb"><div class="k">Round tin ›</div><div class="k">Square tin ›</div><div class="k">+ Swiss roll tray</div><div class="k">+ Loaf tin</div><div class="k">‹ Shelves</div><div class="k">Next 6 ›</div></div>
+  </div>
+  <div class="reply menu"><div>📖 Recipes</div><div>🧈 Ingredients</div><div>🥧 Bakeware</div><div>🛒 Cart</div></div>
+  <div class="input">Message</div>
+</div></div>
+
+<div class="col"><div class="label">39 · One item: pick the size and how many</div>
+<div class="phone tg">
+  <div class="bar"><div class="av">BC</div><div class="who">Bakeware Corner<small>bot</small></div></div>
+  <div class="chat">
+    <div class="b"><div class="pic">photo · round cake tin</div><div class="h">Round cake tin, loose base</div><div class="g">Anodised aluminium · 3 in deep</div><div class="mt"><span class="pr">RM 15.90</span> · 8 inch</div><div class="stock">In stock</div><div class="t">10:11</div></div>
+    <div class="kb"><div class="k">6 in · 12.90</div><div class="k go">✓ 8 in · 15.90</div><div class="k">9 in · 17.50</div><div class="k">10 in · 19.90</div></div>
+    <div class="kb three"><div class="k">−</div><div class="k">2</div><div class="k">+</div></div>
+    <div class="kb one"><div class="k go">🛒 Add 2 · RM 31.80</div></div>
+    <div class="b">People who buy the 8-inch tin often also take:<div class="li"><span>Cake board 8 in, 10 pcs</span><span>6.50</span></div><div class="t">10:11</div></div>
+    <div class="kb"><div class="k">+ Cake board 8 in</div><div class="k">No thanks</div></div>
+    <div class="note" style="color:#9FB3C8;border-color:#3B4E63">Ingredients work the same way (🧈 menu: Flour, Sugar, Butter and fats, Chocolate…). Items sold by weight (fillings, nuts) ask for 250 g / 500 g / 1 kg.</div>
+  </div>
+  <div class="reply menu"><div>📖 Recipes</div><div>🧈 Ingredients</div><div>🥧 Bakeware</div><div>🛒 Cart</div></div>
+  <div class="input">Message</div>
+</div></div>
+
+<div class="col"><div class="label">40 · One cart: kits, single items and bakeware</div>
+<div class="phone tg">
+  <div class="bar"><div class="av">BC</div><div class="who">Bakeware Corner<small>bot</small></div></div>
+  <div class="chat">
+    <div class="b">✓ Added: Pineapple tarts kit (7 items).<div class="t">10:04</div></div>
+    <div class="b me">/cart<div class="t">10:05</div></div>
+    <div class="b"><div class="h">Your cart</div>
+      <div class="li"><span>Pineapple tarts kit · 7 items</span><span>65.60</span></div>
+      <div class="li"><span>Lembu Emas Salted butter 250 g × 1</span><span>13.50</span></div>
+      <div class="li"><span>Round cake tin 8 in × 2</span><span>31.80</span></div>
+      <div class="li"><span>Cake board 8 in, 10 pcs × 1</span><span>6.50</span></div>
+      <div class="sep" style="background:#243240"></div>
+      <div class="li"><b>Total</b><b class="pr">RM 117.40</b></div>
+      <div class="g">Held for you once you check out. Prices are the shop's own; nothing is charged yet.</div><div class="t">10:05</div></div>
+    <div class="kb">
+      <div class="k">Change amounts ›</div><div class="k">✕ Remove a line ›</div>
+      <div class="k go wide">Check out ›</div>
+    </div>
+    <div class="note" style="color:#9FB3C8;border-color:#3B4E63">Stock rule as the web shop: the bot offers only what is above the buffer, and a kit with a missing item says so before it is added.</div>
+  </div>
+  <div class="input">Message</div>
+</div></div>
+
+<div class="col"><div class="label">41 · Check out: pickup or delivery, phone in one tap</div>
+<div class="phone tg">
+  <div class="bar"><div class="av">BC</div><div class="who">Bakeware Corner<small>bot</small></div></div>
+  <div class="chat">
+    <div class="b">How do you want it?<div class="t">10:05</div></div>
+    <div class="kb"><div class="k go">🏪 Pick up at the shop</div><div class="k">🛵 Deliver to me</div></div>
+    <div class="b me">🏪 Pick up at the shop<div class="t">10:06</div></div>
+    <div class="b">Pickup at Bakeware Corner, Jalan SS2/24. Ready <b>today from 3 pm</b>; held until <b>Thu 8 Dec, 6 pm</b>.<br><br>Name on the order: <b>Mei Ling</b> (from Telegram).<br>Your phone number, so the shop can reach you:<div class="t">10:06</div></div>
+    <div class="b me">📱 Contact shared<div class="t">10:06</div></div>
+    <div class="b"><div class="h">Check your order</div><div class="li"><span>5 lines · pickup</span><b>RM 117.40</b></div><div class="g">Mei Ling · 012-345 6789</div><div class="t">10:06</div></div>
+    <div class="kb one"><div class="k go">Place order</div><div class="k">‹ Change</div></div>
+  </div>
+  <div class="reply"><div>📱 Share my phone number</div></div>
+  <div class="input">Message</div>
+</div></div>
+
+<div class="col"><div class="label">42 · Order placed: pay online or at the counter; updates come here</div>
+<div class="phone tg">
+  <div class="bar"><div class="av">BC</div><div class="who">Bakeware Corner<small>bot</small></div></div>
+  <div class="chat">
+    <div class="b"><div class="h">Order BC-1042 ✓</div><div class="g">Pickup code</div><div class="pr" style="font-size:22px;letter-spacing:2px">7 4 2 9</div><div class="g">Held until Thu 8 Dec, 6 pm. Show the code at the counter.</div><div class="t">10:06</div></div>
+    <div class="kb one"><div class="k go">💳 Pay RM 117.40 online</div><div class="k">I'll pay at the counter</div></div>
+    <div class="sys">when the shop has online payment (HitPay); otherwise only "pay at the counter"</div>
+    <div class="b">✓ Paid RM 117.40 (FPX). Receipt: hitpay.my/r/…<div class="t">10:08</div></div>
+    <div class="sys">Today 14:52</div>
+    <div class="b">🎉 BC-1042 is <b>ready for pickup</b>. Code 7429.<div class="t">14:52</div></div>
+    <div class="kb"><div class="k">My order</div><div class="k">Cancel</div></div>
+  </div>
+  <div class="input">Message</div>
+</div></div>
+
+<div class="col"><div class="label">43 · Next festival: recipes pushed to those who said yes</div>
+<div class="phone tg">
+  <div class="bar"><div class="av">BC</div><div class="who">Bakeware Corner<small>bot</small></div></div>
+  <div class="chat">
+    <div class="b">Want the next festival's recipes when they come out? At most one message a week; stop any time with /stop.<div class="t">8 Dec</div></div>
+    <div class="kb"><div class="k go">Yes, send them</div><div class="k">No thanks</div></div>
+    <div class="b me">Yes, send them<div class="t">8 Dec</div></div>
+    <div class="sys">6 weeks before Hari Raya · the Owner published 2 kits</div>
+    <div class="b"><div class="pic">photo · biskut dahlia</div><div class="h">Hari Raya is in 6 weeks 🌙</div><div class="g">Biskut dahlia · 120 pieces and almond london · 80 pieces are ready as kits.</div><div class="mt"><span class="pr">from RM 38.40</span></div><div class="t">27 Jan</div></div>
+    <div class="kb"><div class="k go">See the 2 recipes</div><div class="k">Stop these</div></div>
+  </div>
+  <div class="input">Message</div>
+</div></div>
+
+</div></body></html>

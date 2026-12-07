@@ -55,6 +55,12 @@ export interface OnlineCheckout {
     /** The shop page's own origin: HitPay sends the customer back to `<origin>/shop/order?paid=<nonce>`. */
     origin: string;
   }): Promise<{ placed: Placed; payUrl: string; requestId: string }>;
+  /**
+   * A pickup paid online before pickup (grilling-log Q57): the same pickup order, then 30 minutes to pay on HitPay's
+   * page; once paid it is held until its pickup time. If HitPay will not make the page the order is cancelled at once
+   * and this throws (the customer can still reserve and pay at the counter).
+   */
+  pickupAndPay(input: { cart: Cart; name: string; phone: string; device: string; ip: string; origin: string }): Promise<{ placed: Placed; payUrl: string; requestId: string }>;
   /** "Pay now" on My order: HitPay's page again while the order still waits for payment; null otherwise. */
   payLink(token: string): Promise<{ url: string; until: string } | null>;
   /**
@@ -73,6 +79,7 @@ const GEOCODE_CACHE_S = 30 * 86_400;
 /** An option shown on the page can be ordered on for this long. */
 const OPTION_VALID_MS = 15 * 60_000;
 export const PAYMENT_UNAVAILABLE = "Online payment is unavailable right now. Reserve for pickup, or choose the shop's own delivery: both are paid in person.";
+export const PICKUP_PAYMENT_UNAVAILABLE = "Online payment is unavailable right now. Reserve again and pay at the counter when you pick up.";
 
 /** HitPay's Malaysian methods: FPX only from the Owner's threshold (a flat RM 2.50 fee); the sandbox takes test cards only. */
 export function paymentMethods(total: number, fpxFrom: number, sandbox: boolean): string[] {
@@ -234,20 +241,24 @@ export function onlineCheckoutFor(
       const p = json<{ orderNumber: string; total: number; units: number; holdUntil: string; needsCall: boolean }>(row!.placed);
       const placed: Placed = { orderNumber: p.orderNumber, token, kind: "delivery", total: money(p.total), units: Number(p.units), holdUntil: iso(p.holdUntil)!, needsCall: false };
 
-      const nonce = randomBytes(24).toString("base64url");
-      const origin = input.origin.replace(/\/+$/, "");
-      const request = await options.ports.payment.createRequest({
-        amount: placed.total, currency: options.currency, reference: placed.orderNumber,
-        redirectUrl: `${origin}/shop/order?paid=${nonce}`, expiresAfterMinutes: 30,
-        paymentMethods: paymentMethods(placed.total, info.fpxFrom, options.sandbox),
-      });
-      if (request.kind !== "checkout") {
-        // HitPay is down or not connected: nothing was paid, so the order goes and its items are free again.
-        await web.query(`select web_payment_failed($1::timestamptz, $2)`, [options.now(), tokenHash]);
-        throw new Error(PAYMENT_UNAVAILABLE);
+      return { placed, ...(await payPage(placed, tokenHash, info.fpxFrom, input.origin, PAYMENT_UNAVAILABLE)) };
+    },
+
+    async pickupAndPay(input) {
+      const info = await front.info();
+      if (!info.onlinePaymentLive) throw new Error("Online payment is not open yet. Pay at the counter when you pick up.");
+      const placed = await front.place({ kind: "pickup", cart: cleanCart(input.cart), name: input.name, phone: input.phone, device: input.device, ip: input.ip });
+      const tokenHash = sha256(placed.token);
+      try {
+        await web.query(`select web_pickup_pay_online($1::timestamptz, $2)`, [options.now(), tokenHash]);
+      } catch (e) {
+        // Could not switch it to online payment: the pickup goes, so no unpaid hold is left behind.
+        await web.query(`select cancel_online_order($1::timestamptz, $2)`, [options.now(), tokenHash]).catch(() => undefined);
+        throw e;
       }
-      await web.query(`select web_record_payment_request($1::timestamptz, $2, $3, $4, $5, $6, $7)`, [options.now(), tokenHash, request.id, request.url, placed.total, options.currency, sha256(nonce)]);
-      return { placed, payUrl: request.url, requestId: request.id };
+      const [row] = await web.query<{ status: unknown }>(`select web_order_status($1::timestamptz, $2) as status`, [options.now(), tokenHash]);
+      const holdUntil = iso(json<{ holdUntil: string }>(row!.status).holdUntil)!;
+      return { placed: { ...placed, holdUntil }, ...(await payPage(placed, tokenHash, info.fpxFrom, input.origin, PICKUP_PAYMENT_UNAVAILABLE)) };
     },
 
     async payLink(token) {
@@ -285,6 +296,23 @@ export function onlineCheckoutFor(
       return { ok: true, ...(await markPaid(e.requestId, e.paymentId ?? null, e.amount, e.currency, e.method ?? null, "webhook")) };
     },
   };
+
+  /** HitPay's page for an order waiting for payment (30 minutes); if HitPay will not make it, the order goes at once. */
+  async function payPage(placed: Placed, tokenHash: string, fpxFrom: number, origin: string, unavailable: string): Promise<{ payUrl: string; requestId: string }> {
+    const nonce = randomBytes(24).toString("base64url");
+    const request = await options.ports.payment.createRequest({
+      amount: placed.total, currency: options.currency, reference: placed.orderNumber,
+      redirectUrl: `${origin.replace(/\/+$/, "")}/shop/order?paid=${nonce}`, expiresAfterMinutes: 30,
+      paymentMethods: paymentMethods(placed.total, fpxFrom, options.sandbox),
+    });
+    if (request.kind !== "checkout") {
+      // HitPay is down or not connected: nothing was paid, so the order goes and its items are free again.
+      await web.query(`select web_payment_failed($1::timestamptz, $2)`, [options.now(), tokenHash]);
+      throw new Error(unavailable);
+    }
+    await web.query(`select web_record_payment_request($1::timestamptz, $2, $3, $4, $5, $6, $7)`, [options.now(), tokenHash, request.id, request.url, placed.total, options.currency, sha256(nonce)]);
+    return { payUrl: request.url, requestId: request.id };
+  }
 
   /**
    * The cart with each live kit's items added as plain lines (packs × kits, less the unticked ones), as ticket 15's

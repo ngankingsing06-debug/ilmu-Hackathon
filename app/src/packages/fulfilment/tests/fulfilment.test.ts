@@ -262,14 +262,44 @@ describe("payment after signed receipt", () => {
     const noBank = await place(b, [[butter, 10, 8.9]]);
     expect((await f.bookIn(noBank)).payment).toMatchObject({ status: "due", reason: "Supplier B's bank details are not saved" });
 
+    // Saving the details pays the one that waited for them (review r2 I-6).
     await f.setBankAccount(b, { bankCode: "MBBEMYKL", accountNumber: "514012345678", accountName: "Supplier B" });
+    expect(calls(memory, "pay").map((c) => (c.args[0] as { amount: number }).amount)).toEqual([89]);
     await stopSwitchFor(db.as(OWNER)).set(false, NOW);
     const paused = await place(b, [[butter, 5, 8.9]]);
     expect((await f.bookIn(paused)).payment).toMatchObject({ status: "waiting" });
-    expect(calls(memory, "pay")).toHaveLength(0);
+    expect(calls(memory, "pay")).toHaveLength(1);
     await stopSwitchFor(db.as(OWNER)).set(true, NOW);
     expect(await f.resume()).toEqual({ booked: 0, paid: 1 });
-    expect(calls(memory, "pay").map((c) => (c.args[0] as { amount: number }).amount)).toEqual([44.5]);
+    expect(calls(memory, "pay").map((c) => (c.args[0] as { amount: number }).amount)).toEqual([89, 44.5]);
+  });
+
+  it("money in the Owner's steps has thousands separators: 'Pay RM 5,340.00' (review r2 nit)", async () => {
+    const { f, b, butter, place } = await shop({ ports: "stand-in" });
+    const id = await place(b, [[butter, 600, 8.9]]);
+    expect((await f.bookIn(id)).payment!.instructions).toBe(`Pay RM 5,340.00 to Supplier B in your bank app (reference PO-${String(id).padStart(4, "0")}), then tap Paid.`);
+  });
+
+  it("saving the bank details pays what waited for them: the old reason goes, Billplz is asked once (review r2 I-6)", async () => {
+    const { db, f, memory, b, a, butter, mould, place } = await shop({ ports: "memory", payoutsOn: true });
+    const id = await place(b, [[butter, 10, 8.9]]);
+    expect((await f.bookIn(id)).payment).toMatchObject({ status: "due", method: "bank_app", reason: "Supplier B's bank details are not saved" });
+    // Another Supplier's payment, and one the Owner already paid by hand, stay as they are.
+    const other = await place(a, [[mould, 2, 14.9]]);
+    await f.bookIn(other);
+    const paidByHand = await place(b, [[butter, 2, 8.9]]);
+    await f.bookIn(paidByHand);
+    await f.markPaid(paidByHand, { bankReference: "MBB 1" });
+
+    await f.setBankAccount(b, { bankCode: "MBBEMYKL", accountNumber: "514012345678", accountName: "Supplier B" });
+    expect((await f.journey(id)).payment).toMatchObject({ status: "submitted", method: "billplz", reason: null });
+    expect(calls(memory, "pay").map((c) => (c.args[0] as { amount: number }).amount)).toEqual([89]);
+    expect((await f.journey(other)).payment).toMatchObject({ status: "due", reason: "Supplier A's bank details are not saved" });
+    expect((await f.journey(paidByHand)).payment).toMatchObject({ status: "paid" });
+    // Saving again (a corrected account) asks nobody twice.
+    await f.setBankAccount(b, { bankCode: "MBBEMYKL", accountNumber: "514012345679", accountName: "Supplier B" });
+    expect(calls(memory, "pay")).toHaveLength(1);
+    expect((await events(db)).some((e) => e.reason?.includes("Payment by hand"))).toBe(true);
   });
 
   it("an order Staff signed for is paid after their receipt", async () => {

@@ -1,0 +1,153 @@
+/* The customer app's look (pic/v3-customer, result/prototypes/customer-shop-v3/v3.css; grilling-log Q55): black and
+   white, black pill buttons, light grey boxes, round icon tiles, bottom tabs. Scoped to main.shop, so the Owner's
+   shop settings page (which shares shop.css) keeps the Stockvia navy and gold. Tokens only. */
+.shell:has(main.shop) { background: var(--cust-backdrop); }
+main.shop { background: var(--cust-paper); color: var(--cust-ink); width: 100%; max-width: 480px; margin: 0 auto; min-height: 100dvh; font-variant-numeric: tabular-nums; }
+@media (min-width: 520px) { main.shop { box-shadow: 0 0 0 1px var(--cust-line); } }
+main.shop :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* The strip and the page head */
+main.shop .shop-strip { display: flex; align-items: center; gap: 8px; padding: 4px 12px 0 16px; min-height: 48px; }
+main.shop .shop-strip .shop-name { flex: 1; color: var(--cust-mute); font-size: 13px; font-weight: 700; }
+main.shop .shop-languages button { color: var(--cust-mute); min-height: 48px; min-width: 48px; font-size: 13px; }
+main.shop .shop-languages button[aria-pressed="true"] { color: var(--cust-ink); text-decoration: underline; text-underline-offset: 4px; }
+main.shop .shop-head { display: flex; align-items: center; gap: 12px; padding: 4px 16px 4px; }
+main.shop .shop-head h1 { font-size: 26px; line-height: 30px; font-weight: 800; letter-spacing: -0.4px; overflow-wrap: anywhere; }
+main.shop .shop-head .sub { font-size: 13px; line-height: 18px; color: var(--cust-mute); margin-top: 2px; }
+main.shop .shop-backbtn { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--cust-field); display: flex; align-items: center; justify-content: center; color: var(--cust-ink); text-decoration: none; }
+main.shop .shop-sample { margin: 8px 16px 0; border-color: var(--cust-mute); color: var(--cust-mute); border-radius: 12px; }
+main.shop .shop-page { max-width: none; padding: 12px 16px 20px; gap: 12px; }
+main.shop .shop-page h2 { font-size: 16px; line-height: 22px; font-weight: 800; margin-top: 8px; }
+
+/* Boxes, rows, prices */
+main.shop .shop-card { background: var(--cust-box); box-shadow: none; border-radius: 16px; padding: 16px; }
+main.shop .shop-card.gold { background: var(--cust-box); box-shadow: none; }
+main.shop .shop-card.white { background: var(--cust-paper); box-shadow: inset 0 0 0 1.5px var(--cust-line); }
+main.shop .shop-card.black { background: var(--cust-ink); color: var(--cust-paper); }
+main.shop .shop-card.black .shop-note { color: var(--cust-paper); opacity: 0.85; }
+main.shop .shop-card.selected { box-shadow: inset 0 0 0 2px var(--cust-ink); }
+main.shop .shop-card.dashed { border-color: var(--cust-chip-line); color: var(--cust-mute); border-radius: 16px; }
+main.shop .shop-card.list { padding: 4px 16px; gap: 0; }
+main.shop .shop-note, main.shop .shop-band { color: var(--cust-mute); }
+main.shop .shop-band.few { text-decoration: underline; text-underline-offset: 2px; color: var(--cust-ink); }
+main.shop .shop-band.in { color: var(--cust-ink); }
+main.shop .shop-band.out { color: var(--red-ink); }
+main.shop .shop-was { color: var(--cust-mute); }
+main.shop .shop-price { font-weight: 800; white-space: nowrap; }
+main.shop .shop-price.huge { font-size: 32px; line-height: 36px; letter-spacing: -0.5px; }
+main.shop .shop-price.big { font-size: 24px; }
+main.shop .shop-price.row { font-size: 15px; }
+main.shop .shop-item .keep { white-space: nowrap; }
+main.shop .shop-chip, main.shop .shop-chip.gold, main.shop .shop-chip.navy { background: var(--cust-ink); color: var(--cust-paper); }
+main.shop .shop-chip.line, main.shop .shop-chip.dashed { background: var(--cust-paper); color: var(--cust-ink); box-shadow: inset 0 0 0 1.5px var(--cust-chip-line); border: 0; }
+main.shop .shop-chip.white { background: var(--cust-paper); color: var(--cust-ink); }
+main.shop .shop-link { color: var(--cust-ink); }
+main.shop .shop-error { color: var(--red-ink); }
+main.shop .strong { font-weight: 700; }
+
+main.shop .shop-items { list-style: none; display: flex; flex-direction: column; }
+main.shop .shop-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--cust-line); min-height: 64px; }
+main.shop .shop-items > .shop-item:last-child, main.shop .shop-items > li:last-child > .shop-item { border-bottom: 0; }
+main.shop a.shop-item { color: inherit; text-decoration: none; }
+main.shop .shop-item .grow { flex: 1; min-width: 0; color: inherit; text-decoration: none; display: flex; flex-direction: column; gap: 2px; }
+main.shop .shop-item .nm { font-size: 15px; font-weight: 600; line-height: 20px; overflow-wrap: anywhere; }
+main.shop .shop-item .mt { font-size: 13px; line-height: 17px; color: var(--cust-mute); overflow: hidden; text-overflow: ellipsis; }
+main.shop .shop-item .mt.one { white-space: nowrap; }
+main.shop .shop-item .count { font-size: 13px; color: var(--cust-mute); white-space: nowrap; }
+main.shop .shop-ico { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--cust-paper); box-shadow: inset 0 0 0 1px var(--cust-line); display: flex; align-items: center; justify-content: center; font-size: 22px; line-height: 1; }
+main.shop .shop-add { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--cust-ink); color: var(--cust-paper); display: flex; align-items: center; justify-content: center; font: inherit; font-size: 22px; font-weight: 600; cursor: pointer; text-decoration: none; }
+main.shop .shop-add:disabled, main.shop .shop-add.off { background: var(--cust-off); color: var(--cust-off-ink); cursor: not-allowed; }
+main.shop .shop-add.white { background: var(--cust-paper); color: var(--cust-ink); }
+
+/* Buttons and controls */
+main.shop .shop-btn { background: var(--cust-ink); color: var(--cust-paper); min-height: 56px; font-size: 16px; font-weight: 700; gap: 8px; }
+main.shop .shop-btn:active { opacity: 0.85; }
+main.shop .shop-btn.navy { background: var(--cust-ink); color: var(--cust-paper); }
+main.shop .shop-btn.line { background: var(--cust-paper); color: var(--cust-ink); box-shadow: inset 0 0 0 1.5px var(--cust-ink); }
+main.shop .shop-btn.white { background: var(--cust-paper); color: var(--cust-ink); }
+main.shop .shop-btn.sm { min-height: 48px; font-size: 14px; padding: 0 16px; }
+main.shop .shop-btn:disabled { background: var(--cust-off); color: var(--cust-off-ink); opacity: 1; }
+main.shop .shop-search input, main.shop .shop-field input, main.shop .shop-field select, main.shop .shop-field textarea { box-shadow: none; background: var(--cust-field); border-radius: 999px; padding: 12px 20px; min-height: 48px; }
+main.shop .shop-field textarea { border-radius: 16px; }
+/* A field inside a grey card: white, or it vanishes into the card (review 2026-12-07 q56-q57 r2). */
+main.shop .shop-paste .shop-field input { background: var(--cust-paper); box-shadow: inset 0 0 0 1.5px var(--cust-line); }
+main.shop .shop-field { color: var(--cust-mute); font-weight: 600; font-size: 13px; }
+main.shop .shop-seg { display: flex; background: var(--cust-field); border-radius: 999px; padding: 4px; gap: 4px; }
+main.shop .shop-seg > * { flex: 1; min-height: 48px; border: 0; border-radius: 999px; background: transparent; color: var(--cust-mute); font: inherit; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; cursor: pointer; padding: 0 12px; text-align: center; }
+main.shop .shop-seg > [aria-current="page"], main.shop .shop-seg > [aria-pressed="true"] { background: var(--cust-ink); color: var(--cust-paper); }
+main.shop .shop-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+main.shop .shop-chips a { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--cust-chip-line); color: var(--cust-ink); text-decoration: none; font-size: 14px; font-weight: 600; background: var(--cust-paper); }
+main.shop .shop-chips a[aria-current="page"] { background: var(--cust-ink); color: var(--cust-paper); box-shadow: none; }
+main.shop .shop-stepper { display: inline-flex; align-items: center; border: 1.5px solid var(--cust-ink); border-radius: 999px; height: 51px; flex: none; }
+main.shop .shop-stepper button { width: 48px; height: 48px; border: 0; background: transparent; font: inherit; font-size: 20px; color: var(--cust-ink); cursor: pointer; border-radius: 50%; }
+main.shop .shop-stepper button:disabled { color: var(--cust-off-ink); cursor: not-allowed; }
+main.shop .shop-stepper .n { min-width: 26px; text-align: center; font-weight: 700; font-size: 15px; }
+main.shop .shop-stepper form { display: contents; }
+main.shop .shop-choice input { accent-color: var(--cust-ink); }
+main.shop .shop-option.selected { box-shadow: inset 0 0 0 2px var(--cust-ink); }
+main.shop .shop-option { box-shadow: inset 0 0 0 1px var(--cust-line); background: var(--cust-paper); }
+main.shop .shop-spin { border-color: var(--cust-line); border-top-color: var(--cust-ink); }
+
+/* Home */
+main.shop .shop-sec { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 4px; }
+main.shop .shop-sec h2 { margin: 0; }
+main.shop .shop-sec a { font-size: 14px; font-weight: 600; color: var(--cust-ink); white-space: nowrap; }
+main.shop .shop-hero { text-decoration: none; display: flex; flex-direction: column; gap: 4px; }
+main.shop .shop-hero .title { font-size: 18px; font-weight: 700; display: flex; gap: 8px; align-items: center; }
+main.shop .shop-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+main.shop .shop-tile { background: var(--cust-box); box-shadow: none; border-radius: 16px; padding: 16px; min-height: 120px; gap: 4px; }
+main.shop .shop-tile .e { font-size: 26px; line-height: 1; }
+main.shop .shop-tile .name { flex: none; font-size: 16px; font-weight: 600; margin-top: 8px; }
+main.shop .shop-tile .mt { font-size: 13px; line-height: 17px; color: var(--cust-mute); }
+
+/* Product page */
+main.shop .shop-photo { height: 160px; border-radius: 16px; background: var(--cust-photo); display: flex; align-items: center; justify-content: center; font-size: 72px; overflow: hidden; }
+main.shop .shop-photo img { width: 100%; height: 100%; object-fit: cover; }
+main.shop .shop-buy { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* Kit picker */
+main.shop .shop-kit-line { border-bottom-color: var(--cust-line); min-height: 56px; gap: 12px; }
+main.shop .shop-kit-line input { appearance: none; -webkit-appearance: none; width: 26px; height: 26px; border-radius: 7px; border: 2px solid var(--cust-ink); background: var(--cust-paper); display: grid; place-content: center; cursor: pointer; margin: 0; }
+main.shop .shop-kit-line input:checked { background: var(--cust-ink); }
+main.shop .shop-kit-line input:checked::after { content: "✓"; color: var(--cust-paper); font-size: 16px; font-weight: 800; line-height: 1; }
+main.shop .shop-kit-off { color: var(--cust-mute); }
+
+/* Checkout, My order */
+main.shop .shop-code-card { background: var(--cust-ink); color: var(--cust-paper); border-radius: 20px; padding: 16px; text-align: center; display: flex; flex-direction: column; gap: 4px; }
+main.shop .shop-code-card .shop-code { font-size: 48px; line-height: 56px; letter-spacing: 0.2em; font-weight: 800; padding-left: 0.2em; }
+main.shop .shop-code-card .shop-note { color: var(--cust-paper); opacity: 0.85; }
+main.shop .shop-timeline li { padding: 12px 0 12px 40px; border-bottom: 1px solid var(--cust-line); min-height: 48px; }
+main.shop .shop-timeline li:last-child { border-bottom: 0; padding-bottom: 12px; }
+main.shop .shop-timeline li::before { left: 0; top: 12px; width: 26px; height: 26px; border-radius: 7px; box-shadow: inset 0 0 0 2px var(--cust-ink); background: var(--cust-paper); display: grid; place-content: center; font-size: 16px; font-weight: 800; line-height: 1; content: ""; }
+main.shop .shop-timeline li.done::before { content: "✓"; background: var(--cust-ink); color: var(--cust-paper); box-shadow: none; }
+main.shop .shop-timeline li::after { display: none; }
+main.shop .shop-timeline li:not(.done) .step { color: var(--cust-mute); }
+main.shop .shop-pay { display: flex; gap: 12px; align-items: flex-start; }
+main.shop .shop-pay .dot { flex: none; width: 24px; height: 24px; border-radius: 7px; background: var(--cust-ink); display: grid; place-content: center; margin-top: 2px; }
+main.shop .shop-pay .dot::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--cust-paper); }
+main.shop .shop-remember { display: flex; gap: 12px; align-items: center; font-size: 14px; }
+main.shop .shop-remember input { width: 22px; height: 22px; accent-color: var(--cust-ink); flex: none; }
+main.shop .shop-plain { border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--cust-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 8px 0; min-height: 48px; }
+
+/* Footer and bottom tabs */
+main.shop .shop-footer { max-width: none; padding: 8px 16px 16px; }
+main.shop .shop-tabs { position: sticky; bottom: 0; z-index: 3; background: var(--cust-paper); box-shadow: inset 0 1px 0 var(--cust-line); }
+main.shop .shop-tabs a { flex-direction: column; gap: 2px; min-height: 60px; font-size: 12px; color: var(--cust-mute); position: relative; }
+main.shop .shop-tabs a[aria-current="page"] { color: var(--cust-ink); font-weight: 700; }
+main.shop .shop-tabs .badge { position: absolute; top: 6px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--cust-ink); color: var(--cust-paper); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+/* Tap targets of at least 48px (DESIGN.md §4, §8; review 2026-12-07 r1): the footer's links too. */
+main.shop .shop-footer a { display: inline-flex; align-items: center; min-height: 48px; }
+/* A long search stays on the screen (review 2026-12-07 r1). */
+main.shop .shop-query { overflow-wrap: anywhere; }
+main.shop .shop-sec a, main.shop a.shop-name { display: inline-flex; align-items: center; min-height: 48px; }
+/* An inline link that is still a tap target (cart "change"; review 2026-12-07 r2). */
+main.shop .shop-tap { display: inline-flex; align-items: center; min-height: 48px; }
+main.shop .shop-stepper button:disabled { color: var(--cust-mute); cursor: default; }
+main.shop .shop-remember { min-height: 48px; }
+/* The payment card's dot sits beside its words, not above them (.shop-card stacks its children; review 2026-12-07 r2). */
+main.shop .shop-card.shop-pay { flex-direction: row; }
+/* A row's link (the other item of a set on a product page) is a tap target too (review 2026-12-07 r2). */
+main.shop .shop-item > a.grow { min-height: 48px; display: flex; flex-direction: column; justify-content: center; }
+/* A notice (cancelled, "opens soon"): the customer app's black and white, not the Owner app's amber, which DESIGN.md
+   keeps for Needs Inspection (review 2026-12-07 r2). */
+main.shop .shop-card.notice { background: var(--cust-paper); color: var(--cust-ink); box-shadow: inset 0 0 0 1.5px var(--cust-ink); }

@@ -38,7 +38,7 @@ const form = (fields: Record<string, string>) => {
   for (const [k, v] of Object.entries(fields)) f.set(k, v);
   return f;
 };
-const job = (name: "night" | "morning", authorization?: string) =>
+const job = (name: "night" | "morning" | "chase", authorization?: string) =>
   new Request(`https://shop.example/api/jobs/${name}`, { headers: authorization === undefined ? {} : { authorization } });
 
 /** A browser's real subscription keys (P-256) for the push service stub. */
@@ -100,7 +100,7 @@ async function ownerSignedIn() {
 
 describe("the job routes", () => {
   it("refuse a request without the secret, with the wrong one, or another scheme; nothing runs", async () => {
-    for (const name of ["night", "morning"] as const) {
+    for (const name of ["night", "morning", "chase"] as const) {
       const { GET } = await import(`./api/jobs/${name}/route`);
       for (const auth of [undefined, "", "Bearer", `Bearer ${"x".repeat(40)}`, `Bearer ${CRON}x`, CRON, `Basic ${CRON}`]) {
         const response: Response = await GET(job(name, auth));

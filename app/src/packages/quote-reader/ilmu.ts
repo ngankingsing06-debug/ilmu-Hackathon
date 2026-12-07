@@ -3,8 +3,7 @@
  * JSON mode (docs.ilmu.ai). The key travels only in the Authorization header; no reason ever
  * contains it. Every failure is a refusal: the Owner reads the reply.
  */
-import type { QuoteReader, ReplyContext } from "./index.js";
-import { parse } from "./lib/parse.js";
+import { readQuoteAnswer, type QuoteReader, type ReplyContext } from "./index.js";
 import { SYSTEM, TRANSCRIBE, userPrompt } from "./lib/prompt.js";
 
 export interface IlmuQuoteOptions {
@@ -53,8 +52,8 @@ export function ilmuQuoteReader({
     for (let attempt = 1; attempt <= 2; attempt++) {
       const answer = await ask(text, context);
       if ("failure" in answer) return { ok: false, reason: answer.failure };
-      const reading = parse(answer.reply, { text, today: context.today });
-      if (reading) return { ok: true, reading };
+      const reading = readQuoteAnswer(answer.reply, text, context);
+      if (reading) return { ok: true, reading: { ...reading, readBy: "model" } };
     }
     return { ok: false, reason: "ILMU's answer could not be understood twice: read it yourself" };
   }

@@ -10,7 +10,7 @@ import { openShopStore } from "../shop.js";
 let clock = new Date("2026-12-04T01:02:00Z");
 const NEED_BY = "2026-12-10";
 
-async function shop() {
+async function shop(env: Record<string, string> = {}) {
   clock = new Date("2026-12-04T01:02:00Z");
   const db = await openDb();
   const o = db.as(OWNER);
@@ -27,7 +27,7 @@ async function shop() {
   const cream = await item("Whipping cream 1 L", "whipping cream 1l", 20.5, 22);
   const ports = memoryConnections();
   // No ILMU_API_KEY and no injected reader: the shop's own choice of reader is under test.
-  const store = await openShopStore({ db, now: () => clock, env: { STOCKVIA_SHOP_NAME: "Bakeware Corner" }, messaging: ports.messaging });
+  const store = await openShopStore({ db, now: () => clock, env: { STOCKVIA_SHOP_NAME: "Bakeware Corner", ...env }, messaging: ports.messaging });
   let update = 100;
   const hook = (body: object) => ({ headers: new Headers({ "x-memory-secret": "memory-secret" }), rawBody: JSON.stringify(body) });
   const code = new URL((await store.owner().suppliers.makeLink(supplier)).link).searchParams.get("start")!;
@@ -55,13 +55,28 @@ describe("replies are read without ILMU", () => {
     expect(holds(board.held[0]!.lines)).toEqual([["Butter 250 g", "first_price", 12.2, "code"], ["Whipping cream 1 L", "first_price", 21, "code"]]);
 
     // The Owner declines; the next reply from them is decided by code as usual: within the limits, above their
-    // last price, so one counter-offer goes out.
+    // last price, so one counter-offer goes out. It says SST is included; one that does not say is held.
     await loop.no(board.held[0]!.id);
     await ask();
-    await says("butter 250g RM12.20/pc, whipping cream 1L RM21.00");
+    await says("butter 250g RM12.20/pc, whipping cream 1L RM21.00, harga termasuk SST");
     const next = await loop.board();
     expect(next.held).toEqual([]);
     expect(next.waiting).toMatchObject([{ supplier: "Supplier B", status: "countered" }]);
+  });
+
+  it("a price whose reply does not say SST in or out is held (spec holds), unless the shop switched that rule off", async () => {
+    for (const [env, kind] of [[{}, "sst"], [{ STOCKVIA_SST_HOLD: "off" }, null]] as const) {
+      const { store, says, ask } = await shop(env);
+      const loop = store.negotiation();
+      await ask();
+      await says("butter 250g RM12.20/pc, whipping cream 1L RM21.00");
+      await loop.no((await loop.board()).held[0]!.id);
+      await ask();
+      await says("butter 250g RM12.20/pc, whipping cream 1L RM21.00");
+      const board = await loop.board();
+      if (kind === null) expect(board.waiting).toMatchObject([{ status: "countered" }]);
+      else expect(holds(board.held[0]!.lines)).toEqual([["Butter 250 g", "sst", 12.2, null], ["Whipping cream 1 L", "sst", 21, null]]);
+    }
   });
 
   it("a reply it cannot read is held as before, with the reason", async () => {

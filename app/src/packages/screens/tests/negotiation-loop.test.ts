@@ -230,7 +230,7 @@ describe("what the agent holds for the Owner", () => {
 });
 
 describe("the stop switch and the Owner's Yes", () => {
-  it("with automatic sending off nothing is sent: requests, counters and the order wait; on again, they go", async () => {
+  it("with automatic sending off nothing is sent: requests, counters and the order wait; on again, the Owner sends or cancels each", async () => {
     const { db, store, butter, choc, bind, says, sent } = await shopWith();
     await bind();
     const loop = store.negotiation();
@@ -238,7 +238,12 @@ describe("the stop switch and the Owner's Yes", () => {
     const started = await loop.start({ needBy: NEED_BY, lines: [{ ingredientId: butter, quantity: 24 }, { ingredientId: choc, quantity: 8 }] });
     expect(started.asked[0]!.status).toBe("paused");
     expect(sent()).toHaveLength(1); // the bot's welcome, before the switch went off
-    await loop.setAutomaticSending(true);
+    // On again (ADR-0014): nothing goes by itself; the request waits for the Owner's Send.
+    expect(await loop.setAutomaticSending(true)).toEqual({ waiting: 1 });
+    expect(sent()).toHaveLength(1);
+    const [request] = await loop.waiting();
+    expect(request).toMatchObject({ supplier: "Supplier B", orderId: null });
+    expect((await loop.sendWaiting(request!.id)).status).toBe("sent");
     expect(sent()).toHaveLength(2);
 
     await says(REPLY_1);
@@ -252,8 +257,29 @@ describe("the stop switch and the Owner's Yes", () => {
     expect((await loop.board()).done[0]!.order).toMatchObject({ message: "paused" });
 
     await loop.setAutomaticSending(true);
+    expect(sent()).toHaveLength(3);
+    const [order] = await loop.waiting();
+    expect(order!.orderId).toBe(yes.orderId);
+    await loop.sendWaiting(order!.id);
     expect(sent()).toHaveLength(4);
     expect(await orders(db)).toMatchObject([{ status: "sent" }]);
+  });
+
+  it("an order whose message waited and is cancelled is no order", async () => {
+    const { db, store, butter, choc, bind, says, sent } = await shopWith();
+    await bind();
+    const loop = store.negotiation();
+    await loop.start({ needBy: NEED_BY, lines: [{ ingredientId: butter, quantity: 24 }, { ingredientId: choc, quantity: 8 }] });
+    await says(REPLY_1);
+    await says(REPLY_2, 25);
+    await loop.setAutomaticSending(false);
+    await loop.yes((await loop.board()).ready[0]!.id);
+    await loop.setAutomaticSending(true);
+    const count = sent().length;
+    await loop.cancelWaiting((await loop.waiting())[0]!.id);
+    expect(sent()).toHaveLength(count);
+    expect(await loop.waiting()).toEqual([]);
+    expect(await orders(db)).toMatchObject([{ status: "cancelled" }]);
   });
 
   it("No orders nothing and sends nothing", async () => {

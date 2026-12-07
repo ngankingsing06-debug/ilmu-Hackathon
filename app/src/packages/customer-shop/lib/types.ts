@@ -127,6 +127,8 @@ export interface MyOrder {
   status: OrderStatus;
   /** Why it was cancelled: the customer, the shop, the hold ended (no-show), nobody was home, or not paid in time. */
   reason: "customer" | "shop" | "no_show" | "not_home" | "unpaid" | null;
+  /** Paid on HitPay's page: a delivery, or (Q57) a pickup paid before pickup. */
+  paidOnline: boolean;
   pickupCode: string;
   placedAt: string;
   holdUntil: string;
@@ -152,6 +154,8 @@ export interface MyOrder {
   tracking: string | null;
   /** Shown only after the Owner tapped "Refunded": how much, and the way it went back. */
   refund: { amount: number; at: string; way: "hitpay" | "bank_transfer" } | null;
+  /** Paid, but cancelled or not collected: what the shop still owes back until the Owner refunds it (review r2 R2-3, R2-5). */
+  refundDue: number | null;
 }
 
 /**

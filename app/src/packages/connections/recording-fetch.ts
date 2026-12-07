@@ -23,6 +23,8 @@ export function recordingFetch(...answers: ScriptedAnswer[]) {
     const answer = answers[Math.min(calls.length - 1, answers.length - 1)] ?? { status: 500, text: "no scripted answer" };
     if (answer.bytes) return new Response(new Uint8Array(answer.bytes), { status: answer.status ?? 200, headers: { "content-type": "application/octet-stream" } });
     const body = answer.json !== undefined ? JSON.stringify(answer.json) : answer.text ?? "";
+    // 204, 205 and 304 carry no body by definition (a DELETE's "No Content").
+    if ([204, 205, 304].includes(answer.status ?? 200)) return new Response(null, { status: answer.status });
     return new Response(body, { status: answer.status ?? 200, headers: { "content-type": "application/json" } });
   }) as unknown as typeof globalThis.fetch;
   return { fetch, calls };

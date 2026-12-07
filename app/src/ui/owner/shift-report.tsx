@@ -1,12 +1,14 @@
 import type { OwnerShift } from "../../packages/screens/index";
 import { explain, localeTags, translate, type Locale } from "../locale";
+import { rm } from "./format";
+import { TrackRecords, type TrustView } from "./trust-ladder";
 
 /**
  * "While you were away" and "Your time this week" (pic/stockvia-shop-4-purchasing.png 17, ticket
  * real-shop/04): what the clerk did since the Owner last looked, from the agent's log, and the burden
  * account against the Owner's own stated baseline. Every number is a count of logged events.
  */
-export function ShiftReport({ shift, locale, saveBaseline }: { shift: OwnerShift; locale: Locale; saveBaseline: (form: FormData) => Promise<void> }) {
+export function ShiftReport({ shift, locale, saveBaseline, trust = null }: { shift: OwnerShift; locale: Locale; saveBaseline: (form: FormData) => Promise<void>; trust?: TrustView | null }) {
   const t = (key: string, values?: Record<string, string | number>) => translate(locale, key, values);
   const since = shift.since
     ? t("Since {time}", {
@@ -14,6 +16,12 @@ export function ShiftReport({ shift, locale, saveBaseline }: { shift: OwnerShift
       })
     : t("Last 7 days");
   const { week } = shift;
+  // Why Stockvia ordered by itself, in the Owner's language (the reasons the negotiation loop keeps).
+  const aloneWhy = (reason: string) => {
+    const best = /^Best of (\d+) replies, within your limits$/.exec(reason);
+    if (best) return t("best of {count} replies", { count: Number(best[1]) });
+    return reason === "The only reply of the round, within your limits" ? t("the only reply of the round") : explain(locale, reason);
+  };
   const rows: { label: string; value: string | number; show: boolean }[] = [
     { label: t("Sales imported"), value: t("{lines} lines", { lines: shift.imported.lines }), show: shift.imported.files > 0 },
     { label: t("Replies read"), value: shift.read, show: true },
@@ -42,6 +50,18 @@ export function ShiftReport({ shift, locale, saveBaseline }: { shift: OwnerShift
           {rows.filter((r) => r.show).map((r) => (
             <p key={r.label} className="shift-row"><span>{r.label}</span><b className="num">{r.value}</b></p>
           ))}
+          {/* Orders placed without the Yes (ticket real-shop/19, screen 47). */}
+          {(shift.orderedAlone.count > 0 || trust?.suppliers.some((s) => s.allowed)) && (
+            <>
+              <p className="shift-row"><span>{t("Ordered by Stockvia")}</span><b className="num">{shift.orderedAlone.count} · {rm(shift.orderedAlone.total)}</b></p>
+              {shift.orderedAlone.items.map((o) => (
+                <p key={o.at + (o.supplier ?? "")} className="caption shift-why">{[o.supplier, o.reason ? aloneWhy(o.reason) : null].filter(Boolean).join(", ")}</p>
+              ))}
+              {trust && (
+                <p className="shift-row"><span>{t("Its orders this week")}</span><b className="num">{t("{spent} of {cap}", { spent: rm(trust.week.spent), cap: rm(trust.week.cap) })}</b></p>
+              )}
+            </>
+          )}
           <p className="shift-row"><span>{t("Held for you")}</span><b className="num">{shift.held.count}</b></p>
           {shift.held.items.map((h) => (
             <p key={h.at + (h.reason ?? "")} className="caption shift-why">
@@ -61,6 +81,7 @@ export function ShiftReport({ shift, locale, saveBaseline }: { shift: OwnerShift
           {versus && <p className="caption">{versus}</p>}
           {week.over && <p className="caption amber-ink">{t("Over this week's limit: the team will look at which step took longest.")}</p>}
           <p className="caption">{t(week.taps === 1 ? "{taps} tap this week" : "{taps} taps this week", { taps: week.taps })}</p>
+          {week.yesTapsSaved > 0 && <p className="shift-row"><span>{t("Your Yes taps saved this week")}</span><b className="num">{week.yesTapsSaved}</b></p>}
           {week.baseline === null ? (
             <form action={saveBaseline} className="shift-baseline">
               <label className="caption" htmlFor="baseline-minutes">{t("How many minutes a week does buying take you now, without Stockvia? Your time is measured against it.")}</label>
@@ -80,6 +101,7 @@ export function ShiftReport({ shift, locale, saveBaseline }: { shift: OwnerShift
             </details>
           )}
         </div>
+        {trust && trust.suppliers.length > 0 && <><hr className="trust-sep" /><TrackRecords suppliers={trust.suppliers} locale={locale} /></>}
       </div>
     </section>
   );

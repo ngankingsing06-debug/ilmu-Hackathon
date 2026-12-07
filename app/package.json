@@ -23,7 +23,9 @@
     "setup:owner": "tsx scripts/setup-owner.ts",
     "sample-shop": "tsx scripts/sample-shop.ts",
     "telegram:webhook": "tsx scripts/telegram-webhook.ts",
-    "push:keys": "tsx scripts/push-keys.ts"
+    "telegram:poll": "tsx scripts/telegram-poll.ts",
+    "push:keys": "tsx scripts/push-keys.ts",
+    "forecast": "tsx scripts/forecast.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",
@@ -31,6 +33,7 @@
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "uqr": "0.1.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {

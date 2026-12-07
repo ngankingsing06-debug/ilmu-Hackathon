@@ -52,6 +52,8 @@ const MAX_GOODS_PHOTOS = 5;
 const IDLE_MS = 2 * 60_000;
 /** More than any bakery Delivery holds; stops a forged number reaching the database. */
 const MAX_QUANTITY = 100_000;
+/** More than this × the order is a typing error (the database's own check, migration 0036). */
+const OVER_ORDER_FACTOR = 1.5;
 
 const addDays = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 
@@ -89,6 +91,20 @@ export function staffReceiving(bakery: Bakery, actor: Actor, ctx: ReceivingConte
     if (!(Number.isFinite(quantity) && quantity > 0)) throw new Error(`${what} Enter more than 0`);
     if (quantity > MAX_QUANTITY) throw new Error(`${what} That is too many: at most ${MAX_QUANTITY}`);
     if (ctx.units[ingredient] === "pcs" && !Number.isInteger(quantity)) throw new Error(`${ingredient} are counted whole`);
+  }
+
+  /**
+   * A Delivery for one of the shop's orders: more than 1.5 × what was ordered is refused when it is counted,
+   * in the words the database uses when the line is confirmed (migration 0036). Refused here, Staff never see
+   * "Accepted" first and the refusal after (review r2 nit).
+   */
+  function againstOrder(key: string, ingredient: string, arrived: number) {
+    const d = demo(key);
+    if (d.orderId === undefined) return;
+    const ordered = d.items.find((i) => i.ingredient === ingredient)?.ordered ?? 0;
+    if (ordered > 0 && arrived > ordered * OVER_ORDER_FACTOR) {
+      throw new Error(`${ingredient}: ${Number(arrived)} arrived but ${Number(ordered)} were ordered. More than 1.5 × the order is a typing error: count again`);
+    }
   }
 
   async function ensureOpen(key: string): Promise<DeliveryMemory> {
@@ -276,6 +292,7 @@ export function staffReceiving(bakery: Bakery, actor: Actor, ctx: ReceivingConte
         const most = Math.max(...l.choices);
         if (arrived > 2 * most) throw new Error(`${arrived} is more than twice what the invoice or order says (${most}). Count again`);
       }
+      againstOrder(key, l.ingredient, arrived);
       m.arrived.set(lineId, arrived);
       return view(key);
     },
@@ -296,6 +313,7 @@ export function staffReceiving(bakery: Bakery, actor: Actor, ctx: ReceivingConte
       const id = ctx.ingredientId(ingredient);
       if (id === undefined) throw new Error(`Unknown item: ${ingredient}`);
       checkQuantity(ingredient, quantity, "How many arrived?");
+      againstOrder(key, ingredient, quantity);
       const lineId = await receiving().addLine(m.deliveryId, { ingredientId: id, deliveredQuantity: quantity });
       m.origin.set(lineId, { from: "added" });
       return view(key);

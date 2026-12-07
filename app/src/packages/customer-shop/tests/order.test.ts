@@ -258,6 +258,8 @@ describe("who may read what", () => {
       // Ticket 12: the cart's weight for the carriers, the quote limit and cache, the options shown, the payment request.
       "web_cart_facts", "web_catalogue", "web_delivery_options", "web_order_status", "web_payment_failed", "web_payment_link",
       "web_quote_ask", "web_quote_cache_get", "web_quote_cache_put", "web_record_payment_request", "web_save_delivery_options", "web_shop",
+      // Q56: the customer's own order alerts, by the order's token. Q57: "Pay online now" for a pickup.
+      "web_order_alerts", "web_pickup_pay_online",
     ].sort());
     // The Staff functions and the night job are not the customer's to run.
     await expect(web.query(`select staff_online_orders($1::timestamptz)`, [s.now()])).rejects.toThrow(/permission denied/);

@@ -78,3 +78,27 @@ describe("the shop's Owner pages show no demo or bakery parts", () => {
     for (const text of DEMO_STRINGS) expect(html, text).not.toContain(text.replace(/'/g, "&#x27;"));
   });
 });
+
+// Build review round 3, important 3: the demo's purchasing path stood beside Ready to order, so the Owner could
+// order twice. In shop mode its pages go to Ready to order, and Today and Buy point there.
+describe("the shop has one purchasing path: Ready to order", () => {
+  it.each([
+    ["Compare quotes", async () => (await import("./owner/quotes/page")).default()],
+    ["Needs you", async () => (await import("./owner/needs-you/page")).default()],
+  ])("%s goes to Ready to order", async (_name, page) => {
+    await expect(page()).rejects.toThrow("redirect /owner/ready");
+  });
+
+  it("Today points to Ready to order, never to Compare quotes", async () => {
+    const html = await render(async () => (await import("./owner/page")).default({ searchParams: Promise.resolve({}) }));
+    expect(html).not.toContain('href="/owner/quotes"');
+    expect(html).not.toContain("Penang");
+  });
+
+  it("Messages lists Returns only, and an order draft cannot be marked sent", async () => {
+    const html = await render(async () => (await import("./owner/messages/page")).default());
+    expect(html).not.toContain("Purchase orders");
+    const { markSent } = await import("./owner/actions");
+    expect(await markSent("order:1")).toMatchObject({ ok: false });
+  });
+});

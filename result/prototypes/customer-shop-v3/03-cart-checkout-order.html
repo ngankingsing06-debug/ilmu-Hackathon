@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="v3.css"><title>Customer: cart, checkout, my order</title></head><body>
+<div class="side">
+  <span class="tag">🛍 Customer · 客人（下单、付款、取货）</span>
+  <h1>一个购物车，下单拿取货码</h1>
+  <div class="sub">Cart · Check out · My order</div>
+  <p>套装、单件材料和器具放在同一个购物车。下单走网页商店现有的流程：库存缓冲、保留时间、取货码、HitPay；订单出现在店长的 Orders 里，和其他订单一样。</p>
+  <ol>
+    <li><span class="n">1</span><span>购物车：每行可以改数量或删掉；套装可以回去改勾选。只能买超过库存缓冲的部分，缺货的那件会先说清楚。</span></li>
+    <li><span class="n">2</span><span>结账：自取或送货（送货问邮编、地址、时段，报价和网页一样）。名字和电话第一次填，之后这台手机记住（只存在客人自己的手机上）。</span></li>
+    <li><span class="n">3</span><span>下单后：取货码 + 保留到几点；店里接了 HitPay 才有「在线付款」，否则柜台付 <span class="dec">待用户决定</span>。「可以取货」时 My order 页面更新；客人可以选择开启手机通知 <span class="dec">待用户决定</span>。</span></li>
+  </ol>
+  <div class="ref">customer-shop（ticket 11）、payment（ADR-0011）、ADR-0012</div>
+</div>
+
+<div class="phones">
+<!-- 7 Cart -->
+<div class="cell"><div class="frame"><div class="screen">
+  <div class="status"><span>10:12</span><span class="island"></span><span>●●● 5G ▮</span></div>
+  <div class="content">
+    <div class="head"><div><div class="title">Cart</div><div class="subt">4 lines · held once you check out</div></div></div>
+    <div class="box" style="padding:2px 12px">
+      <div class="item"><div class="ico">🍍</div><div style="flex:1"><div class="nm">Pineapple tarts kit</div><div class="mt">7 items · <u>change</u></div></div><div class="pr">65.60</div></div>
+      <div class="item"><div class="ico">🧈</div><div style="flex:1"><div class="nm">Salted butter 250 g</div><div class="mt">13.50 each</div></div><div class="step" style="height:26px"><span>−</span><b>1</b><span>+</span></div></div>
+      <div class="item"><div class="ico">⭕</div><div style="flex:1"><div class="nm">Round cake tin 8 in</div><div class="mt">15.90 each</div></div><div class="step" style="height:26px"><span>−</span><b>2</b><span>+</span></div></div>
+      <div class="item"><div class="ico">📦</div><div style="flex:1"><div class="nm">Cake board 8 in · 10 pcs</div><div class="mt">6.50 each</div></div><div class="step" style="height:26px"><span>−</span><b>1</b><span>+</span></div></div>
+    </div>
+    <div class="box"><div class="row"><span class="nm">Total</span><span class="big" style="font-size:24px">RM 117.40</span></div><div class="mt">Nothing is charged yet. Prices are the shop's own.</div></div>
+    <div class="note">ⓘ Only what is on the shelf above the shop's buffer can be bought online.</div>
+  </div>
+  <div class="foot"><div class="btn black">Check out · RM 117.40 ›</div></div>
+  <div class="tabs"><div><span class="i">⌂</span>Home</div><div><span class="i">▦</span>Shop</div><div class="on"><span class="i">🛒</span>Cart<span class="badge">5</span></div><div><span class="i">🧾</span>My order</div></div>
+</div></div><div class="cap"><span class="n">7</span>套装、材料、器具同一个购物车</div></div>
+
+<!-- 8 Checkout -->
+<div class="cell"><div class="frame"><div class="screen">
+  <div class="status"><span>10:13</span><span class="island"></span><span>●●● 5G ▮</span></div>
+  <div class="content">
+    <div class="head"><div class="back">‹</div><div><div class="title">Check out</div><div class="subt">RM 117.40 · 5 lines</div></div></div>
+    <div class="seg"><div class="on">🏪 Pick up</div><div>🛵 Deliver</div></div>
+    <div class="box"><div class="nm">Bakeware Corner, Jalan SS2/24</div><div class="mt">Ready today from 3 pm · held until Thu 8 Dec, 6 pm</div></div>
+    <div class="box white"><div class="mt">Name</div><div class="nm">Mei Ling <span class="pill gray">remembered on this phone</span></div></div>
+    <div class="box white"><div class="mt">Phone, so the shop can reach you</div><div class="row"><span class="nm">012-345 6789</span><span class="pill gray">edit</span></div></div>
+    <div class="nm" style="margin:8px 0 4px">Pay</div>
+    <div class="box white" style="padding:2px 12px">
+      <div class="item"><span class="chk">●</span><div style="flex:1"><div class="nm">Online now</div><div class="mt">FPX, card, DuitNow QR · HitPay</div></div></div>
+      <div class="item"><span class="chk off"></span><div style="flex:1"><div class="nm">At the counter</div><div class="mt">Cash or card when you pick up</div></div></div>
+    </div>
+  </div>
+  <div class="foot"><div class="btn black">Place order · RM 117.40</div></div>
+  <div class="tabs"><div><span class="i">⌂</span>Home</div><div><span class="i">▦</span>Shop</div><div class="on"><span class="i">🛒</span>Cart</div><div><span class="i">🧾</span>My order</div></div>
+</div></div><div class="cap"><span class="n">8</span>自取或送货；名字电话手机记住</div></div>
+
+<!-- 9 My order -->
+<div class="cell"><div class="frame"><div class="screen">
+  <div class="status"><span>14:52</span><span class="island"></span><span>●●● 5G ▮</span></div>
+  <div class="content">
+    <div class="head"><div><div class="title">Order BC-1042</div><div class="subt">Pickup · paid RM 117.40 (FPX)</div></div></div>
+    <div class="box black" style="text-align:center;padding:14px">
+      <div class="mt" style="color:#bbb">Pickup code</div>
+      <div class="big" style="color:#fff;font-size:40px;letter-spacing:8px;line-height:48px">7429</div>
+      <div class="mt" style="color:#bbb">Show it at the counter · held until Thu 8 Dec, 6 pm</div>
+    </div>
+    <div class="box" style="padding:4px 12px">
+      <div class="item"><span class="chk">✓</span><div style="flex:1"><div class="nm">Order placed</div><div class="mt">Today 10:13</div></div></div>
+      <div class="item"><span class="chk">✓</span><div style="flex:1"><div class="nm">Paid online</div><div class="mt">10:14 · receipt</div></div></div>
+      <div class="item"><span class="chk">✓</span><div style="flex:1"><div class="nm">Ready for pickup</div><div class="mt">14:52 · you got a phone alert</div></div></div>
+      <div class="item"><span class="chk off"></span><div style="flex:1"><div class="nm" style="color:#8A8A8A">Picked up</div></div></div>
+    </div>
+    <div class="note">ⓘ This page is your order's private link: open it from any phone. Alerts only if you turned them on.</div>
+  </div>
+  <div class="foot"><div class="btn line">Cancel order</div></div>
+  <div class="tabs"><div><span class="i">⌂</span>Home</div><div><span class="i">▦</span>Shop</div><div><span class="i">🛒</span>Cart</div><div class="on"><span class="i">🧾</span>My order</div></div>
+</div></div><div class="cap"><span class="n">9</span>取货码和进度；开了通知会提醒</div></div>
+</div>
+</body></html>

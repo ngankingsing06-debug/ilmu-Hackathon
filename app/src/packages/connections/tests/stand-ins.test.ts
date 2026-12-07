@@ -13,6 +13,7 @@ describe("with no keys set", () => {
   test("the Connections list shows every service as not connected, with what happens until it is", () => {
     expect(c.status.map((s) => [s.service, s.state])).toEqual([
       ["telegram", "not-yet"],
+      ["whatsapp", "not-yet"],
       ["lalamove", "not-yet"],
       ["billplz", "not-yet"],
       ["hitpay", "not-yet"],

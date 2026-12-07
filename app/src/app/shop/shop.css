@@ -39,6 +39,8 @@ main.shop { display: flex; flex-direction: column; min-height: 100dvh; backgroun
 .shop-btn.sm { min-height: var(--touch-min); font-size: 14px; width: auto; }
 .shop-btn.navy { background: var(--navy); color: var(--white); }
 .shop-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+/* From, To and Order by: side by side while they fit, wrapping on a phone instead of running out of the card. */
+.shop-times { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; align-items: end; }
 .shop-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--gray-600); }
 .shop-field input, .shop-field select, .shop-field textarea, .shop-search input { width: 100%; min-height: var(--touch-min); border-radius: 12px; border: 0; box-shadow: inset 0 0 0 1.5px var(--gray-500); padding: 8px 12px; font: inherit; font-size: 16px; background: var(--white); color: var(--black); }
 .shop-choice { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }

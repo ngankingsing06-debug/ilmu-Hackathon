@@ -10,7 +10,9 @@ export interface ShareMessage {
   set: { a: string; b: string; saving: number } | null;
 }
 
-const rm = (n: number) => `RM ${n.toFixed(2)}`;
+const MONEY = new Intl.NumberFormat("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** "RM 1,195.20": with thousands separators, as the shop page writes it. */
+const rm = (n: number) => `RM ${MONEY.format(n)}`;
 
 /**
  * "Share your shop page" (board 3, screen 13; spec "Bringing customers to the page"): one ready-made message

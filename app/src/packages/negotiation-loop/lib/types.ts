@@ -2,7 +2,17 @@ import type { SentMessage } from "../../supplier-chat/index.js";
 
 /** Which rule handed an item (or a whole Supplier order) to the Owner. */
 export type HoldKind =
-  | "unread" | "no_price" | "over_limit" | "over_first_offer" | "out_of_rounds" | "late" | "no_arrival" | "first_price" | "baseline" | "order_limit";
+  | "unread" | "no_price" | "over_limit" | "over_first_offer" | "out_of_rounds" | "late" | "no_arrival" | "first_price" | "baseline" | "order_limit"
+  // They wrote again after the order was ready for the Yes, and Stockvia read no new price in it (build review r3).
+  | "new_message"
+  // Found by the reader in the words (quote reader v2): a tier or two prices, a pack that does not match
+  // supplier_items, SST in or out not said, ILMU and the code reader reading different prices.
+  | "tiered" | "pack" | "sst" | "disagree"
+  // An allowed Supplier's order that would have gone without the Yes (ADR-0014): over the week's total for
+  // Stockvia's own orders, or the 5th order since the Owner's last Yes. "Yes, order anyway" places it.
+  | "weekly_limit" | "yes_check"
+  // Agreed while the stop switch was off: never placed by itself, also once the switch is on again (review r2, 8).
+  | "agreed_while_stopped";
 
 export type SupplierOrderStatus = "asked" | "countered" | "proposed" | "held" | "ordered" | "declined";
 export type OfferStatus = "asked" | "countered" | "proposed" | "held";
@@ -38,6 +48,11 @@ export interface OfferLine {
   counterPrice: number | null;
   /** Their latest price (the agreed one once proposed). */
   unitPrice: number | null;
+  /**
+   * Where the Owner's form starts for this line: their latest price, or the price the reader read under a hold
+   * that keeps it from being an offer (a tier, a pack, SST); null when nothing was read.
+   */
+  suggested: number | null;
   arrivesOn: string | null;
   status: OfferStatus;
   hold: { kind: HoldKind; reason: string; values: Record<string, string | number> } | null;
@@ -71,7 +86,8 @@ export interface SupplierOrder {
   hold: { kind: HoldKind | "items"; reason: string; values: Record<string, string | number> } | null;
   /** Held, but every line has a price and a day: the Owner may order at these prices themselves. */
   canOrderAnyway: boolean;
-  order: { id: number; status: string; message: "sent" | "prepared" | "failed" | "paused" | null; link: string | null } | null;
+  /** `placedBy: "agent"`: Stockvia placed it without the Owner's Yes (an allowed Supplier, ADR-0014). */
+  order: { id: number; status: string; message: "sent" | "prepared" | "failed" | "paused" | null; link: string | null; placedBy: "owner" | "agent" } | null;
   /**
    * While it waits for their reply: how our last message to them went (a request or counter-offer). `prepared`:
    * the Owner still has to send it from WhatsApp (`link`); `paused`: automatic sending is off.
@@ -96,7 +112,7 @@ export interface RoundNote {
   id: number;
   roundSupplierId: number;
   at: string;
-  kind: "asked" | "read" | "countered" | "proposed" | "held" | "ordered" | "declined" | "entered";
+  kind: "asked" | "read" | "countered" | "proposed" | "held" | "ordered" | "declined" | "entered" | "chased";
   detail: Record<string, unknown>;
   /** The newest message of the conversation when the note was written (0: none): the note goes right after it. */
   afterMessageId: number;
@@ -117,16 +133,39 @@ export interface NegotiationLoop {
   replied(supplierId: number): Promise<void>;
   /** A reply that came on WhatsApp (stand-in), pasted by the Owner, then read like any reply. */
   paste(roundSupplierId: number, text: string): Promise<void>;
-  /** The Owner types the prices of a reply the reader could not read (no ILMU key, a photo); code decides as for a read one. */
+  /**
+   * The Owner types or checks the prices (and the arrival day) of a reply: one the reader could not read (no ILMU
+   * key, a photo), or any held item, whatever held it. Code decides as for a read one.
+   */
   enter(roundSupplierId: number, input: { prices: { ingredientId: number; unitPrice: number | null }[]; arrivesOn: string | null }): Promise<void>;
   /** The Owner's Yes: the purchase order is recorded and the order message goes to that Supplier. */
   yes(roundSupplierId: number, options?: { anyway?: boolean }): Promise<{ orderId: number; message: SentMessage }>;
+  /**
+   * The trust ladder's step (ADR-0014): each agreed order of an allowed Supplier is placed without the Yes when every
+   * rule holds (round closed, best of the round, no line held, within the limit for one order and the week's total,
+   * not the 5th since a Yes, automatic sending on, shop hours); over a cap or at the 5th it is held with the reason.
+   * Safe to run again (after each reply, and hourly).
+   */
+  autoOrder(): Promise<{ ordered: { roundSupplierId: number; orderId: number; supplierId: number; message: SentMessage["status"] }[]; held: number }>;
+  /**
+   * "Read wrong" on an order Stockvia placed: the Supplier goes back to 0 (and is no longer allowed). Returns the
+   * message to them for the Owner to send.
+   */
+  readWrong(roundSupplierId: number): Promise<{ supplierId: number; text: string }>;
+  /** "Cancel order" on an order: the purchase order is cancelled; returns the message to the Supplier for the Owner to send. */
+  cancelOrder(roundSupplierId: number): Promise<{ supplierId: number; text: string }>;
   /** The Owner's No: nothing is ordered, nothing is sent. */
   no(roundSupplierId: number): Promise<void>;
   /** The Owner sent a prepared order message from WhatsApp. */
   markOrderSent(roundSupplierId: number): Promise<void>;
   /** Orders whose waiting message went out since (after automatic sending is on again) are marked sent. */
   settle(): Promise<void>;
+  /**
+   * The 12-hour reminder (spec holds): each Supplier who has not answered our last message on Telegram (a quote
+   * request or counter-offer) for 12 hours gets one polite reminder, in shop hours (9:00–18:59), only while
+   * automatic sending is on. Logged as `chased` and noted in the conversation. Safe to run again: one per order.
+   */
+  chase(): Promise<{ chased: number }>;
   board(): Promise<ReadyToOrder>;
   notes(supplierId: number): Promise<RoundNote[]>;
 }

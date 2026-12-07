@@ -33,9 +33,9 @@ export default async function ConnectPage() {
   const day = (iso: string) => new Intl.DateTimeFormat(localeTags[locale], { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
   const stepCards = [
     {
-      href: "/owner/setup/connect/sales", title: t("Sales history from your POS"),
+      href: "/owner/setup/connect/pos", title: t("Sales history from your POS"),
       done: s.sales.imports > 0 && !s.sample,
-      line: s.sales.imports > 0 && !s.sample && s.sales.to ? t("{lines} lines · sales up to {day}", { lines: n(s.sales.lines), day: day(s.sales.to) }) : t("CSV export, the last 3–12 months"),
+      line: s.sales.imports > 0 && !s.sample && s.sales.to ? t("{lines} lines · sales up to {day}", { lines: n(s.sales.lines), day: day(s.sales.to) }) : t("Loyverse key, or your POS export file"),
     },
     {
       href: "/owner/setup/connect/items", title: t("Items you reorder and today's count"),
@@ -50,7 +50,7 @@ export default async function ConnectPage() {
     {
       href: "/owner/setup/connect/switch", title: t("Switch from sample data"),
       done: !s.sample,
-      line: s.sample ? t("Removes every SMP- row. Happens before your first import is saved.") : t("Your shop shows only its own data ✓"),
+      line: s.sample ? t("Removes all the sample data. Happens before your first import is saved.") : t("Your shop shows only its own data ✓"),
     },
   ];
   return (

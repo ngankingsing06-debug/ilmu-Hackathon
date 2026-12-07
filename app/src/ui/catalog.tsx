@@ -127,9 +127,10 @@ export function Catalog({ items }: { items: CatalogRow[] }) {
                 <div><dt>{t("On hand")}</dt><dd>{item.onHand}</dd></div>
                 <div><dt>{t("Sellable")}</dt><dd>{item.available}</dd></div>
               </dl>
-              <details className="caption"><summary>{t("Expiry and batches")}</summary>
+              {/* Always open (user, 2026-12-07): the batches are short, a tap to see them was one tap too many. */}
+              <div className="caption catalog-batches"><p className="catalog-batches-title">{t("Expiry and batches")}</p>
                 {item.batches.length ? <ul className="list">{item.batches.map(({ date, count }) => <li key={date}>{date || t("No expiry date")} · {count}</li>)}</ul> : <p>{t("No remaining batches")}</p>}
-              </details>
+              </div>
               {edit === item.id ? (
                 <form className="catalog-form" onSubmit={(event) => void save(event, item.id, item.name)}>
                   <label>{t("SKU")}<input name="sku" className="field" defaultValue={local.sku} maxLength={40} /></label>

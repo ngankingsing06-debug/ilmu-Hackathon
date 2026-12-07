@@ -43,6 +43,17 @@ export interface SentMessage {
   failure: string | null;
 }
 
+/** One of the agent's messages waiting since automatic sending was off. */
+export interface WaitingMessage {
+  /** The paused message's id. */
+  id: number;
+  supplierId: number;
+  supplier: string;
+  text: string;
+  /** ISO, UTC. */
+  at: string;
+}
+
 export interface ChatFile {
   id: number;
   kind: "photo" | "document";
@@ -87,7 +98,11 @@ export interface KeptFile {
  * `ignored`: not a message (an edit, a join). Refused requests (`ok: false`) keep nothing.
  */
 export type Received =
-  | { ok: true; outcome: "bound" | "refused" | "message" | "stranger" | "repeat" | "ignored"; supplierId: number | null }
+  | {
+      ok: true; outcome: "bound" | "refused" | "message" | "stranger" | "repeat" | "ignored"; supplierId: number | null;
+      /** Only for a request that carried several messages (WhatsApp batches): every Supplier whose message was kept. */
+      supplierIds?: number[];
+    }
   | { ok: false; reason: string };
 
 export interface SupplierChat {
@@ -104,8 +119,15 @@ export interface SupplierChat {
    * no port and wait (`paused`) until `releasePaused`. The Owner's own (`person`) always go.
    */
   send(supplierId: number, text: string, by: "agent" | "person"): Promise<SentMessage>;
-  /** Sends the agent's waiting messages, oldest first, each once; none while automatic sending is off. How many went. */
-  releasePaused(): Promise<number>;
+  /**
+   * The agent's messages that waited while automatic sending was off, oldest first. Turning the switch on again
+   * sends none of them by itself (ADR-0014): the Owner chooses Send or Cancel for each.
+   */
+  waiting(): Promise<WaitingMessage[]>;
+  /** The Owner's Send on one waiting message: it goes now, once. Refused while automatic sending is off. */
+  releasePaused(pausedId: number): Promise<SentMessage>;
+  /** The Owner's Cancel on one waiting message: it never goes. */
+  cancelPaused(pausedId: number): Promise<void>;
   /**
    * A Supplier's reply that came on WhatsApp (they are on the stand-in), pasted in by the Owner: kept as
    * their message and logged as received. Returns its id.

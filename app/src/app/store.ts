@@ -1,6 +1,7 @@
 import { openShopStore, type ShopStore } from "../packages/screens/shop";
 import { demoStore } from "./demo-store";
 import { appMode, checkShopSecrets } from "./mode";
+import { sampleDisplay, withoutSamplePrefix, type SampleDisplay } from "./sample-display";
 
 /**
  * The store every page and Server Action uses: the visitor's demo sandbox (STOCKVIA_MODE unset or
@@ -10,15 +11,44 @@ export type AppStore = Pick<ShopStore, "owner" | "staff">;
 
 const holder = globalThis as typeof globalThis & { stockviaShop?: Promise<ShopStore> };
 
+/** Parts of the shop's store that carry no screen text (signing in, tokens, webhooks, bytes): never touched. */
+const RAW_PARTS = ["auth", "telegram", "hooks", "upload", "alerts", "alive", "close", "hasSampleData", "sampleNames"] as const satisfies readonly (keyof ShopStore)[];
+/** How long the sample names are kept before they are read again (they change when the shop switches to its own data). */
+const NAMES_FOR_MS = 15_000;
+
+/**
+ * The sample names the screens show without SMP- (sample-display.ts), read from the database and kept a
+ * while. The first read is waited for; later ones run beside the request, which uses the names it has.
+ */
+async function keptSampleNames(store: ShopStore): Promise<() => SampleDisplay> {
+  let current = sampleDisplay(await store.sampleNames());
+  let readAt = Date.now();
+  let reading = false;
+  return () => {
+    if (!reading && Date.now() - readAt > NAMES_FOR_MS) {
+      reading = true;
+      store.sampleNames()
+        .then((names) => void (current = sampleDisplay(names)))
+        .catch(() => undefined)
+        .finally(() => {
+          readAt = Date.now();
+          reading = false;
+        });
+    }
+    return current;
+  };
+}
+
 /**
  * The real shop's store, one per server process (one PGlite on disk locally, or one Postgres
  * connection per function instance). Never opened without both signing secrets. A failed open is
- * forgotten, so the next request tries again.
+ * forgotten, so the next request tries again. Its screens show sample names without SMP-.
  */
 function shopStore(): Promise<ShopStore> {
   return (holder.stockviaShop ??= (async () => {
     checkShopSecrets(process.env);
-    return openShopStore({ env: process.env });
+    const store = await openShopStore({ env: process.env });
+    return withoutSamplePrefix(store, await keptSampleNames(store), RAW_PARTS);
   })().catch((error: unknown) => {
     holder.stockviaShop = undefined;
     throw error;
@@ -53,6 +83,12 @@ export async function shopNegotiation(): Promise<ReturnType<ShopStore["negotiati
   return (await shopStore()).negotiation();
 }
 
+/** The shop's connected POS (design 36–43: Loyverse by the Owner's key). Only in the real shop; null in the demo. */
+export async function shopPos(): Promise<ReturnType<ShopStore["pos"]> | null> {
+  if (appMode(process.env) !== "shop") return null;
+  return (await shopStore()).pos();
+}
+
 /**
  * Setup and imports (ticket real-shop/09): upload-only links, the imports with Undo, the setup check and
  * sheets, the Supplier chat backfill. Only in the real shop; null in the demo (its data is the sample).
@@ -60,6 +96,12 @@ export async function shopNegotiation(): Promise<ReturnType<ShopStore["negotiati
 export async function shopSetup(): Promise<ReturnType<ShopStore["setup"]> | null> {
   if (appMode(process.env) !== "shop") return null;
   return (await shopStore()).setup();
+}
+
+/** The month's buy plan from the saved monthly forecast. Only in the real shop; null in the demo (no forecast is saved there). */
+export async function shopMonthlyPlan(): Promise<ReturnType<ShopStore["monthlyPlan"]> | null> {
+  if (appMode(process.env) !== "shop") return null;
+  return (await shopStore()).monthlyPlan();
 }
 
 /**
@@ -159,4 +201,16 @@ export async function shopKits(): Promise<ReturnType<ShopStore["kits"]> | null> 
 export async function shopKitFront(): Promise<ShopStore["kitFront"] | null> {
   if (appMode(process.env) !== "shop") return null;
   return (await shopStore()).kitFront;
+}
+
+/** Less waste, the Owner's side (ticket real-shop/20, design 48–51). Only in the real shop; null in the demo. */
+export async function shopWaste(): Promise<ReturnType<ShopStore["waste"]> | null> {
+  if (appMode(process.env) !== "shop") return null;
+  return (await shopStore()).waste();
+}
+
+/** Staff's tasks from Less waste (design 52): dates and names only. Only in the real shop; null in the demo. */
+export async function shopStaffWaste(name: string): Promise<ReturnType<ShopStore["staffWaste"]> | null> {
+  if (appMode(process.env) !== "shop") return null;
+  return (await shopStore()).staffWaste(name);
 }

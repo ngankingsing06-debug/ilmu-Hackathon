@@ -24,7 +24,7 @@ export default async function ConnectSalesPage() {
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
   return (
     <main>
-      <PageHeader title="Your sales file" subtitle={t("Connect · {step} of 4", { step: 1 })} back="/owner/setup/connect" />
+      <PageHeader title="Your sales file" subtitle={t("Connect · {step} of 4", { step: 1 })} back="/owner/setup/connect/pos" />
       <div className="page setup-page">
         <div className="connect-bar" aria-hidden="true"><span className="on" /><span /><span /><span /></div>
         <ConnectSales actions={{ read: readSalesFile, importFile: importSalesFile, undo: undoSalesImport }} />

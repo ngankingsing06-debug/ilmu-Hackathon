@@ -142,6 +142,26 @@ describe("an order in the real shop, from Yes to paid", () => {
     await store.close();
   });
 
+  it("a count over 1.5 × the order is refused at the count, before Staff can accept it (review r2 nit)", async () => {
+    clock = new Date("2026-12-10T03:20:00Z");
+    const db = await openDb();
+    const { supplier, butter } = await seed(db);
+    const orderId = await ordersFor(db.as(OWNER)).place({
+      supplierId: supplier, neededFrom: "2026-12-10", deliverOn: "2026-12-10", at: "2026-12-04T10:12:00+08:00",
+      lines: [{ ingredientId: butter, quantity: 24, unitPrice: 8.9, explanation: "agreed" }],
+    });
+    const store = await openShopStore({ db, now: () => clock, env: ENV });
+    const key = `order-${orderId}`;
+    const aina = () => store.staff("Aina").receiving;
+    const butterLine = (await aina().skipInvoice(key)).lines.find((l) => l.ingredient === "Butter 250 g")!;
+    await expect(aina().chooseArrived(key, butterLine.id, 37)).rejects.toThrow("Butter 250 g: 37 arrived but 24 were ordered. More than 1.5 × the order is a typing error: count again");
+    expect((await aina().open(key)).lines.find((l) => l.id === butterLine.id)!.arrived).toBeNull();
+    await expect(aina().addItem(key, { ingredient: "Butter 250 g", quantity: 40 })).rejects.toThrow("typing error");
+    // 1.5 × is still taken: the extra is held for the Owner on closing.
+    expect((await aina().chooseArrived(key, butterLine.id, 36)).lines.find((l) => l.id === butterLine.id)!.arrived).toBe(36);
+    await store.close();
+  });
+
   it("with automatic sending off, Yes books nothing; on again, the trip is booked", async () => {
     clock = new Date("2026-12-04T01:02:00Z");
     const db = await openDb();

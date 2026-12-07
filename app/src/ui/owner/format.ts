@@ -3,6 +3,8 @@
 const MONEY = new Intl.NumberFormat("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 /** "RM 1,195.20": with thousands separators (build review round 1). */
 export const rm = (n: number) => `RM ${MONEY.format(n)}`;
+/** "1,195.20": the amount alone, for a sentence that writes "RM {due}" itself. */
+export const money = (n: number) => MONEY.format(n);
 
 /** "15:42" → "3:42 pm". */
 export function clock12(hhmm: string): string {

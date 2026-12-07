@@ -81,6 +81,23 @@ describe("api/owner/alerts in shop mode", () => {
     expect(((await (await GET()).json()) as { scope: string }).scope).toBe(body.scope);
   });
 
+  it("carries one line per kind: every item out of stock on one line, not one each (review r2 nit)", async () => {
+    await ownerSignedIn();
+    const { generateSampleShop, DEFAULT_SEED } = await import("../packages/screens/test-support");
+    const sample = generateSampleShop({ seed: DEFAULT_SEED });
+    const { shopSetup } = await import("./store");
+    const setup = (await shopSetup())!;
+    await setup.suppliersSheet(sample.files["setup/suppliers.csv"]!);
+    await setup.itemsSheet(sample.files["setup/items.csv"]!, "2026-12-05");
+    const { GET } = await import("./api/owner/alerts/route");
+    const body = (await (await GET()).json()) as { alerts: { kind: string; count?: number; items?: string[] }[] };
+    const out = body.alerts.filter((a) => a.kind === "out");
+    expect(out).toHaveLength(1);
+    expect(out[0]!.count).toBeGreaterThan(5);
+    expect(out[0]!.items).toHaveLength(out[0]!.count!);
+    expect(new Set(body.alerts.map((a) => a.kind)).size).toBe(body.alerts.length);
+  });
+
   it("refuses anyone not signed in as the Owner", async () => {
     const { GET } = await import("./api/owner/alerts/route");
     expect((await GET()).status).toBe(401);

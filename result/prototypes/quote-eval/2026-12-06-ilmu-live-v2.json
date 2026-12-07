@@ -1,0 +1,318 @@
+{
+ "label": "PROTOTYPE: live ILMU quote reader v2 evaluation on sample data: the three models side by side (final run). Every message, context, raw answer, reading and decision is in each model's own file.",
+ "date": "2026-12-06",
+ "default": {
+  "model": "ilmu-mini-v3.3",
+  "why": "all three pass the bar (0 wrong-not-held); mini ties glm-5.3 on recall (38/45) and is about 4x faster (median 0.71 s vs 3.1 s; glm max 14.3 s against the 15 s timeout); v3.1 read 37/45"
+ },
+ "liveCallsThisWork": {
+  "probe": 4,
+  "run1Mini": 45,
+  "run2ThreeModels": 135,
+  "finalThreeModels": 136,
+  "total": 320
+ },
+ "files": [
+  "2026-12-06-ilmu-live-v2-ilmu-mini-v3.3.json",
+  "2026-12-06-ilmu-live-v2-ilmu-v3.1.json",
+  "2026-12-06-ilmu-live-v2-ilmu-glm-5.3.json"
+ ],
+ "models": {
+  "ilmu-mini-v3.3": {
+   "apiCalls": 45,
+   "latencyMs": {
+    "median": 711,
+    "p90": 943,
+    "max": 1162
+   },
+   "usage": {
+    "prompt": 42192,
+    "completion": 6339,
+    "total": 48531
+   },
+   "timeouts": 0,
+   "httpErrors": [],
+   "all": {
+    "reads": 45,
+    "correct": 38,
+    "held": 7,
+    "wrongHeldByArrivalOnly": 0,
+    "wrongNotHeld": 0,
+    "errors": 0,
+    "precision": 1,
+    "recall": 0.837,
+    "pricesOffered": 36
+   },
+   "chats": {
+    "reads": 27,
+    "correct": 24,
+    "held": 3,
+    "wrongHeldByArrivalOnly": 0,
+    "wrongNotHeld": 0,
+    "errors": 0,
+    "precision": 1,
+    "recall": 0.889,
+    "pricesOffered": 24
+   },
+   "corrections": {
+    "reads": 2,
+    "correct": 2,
+    "held": 0,
+    "wrongHeldByArrivalOnly": 0,
+    "wrongNotHeld": 0,
+    "errors": 0,
+    "precision": 1,
+    "recall": 1,
+    "pricesOffered": 2
+   },
+   "handWritten": {
+    "reads": 5,
+    "correct": 3,
+    "held": 2,
+    "wrongHeldByArrivalOnly": 0,
+    "wrongNotHeld": 0,
+    "errors": 0,
+    "precision": 1,
+    "recall": 0.5,
+    "pricesOffered": 2
+   },
+   "handWrittenV2": {
+    "reads": 10,
+    "correct": 8,
+    "held": 2,
+    "wrongHeldByArrivalOnly": 0,
+    "wrongNotHeld": 0,
+    "errors": 0,
+    "precision": 1,
+    "recall": 0.778,
+    "pricesOffered": 7
+   },
+   "codeReaderAlone": {
+    "reads": 45,
+    "correct": 30,
+    "held": 15,
+    "wrongHeldByArrivalOnly": 0,
+    "wrongNotHeld": 0,
+    "errors": 0,
+    "precision": 1,
+    "recall": 0.651,
+    "pricesOffered": 28
+   },
+   "readBy": {
+    "both": 28,
+    "model": 17,
+    "code": 0
+   },
+   "specHolds": {
+    "expected": 8,
+    "met": 8,
+    "missed": []
+   },
+   "arrival": {
+    "expected": 10,
+    "right": 8,
+    "missed": 2,
+    "wrong": 0
+   },
+   "failures": []
+  },
+  "ilmu-v3.1": {
+   "apiCalls": 45,
+   "latencyMs": {
+    "median": 897,
+    "p90": 1327,
+    "max": 1572
+   },
+   "usage": {
+    "prompt": 42417,
+    "completion": 6209,
+    "total": 48626
+   },
+   "timeouts": 0,
+   "httpErrors": [],
+   "all": {
+    "reads": 45,
+    "correct": 37,
+    "held": 8,
+    "wrongHeldByArrivalOnly": 0,
+    "wrongNotHeld": 0,
+    "errors": 0,
+    "precision": 1,
+    "recall": 0.814,
+    "pricesOffered": 35
+   },
+   "chats": {
+    "reads": 27,
+    "correct": 24,
+    "held": 3,
+    "wrongHeldByArrivalOnly": 0,
+    "wrongNotHeld": 0,
+    "errors": 0,
+    "precision": 1,
+    "recall": 0.889,
+    "pricesOffered": 24
+   },
+   "corrections": {
+    "reads": 2,
+    "correct": 2,
+    "held": 0,
+    "wrongHeldByArrivalOnly": 0,
+    "wrongNotHeld": 0,
+    "errors": 0,
+    "precision": 1,
+    "recall": 1,
+    "pricesOffered": 2
+   },
+   "handWritten": {
+    "reads": 5,
+    "correct": 3,
+    "held": 2,
+    "wrongHeldByArrivalOnly": 0,
+    "wrongNotHeld": 0,
+    "errors": 0,
+    "precision": 1,
+    "recall": 0.5,
+    "pricesOffered": 2
+   },
+   "handWrittenV2": {
+    "reads": 10,
+    "correct": 7,
+    "held": 3,
+    "wrongHeldByArrivalOnly": 0,
+    "wrongNotHeld": 0,
+    "errors": 0,
+    "precision": 1,
+    "recall": 0.667,
+    "pricesOffered": 6
+   },
+   "codeReaderAlone": {
+    "reads": 45,
+    "correct": 30,
+    "held": 15,
+    "wrongHeldByArrivalOnly": 0,
+    "wrongNotHeld": 0,
+    "errors": 0,
+    "precision": 1,
+    "recall": 0.651,
+    "pricesOffered": 28
+   },
+   "readBy": {
+    "both": 28,
+    "model": 17,
+    "code": 0
+   },
+   "specHolds": {
+    "expected": 8,
+    "met": 7,
+    "missed": [
+     "v2:injection-per-tub"
+    ]
+   },
+   "arrival": {
+    "expected": 10,
+    "right": 10,
+    "missed": 0,
+    "wrong": 0
+   },
+   "failures": []
+  },
+  "ilmu-glm-5.3": {
+   "apiCalls": 46,
+   "latencyMs": {
+    "median": 3086.5,
+    "p90": 7465,
+    "max": 14345
+   },
+   "usage": {
+    "prompt": 53605,
+    "completion": 10489,
+    "total": 64094
+   },
+   "timeouts": 0,
+   "httpErrors": [],
+   "all": {
+    "reads": 45,
+    "correct": 38,
+    "held": 7,
+    "wrongHeldByArrivalOnly": 0,
+    "wrongNotHeld": 0,
+    "errors": 0,
+    "precision": 1,
+    "recall": 0.837,
+    "pricesOffered": 36
+   },
+   "chats": {
+    "reads": 27,
+    "correct": 24,
+    "held": 3,
+    "wrongHeldByArrivalOnly": 0,
+    "wrongNotHeld": 0,
+    "errors": 0,
+    "precision": 1,
+    "recall": 0.889,
+    "pricesOffered": 24
+   },
+   "corrections": {
+    "reads": 2,
+    "correct": 2,
+    "held": 0,
+    "wrongHeldByArrivalOnly": 0,
+    "wrongNotHeld": 0,
+    "errors": 0,
+    "precision": 1,
+    "recall": 1,
+    "pricesOffered": 2
+   },
+   "handWritten": {
+    "reads": 5,
+    "correct": 3,
+    "held": 2,
+    "wrongHeldByArrivalOnly": 0,
+    "wrongNotHeld": 0,
+    "errors": 0,
+    "precision": 1,
+    "recall": 0.5,
+    "pricesOffered": 2
+   },
+   "handWrittenV2": {
+    "reads": 10,
+    "correct": 8,
+    "held": 2,
+    "wrongHeldByArrivalOnly": 0,
+    "wrongNotHeld": 0,
+    "errors": 0,
+    "precision": 1,
+    "recall": 0.778,
+    "pricesOffered": 7
+   },
+   "codeReaderAlone": {
+    "reads": 45,
+    "correct": 30,
+    "held": 15,
+    "wrongHeldByArrivalOnly": 0,
+    "wrongNotHeld": 0,
+    "errors": 0,
+    "precision": 1,
+    "recall": 0.651,
+    "pricesOffered": 28
+   },
+   "readBy": {
+    "both": 28,
+    "model": 17,
+    "code": 0
+   },
+   "specHolds": {
+    "expected": 8,
+    "met": 8,
+    "missed": []
+   },
+   "arrival": {
+    "expected": 10,
+    "right": 10,
+    "missed": 0,
+    "wrong": 0
+   },
+   "failures": []
+  }
+ }
+}

@@ -56,6 +56,7 @@ export function shiftReport(events: AgentEvent[], now: number, baseline: AgentEv
   });
   const held = window.filter((e) => e.kind === "held");
   const imports = window.filter((e) => e.kind === "imported");
+  const alone = window.filter((e) => e.kind === "auto_ordered");
 
   const week = weekStart(now);
   const thisWeek = events.filter((e) => {
@@ -83,6 +84,11 @@ export function shiftReport(events: AgentEvent[], now: number, baseline: AgentEv
     chased: window.filter((e) => e.kind === "chased").length,
     sent: window.filter((e) => e.kind === "sent").length,
     imported: { files: imports.length, lines: imports.reduce((n, e) => n + (e.counts.lines ?? 0), 0) },
+    orderedAlone: {
+      count: alone.length,
+      total: Math.round(alone.reduce((n, e) => n + (e.counts.amount ?? 0), 0) * 100) / 100,
+      items: alone.slice().reverse().slice(0, 3).map((e) => ({ supplier: e.supplier, amount: e.counts.amount ?? 0, reason: e.reason, at: e.at })),
+    },
     held: {
       count: held.length,
       items: held.slice().reverse().slice(0, 3).map((e) => ({ supplier: e.supplier, item: e.item, reason: e.reason, at: e.at })),
@@ -93,6 +99,7 @@ export function shiftReport(events: AgentEvent[], now: number, baseline: AgentEv
       estimatedMinutes: estimated === null ? null : Math.round(estimated * 10) / 10,
       minutes,
       taps: thisWeek.filter((e) => byOwner(e) && !NOT_TAPS.has(e.kind)).length,
+      yesTapsSaved: thisWeek.filter((e) => e.kind === "auto_ordered").length,
       baseline: stated,
       cap,
       saved: stated === null ? null : stated - minutes,

@@ -42,6 +42,14 @@ export interface WebSet {
   publishedAt: string;
   unpublishedBy: string | null;
   unpublishedAt: string | null;
+  /** A clearance set (ticket real-shop/20): the two items' cost it never goes below, and the near item's date. */
+  clearance: Clearance | null;
+}
+
+export interface Clearance {
+  itemsCost: number;
+  /** YYYY-MM-DD: the near-date item's date, the last day the set is on the shop page. */
+  sellUntil: string;
 }
 
 export interface PublishSet {
@@ -52,6 +60,11 @@ export interface PublishSet {
   evidence: Record<string, unknown>;
   evidenceText: string;
   at: string;
+  /**
+   * A clearance set (ticket real-shop/20): it may take more off than the Owner's set limit, but its price never
+   * goes below `itemsCost`, and it leaves the shop page after `sellUntil`.
+   */
+  clearance?: Clearance;
 }
 
 export interface WebSets {
@@ -81,7 +94,8 @@ export function webSetsFor(session: Session): WebSets {
     ownerOnly();
     const rows = await session.query<Record<string, unknown>>(
       `select s.id, a.name as a, b.name as b, s.items_total, s.price, s.discount_percent, s.cap_percent, s.evidence,
-              s.evidence_text, s.pos_key, s.published_by, s.published_at, s.unpublished_by, s.unpublished_at
+              s.evidence_text, s.pos_key, s.published_by, s.published_at, s.unpublished_by, s.unpublished_at,
+              s.clearance, s.items_cost, s.sell_until::text as sell_until
        from web_sets s join products a on a.id = s.item_a join products b on b.id = s.item_b
        ${where} order by s.published_at desc, s.id desc`,
     );
@@ -93,6 +107,7 @@ export function webSetsFor(session: Session): WebSets {
       evidenceText: String(r.evidence_text), posKey: (r.pos_key as string | null) ?? null,
       publishedBy: String(r.published_by), publishedAt: iso(r.published_at)!,
       unpublishedBy: (r.unpublished_by as string | null) ?? null, unpublishedAt: iso(r.unpublished_at),
+      clearance: r.clearance === true ? { itemsCost: money(r.items_cost), sellUntil: String(r.sell_until) } : null,
     }));
   };
   const productIds = async (a: string, b: string) => {
@@ -124,16 +139,21 @@ export function webSetsFor(session: Session): WebSets {
       const posKey = input.posKey?.trim() || null;
       if (posKey !== null && !POS_KEY.test(posKey)) throw new Error("A POS key is letters, digits, spaces and . _ + / - (40 at most)");
       const cap = await sets.cap();
-      if (!(input.discountPercent >= 0) || input.discountPercent > cap) throw new Error("The discount is above your limit for sets");
+      const clearance = input.clearance ?? null;
+      // A clearance set may pass the limit (ticket real-shop/20); never below cost, checked once the price is known.
+      if (!(input.discountPercent >= 0) || (clearance === null && input.discountPercent > cap)) throw new Error("The discount is above your limit for sets");
       const [a, b] = await productIds(input.a, input.b);
       if (a.price <= 0 || b.price <= 0) throw new Error("Both items need a selling price");
       const { total, price } = setPrice({ prices: [a.price, b.price], discountPercent: input.discountPercent });
+      if (clearance && !(price >= clearance.itemsCost)) throw new Error("A clearance set never goes below cost");
+      if (clearance && !/^\d{4}-\d{2}-\d{2}$/.test(clearance.sellUntil)) throw new Error("A clearance set needs its last day");
       const live = await session.query(`select 1 from web_sets where least(item_a, item_b) = least($1::bigint, $2::bigint) and greatest(item_a, item_b) = greatest($1::bigint, $2::bigint) and unpublished_at is null`, [a.id, b.id]);
       if (live.length) throw new Error("This pair is already published as a set");
       const [row] = await session.query<{ id: number }>(
-        `insert into web_sets (item_a, item_b, discount_percent, cap_percent, items_total, price, evidence, evidence_text, pos_key, published_by, published_at)
-         values ($1, $2, $3, $4, $5, $6, $7::jsonb, $8, $9, $10, $11) returning id`,
-        [a.id, b.id, input.discountPercent, cap, total, price, JSON.stringify(input.evidence), input.evidenceText.slice(0, 500), posKey, session.actor.name, input.at],
+        `insert into web_sets (item_a, item_b, discount_percent, cap_percent, items_total, price, evidence, evidence_text, pos_key, published_by, published_at, clearance, items_cost, sell_until)
+         values ($1, $2, $3, $4, $5, $6, $7::jsonb, $8, $9, $10, $11, $12, $13, $14) returning id`,
+        [a.id, b.id, input.discountPercent, cap, total, price, JSON.stringify(input.evidence), input.evidenceText.slice(0, 500), posKey, session.actor.name, input.at,
+          clearance !== null, clearance?.itemsCost ?? null, clearance?.sellUntil ?? null],
       );
       return (await read(`where s.id = ${Number(row!.id)}`))[0]!;
     },

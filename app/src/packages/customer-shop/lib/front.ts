@@ -22,6 +22,11 @@ export interface ShopFront {
   /** My order, by the private token. null for a token that names no order. */
   order(token: string): Promise<MyOrder | null>;
   cancel(token: string): Promise<MyOrder>;
+  /**
+   * The customer's order alerts (grilling-log Q56) for one browser, by the order's token: "state", "on" or "off".
+   * `subscription` was already checked as a known push service's (packages/push parsePushSubscription). Returns on/off.
+   */
+  alerts(token: string, action: "state" | "on" | "off", subscription: { endpoint: string; p256dh: string; auth: string }, locale: string): Promise<boolean>;
 }
 
 const ORDERABLE: Band[] = ["in_stock", "few", "same_day"];
@@ -37,11 +42,12 @@ export function shopFrontFor(db: Db, options: { now: () => string; codeSecret: s
       reason: (o.reason as MyOrder["reason"]) ?? null, pickupCode: pickupCode(options.codeSecret, tokenHash),
       placedAt: iso(o.placedAt)!, holdUntil: iso(o.holdUntil)!, setAsideAt: iso(o.setAsideAt), setAsideBy: text(o.setAsideBy),
       shortNote: text(o.shortNote), needsCall: o.needsCall === true, calledAt: iso(o.calledAt), outAt: iso(o.outAt),
-      paidAt: iso(o.paidAt), closedAt: iso(o.closedAt), slot: slot ?? null,
+      paidAt: iso(o.paidAt), closedAt: iso(o.closedAt), slot: slot ?? null, paidOnline: o.tender === "online",
       lines: (o.lines as { name: string; quantity: number; lineTotal: number; inSet: boolean }[]).map((l) => ({ name: l.name, quantity: Number(l.quantity), lineTotal: money(l.lineTotal), inSet: l.inSet === true })),
       itemsTotal: money(o.itemsTotal), saving: money(o.saving), deliveryFee: money(o.deliveryFee), total: money(o.total),
       delivery: orderDelivery(o.delivery), packedAt: iso(o.packedAt), riderLink: text(o.riderLink), tracking: text(o.tracking),
       refund: o.refund ? { amount: money((o.refund as { amount: unknown }).amount), at: iso((o.refund as { at: unknown }).at)!, way: (o.refund as { way: "hitpay" | "bank_transfer" }).way } : null,
+      refundDue: o.refundDue == null ? null : money(o.refundDue),
     };
   };
 
@@ -149,6 +155,15 @@ export function shopFrontFor(db: Db, options: { now: () => string; codeSecret: s
       const hash = sha256(token);
       const [row] = await web.query<{ status: unknown }>(`select cancel_online_order($1::timestamptz, $2) as status`, [options.now(), hash]);
       return myOrder(row!.status, hash);
+    },
+
+    async alerts(token, action, subscription, locale) {
+      if (!ORDER_TOKEN.test(token)) throw new Error("That order was not found");
+      const [row] = await web.query<{ alerts_on: boolean }>(
+        `select web_order_alerts($1::timestamptz, $2, $3, $4, $5, $6, $7) as alerts_on`,
+        [options.now(), sha256(token), action, subscription.endpoint, subscription.p256dh, subscription.auth, locale],
+      );
+      return row?.alerts_on === true;
     },
   };
   return front;

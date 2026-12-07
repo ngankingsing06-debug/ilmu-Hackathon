@@ -63,6 +63,8 @@ export default async function OwnerShopPage({ searchParams }: { searchParams: Pr
               : "Set the opening hours below (they decide how long a pickup is held) and make sure at least one item is in stock.")}
           </p>
           <p><Link href="/shop" className="shop-link" target="_blank">{page.link.startsWith("/") ? t("Open the shop page") : page.link}</Link></p>
+          {/* The counter QR (grilling-log Q59): a poster or 4 cards to print, all pointing at the fixed address /qr. */}
+          <p><Link href="/shop/poster" className="shop-link" target="_blank">{t("Print the counter QR")}</Link></p>
         </section>
 
         <form action={saveShopDetails} className="card white stack">
@@ -103,7 +105,7 @@ export default async function OwnerShopPage({ searchParams }: { searchParams: Pr
               <label key={d} className="chip-select line" style={{ gap: 6 }}><input type="checkbox" name={`slot-day-${d}`} defaultChecked={slotDays.has(d)} /> {weekdayOf(d, locale)}</label>
             ))}
           </div>
-          <div className="shop-row" style={{ alignItems: "flex-end", gap: 8 }}>
+          <div className="shop-times">
             <label className="shop-field">{t("From")}<input type="time" name="starts" defaultValue={slot?.starts ?? ""} /></label>
             <label className="shop-field">{t("To")}<input type="time" name="ends" defaultValue={slot?.ends ?? ""} /></label>
             <label className="shop-field">{t("Order by")}<input type="time" name="orderBy" defaultValue={slot?.orderBy ?? ""} /></label>

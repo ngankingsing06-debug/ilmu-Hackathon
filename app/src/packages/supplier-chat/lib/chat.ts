@@ -36,11 +36,34 @@ export function chatOn(session: Session, { messaging, now, shop }: Options): Sup
   const log = (s: Session) => agentEventsFor(s);
 
   async function supplierRow(s: Session, supplierId: number) {
-    const [row] = await s.query<{ id: number; name: string; whatsapp: string | null; chat_id: string | null }>(
-      `select s.id, s.name, s.whatsapp, c.chat_id from suppliers s left join supplier_chats c on c.supplier_id = s.id where s.id = $1`,
+    const [row] = await s.query<{ id: number; name: string; whatsapp: string | null; chat_id: string | null; whatsapp_last_in: string | Date | null }>(
+      `select s.id, s.name, s.whatsapp, c.chat_id,
+              (select max(m.at) from supplier_messages m where m.supplier_id = s.id and m.direction = 'in' and m.channel = 'whatsapp' and m.update_id is not null) as whatsapp_last_in
+       from suppliers s left join supplier_chats c on c.supplier_id = s.id where s.id = $1`,
       [supplierId],
     );
     if (!row) throw new Error("No such Supplier");
+    return row;
+  }
+
+  /** How the port reaches them: their bound Telegram chat, their WhatsApp number and when they last wrote there. */
+  const contactOf = (s: { name: string; whatsapp: string | null; chat_id: string | null; whatsapp_last_in: string | Date | null }) =>
+    ({ name: s.name, whatsapp: s.whatsapp, telegramChatId: s.chat_id, whatsappLastIn: s.whatsapp_last_in ? new Date(s.whatsapp_last_in).toISOString() : null });
+
+  /**
+   * The Supplier a webhook's chat belongs to: a bound Telegram chat, or (WhatsApp Business, chat "wa:<number>") the
+   * Supplier with that WhatsApp number. Null: a stranger.
+   */
+  async function chatOwner(tx: Session, chatId: string): Promise<{ supplier_id: number } | undefined> {
+    if (chatId.startsWith("wa:")) {
+      // Saved as typed ("011-1000 003") or as WhatsApp writes it ("60111000003"): compared as WhatsApp writes it (review r1, I-6).
+      const [row] = await tx.query<{ supplier_id: number }>(
+        `select id as supplier_id from suppliers where regexp_replace(regexp_replace(coalesce(whatsapp, ''), '[^0-9]', '', 'g'), '^0', '60') = $1 order by id limit 1`,
+        [chatId.slice(3)],
+      );
+      return row;
+    }
+    const [row] = await tx.query<{ supplier_id: number }>(`select supplier_id from supplier_chats where chat_id = $1`, [chatId]);
     return row;
   }
 
@@ -80,13 +103,14 @@ export function chatOn(session: Session, { messaging, now, shop }: Options): Sup
   async function keepOutgoing(s: Session, supplierId: number, text: string, result: SendResult, by: "agent" | "person", kind: "sent" | "answered", boundChat: boolean): Promise<SentMessage> {
     const at = now();
     const status = result.kind === "sent" ? "sent" : result.kind === "prepared" ? "prepared" : "failed";
-    const channel = result.kind === "sent" || (result.kind === "failed" && boundChat) ? "telegram" : "whatsapp";
+    const channel = result.kind === "sent" ? result.channel : result.kind === "failed" && boundChat ? "telegram" : "whatsapp";
     const link = result.kind === "prepared" ? result.link : null;
     const failure = result.kind === "failed" ? result.reason.slice(0, 500) : null;
     const [row] = await s.query<{ id: number }>(
       `insert into supplier_messages (supplier_id, direction, channel, status, body, at, sent_by, telegram_message_id, link, failure)
        values ($1, 'out', $2, $3, $4, $5, $6, $7, $8, $9) returning id`,
-      [supplierId, channel, status, text, at, by === "agent" ? "agent" : "owner", result.kind === "sent" ? result.messageId : null, link, failure],
+      // A WhatsApp message id (wamid) is longer than the column keeps: not kept.
+      [supplierId, channel, status, text, at, by === "agent" ? "agent" : "owner", result.kind === "sent" && result.messageId.length <= 32 ? result.messageId : null, link, failure],
     );
     const subject = { supplierId };
     if (status === "failed") await log(s).record({ kind: "held", by, at, reason: failure, subject });
@@ -115,7 +139,8 @@ export function chatOn(session: Session, { messaging, now, shop }: Options): Sup
     const at = now();
     // Telegram's own time, unless it is ahead of the shop's clock (the thread is ordered by time).
     const sentAt = m.sentAt && Date.parse(m.sentAt) <= Date.parse(at) ? m.sentAt : at;
-    const [bound] = await tx.query<{ supplier_id: number }>(`select supplier_id from supplier_chats where chat_id = $1`, [m.chatId]);
+    const bound = await chatOwner(tx, m.chatId);
+    const viaWhatsapp = m.chatId.startsWith("wa:");
     let outcome: "bound" | "refused" | "message" | "stranger";
     let supplierId: number | null = null;
     let answer: string | null = null;
@@ -143,7 +168,8 @@ export function chatOn(session: Session, { messaging, now, shop }: Options): Sup
       supplierId = Number(bound.supplier_id);
     } else {
       outcome = "stranger";
-      answer = say.stranger;
+      // A stranger on WhatsApp Business gets no answer: there is no link to tap there.
+      answer = viaWhatsapp ? null : /^\/start(?:@\w+)?\s*$/.test(m.text?.trim() ?? "") ? say.startWithoutCode : say.stranger;
     }
 
     // Kept once: a second request with this update finds the row and changes nothing.
@@ -168,8 +194,8 @@ export function chatOn(session: Session, { messaging, now, shop }: Options): Sup
     } else if (outcome === "message") {
       const [row] = await tx.query<{ id: number }>(
         `insert into supplier_messages (supplier_id, direction, channel, status, body, at, sent_by, telegram_message_id, update_id)
-         values ($1, 'in', 'telegram', 'received', $2, $3, 'supplier', $4, $5) returning id`,
-        [supplierId, m.text?.slice(0, MAX_TEXT) ?? null, sentAt, m.messageId, m.updateId],
+         values ($1, 'in', $6, 'received', $2, $3, 'supplier', $4, $5) returning id`,
+        [supplierId, m.text?.slice(0, MAX_TEXT) ?? null, sentAt, m.messageId.length <= 32 ? m.messageId : null, m.updateId, viaWhatsapp ? "whatsapp" : "telegram"],
       );
       for (const f of files) {
         await tx.query(
@@ -202,7 +228,7 @@ export function chatOn(session: Session, { messaging, now, shop }: Options): Sup
         await log(tx).record({ kind: "owner_tap", by: "person", at, reason: "Made a Telegram link", subject: { supplierId } });
         return s;
       });
-      const invite = say.invite(supplier.name, link);
+      const invite = say.invite(supplier.name, link, code);
       return { link, invite, whatsapp: supplier.whatsapp ? whatsappLink(supplier.whatsapp, invite) : null };
     },
 
@@ -223,30 +249,44 @@ export function chatOn(session: Session, { messaging, now, shop }: Options): Sup
           return { id: Number(row!.id), status: "paused" as const, channel: s.chat_id ? "telegram" as const : "whatsapp" as const, link: null, failure: null };
         });
       }
-      const result = await messaging.send({ name: s.name, whatsapp: s.whatsapp, telegramChatId: s.chat_id }, body);
+      const result = await messaging.send(contactOf(s), body);
       return session.transaction((tx) => keepOutgoing(tx, supplierId, body, result, by, "sent", s.chat_id !== null));
     },
 
-    async releasePaused() {
-      let released = 0;
-      for (;;) {
-        if (!(await stopSwitchFor(session).automatic())) return released;
-        // Claimed before it is sent, so two requests releasing at once send each message once.
-        const [claimed] = await session.query<{ id: number; supplier_id: number; body: string }>(
-          `update paused_messages set released_at = $1
-           where id = (select id from paused_messages where released_at is null order by id limit 1 for update skip locked)
-           returning id, supplier_id, body`,
-          [now()],
+    async waiting() {
+      const rows = await session.query<{ id: number; supplier_id: number; name: string; body: string; at: string }>(
+        `select p.id, p.supplier_id, s.name, p.body, p.at from paused_messages p join suppliers s on s.id = p.supplier_id where p.released_at is null order by p.id`,
+      );
+      return rows.map((r) => ({ id: Number(r.id), supplierId: Number(r.supplier_id), supplier: r.name, text: r.body, at: iso(r.at) }));
+    },
+
+    async releasePaused(pausedId) {
+      if (!(await stopSwitchFor(session).automatic())) throw new Error("Automatic sending is off: turn it on first, then send");
+      // Claimed before it is sent, so two taps at once send it once.
+      const [claimed] = await session.query<{ id: number; supplier_id: number; body: string }>(
+        `update paused_messages set released_at = $2 where id = $1 and released_at is null returning id, supplier_id, body`,
+        [pausedId, now()],
+      );
+      if (!claimed) throw new Error("That message is no longer waiting");
+      const s = await supplierRow(session, Number(claimed.supplier_id));
+      const result = await messaging.send(contactOf(s), claimed.body);
+      return session.transaction(async (tx) => {
+        const kept = await keepOutgoing(tx, s.id, claimed.body, result, "agent", "sent", s.chat_id !== null);
+        await tx.query(`update paused_messages set message_id = $2 where id = $1`, [claimed.id, kept.id]);
+        return kept;
+      });
+    },
+
+    async cancelPaused(pausedId) {
+      await session.transaction(async (tx) => {
+        const at = now();
+        const [row] = await tx.query<{ supplier_id: number }>(
+          `update paused_messages set released_at = $2, cancelled_at = $2 where id = $1 and released_at is null returning supplier_id`,
+          [pausedId, at],
         );
-        if (!claimed) return released;
-        const s = await supplierRow(session, Number(claimed.supplier_id));
-        const result = await messaging.send({ name: s.name, whatsapp: s.whatsapp, telegramChatId: s.chat_id }, claimed.body);
-        await session.transaction(async (tx) => {
-          const kept = await keepOutgoing(tx, s.id, claimed.body, result, "agent", "sent", s.chat_id !== null);
-          await tx.query(`update paused_messages set message_id = $2 where id = $1`, [claimed.id, kept.id]);
-        });
-        released++;
-      }
+        if (!row) throw new Error("That message is no longer waiting");
+        await log(tx).record({ kind: "owner_tap", by: "person", at, reason: "Cancelled a message that waited", subject: { supplierId: Number(row.supplier_id) } });
+      });
     },
 
     async paste(supplierId, text) {
@@ -324,18 +364,31 @@ export function chatOn(session: Session, { messaging, now, shop }: Options): Sup
     async receive(request: WebhookRequest): Promise<Received> {
       const verified = messaging.verifyWebhook(request);
       if (!verified.ok) return verified;
-      const m = verified.event;
-      if (!m) return { ok: true, outcome: "ignored", supplierId: null };
+      if (!verified.event) return { ok: true, outcome: "ignored", supplierId: null };
+      // WhatsApp may batch several messages in one signed request: each is kept once by its own id (review r1, I-5).
+      const all = [verified.event, ...(verified.more ?? [])];
+      const results: Received[] = [];
+      for (const m of all) results.push(await receiveOne(m, request.rawBody));
+      if (all.length === 1) return results[0]!;
+      const kept = results.filter((r): r is Extract<Received, { ok: true }> => r.ok && r.outcome !== "repeat");
+      const ids = [...new Set(kept.filter((r) => r.outcome === "message" && r.supplierId !== null).map((r) => r.supplierId!))];
+      const first = kept[0] ?? results[0]!;
+      return first.ok ? { ...first, supplierIds: ids } : first;
+    },
+  };
+
+  async function receiveOne(m: InboundMessage, rawBody: string): Promise<Received> {
+    {
       const repeat = { ok: true as const, outcome: "repeat" as const, supplierId: null };
       if ((await session.query(`select 1 from telegram_updates where update_id = $1`, [m.updateId])).length) return repeat;
 
       // Files only from a bound Supplier's chat, fetched before the transaction.
-      const [bound] = m.files.length && !m.startCode ? await session.query(`select 1 from supplier_chats where chat_id = $1`, [m.chatId]) : [];
+      const bound = m.files.length && !m.startCode ? await chatOwner(session, m.chatId) : undefined;
       const files = bound ? await fetchFiles(m.files) : [];
 
       let done: Awaited<ReturnType<typeof act>>;
       try {
-        done = await session.transaction((tx) => act(tx, m, request.rawBody, files));
+        done = await session.transaction((tx) => act(tx, m, rawBody, files));
       } catch (error) {
         if (error instanceof Repeat) return repeat;
         throw error;
@@ -356,7 +409,7 @@ export function chatOn(session: Session, { messaging, now, shop }: Options): Sup
         }
       }
       return { ok: true, outcome: done.outcome, supplierId: done.supplierId };
-    },
-  };
+    }
+  }
   return chat;
 }

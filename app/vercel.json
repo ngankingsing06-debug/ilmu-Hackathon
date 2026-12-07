@@ -3,6 +3,8 @@
   "regions": ["sin1"],
   "crons": [
     { "path": "/api/jobs/night", "schedule": "0 18 * * *" },
-    { "path": "/api/jobs/morning", "schedule": "30 23 * * *" }
+    { "path": "/api/jobs/morning", "schedule": "30 23 * * *" },
+    { "path": "/api/jobs/chase", "schedule": "5 1-10 * * *" },
+    { "path": "/api/jobs/pos", "schedule": "0 * * * *" }
   ]
 }

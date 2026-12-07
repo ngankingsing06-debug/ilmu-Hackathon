@@ -18,10 +18,10 @@ import { fulfilmentOn } from "./lib/fulfilment.js";
 import type { Fulfilment, FulfilmentOptions } from "./lib/types.js";
 
 export type {
-  BookInInput, ExpectedOrder, Fulfilment, FulfilmentOptions, HookResult, JourneyLine, JourneyStep, JourneySummary, OrderJourney, PaymentStatus,
+  BookInInput, DateWord, ExpectedOrder, Fulfilment, FulfilmentOptions, HookResult, JourneyLine, JourneyStep, JourneySummary, OrderJourney, PaymentStatus,
   PaymentView, ShopPlace, TransportStatus, TransportView,
 } from "./lib/types.js";
-export { orderNumber } from "./lib/fulfilment.js";
+export { dateWord, orderNumber } from "./lib/fulfilment.js";
 export { MIN_BANK_KEY } from "./lib/bank.js";
 
 export function fulfilmentFor(session: Session, options: FulfilmentOptions): Fulfilment {

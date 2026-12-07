@@ -5,7 +5,9 @@
 import { whatsappLink } from "../../agent/index.js";
 import type { CarrierQuotes, CustomerPayment, Geocoder, ManualStep, SendResult, SupplierContact, SupplierMessaging, SupplierPayout, Transport, WebhookRequest } from "./ports.js";
 
-export const rm = (amount: number) => `RM ${amount.toFixed(2)}`;
+const MONEY = new Intl.NumberFormat("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** "RM 5,340.00": with thousands separators, as the screens write money (review r2 nit). */
+export const rm = (amount: number) => `RM ${MONEY.format(amount)}`;
 
 const refuse = (service: string) => (_request: WebhookRequest) => ({ ok: false as const, reason: `${service} is not connected: no webhook is accepted` });
 
@@ -17,6 +19,7 @@ export function prepareOnWhatsapp(to: SupplierContact, text: string, why: string
 
 export const UNTIL = {
   telegram: "Until then: Stockvia prepares each message and you send it on WhatsApp.",
+  whatsapp: "Until then: Stockvia cannot send on WhatsApp itself; you send the prepared message.",
   lalamove: "Until then: you book Lalamove in its app and tap Booked.",
   billplz: "Until then: you pay in your bank app and tap Paid.",
   hitpay: "Until then: pickup and door delivery, paid in person.",

@@ -6,10 +6,12 @@ import { TabBar } from "../../../ui/tabbar";
 import { currentLanguage } from "../../language";
 import { requireRole } from "../../session";
 import { appStore, shopNegotiation } from "../../store";
-import { AutoSendSwitch } from "../../../ui/owner/ready-actions";
+import { ActForm, AutoSendSwitch } from "../../../ui/owner/ready-actions";
+import { TrustList, WaitingList } from "../../../ui/owner/trust-ladder";
 import { setAutomaticSending } from "../ready/actions";
 import { OWNER_READY } from "../tabs";
 import { cancelSupplierLink, makeSupplierLink } from "./actions";
+import { cancelWaiting, sendWaiting, stopSupplier } from "./trust-actions";
 import "../staff/staff.css";
 import "./suppliers.css";
 import "../ready/ready.css";
@@ -25,6 +27,8 @@ export default async function SuppliersPage() {
   // The stop switch exists where Stockvia sends on its own: the real shop.
   const loop = await shopNegotiation();
   const sending = loop ? await loop.automaticSending() : null;
+  // The trust ladder (ticket real-shop/19, screen 44) and what waited while sending was off (ADR-0014).
+  const [trust, waiting] = loop ? await Promise.all([loop.trust(), loop.waiting()]) : [null, []];
   return (
     <main>
       <PageHeader title="Suppliers" subtitle={t("Manage")} back="/owner/workspace" />
@@ -52,7 +56,21 @@ export default async function SuppliersPage() {
         ) : (
           <p className="caption">{t("No Suppliers yet. They come in with your shop's setup import.")}</p>
         )}
+        {trust && (
+          <TrustList
+            trust={trust}
+            locale={locale}
+            stopFor={(id) => <ActForm action={stopSupplier} label="Stop: every order waits for me" busy="Stopping…" className="btn sm" hidden={{ supplier: id }} />}
+          />
+        )}
         {sending && <AutoSendSwitch on={sending.automatic} action={setAutomaticSending} />}
+        {sending && <p className="caption">{t("On again: you choose Send or Cancel for each that waited. Only Suppliers Stockvia sends to itself can be allowed; Stop keeps the count.")}</p>}
+        <WaitingList
+          list={waiting}
+          locale={locale}
+          send={(id) => <ActForm action={sendWaiting} label="Send" busy="Sending…" className="btn primary sm" hidden={{ id }} />}
+          cancel={(id) => <ActForm action={cancelWaiting} label="Cancel" busy="Cancelling…" className="btn sm" hidden={{ id }} />}
+        />
       </div>
       <TabBar role="owner" active="/owner/suppliers" ready={OWNER_READY} />
     </main>

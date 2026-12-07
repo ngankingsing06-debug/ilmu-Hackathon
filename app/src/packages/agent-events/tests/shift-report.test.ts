@@ -64,6 +64,7 @@ describe("the shift report", () => {
       estimatedMinutes: 2,
       minutes: 13,
       taps: 2, // the import and "Yes, sent"
+      yesTapsSaved: 0,
       baseline: 47,
       cap: 15, // under 15 a week and under half of 47
       saved: 34,

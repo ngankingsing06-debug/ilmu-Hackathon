@@ -36,28 +36,35 @@ describe("the stop switch at the send point", () => {
     ]);
   });
 
-  it("off, the Owner's own message still goes; on again, the waiting messages go out once, in order", async () => {
+  it("off, the Owner's own message still goes; on again, nothing goes by itself: each waiting message is Send or Cancel", async () => {
     const { db, b, chat, sends } = await shop();
     const stop = stopSwitchFor(db.as(OWNER));
     await stop.set(false, NOW);
-    await chat.send(b, "first", "agent");
-    await chat.send(b, "second", "agent");
+    const first = await chat.send(b, "first", "agent");
+    const second = await chat.send(b, "second", "agent");
     expect((await chat.send(b, "From the Owner", "person")).status).toBe("sent");
     expect(sends().map((c) => c.args[1])).toEqual(["From the Owner"]);
 
     await stop.set(true, NOW);
-    expect(await chat.releasePaused()).toBe(2);
-    expect(await chat.releasePaused()).toBe(0);
-    expect(sends().map((c) => c.args[1])).toEqual(["From the Owner", "first", "second"]);
+    // On again (ADR-0014): the waiting messages are listed for the Owner, and none went out by itself.
+    expect((await chat.waiting()).map((w) => [w.id, w.supplier, w.text])).toEqual([[first.id, "Bake Mart KL", "first"], [second.id, "Bake Mart KL", "second"]]);
+    expect(sends().map((c) => c.args[1])).toEqual(["From the Owner"]);
+
+    expect((await chat.releasePaused(first.id)).status).toBe("sent");
+    await expect(chat.releasePaused(first.id)).rejects.toThrow("no longer waiting");
+    await chat.cancelPaused(second.id);
+    await expect(chat.releasePaused(second.id)).rejects.toThrow("no longer waiting");
+    expect(await chat.waiting()).toEqual([]);
+    expect(sends().map((c) => c.args[1])).toEqual(["From the Owner", "first"]);
     const thread = (await chat.conversation(b)).messages;
-    expect(thread.map((m) => [m.text, m.status])).toEqual([["From the Owner", "sent"], ["first", "sent"], ["second", "sent"]]);
+    expect(thread.map((m) => [m.text, m.status])).toEqual([["From the Owner", "sent"], ["first", "sent"]]);
   });
 
   it("while off, releasing sends nothing, and the bot does not answer a tap by itself", async () => {
     const { db, b, chat, sends } = await shop();
     await stopSwitchFor(db.as(OWNER)).set(false, NOW);
-    await chat.send(b, "waiting", "agent");
-    expect(await chat.releasePaused()).toBe(0);
+    const waiting = await chat.send(b, "waiting", "agent");
+    await expect(chat.releasePaused(waiting.id)).rejects.toThrow("Automatic sending is off");
     const code = new URL((await chat.makeLink(b)).link).searchParams.get("start")!;
     expect(await chat.receive(hook({ updateId: 1, chatId: "42", messageId: "1", text: `/start ${code}`, startCode: code, from: "Ah Seng", sentAt: null, files: [] })))
       .toEqual({ ok: true, outcome: "bound", supplierId: b });

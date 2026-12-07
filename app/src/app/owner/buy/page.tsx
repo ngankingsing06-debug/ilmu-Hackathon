@@ -56,7 +56,13 @@ export default async function OwnerBuyPage() {
             )}
           </section>
         )}
-        <BuyForm buy={buy} setQuantity={setBuyQuantity} quotesPending={applied === null} />
+        {loop && (
+          <Link className="card white ready-home" href="/owner/buy/month">
+            <b>{translate(locale, "Monthly buy plan")}</b>
+            <span className="caption">{translate(locale, "Next month by Supplier: expected sales + safety stock − stock on the 1st, in packs.")}</span>
+          </Link>
+        )}
+        <BuyForm buy={buy} setQuantity={setBuyQuantity} quotesPending={applied === null && !board} readyNext={board !== null} />
       </div>
       <TabBar role="owner" active="/owner/replenishment" ready={OWNER_READY} />
     </main>

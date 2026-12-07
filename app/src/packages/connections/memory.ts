@@ -5,6 +5,7 @@
  * `x-memory-secret: memory-secret`, and its body (JSON) is the event as given.
  */
 import type {
+  PosFeed, PosReceipt, PosReceipts,
   CarrierRate, ConnectionStatus, Connections, CustomerPayment, Failed, Geocoder, ManualStep, SendResult, SupplierMessaging, SupplierPayout,
   Transport, TransportQuoted, Verified, WebhookRequest,
 } from "./lib/ports.js";
@@ -121,4 +122,56 @@ export function memoryConnections(script: MemoryScript = {}): Connections & { ca
     status,
     calls,
   };
+}
+
+/**
+ * An in-memory POS account for tests (design 37–43): the receipts a test puts in `receipts` are what the POS
+ * keeps (`updatedAt` decides what a check since a time sees); `answer` makes every read fail or be refused,
+ * like a POS that is down or a key that was deleted. `calls` records each method and its arguments.
+ */
+export function memoryPosFeed(options: { key?: string; stores?: { id: string; name: string }[] } = {}) {
+  const key = options.key ?? "memory-pos-key";
+  const state = {
+    receipts: [] as PosReceipt[],
+    stores: options.stores ?? [{ id: "store-1", name: "Bakeware Corner SS2" }],
+    answer: null as null | { kind: "refused"; reason: string } | { kind: "failed"; reason: string },
+    notifications: new Map<string, string>(),
+    calls: [] as { method: string; args: unknown[] }[],
+  };
+  let ids = 0;
+  const feedFor = (given: string): PosFeed => {
+    const wrong = given !== key ? { kind: "refused" as const, reason: "Loyverse refused the key" } : null;
+    const fail = () => wrong ?? state.answer;
+    const record = (method: string, args: unknown[]) => state.calls.push({ method, args: structuredClone(args) });
+    const copy = (list: PosReceipt[]): PosReceipts => ({ kind: "receipts", receipts: structuredClone(list) });
+    return {
+      provider: "loyverse",
+      async stores() {
+        record("stores", []);
+        return fail() ?? { kind: "stores", stores: state.stores };
+      },
+      async receipts(query) {
+        record("receipts", [query]);
+        return fail() ?? copy(state.receipts.filter((r) => (!query.updatedSince || r.updatedAt >= query.updatedSince) && (!query.storeId || r.storeId === query.storeId)));
+      },
+      async receiptsByNumber(numbers) {
+        record("receiptsByNumber", [numbers]);
+        return fail() ?? copy(state.receipts.filter((r) => numbers.includes(r.receiptId)));
+      },
+      async addSaleNotification(url) {
+        record("addSaleNotification", [url]);
+        const failed = fail();
+        if (failed) return { ok: false, reason: failed.reason };
+        const id = `wh-${++ids}`;
+        state.notifications.set(id, url);
+        return { ok: true, id };
+      },
+      async removeSaleNotification(id) {
+        record("removeSaleNotification", [id]);
+        state.notifications.delete(id);
+        return { ok: true };
+      },
+    };
+  };
+  return { key, state, feedFor };
 }

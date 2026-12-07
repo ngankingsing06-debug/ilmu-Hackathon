@@ -1,0 +1,59 @@
+/* The counter QR (pic/v3-customer/04): an A4 sheet drawn in cqw (1% of the sheet's width, 2.1 mm on paper), so the
+   same sheet fits a phone screen and prints at A4 exactly. The sheet itself has no padding: cqw counts the content box,
+   so padding there would shrink every size (the first build drew the code at 31% of the width). Words are sized
+   × var(--fit) (FitSheet shrinks them until they fit); the QR code is not. Black and white only: any printer. */
+main.shop.poster-page { max-width: none; background: var(--cust-backdrop); padding-bottom: 32px; }
+main.shop.poster-page .poster-controls { max-width: 480px; margin: 0 auto; padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+main.shop.poster-page .poster-controls .shop-head { padding-left: 0; padding-right: 0; }
+main.shop.poster-page .poster-seg { display: flex; background: var(--cust-field); border-radius: 999px; padding: 4px; }
+main.shop.poster-page .poster-seg a { flex: 1; min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--cust-mute); text-decoration: none; }
+main.shop.poster-page .poster-seg a[aria-current="page"] { background: var(--cust-ink); color: var(--cust-paper); }
+
+.poster-sheet { font-variant-numeric: normal; font-feature-settings: normal; container-type: inline-size; width: min(210mm, calc(100vw - 32px)); aspect-ratio: 210 / 297; margin: 0 auto; background: var(--cust-paper); color: var(--cust-ink); box-shadow: 0 8px 24px rgb(0 0 0 / 0.12); overflow: hidden; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.poster-qr { flex-shrink: 0; }
+.poster-qr .light { fill: var(--cust-paper); }
+.poster-qr .dark { fill: var(--cust-ink); }
+.poster-sheet .strong { font-weight: 800; }
+.poster-sample { border: 0.3cqw solid var(--cust-ink); border-radius: 2cqw; padding: calc(1cqw * var(--fit, 1)) 2cqw; font-size: calc(2.2cqw * var(--fit, 1)); line-height: 1.36; font-weight: 700; }
+.poster-url { font-family: Consolas, "SF Mono", Menlo, monospace; overflow-wrap: anywhere; }
+/* Chinese breaks only at its punctuation: never "订 / 单" (review r2). */
+.poster-sheet [lang="zh-Hans"] { word-break: keep-all; }
+/* A shop name of any length: at most two lines, the rest shrinks to fit. */
+.poster-shop { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+
+/* A4 poster: 10.5 mm clear of every edge, which home and office printers cannot reach (review r1: 1.1 mm before). */
+.poster-a4 { height: 100%; padding: 5cqw 7cqw; display: flex; flex-direction: column; align-items: center; justify-content: safe center; text-align: center; }
+.poster-a4 > * { flex-shrink: 0; }
+.poster-a4 .poster-sample { margin-bottom: calc(2.4cqw * var(--fit, 1)); }
+.poster-a4 .poster-shop { font-size: calc(5cqw * var(--fit, 1)); line-height: 1.2; letter-spacing: -0.1cqw; font-weight: 800; }
+.poster-a4 .poster-address { font-size: calc(2.4cqw * var(--fit, 1)); line-height: 1.33; color: var(--cust-mute); margin-top: calc(1cqw * var(--fit, 1)); }
+.poster-a4 .poster-headline { font-size: calc(6.4cqw * var(--fit, 1)); line-height: 1.16; font-weight: 800; letter-spacing: -0.2cqw; margin-top: calc(2cqw * var(--fit, 1)); }
+.poster-a4 .poster-zh { font-size: calc(4.6cqw * var(--fit, 1)); line-height: 1.3; font-weight: 700; margin-top: calc(1.2cqw * var(--fit, 1)); }
+.poster-a4 .poster-ms { font-size: calc(3.6cqw * var(--fit, 1)); line-height: 1.28; font-weight: 600; margin-top: calc(0.6cqw * var(--fit, 1)); }
+.poster-a4 .poster-qr.big { width: 42cqw; height: 42cqw; margin-top: calc(1cqw * var(--fit, 1)); }
+.poster-a4 .poster-url { font-size: calc(3.2cqw * var(--fit, 1)); margin-top: 0.4cqw; }
+.poster-a4 .poster-steps { list-style: none; display: flex; gap: 2.4cqw; width: 100%; margin-top: calc(2.4cqw * var(--fit, 1)); }
+.poster-a4 .poster-steps li { flex: 1; background: var(--cust-box); border-radius: 3.4cqw; padding: calc(2cqw * var(--fit, 1)) 1.2cqw; display: flex; flex-direction: column; align-items: center; gap: 0.4cqw; font-size: calc(2.3cqw * var(--fit, 1)); line-height: 1.3; }
+.poster-a4 .poster-steps .strong { font-size: calc(2.8cqw * var(--fit, 1)); line-height: 1.2; }
+.poster-a4 .poster-steps .n { width: 4.4cqw; height: 4.4cqw; border-radius: 50%; background: var(--cust-ink); color: var(--cust-paper); font-size: 2.6cqw; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-bottom: 0.6cqw; }
+.poster-a4 .poster-pay { font-size: calc(2.6cqw * var(--fit, 1)); line-height: 1.38; margin-top: calc(2cqw * var(--fit, 1)); }
+.poster-a4 .poster-pay + .poster-pay { margin-top: 0.6cqw; }
+
+/* Four cards on one A4, cut along the dashed lines (dark enough for a cheap laser printer); 8.4 mm clear at the sides
+   and 10.5 mm at top and bottom, so the outer cards' words stay where printers reach (review r2: 6.6 mm). */
+.poster-cards { height: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.poster-card { min-height: 0; overflow: hidden; border: 0.25cqw dashed var(--cust-mute); display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: calc(1.2cqw * var(--fit, 1)); padding: 5cqw 4cqw; text-align: center; }
+.poster-card > * { flex-shrink: 0; }
+.poster-card .poster-shop { font-size: calc(3.4cqw * var(--fit, 1)); line-height: 1.24; font-weight: 800; }
+.poster-card .poster-qr.small { width: 30cqw; height: 30cqw; }
+.poster-card .poster-card-line { font-size: calc(2.3cqw * var(--fit, 1)); line-height: 1.4; }
+.poster-card .poster-url { font-size: calc(2.1cqw * var(--fit, 1)); }
+.poster-card .poster-sample { font-size: calc(1.8cqw * var(--fit, 1)); padding: 0.6cqw 1.4cqw; }
+
+@media print {
+  @page { size: A4; margin: 0; }
+  html, body { background: var(--cust-paper); margin: 0; }
+  main.shop.poster-page { background: var(--cust-paper); padding: 0; min-height: 0; }
+  main.shop.poster-page .poster-controls { display: none; }
+  .poster-sheet { width: 210mm; height: 297mm; box-shadow: none; margin: 0; page-break-after: avoid; break-after: avoid; }
+}

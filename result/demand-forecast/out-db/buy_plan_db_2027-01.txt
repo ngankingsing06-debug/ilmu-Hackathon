@@ -1,0 +1,151 @@
+
+> rotipilot@0.1.0 forecast
+> tsx scripts/forecast.ts plan 2027-01 --today 2026-12-07 --data-dir .data/forecast-sample --csv ../result/demand-forecast/out-db/buy_plan_db_2027-01.csv
+
+Before 2027-01-01: 96 items sell 27801.2 units more than is on hand and ordered. Those orders come first, from the daily Buy list; this plan assumes they arrive.
+
+SMP-Alat Bakeri Global: 17 of 33 items to buy
+  SMP-Dapur Ayu Balloon whisk 1 pc: 2 x box of 12 (24); expect 10.5 + safety 17.2, 15.4 on the 1st (24 on hand - 8.6 selling before + 0 ordered)
+  SMP-Dapur Ayu Cake turntable 1 pc: 1 x box of 6 (6); expect 3.6 + safety 10.9, 9.7 on the 1st (12 on hand - 2.3 selling before + 0 ordered)
+  SMP-Dapur Ayu Cookie press 1 pc: 4 x box of 6 (24); expect 9.5 + safety 16.4, 7.1 on the 1st (12 on hand - 4.9 selling before + 0 ordered)
+  SMP-Dapur Ayu Cupcake tray 12-hole: 3 x carton of 12 (36); expect 19.8 + safety 23.1, 9.7 on the 1st (24 on hand - 14.3 selling before + 0 ordered)
+  SMP-Dapur Ayu Digital kitchen scale 1 pc: 2 x box of 6 (12); expect 5.7 + safety 13.1, 8.3 on the 1st (12 on hand - 3.7 selling before + 0 ordered)
+  SMP-Dapur Ayu Kuih bangkit mould 1 pc: 2 x box of 12 (24); expect 26.1 + safety 10.9, 14 on the 1st (24 on hand - 10 selling before + 0 ordered)
+  SMP-Dapur Ayu Nozzle set 24 pcs: 11 x box of 12 (132); expect 53 + safety 69.6, 0 on the 1st (24 on hand - 36.9 selling before + 0 ordered)
+  SMP-Dapur Ayu Offset spatula 1 pc: 1 x box of 12 (12); expect 8.5 + safety 15.6, 18.6 on the 1st (24 on hand - 5.4 selling before + 0 ordered)
+  SMP-Dapur Ayu Pineapple tart mould 1 pc: 5 x box of 12 (60); expect 47.5 + safety 14.6, 7.4 on the 1st (24 on hand - 16.6 selling before + 0 ordered)
+  SMP-Dapur Ayu Pineapple tart mould large 1 pc: 3 x box of 12 (36); expect 29.5 + safety 11.6, 14.7 on the 1st (24 on hand - 9.3 selling before + 0 ordered)
+  SMP-Dapur Ayu Piping bags 100 pcs: 6 x box of 20 (120); expect 64.1 + safety 40.9, 0 on the 1st (40 on hand - 47.7 selling before + 0 ordered)
+  SMP-Dapur Ayu Rolling pin 1 pc: 2 x box of 12 (24); expect 11.9 + safety 18.2, 16.6 on the 1st (24 on hand - 7.4 selling before + 0 ordered)
+  SMP-Dapur Ayu Round cake tin 6-inch: 1 x carton of 24 (24); expect 14.7 + safety 20.1, 26.3 on the 1st (48 on hand - 21.7 selling before + 0 ordered)
+  SMP-Dapur Ayu Round cake tin 8-inch: 4 x carton of 24 (96); expect 53.4 + safety 37.4, 6.3 on the 1st (48 on hand - 41.7 selling before + 0 ordered)
+  SMP-Dapur Ayu Round cake tin 9-inch: 1 x carton of 24 (24); expect 19.9 + safety 23.2, 26.3 on the 1st (48 on hand - 21.7 selling before + 0 ordered)
+  SMP-Dapur Ayu Silicone spatula 1 pc: 2 x box of 12 (24); expect 15.2 + safety 20.4, 13.2 on the 1st (24 on hand - 10.8 selling before + 0 ordered)
+  SMP-Dapur Ayu Tart tins set of 6 4-inch: 2 x carton of 12 (24); expect 12.9 + safety 18.9, 16.5 on the 1st (24 on hand - 7.5 selling before + 0 ordered)
+  SMP-Dapur Ayu Dough scraper 1 pc: no pack bought, needs 1.5 of a box of 24; buy one only if a customer asks
+  SMP-Dapur Ayu Pastry brush 1 pc: no pack bought, needs 2.3 of a box of 24; buy one only if a customer asks
+  SMP-Dapur Ayu Square cake tin 10-inch: no pack bought, needs 5.7 of a carton of 24; buy one only if a customer asks
+  SMP-Dapur Ayu Square cake tin 8-inch: no pack bought, needs 2 of a carton of 24; buy one only if a customer asks
+  SMP-Dapur Ayu Square cake tin 9-inch: no pack bought, needs 0.8 of a carton of 24; buy one only if a customer asks
+
+SMP-Jem Nanas Mak Teh: 9 of 9 items to buy
+  SMP-Mak Teh Coconut kaya 500 g jar: 11 x carton 24 × 500 g (264); expect 180.3 + safety 72.4, 0 on the 1st (48 on hand - 176.3 selling before + 0 ordered)
+  SMP-Mak Teh Date paste 1 kg: 17 x carton 12 × 1 kg (204); expect 130.5 + safety 61.6, 0 on the 1st (24 on hand - 102 selling before + 0 ordered)
+  SMP-Mak Teh Lotus paste 500 g tub: 40 x carton 24 × 500 g (960); expect 758.4 + safety 196.8, 0 on the 1st (48 on hand - 364.6 selling before + 0 ordered)
+  SMP-Mak Teh Mung bean paste (weighed) per kg: 15 x tub 5 kg (75); expect 51 + safety 20.8, 0 on the 1st (10 on hand - 26.4 selling before + 0 ordered)
+  SMP-Mak Teh Pandan kaya 500 g jar: 16 x carton 24 × 500 g (384); expect 274 + safety 89.2, 0 on the 1st (48 on hand - 217.5 selling before + 0 ordered)
+  SMP-Mak Teh Pineapple jam (weighed) per kg: 67 x tub 5 kg (335); expect 249.2 + safety 85, 0 on the 1st (10 on hand - 101.4 selling before + 0 ordered)
+  SMP-Mak Teh Pineapple jam 500 g tub: 44 x carton 24 × 500 g (1056); expect 839 + safety 206.9, 0 on the 1st (48 on hand - 324.9 selling before + 0 ordered)
+  SMP-Mak Teh Red bean paste (weighed) per kg: 23 x tub 5 kg (115); expect 67.2 + safety 44.4, 0 on the 1st (10 on hand - 43.2 selling before + 0 ordered)
+  SMP-Mak Teh White lotus paste (weighed) per kg: 13 x tub 5 kg (65); expect 49.8 + safety 15.1, 0 on the 1st (10 on hand - 32.1 selling before + 0 ordered)
+
+SMP-Kakao Prima Trading: 18 of 29 items to buy
+  SMP-Daun Hijau Matcha powder 100 g: 1 x carton 24 × 100 g (24); expect 23 + safety 19.4, 32.6 on the 1st (48 on hand - 15.4 selling before + 0 ordered)
+  SMP-Kakao Mas Chocolate chips 1 kg: 39 x carton 10 × 1 kg (390); expect 237.8 + safety 152.1, 0 on the 1st (20 on hand - 157.4 selling before + 0 ordered)
+  SMP-Kakao Mas Chocolate chips 200 g: 23 x carton 30 × 200 g (690); expect 461.6 + safety 211.7, 0 on the 1st (60 on hand - 413.5 selling before + 0 ordered)
+  SMP-Kakao Mas Chocolate rice 200 g: 12 x carton 30 × 200 g (360); expect 225.4 + safety 111.5, 0 on the 1st (60 on hand - 141.4 selling before + 0 ordered)
+  SMP-Kakao Mas Cocoa butter 500 g: 19 x carton 10 × 500 g (190); expect 92.7 + safety 95.3, 0 on the 1st (20 on hand - 54.5 selling before + 0 ordered)
+  SMP-Kakao Mas Cocoa powder 1 kg: 51 x carton 12 × 1 kg (612); expect 406.7 + safety 198.7, 0 on the 1st (24 on hand - 360 selling before + 0 ordered)
+  SMP-Kakao Mas Cocoa powder 500 g: 35 x carton 20 × 500 g (700); expect 470.4 + safety 213.7, 0 on the 1st (40 on hand - 732.5 selling before + 0 ordered)
+  SMP-Kakao Mas Dark compound chocolate 1 kg: 80 x carton 10 × 1 kg (800); expect 558.2 + safety 232.7, 0 on the 1st (20 on hand - 541.1 selling before + 0 ordered)
+  SMP-Kakao Mas Dark couverture 55% 500 g: 20 x carton 20 × 500 g (400); expect 245.4 + safety 154.5, 0 on the 1st (40 on hand - 260.5 selling before + 0 ordered)
+  SMP-Kakao Mas Milk compound chocolate 1 kg: 51 x carton 10 × 1 kg (510); expect 324.6 + safety 177.6, 0 on the 1st (20 on hand - 255.4 selling before + 0 ordered)
+  SMP-Kakao Mas White compound chocolate 1 kg: 43 x carton 10 × 1 kg (430); expect 267.2 + safety 161.2, 0 on the 1st (20 on hand - 231.8 selling before + 0 ordered)
+  SMP-Pelangi Gel colour black 20 g: 1 x box 24 × 20 g (24); expect 22 + safety 19, 30.8 on the 1st (48 on hand - 17.2 selling before + 0 ordered)
+  SMP-Pelangi Gel colour pink 20 g: 1 x box 24 × 20 g (24); expect 21.9 + safety 19, 33.6 on the 1st (48 on hand - 14.4 selling before + 0 ordered)
+  SMP-Pelangi Rainbow sprinkles 200 g: 15 x carton 30 × 200 g (450); expect 308.9 + safety 130.4, 0 on the 1st (60 on hand - 316.5 selling before + 0 ordered)
+  SMP-Wangi Butter vanilla flavour 30 ml: 1 x box 24 × 30 ml (24); expect 23.5 + safety 19.6, 30.8 on the 1st (48 on hand - 17.2 selling before + 0 ordered)
+  SMP-Wangi Pandan paste 25 ml: 2 x box 24 × 25 ml (48); expect 39.4 + safety 25.2, 18.3 on the 1st (48 on hand - 29.7 selling before + 0 ordered)
+  SMP-Wangi Red velvet emulsion 30 ml: 1 x box 24 × 30 ml (24); expect 24.2 + safety 19.9, 26.9 on the 1st (48 on hand - 21.1 selling before + 0 ordered)
+  SMP-Wangi Vanilla essence 30 ml: 4 x box 24 × 30 ml (96); expect 63.5 + safety 31.9, 0.4 on the 1st (48 on hand - 47.6 selling before + 0 ordered)
+  SMP-Wangi Ube paste 25 ml: no pack bought, needs 3 of a box 24 × 25 ml; buy one only if a customer asks
+
+SMP-Kilang Tepung Seri Jaya: 40 of 50 items to buy
+  SMP-Bintang Gandum Bread flour 1 kg: 66 x carton 12 × 1 kg (792); expect 621.9 + safety 169.1, 0 on the 1st (24 on hand - 557.9 selling before + 0 ordered)
+  SMP-Bintang Gandum Cake flour 1 kg: 82 x carton 12 × 1 kg (984); expect 791.3 + safety 190.7, 0 on the 1st (24 on hand - 571.1 selling before + 0 ordered)
+  SMP-Bintang Gandum Glutinous rice flour 500 g: 17 x carton 20 × 500 g (340); expect 293.1 + safety 46.8, 0 on the 1st (40 on hand - 242.9 selling before + 0 ordered)
+  SMP-Bintang Gandum Plain flour 1 kg: 73 x carton 12 × 1 kg (876); expect 730.1 + safety 137.9, 0 on the 1st (24 on hand - 639.7 selling before + 0 ordered)
+  SMP-Bintang Gandum Plain flour 25 kg sack: 43 x sack 25 kg (43); expect 26 + safety 16, 0 on the 1st (2 on hand - 33.8 selling before + 0 ordered)
+  SMP-Bintang Gandum Rice flour 500 g: 22 x carton 20 × 500 g (440); expect 372.2 + safety 52.8, 0 on the 1st (40 on hand - 319.8 selling before + 0 ordered)
+  SMP-Bintang Gandum Tapioca starch 1 kg: 52 x carton 12 × 1 kg (624); expect 498.2 + safety 114, 0 on the 1st (24 on hand - 270.4 selling before + 0 ordered)
+  SMP-Bintang Gandum Tapioca starch 500 g: 26 x carton 20 × 500 g (520); expect 456.1 + safety 58.4, 0 on the 1st (40 on hand - 292.5 selling before + 0 ordered)
+  SMP-Bintang Gandum Wholemeal flour 1 kg: 24 x carton 12 × 1 kg (288); expect 212.9 + safety 74.6, 0 on the 1st (24 on hand - 224.3 selling before + 0 ordered)
+  SMP-Kampung Manis Gula melaka block 500 g: 24 x carton 20 × 500 g (480); expect 370.7 + safety 98.3, 0 on the 1st (40 on hand - 259.6 selling before + 0 ordered)
+  SMP-Kebun Raya Ground almond 100 g: 1 x carton 50 × 100 g (50); expect 62.8 + safety 21.8, 62.4 on the 1st (100 on hand - 37.6 selling before + 0 ordered)
+  SMP-Kebun Raya Melon seeds 100 g: 2 x carton 50 × 100 g (100); expect 102.3 + safety 11.5, 58.7 on the 1st (100 on hand - 41.3 selling before + 0 ordered)
+  SMP-Kebun Raya Roasted peanuts 500 g: 1 x carton 20 × 500 g (20); expect 25.5 + safety 14.1, 24.2 on the 1st (40 on hand - 15.8 selling before + 0 ordered)
+  SMP-Kristal Brown sugar 1 kg: 39 x bale 20 × 1 kg (780); expect 643.5 + safety 129.5, 0 on the 1st (40 on hand - 415.8 selling before + 0 ordered)
+  SMP-Kristal Caster sugar 1 kg: 30 x bale 20 × 1 kg (600); expect 479.5 + safety 111.8, 0 on the 1st (40 on hand - 436.7 selling before + 0 ordered)
+  SMP-Kristal Fine granulated sugar 1 kg: 38 x bale 20 × 1 kg (760); expect 626.4 + safety 127.7, 0 on the 1st (40 on hand - 565.2 selling before + 0 ordered)
+  SMP-Kristal Rock sugar 500 g: 9 x carton 24 × 500 g (216); expect 175.4 + safety 36.3, 0 on the 1st (48 on hand - 113.4 selling before + 0 ordered)
+  SMP-Manis Jaya Caster sugar 1 kg: 114 x bale 20 × 1 kg (2280); expect 1971.5 + safety 300.8, 0 on the 1st (40 on hand - 1547.9 selling before + 0 ordered)
+  SMP-Manis Jaya Glucose syrup 1 kg: 15 x carton 12 × 1 kg (180); expect 117.2 + safety 55.4, 0 on the 1st (24 on hand - 90.4 selling before + 0 ordered)
+  SMP-Manis Jaya Golden syrup 500 g: 19 x carton 12 × 500 g (228); expect 156.5 + safety 64, 0 on the 1st (24 on hand - 173.4 selling before + 0 ordered)
+  SMP-Manis Jaya Icing sugar 1 kg: 47 x bale 20 × 1 kg (940); expect 750.2 + safety 185.6, 0 on the 1st (40 on hand - 618.6 selling before + 0 ordered)
+  SMP-Manis Jaya Icing sugar 500 g: 38 x carton 24 × 500 g (912); expect 760.5 + safety 140.7, 0 on the 1st (48 on hand - 532.7 selling before + 0 ordered)
+  SMP-Mawar Bread flour 1 kg: 63 x carton 12 × 1 kg (756); expect 588.4 + safety 164.4, 0 on the 1st (24 on hand - 616.1 selling before + 0 ordered)
+  SMP-Mawar Cake flour 1 kg: 75 x carton 12 × 1 kg (900); expect 715.6 + safety 181.3, 0 on the 1st (24 on hand - 657.8 selling before + 0 ordered)
+  SMP-Mawar Corn flour 400 g: 21 x carton 24 × 400 g (504); expect 391.8 + safety 101.1, 0 on the 1st (48 on hand - 347 selling before + 0 ordered)
+  SMP-Mawar Custard powder 300 g: 1 x carton 24 × 300 g (24); expect 22 + safety 13.1, 26.8 on the 1st (48 on hand - 21.2 selling before + 0 ordered)
+  SMP-Mawar Hong Kong flour 1 kg: 32 x carton 12 × 1 kg (384); expect 291.1 + safety 87.2, 0 on the 1st (24 on hand - 245 selling before + 0 ordered)
+  SMP-Mawar Pau flour premix 1 kg: 39 x carton 12 × 1 kg (468); expect 362.2 + safety 97.2, 0 on the 1st (24 on hand - 231.8 selling before + 0 ordered)
+  SMP-Mawar Plain flour 1 kg: 85 x carton 12 × 1 kg (1020); expect 863.1 + safety 149.9, 0 on the 1st (24 on hand - 620.3 selling before + 0 ordered)
+  SMP-Mawar Self-raising flour 1 kg: 37 x carton 12 × 1 kg (444); expect 346.4 + safety 95.1, 0 on the 1st (24 on hand - 293.2 selling before + 0 ordered)
+  SMP-Ragi Mas Agar-agar powder 10 g × 10: 12 x carton 24 × 10 g × 10 (288); expect 201.4 + safety 72.6, 0 on the 1st (48 on hand - 127.1 selling before + 0 ordered)
+  SMP-Ragi Mas Ammonium bicarbonate 100 g: 7 x carton 48 × 100 g (336); expect 284.7 + safety 19.1, 0 on the 1st (96 on hand - 142 selling before + 0 ordered)
+  SMP-Ragi Mas Baking powder 100 g: 12 x carton 48 × 100 g (576); expect 431.2 + safety 106, 0 on the 1st (96 on hand - 467.5 selling before + 0 ordered)
+  SMP-Ragi Mas Baking powder 500 g: 16 x carton 24 × 500 g (384); expect 260.1 + safety 109.4, 0 on the 1st (48 on hand - 224.3 selling before + 0 ordered)
+  SMP-Ragi Mas Baking soda 100 g: 12 x carton 48 × 100 g (576); expect 490.4 + safety 60.6, 0 on the 1st (96 on hand - 422.4 selling before + 0 ordered)
+  SMP-Ragi Mas Bread improver 500 g: 48 x carton 20 × 500 g (960); expect 755.4 + safety 186.3, 0 on the 1st (40 on hand - 544.2 selling before + 0 ordered)
+  SMP-Ragi Mas Cream of tartar 50 g: 4 x carton 48 × 50 g (192); expect 138.3 + safety 32.2, 0 on the 1st (96 on hand - 111.7 selling before + 0 ordered)
+  SMP-Ragi Mas Gelatine powder 50 g: 7 x carton 48 × 50 g (336); expect 225 + safety 76.7, 0 on the 1st (96 on hand - 164.9 selling before + 0 ordered)
+  SMP-Ragi Mas Instant yeast 3 × 11 g: 8 x carton 48 × 3 × 11 g (384); expect 292.3 + safety 87.4, 0 on the 1st (96 on hand - 205.7 selling before + 0 ordered)
+  SMP-Ragi Mas Instant yeast 500 g: 28 x carton 20 × 500 g (560); expect 412.9 + safety 137.8, 0 on the 1st (40 on hand - 452.8 selling before + 0 ordered)
+  SMP-Kebun Raya Almond slices 100 g: no pack bought, needs 10.5 of a carton 50 × 100 g; buy one only if a customer asks
+  SMP-Kebun Raya Raisins 100 g: no pack bought, needs 9 of a carton 50 × 100 g; buy one only if a customer asks
+
+SMP-Kotak Ceria Packaging: 17 of 20 items to buy
+  SMP-Ceria Baking paper roll 10 m: 19 x carton of 24 (456); expect 351.5 + safety 100.9, 0 on the 1st (48 on hand - 308.5 selling before + 0 ordered)
+  SMP-Ceria Baking paper roll 50 m: 10 x carton of 12 (120); expect 96.1 + safety 20.9, 0 on the 1st (24 on hand - 100.4 selling before + 0 ordered)
+  SMP-Ceria Cake board round 10-inch: 6 x pack of 50 (300); expect 217.6 + safety 42.6, 0 on the 1st (100 on hand - 173.2 selling before + 0 ordered)
+  SMP-Ceria Cake board round 6-inch: 5 x pack of 50 (250); expect 196 + safety 40.4, 0 on the 1st (100 on hand - 158.9 selling before + 0 ordered)
+  SMP-Ceria Cake board round 8-inch: 10 x pack of 50 (500); expect 437.8 + safety 60.3, 0 on the 1st (100 on hand - 356.5 selling before + 0 ordered)
+  SMP-Ceria Cake board round 9-inch: 6 x pack of 50 (300); expect 221.3 + safety 42.9, 0 on the 1st (100 on hand - 210.2 selling before + 0 ordered)
+  SMP-Ceria Cake box 10-inch: 7 x bundle of 50 (350); expect 243.5 + safety 84.1, 0 on the 1st (100 on hand - 211.3 selling before + 0 ordered)
+  SMP-Ceria Cake box 6-inch: 6 x bundle of 50 (300); expect 225.4 + safety 43.3, 0 on the 1st (100 on hand - 228.3 selling before + 0 ordered)
+  SMP-Ceria Cake box 8-inch: 6 x bundle of 50 (300); expect 233.5 + safety 44.1, 0 on the 1st (100 on hand - 212.4 selling before + 0 ordered)
+  SMP-Ceria Cake box 9-inch: 6 x bundle of 50 (300); expect 251.1 + safety 45.7, 0 on the 1st (100 on hand - 229.4 selling before + 0 ordered)
+  SMP-Ceria Cookie jar 1 L: 8 x carton 48 × 1 L (384); expect 345.7 + safety 22.2, 0 on the 1st (96 on hand - 111.9 selling before + 0 ordered)
+  SMP-Ceria Cookie jar 500 ml: 28 x carton 48 × 500 ml (1344); expect 1123.7 + safety 180.3, 0 on the 1st (96 on hand - 606.2 selling before + 0 ordered)
+  SMP-Ceria Cupcake box 4-hole: 7 x bundle of 50 (350); expect 281.8 + safety 48.4, 0 on the 1st (100 on hand - 211.2 selling before + 0 ordered)
+  SMP-Ceria Cupcake box 6-hole: 4 x bundle of 50 (200); expect 151 + safety 35.5, 0 on the 1st (100 on hand - 173.3 selling before + 0 ordered)
+  SMP-Ceria Cupcake cases 100 pcs: 10 x carton of 50 (500); expect 388.5 + safety 106.1, 0 on the 1st (100 on hand - 304.1 selling before + 0 ordered)
+  SMP-Ceria Muffin cases 100 pcs: 11 x carton of 50 (550); expect 432.2 + safety 111.9, 0 on the 1st (100 on hand - 375 selling before + 0 ordered)
+  SMP-Ceria Plastic container 500 ml 50 pcs: 9 x carton of 20 (180); expect 117.9 + safety 58.6, 0 on the 1st (40 on hand - 102.1 selling before + 0 ordered)
+
+SMP-Sejuk Dairy Supplies: 21 of 21 items to buy
+  SMP-Awan Putih Evaporated milk 390 g: 8 x carton 48 × 390 g (384); expect 293.7 + safety 58.4, 0 on the 1st (96 on hand - 248.3 selling before + 0 ordered)
+  SMP-Awan Putih Full cream milk powder 500 g: 9 x carton 24 × 500 g (216); expect 157.4 + safety 56.8, 0 on the 1st (48 on hand - 181.6 selling before + 0 ordered)
+  SMP-Awan Putih Non-dairy whipping cream 1 kg: 47 x carton 12 × 1 kg (564); expect 461.7 + safety 97.1, 0 on the 1st (24 on hand - 298.7 selling before + 0 ordered)
+  SMP-Awan Putih Sweetened condensed milk 500 g: 14 x carton 48 × 500 g (672); expect 555.7 + safety 80.2, 0 on the 1st (96 on hand - 465.4 selling before + 0 ordered)
+  SMP-Kampung Manis Coconut milk UHT 1 L: 25 x carton 12 × 1 L (300); expect 230.7 + safety 68.7, 0 on the 1st (24 on hand - 176.7 selling before + 0 ordered)
+  SMP-Lembu Emas Salted butter 250 g: 37 x carton 40 × 250 g (1480); expect 1283.1 + safety 161.8, 0 on the 1st (80 on hand - 743 selling before + 0 ordered)
+  SMP-Lembu Emas Unsalted butter 250 g: 72 x carton 40 × 250 g (2880); expect 2625.3 + safety 231.4, 0 on the 1st (80 on hand - 1731 selling before + 0 ordered)
+  SMP-Lembu Emas Unsalted butter block 1 kg: 23 x carton 20 × 1 kg (460); expect 355.4 + safety 85.3, 0 on the 1st (40 on hand - 260.9 selling before + 0 ordered)
+  SMP-Mentari Margarine 1 kg: 62 x carton 12 × 1 kg (744); expect 630.4 + safety 113.5, 0 on the 1st (24 on hand - 547.5 selling before + 0 ordered)
+  SMP-Mentari Margarine 500 g: 30 x carton 24 × 500 g (720); expect 596.1 + safety 110.3, 0 on the 1st (48 on hand - 515 selling before + 0 ordered)
+  SMP-Mentari Pastry margarine 1 kg: 15 x carton 12 × 1 kg (180); expect 119.4 + safety 49.5, 0 on the 1st (24 on hand - 132.1 selling before + 0 ordered)
+  SMP-Mentari Shortening 1 kg: 90 x carton 12 × 1 kg (1080); expect 941 + safety 138.6, 0 on the 1st (24 on hand - 720.4 selling before + 0 ordered)
+  SMP-Padang Hijau Butter blend 1 kg: 23 x carton 12 × 1 kg (276); expect 202.5 + safety 64.4, 0 on the 1st (24 on hand - 180 selling before + 0 ordered)
+  SMP-Padang Hijau Unsalted butter 250 g: 29 x carton 40 × 250 g (1160); expect 1010.7 + safety 143.6, 0 on the 1st (80 on hand - 668 selling before + 0 ordered)
+  SMP-Sri Wangi Ghee 400 g: 26 x carton 24 × 400 g (624); expect 500.4 + safety 101.1, 0 on the 1st (48 on hand - 368.6 selling before + 0 ordered)
+  SMP-Sri Wangi Ghee 800 g: 39 x carton 12 × 800 g (468); expect 370 + safety 87, 0 on the 1st (24 on hand - 207.8 selling before + 0 ordered)
+  SMP-Susu Sejuk Cooking cream 1 L: 35 x carton 12 × 1 L (420); expect 331.3 + safety 82.3, 0 on the 1st (24 on hand - 376.1 selling before + 0 ordered)
+  SMP-Susu Sejuk Cream cheese 250 g: 35 x carton 24 × 250 g (840); expect 704.9 + safety 120, 0 on the 1st (48 on hand - 630.5 selling before + 0 ordered)
+  SMP-Susu Sejuk Cream cheese block 1 kg: 23 x carton 12 × 1 kg (276); expect 202.4 + safety 64.4, 0 on the 1st (24 on hand - 163.6 selling before + 0 ordered)
+  SMP-Susu Sejuk Mascarpone 250 g: 13 x carton 12 × 250 g (156); expect 112.4 + safety 36.2, 0 on the 1st (24 on hand - 124.5 selling before + 0 ordered)
+  SMP-Susu Sejuk Whipping cream 1 L: 97 x carton 12 × 1 L (1164); expect 1011.5 + safety 143.7, 0 on the 1st (24 on hand - 976.9 selling before + 0 ordered)
+
+(no Supplier set up): 0 of 1 items to buy
+
+written ../result/demand-forecast/out-db/buy_plan_db_2027-01.csv

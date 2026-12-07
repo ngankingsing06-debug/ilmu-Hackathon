@@ -12,6 +12,7 @@ import { googleGeocoder } from "./google-geocoder.js";
 import { hitpayPayment } from "./hitpay.js";
 import { lalamoveTransport } from "./lalamove.js";
 import { telegramMessaging } from "./telegram.js";
+import { challengeFor, whatsappMessaging } from "./whatsapp.js";
 
 export interface Deps {
   /** The HTTP client; tests pass a recording stub. */
@@ -33,6 +34,10 @@ interface ServiceKeys {
 
 export const SERVICES: ServiceKeys[] = [
   { service: "telegram", label: "Telegram (Suppliers)", keys: ["TELEGRAM_BOT_TOKEN", "TELEGRAM_BOT_USERNAME", "TELEGRAM_WEBHOOK_SECRET"] },
+  {
+    service: "whatsapp", label: "WhatsApp Business (Suppliers)",
+    keys: ["WHATSAPP_TOKEN", "WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_APP_SECRET", "WHATSAPP_VERIFY_TOKEN", "WHATSAPP_TEMPLATE"],
+  },
   { service: "lalamove", label: "Lalamove (transport)", keys: ["LALAMOVE_API_KEY", "LALAMOVE_API_SECRET"] },
   { service: "billplz", label: "Billplz (paying Suppliers)", keys: ["BILLPLZ_API_KEY", "BILLPLZ_X_SIGNATURE_KEY", "BILLPLZ_PAYMENT_ORDER_COLLECTION_ID"], sandbox: "BILLPLZ_SANDBOX" },
   { service: "hitpay", label: "HitPay (customers paying)", keys: ["HITPAY_API_KEY", "HITPAY_WEBHOOK_SALT"], sandbox: "HITPAY_SANDBOX" },
@@ -58,10 +63,17 @@ export function connectionsFromEnv(env: Env, deps: Deps = {}): Connections {
     return { service: s.service, label: s.label, state, until: UNTIL[s.service], missing: state === "not-yet" ? [] : missing };
   });
 
+  const telegram = ready("telegram")
+    ? telegramMessaging({ token: value(env, "TELEGRAM_BOT_TOKEN"), username: value(env, "TELEGRAM_BOT_USERNAME"), webhookSecret: value(env, "TELEGRAM_WEBHOOK_SECRET") }, send)
+    : standInMessaging();
   return {
-    messaging: ready("telegram")
-      ? telegramMessaging({ token: value(env, "TELEGRAM_BOT_TOKEN"), username: value(env, "TELEGRAM_BOT_USERNAME"), webhookSecret: value(env, "TELEGRAM_WEBHOOK_SECRET") }, send)
-      : standInMessaging(),
+    // WhatsApp Business wraps Telegram (or the stand-in): Telegram's Suppliers stay on Telegram (ticket real-shop/19).
+    messaging: ready("whatsapp")
+      ? whatsappMessaging({
+          token: value(env, "WHATSAPP_TOKEN"), phoneNumberId: value(env, "WHATSAPP_PHONE_NUMBER_ID"), appSecret: value(env, "WHATSAPP_APP_SECRET"),
+          verifyToken: value(env, "WHATSAPP_VERIFY_TOKEN"), template: value(env, "WHATSAPP_TEMPLATE"), templateLanguage: value(env, "WHATSAPP_TEMPLATE_LANGUAGE") || undefined,
+        }, send, telegram, now)
+      : telegram,
     transport: ready("lalamove")
       ? lalamoveTransport({ apiKey: value(env, "LALAMOVE_API_KEY"), secret: value(env, "LALAMOVE_API_SECRET") }, send, now, deps.requestId ?? (() => randomUUID()))
       : standInTransport(),
@@ -80,4 +92,13 @@ export function connectionsFromEnv(env: Env, deps: Deps = {}): Connections {
     geocoder: ready("geocoder") ? googleGeocoder(value(env, "GOOGLE_MAPS_API_KEY"), send) : standInGeocoder(),
     status,
   };
+}
+
+/**
+ * Meta's webhook verification (GET `hub.mode=subscribe&hub.verify_token=…&hub.challenge=…`): the challenge to echo
+ * when WhatsApp Business is connected and the token is the shop's `WHATSAPP_VERIFY_TOKEN`; null otherwise.
+ */
+export function whatsappChallenge(env: Env, params: URLSearchParams): string | null {
+  const ready = SERVICES.find((s) => s.service === "whatsapp")!.keys.every((k) => value(env, k));
+  return ready ? challengeFor(value(env, "WHATSAPP_VERIFY_TOKEN"), params) : null;
 }

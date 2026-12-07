@@ -98,6 +98,8 @@ export default async function OrderPage({ params }: { params: Promise<{ order: s
     <main>
       <PageHeader title={t("{supplier} · order {number}", { supplier: j.supplier, number: j.number })} back="/owner/orders" />
       <div className="page ready-page order-page">
+        {/* The delivery check against their words (ticket real-shop/19, screen 53): once it is booked in (review r1, I-2). */}
+        {signed && j.status !== "cancelled" && <a className="btn sm" href={`/owner/orders/${j.orderId}/check`}>{t("Check the delivery against their words ›")}</a>}
         <ol className="card white order-steps">
           {steps.map((s, i) => (
             <li key={i} className={s.done ? "done" : ""}>
@@ -115,7 +117,7 @@ export default async function OrderPage({ params }: { params: Promise<{ order: s
               {j.lines.map((l) => (
                 <li key={l.ingredientId}>
                   <span>{l.item} × {l.ordered}</span>
-                  <span className="caption">{t(l.needsExpiry ? "perishable" : "no date needed")}</span>
+                  <span className="caption">{t(l.dateWord)}</span>
                 </li>
               ))}
             </ul>

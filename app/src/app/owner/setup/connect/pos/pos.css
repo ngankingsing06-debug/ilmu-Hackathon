@@ -1,0 +1,55 @@
+/* Connect the shop's POS (pic/stockvia-shop-8-pos-connect.png; computer: 8b). Stacked on the phone; from 1024 px
+   three panels (which POS · key · what comes in) or two (status · check and trouble) side by side. */
+.pos-page { max-width: 1440px; width: 100%; margin-inline: auto; }
+.pos-crumbs { margin-bottom: 4px; }
+.pos-steps { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.pos-steps li { display: grid; gap: 4px; font-size: 12px; color: var(--gray-500); }
+.pos-steps li > span:first-child { height: 6px; border-radius: 3px; background: var(--gray-100); }
+.pos-steps li.on { color: var(--navy); }
+.pos-steps li.on > span:first-child { background: var(--navy); }
+/* Phones: the bar only; the step names are in the header. */
+@media (max-width: 1023px) { .pos-steps li { font-size: 0; } .pos-steps li b { display: none; } }
+.pos-grid { display: grid; gap: 14px; align-items: start; }
+.pos-side { display: grid; gap: 14px; }
+.pos-panel { display: grid; gap: 10px; padding: 16px; border-radius: 16px; }
+.pos-panel.focus { box-shadow: inset 0 0 0 2px var(--navy); }
+.pos-panel .heading { margin: 0; }
+.pos-group { font-size: 13px; font-weight: 700; color: var(--gray-600); margin: 4px 2px 0; }
+.pos-brand { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 10px; border-radius: 12px; background: var(--white);
+  box-shadow: inset 0 0 0 1.5px var(--gray-100); color: inherit; text-decoration: none; }
+.pos-brand.sel { box-shadow: inset 0 0 0 2px var(--navy); background: var(--gray-50); }
+.pos-brand.off { color: var(--gray-600); }
+.pos-mark { width: 36px; height: 30px; flex: 0 0 36px; display: flex; align-items: center; justify-content: center; border-radius: 8px;
+  background: var(--gray-50); box-shadow: inset 0 0 0 1px var(--gray-100); font-size: 11px; font-weight: 800; color: var(--navy); }
+.pos-how { margin-left: auto; font-size: 13px; color: var(--gray-600); white-space: nowrap; }
+.setup-page .pos-guide { list-style: disc; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; line-height: 20px; }
+.pos-key { width: 100%; min-height: 48px; border-radius: 12px; border: 1.5px solid var(--navy); padding: 10px 12px; font: 15px/20px Consolas, "Courier New", monospace;
+  letter-spacing: .04em; background: var(--white); margin-bottom: 10px; }
+.pos-stores { border: 0; padding: 0; margin: 0 0 10px; display: grid; gap: 6px; }
+.pos-store { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+.pos-error { color: var(--red-ink); font-size: 14px; line-height: 20px; }
+.pos-promise { border-left: 5px solid var(--gold); padding-left: 10px; }
+.pos-live { display: flex; gap: 8px; align-items: center; }
+.pos-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 3px var(--gold); flex: 0 0 10px; }
+.pos-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pos-kpis div { display: grid; background: var(--gray-50); border-radius: 12px; padding: 8px 10px; }
+.pos-kpis b { font-size: 22px; line-height: 28px; font-weight: 800; }
+.pos-kpis span { font-size: 12px; color: var(--gray-600); }
+.pos-stats { display: grid; margin: 0; }
+.pos-stats div { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--gray-100); font-size: 14px; }
+.pos-stats div:first-child { border-top: 0; }
+.pos-stats dd { margin: 0; font-weight: 700; text-align: right; }
+.pos-amber { background: var(--amber-bg); box-shadow: inset 0 0 0 2px var(--amber-line); border-radius: 12px; padding: 10px 12px; }
+.pos-check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 20px; }
+.pos-check input { width: 22px; height: 22px; flex: 0 0 22px; }
+.pos-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.pos-head .btn { width: auto; }
+.pos-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.pos-actions .btn { width: auto; }
+.pos-gold { box-shadow: inset 5px 0 0 var(--gold); }
+
+@media (min-width: 1024px) {
+  .pos-grid.three { grid-template-columns: 340px minmax(0, 1fr) minmax(0, 1fr); }
+  .pos-grid.two { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+}
+.pos-next { display: grid; gap: 4px; color: inherit; text-decoration: none; box-shadow: inset 0 0 0 1.5px var(--navy); }

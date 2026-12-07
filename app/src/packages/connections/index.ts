@@ -11,8 +11,10 @@
  */
 export type {
   CarrierQuotes, CarrierRate, ConnectionStatus, Connections, Contact, CustomerPayment, Downloaded, Env, Failed, Geocoder, InboundFile, InboundMessage,
-  ManualStep, Parcel, PaymentEvent, PaymentRequest, PaymentStatus, Payout, PayoutEvent, Place, SendResult, Service, SupplierContact,
-  SupplierMessaging, SupplierPayout, Transport, TransportEvent, TransportQuoted, Trip, Verified, WebhookRequest,
+  ManualStep, Parcel, PosFeed, PosLine, PosReceipt, PosReceipts, PosRefused, PaymentEvent, PaymentRequest, PaymentStatus, Payout, PayoutEvent, Place, SendResult, Service, SupplierContact,
+  SupplierMessaging, SupplierPayout, Transport, TransportEvent, TransportQuoted, Trip, Verified, VerifiedMessages, WebhookRequest,
 } from "./lib/ports.js";
 export type { Deps } from "./lib/choose.js";
-export { connectionsFromEnv, SERVICES } from "./lib/choose.js";
+export { connectionsFromEnv, SERVICES, whatsappChallenge } from "./lib/choose.js";
+/** The POS feed for one shop's own key (not from the environment: each shop pastes its own). */
+export { loyverseFeed } from "./lib/loyverse.js";

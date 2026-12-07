@@ -12,8 +12,9 @@
  *   progress (lib/staff-memory-store.ts); the Owner reads those, never writes them.
  * - What only the demo has is refused: there is no reset, and the sample POS export does not exist.
  */
+import { createHash } from "node:crypto";
 import type { Auth } from "../auth/index.js";
-import { connectionsFromEnv, type CarrierQuotes, type CustomerPayment, type Geocoder, type SupplierMessaging, type SupplierPayout, type Transport, type WebhookRequest } from "../connections/index.js";
+import { connectionsFromEnv, loyverseFeed, whatsappChallenge, type PosFeed, type CarrierQuotes, type CustomerPayment, type Geocoder, type SupplierMessaging, type SupplierPayout, type Transport, type WebhookRequest } from "../connections/index.js";
 import { fulfilmentFor, type Fulfilment, type HookResult } from "../fulfilment/index.js";
 import type { Received } from "../supplier-chat/index.js";
 import { openBakery } from "../day/index.js";
@@ -33,27 +34,33 @@ import type { DemoDelivery } from "./lib/demo-deliveries.js";
 import type { DeliveryMemory } from "./lib/receiving.js";
 import { newStaffMemory, staffScreens } from "./lib/staff.js";
 import { loadStaffMemory, readStaffMemory } from "./lib/staff-memory-store.js";
-import { own, purchasingReads, readCosts } from "./lib/store-core.js";
+import { reportCache } from "./lib/report-cache.js";
+import { buyInputsVersion, own, purchasingReads, readCosts } from "./lib/store-core.js";
 import type { OwnerScreens, StaffScreens } from "./lib/types.js";
 import { rememberingVision } from "./lib/vision-memory.js";
 import { routedVision } from "./lib/vision-route.js";
 import { supplierScreens, type OwnerSuppliers } from "./lib/suppliers.js";
 import { workspaceFor, type Workspace } from "./lib/workspace.js";
 import { setsScreens, type OwnerSets } from "./lib/sets.js";
+import { monthlyPlanScreens, type OwnerMonthlyPlan } from "./lib/monthly-plan.js";
 import { kitFront, kitsScreens, type OwnerKits, type ShopKit } from "./lib/kits.js";
 import { negotiationScreens, type OwnerNegotiationLoop } from "./lib/negotiation-loop.js";
 import { fulfilmentScreens, type OwnerFulfilment } from "./lib/fulfilment.js";
 import { setupScreens, uploadPage, type OwnerSetup, type UploadPage } from "./lib/setup.js";
-import { alertsFor, newOrderAlert, type AlertLocale, type Delivery, type OrderKind, type PushSender } from "../push/index.js";
+import { alertsFor, customerAlertsFor, customerOrderAlert, newOrderAlert, type AlertLocale, type Delivery, type OrderKind, type PushSender } from "../push/index.js";
 import { pushSenderFromEnv } from "../push/protocol.js";
 import { morningFor, type Morning } from "./lib/morning.js";
 import { onlineShop, type OnlineShop } from "./lib/online.js";
+import { posScreens, type OwnerPos } from "./lib/pos.js";
+import { wasteFor, type OwnerWaste, type StaffWaste } from "../waste/index.js";
 
 export { OwnerMemoryConflict } from "./lib/owner-memory-store.js";
 export type { Morning, MorningJobResult, MorningLine, MorningPush, NightJobResult } from "./lib/morning.js";
 export type { FoundSet, OwnerSets, OwnerSetsPage, PublishedSet } from "./lib/sets.js";
+export type { MonthlyPlanLine, MonthlyPlanPage, MonthlyPlanSupplier, OwnerMonthlyPlan } from "./lib/monthly-plan.js";
 export type { FestivalAlert, FestivalDay, KitDraft, KitPlan, KitSuggestion, OwnerKits, OwnerKitsPage, PublishedKit, Recipe, ShopKit } from "./lib/kits.js";
 export type { OnlineShop, OwnerOnlineHome, OwnerOnlineScreens } from "./lib/online.js";
+export type { OwnerPos, PosPreview, PosStatus, PosSyncResult } from "./lib/pos.js";
 export type {
   ColumnAnswers, ColumnField, ColumnGuess, ConnectStatus, OwnerChatReading, OwnerImport, OwnerImported, OwnerImportPreview, OwnerPosFile,
   OwnerSetup, OwnerSetupCheck, OwnerUploadLink, SampleCounts, UploadPage, UploadPageAnswer,
@@ -100,10 +107,21 @@ export interface ShopStore {
    * sheets, the Supplier chat backfill. Owner only.
    */
   setup(): OwnerSetup;
+  /**
+   * The shop's connected POS (design 36–43; Loyverse by the Owner's key). The same calls serve the phone and
+   * the computer. Needs POS_KEY_SECRET on the server; the sale notification needs STOCKVIA_SHOP_URL (https).
+   */
+  pos(): OwnerPos;
+  /** Less waste (ticket real-shop/20, design 48–51): near-date batches, clearance, sets, donation, the card and ESG export. Owner only. */
+  waste(): OwnerWaste;
+  /** Staff's tasks from it (design 52): dates and names only, no amounts or prices. */
+  staffWaste(name: string): StaffWaste;
   /** "New set found" and the pairs in Sales intelligence (ticket real-shop/10). Owner only. */
   sets(): OwnerSets;
   /** Festival calendar and Festival Kits (ticket real-shop/15). Owner only. */
   kits(): OwnerKits;
+  /** The month's buy plan from the saved monthly forecast (result/demand-forecast/README.md §9). Owner only. */
+  monthlyPlan(): OwnerMonthlyPlan;
   /** The customer page's Festival Kits (no session; as the customer role). */
   readonly kitFront: { kits(): Promise<ShopKit[]>; kit(id: number): Promise<ShopKit | null> };
   /** The POS computer's upload-only page (no session: the link's token is the key). */
@@ -113,6 +131,8 @@ export interface ShopStore {
    * "Sample data" label until the Owner switches to the shop's own data. Says nothing else.
    */
   hasSampleData(): Promise<boolean>;
+  /** The sample shop's names (products, Suppliers, items), each with its SMP- prefix; none once the shop has switched to its own data. */
+  sampleNames(): Promise<string[]>;
   /**
    * The night run, the morning push and the morning line on the home page (ticket real-shop/13): the same
    * numbers as the Buy page. Run as the Owner's desk (the cron routes check their secret first).
@@ -163,6 +183,14 @@ export function shopPageLink(env: Env): string {
   }
 }
 
+/**
+ * STOCKVIA_SAMPLE_ORDERS=1 (set only on the judges' copy): the sample shop takes pickup and door orders, so the
+ * judges can follow an order from the shop page to Staff setting it aside (review r2 I-2). 1, true or yes.
+ */
+export function sampleOrdersOn(env: Env): boolean {
+  return ["1", "true", "yes"].includes(env.STOCKVIA_SAMPLE_ORDERS?.trim().toLowerCase() ?? "");
+}
+
 /** Where local shop data lives when no `DATABASE_URL` is set. */
 export const DEFAULT_SHOP_DATA_DIR = ".data/shop";
 
@@ -183,6 +211,32 @@ export async function openShopDb(env: Env, options: { migrate?: boolean } = {}):
  * Where the shop's parcels and riders start (ticket 12): STOCKVIA_SHOP_ADDRESS, STOCKVIA_SHOP_POSTCODE (else the
  * last 5-digit number in the address), STOCKVIA_SHOP_LAT/LNG (Lalamove needs the pin), STOCKVIA_SHOP_PHONE.
  */
+/**
+ * The token in the sale notification's address. Loyverse signs nothing [unverified: no signature found], so the
+ * address carries a token only the server can make (from POS_KEY_SECRET); a notification without it is refused.
+ * Even with it, a notification is only a hint: its receipts are fetched again with the key.
+ */
+export function posHookToken(env: Env): string | null {
+  const secret = env.POS_KEY_SECRET?.trim() ?? "";
+  return secret.length >= 32 ? createHash("sha256").update(`stockvia-pos-hook:${secret}`).digest("base64url").slice(0, 32) : null;
+}
+
+/** Meta's webhook check for WhatsApp Business (ticket real-shop/19): the challenge to echo, or null. */
+export const whatsappHookChallenge = (env: Env, params: URLSearchParams): string | null => whatsappChallenge(env, params);
+
+/** Where Loyverse posts sale notifications: `<STOCKVIA_SHOP_URL origin>/api/hooks/loyverse?t=<token>`, https only; else none. */
+export function posNotifyUrl(env: Env): string | null {
+  const token = posHookToken(env);
+  if (!token) return null;
+  try {
+    const url = new URL("/api/hooks/loyverse", env.STOCKVIA_SHOP_URL?.trim() || "");
+    url.searchParams.set("t", token);
+    return url.protocol === "https:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 function shopOrigin(env: Env, name: string) {
   const address = env.STOCKVIA_SHOP_ADDRESS?.trim() || "";
   const postcode = env.STOCKVIA_SHOP_POSTCODE?.trim() || address.match(/\b[0-9]{5}\b/g)?.at(-1) || "";
@@ -240,12 +294,16 @@ const once = (load: () => Promise<void>) => {
 export async function openShopStore(
   options: {
     env?: Env; db?: Db; now?: () => Date; expectedDeliveries?: DemoDelivery[]; messaging?: SupplierMessaging; replyReader?: QuoteReader;
+    /** Tests: the model reader (an ILMU reader on a fake fetch), combined with the code reader as ILMU is. */
+    replyModel?: QuoteReader;
     /** Transport and payout ports (tests: the in-memory ones); otherwise from the environment (ADR-0012). */
     transport?: Transport; payout?: SupplierPayout; geocoder?: Geocoder;
     /** Customer payment and courier quotes (ticket 12; tests: the in-memory ones), and HitPay's Connections state then. */
     payment?: CustomerPayment; carriers?: CarrierQuotes; hitpayState?: "connected" | "test" | "not-yet" | "incomplete";
     /** Billplz payouts are on (tests); otherwise when Billplz's keys are set. */
     payoutsOn?: boolean;
+    /** The POS feed for a key (tests: the in-memory Loyverse); otherwise the real Loyverse adapter. */
+    posFeed?: (key: string) => PosFeed;
     /** The push services (tests: the memory sender); otherwise Web Push with the VAPID keys, or the stand-in. */
     push?: PushSender;
   } = {},
@@ -288,10 +346,15 @@ export async function openShopStore(
   // `replyReader`: tests give a controlled reader; otherwise ILMU when its key is set, else the stand-in.
   const fromEnv = quoteReaderFromEnv(env, standInQuoteReader());
   const replies = options.replyReader ? { reader: options.replyReader, using: "sample" as const } : fromEnv;
-  // Without ILMU the loop reads replies with the setup backfill's deterministic reader (review round 1 of the build, gap 5).
+  // Quote reader v2: ILMU (when its key is set) and the setup backfill's deterministic reader read every reply
+  // through supplier_items and are combined; without ILMU the code reader reads alone (review round 1, gap 5).
   const loopReader = options.replyReader ? { reader: options.replyReader, using: "sample" as const }
-    : fromEnv.using === "ilmu" ? { reader: fromEnv.reader, using: "ilmu" as const }
+    : options.replyModel ? { reader: chatQuoteReader(db.as(OWNER), options.replyModel), using: "ilmu" as const }
+    : fromEnv.using === "ilmu" ? { reader: chatQuoteReader(db.as(OWNER), fromEnv.reader), using: "ilmu" as const }
     : { reader: chatQuoteReader(db.as(OWNER)), using: "code" as const };
+  // Holding replies that do not say SST in or out is the spec's rule; a shop whose Suppliers' prices are all
+  // SST-inclusive or exempt switches it off (STOCKVIA_SST_HOLD=off).
+  const sstHold = env.STOCKVIA_SST_HOLD?.trim().toLowerCase() !== "off";
   const replyModel = replies.using === "ilmu" ? env.ILMU_TEXT_MODEL?.trim() || DEFAULT_QUOTE_MODEL : null;
 
   /** The shop's items and Suppliers by name, filled in place: screens hold on to these objects. */
@@ -316,6 +379,11 @@ export async function openShopStore(
       today: () => dayIn(clock()),
       shop: name,
       reader: loopReader,
+      sstHold,
+      // A Supplier on WhatsApp counts as a channel Stockvia sends on itself only with the Business keys (ticket 19).
+      whatsappBusiness: !options.messaging && ["connected", "test"].includes(ports.status.find((s) => s.service === "whatsapp")?.state ?? ""),
+      // A bound Telegram chat counts only while the bot is connected (a test's own messaging port is) (review r1, N-4).
+      telegram: Boolean(options.messaging) || ["connected", "test"].includes(ports.status.find((s) => s.service === "telegram")?.state ?? ""),
       language: async () => (await loadOwnerMemory(db)).memory.language,
       async buyList() {
         const buy = await store.owner().whatToBuy();
@@ -353,6 +421,21 @@ export async function openShopStore(
 
   const sender = options.push ?? pushSenderFromEnv(env);
   const alerts = () => alertsFor(db.as(OWNER), sender);
+
+  /** Less waste (ticket real-shop/20): a clearance set's partner comes from the basket pairs the sets screen mines (ticket 10). */
+  const lessWaste = () => wasteFor(db, {
+    now: () => clockIn(clock()),
+    today: () => dayIn(clock()),
+    shop: name,
+    partners: async () => {
+      try {
+        const { mining } = await store.sets().page();
+        return { weeks: mining.weeks, rules: mining.home.rules.map((r) => ({ from: r.from, to: r.to, both: r.both, score: r.score })) };
+      } catch {
+        return { weeks: 0, rules: [] };
+      }
+    },
+  });
 
   const store: ShopStore = {
     get today() {
@@ -402,7 +485,8 @@ export async function openShopStore(
         memory,
         ingredientId,
         bakeChanges: async () => shelfCheck?.changes ?? [],
-        retailStockVersion: async () => (await db.as(OWNER).query<{ version: string }>(`select coalesce(max(id), 0)::text as version from stock_movements`))[0]!.version,
+        retailStockVersion: () => buyInputsVersion(db),
+        reportCache: () => reportCache(db, bakery, today),
         leadTimeReorder: true,
       });
       const purchasing = purchasingScreens(bakery, {
@@ -482,6 +566,10 @@ export async function openShopStore(
     auth: bakery.auth,
 
     sets: () => setsScreens(bakery, db, { now: () => clockIn(clock()), today: () => dayIn(clock()) }),
+    waste: () => lessWaste().owner,
+    staffWaste: (staffName) => lessWaste().staff(staffName),
+
+    monthlyPlan: () => monthlyPlanScreens(db, { today: () => dayIn(clock()) }),
 
     kits: () => kitsScreens(bakery, db, { now: () => clockIn(clock()), today: () => dayIn(clock()), env, shopLink: shopPageLink(env), refresh: () => store.online.front.catalogue() }),
 
@@ -501,7 +589,17 @@ export async function openShopStore(
       afterImport: afterUpload,
     }),
 
+    pos: () => posScreens(bakery, db, {
+      now: () => clockIn(clock()),
+      feedFor: options.posFeed ?? ((key) => loyverseFeed(key, fetch)),
+      secret: env.POS_KEY_SECRET?.trim() ?? "",
+      notifyUrl: posNotifyUrl(env),
+      switchFromSample: () => store.setup().switchToOwnData(),
+      afterImport: afterUpload,
+    }),
+
     hasSampleData: () => sampleDataFor(db.as(OWNER)).present(),
+    sampleNames: () => sampleDataFor(db.as(OWNER)).names(),
 
     upload: uploadPage(bakery, db, { now: () => clockIn(clock()), posFormat: async () => (await loadOwnerMemory(db)).memory.posFormat, afterImport: afterUpload }),
 
@@ -519,12 +617,14 @@ export async function openShopStore(
         const received = await bakery.supplierChat(OWNER, () => clockIn(clock())).receive(request);
         // A Supplier's reply: the agent reads it and acts. A failure here must not lose the message (it is
         // kept already): it is logged as held, and the Owner sees the reply in the conversation.
-        if (received.ok && received.outcome === "message" && received.supplierId !== null) {
-          const work = () => negotiation().replied(received.supplierId!).catch(async (error: unknown) => {
+        // A batch (WhatsApp) may hold replies from several Suppliers: each one is read (review r1, I-5).
+        const repliedBy = !received.ok ? [] : received.supplierIds ?? (received.outcome === "message" && received.supplierId !== null ? [received.supplierId] : []);
+        for (const supplierId of repliedBy) {
+          const work = () => negotiation().replied(supplierId).catch(async (error: unknown) => {
             await bakery.events(OWNER).record({
               kind: "held", by: "agent", at: clockIn(clock()),
               reason: `Could not act on the reply: ${error instanceof Error ? error.message : "unknown error"}`.slice(0, 500),
-              subject: { supplierId: received.supplierId! },
+              subject: { supplierId },
             }).catch(() => undefined);
           });
           await (options.defer ? options.defer(work) : work());
@@ -566,6 +666,7 @@ export async function openShopStore(
       codeSecret: env.COOKIE_SECRET?.trim() || "stockvia-pickup-code",
       link: shopPageLink(env),
       newOrder: (input) => store.alerts.newOrder(input),
+      customerAlert: (input) => customerAlertsFor(db.as(OWNER), sender).send({ orderNumber: input.orderNumber, message: customerOrderAlert(input), options: { ttlSeconds: 4 * 3600, urgency: "high" }, at: clockIn(clock()) }),
       // Online payment and delivery (ticket 12): HitPay, EasyParcel, Lalamove and the geocoder, or their stand-ins.
       ports: {
         payment: options.payment ?? ports.payment,
@@ -577,6 +678,7 @@ export async function openShopStore(
       currency: env.HITPAY_CURRENCY?.trim().toUpperCase() || "MYR",
       sandbox: ["1", "true", "yes"].includes(env.HITPAY_SANDBOX?.trim().toLowerCase() ?? ""),
       hitpay: options.hitpayState ?? ports.status.find((s) => s.service === "hitpay")!.state,
+      sampleOrders: sampleOrdersOn(env),
     }),
 
     async alive() {

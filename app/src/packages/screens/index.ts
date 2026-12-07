@@ -20,7 +20,8 @@ import { routedVision } from "./lib/vision-route.js";
 import { DEFAULT_QUOTE_MODEL, quoteReaderFromEnv } from "../quote-reader/ilmu.js";
 import { sampleQuoteReader } from "../quote-reader/mock.js";
 import { purchasingScreens, type OwnerPurchasing } from "./lib/purchasing.js";
-import { own, purchasingReads, readCosts, type Costs } from "./lib/store-core.js";
+import { reportCache } from "./lib/report-cache.js";
+import { buyInputsVersion, own, purchasingReads, readCosts, type Costs } from "./lib/store-core.js";
 import { RETAIL_DELIVERIES, RETAIL_NAME, RETAIL_OTHER_REPLIES, RETAIL_QUOTE_SAMPLES, RETAIL_REPLY, RETAIL_REPLY_SAMPLES, RETAIL_SHELF, retailPosCsvForToday, seedRetailDemo } from "./lib/retail-demo.js";
 import { DEMO_DELIVERIES } from "./lib/demo-deliveries.js";
 import type { DeliveryMemory, ReceivingContext } from "./lib/receiving.js";
@@ -29,6 +30,7 @@ import { newStaffMemory, staffScreens, type StaffMemory } from "./lib/staff.js";
 import { rememberingVision, type VisionMemory } from "./lib/vision-memory.js";
 
 import { workspaceFor, type Workspace } from "./lib/workspace.js";
+export { bellAlerts } from "./lib/workspace.js";
 import { supplierScreens, type OwnerSuppliers } from "./lib/suppliers.js";
 export type { Alerts, CatalogRow, Reports } from "./lib/workspace.js";
 export type {
@@ -271,9 +273,8 @@ export async function openDemoStore(options: { env?: Record<string, string | und
         memory: owner,
         ingredientId,
         bakeChanges: (date) => retail ? Promise.resolve(data.staff.shelfCheck?.changes ?? []) : bakeChanges(db, date),
-        retailStockVersion: retail
-          ? async () => (await db.as(OWNER).query<{ version: string }>(`select coalesce(max(id), 0)::text as version from stock_movements`))[0]!.version
-          : undefined,
+        retailStockVersion: retail ? () => buyInputsVersion(db) : undefined,
+        reportCache: retail ? () => reportCache(db, bakery, today) : undefined,
       });
       const purchasing = purchasingScreens(bakery, {
         today,

@@ -21,7 +21,9 @@ async function snapshot(db: Db): Promise<Record<string, string[]>> {
   );
   const out: Record<string, string[]> = {};
   for (const { name } of tables) {
-    if (name === "schema_migrations") continue;
+    // Bookkeeping, not shop data: the migrations run, and the reports cache's change log (0037), which must
+    // record the removal so the Owner's reports refresh.
+    if (name === "schema_migrations" || name === "report_input_changes") continue;
     const rows = await owner.query<{ row: string }>(`select to_jsonb(t)::text as row from ${name} t`);
     out[name] = rows.map((r) => r.row).sort();
   }
@@ -95,7 +97,11 @@ describe("switching from sample data to the shop's own", () => {
     const mixed = `${own}R2,2026-12-05T11:00:00+08:00,SMP-Glaze,1,6.00\n`;
     await expect(sales.importPosCsv(mixed)).rejects.toThrow(/mixes sample rows/);
     await expect(sampleDataFor(db.as(STAFF)).remove()).rejects.toThrow(/permission denied|Only the Owner/);
+    // The names the screens show without SMP- (app/sample-display.ts): only sample ones, none after the switch.
+    await owner.query(`insert into suppliers (name, whatsapp, lead_days, order_cycle_days) values ('SMP-Sejuk Dairy Supplies', '60111111111', 1, 7)`);
+    expect((await sampleDataFor(owner).names()).sort()).toEqual(["SMP-Glaze", "SMP-Sejuk Dairy Supplies"]);
     await sampleDataFor(owner).remove();
+    expect(await sampleDataFor(owner).names()).toEqual([]);
     expect((await sales.importPosCsv(own)).lines).toBe(1);
     // And the sample shop is refused once the shop's own data is in.
     await expect(sales.importPosCsv("receipt_id,sold_at,product,quantity,unit_price\nSMP-1,2026-12-05T10:00:00+08:00,SMP-Glaze,1,6.00\n")).rejects.toThrow(/already has its own data/);
