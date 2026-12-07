@@ -148,6 +148,33 @@ flowchart TB
 - **Ports.** Telegram, the POS, transport and payment sit behind ports. Each has a real adapter used when its keys are set and an honest stand-in otherwise, so the system runs end to end without every account.
 - **Tests.** About 2,000 automated tests run with `npm run check`, with typechecking and the package-boundary check.
 
+## Technology
+
+What is used, and where.
+
+| Area | Technology | Used for |
+|---|---|---|
+| Language | **TypeScript** 5 on **Node.js** 22 | The whole application: web pages, server actions, domain packages, scripts |
+| Web framework | **Next.js** 16 (App Router) with **React** 19 | Owner, Staff and customer screens; server components and server actions; webhooks and scheduled job routes |
+| Styling | Plain **CSS** with design tokens ([`tokens.css`](app/src/app/tokens.css)) | One palette for every screen; a test fails on a colour written outside the tokens file |
+| Validation | **Zod** 4 | The shape of every answer from the ILMU model and of form input |
+| Database | **PostgreSQL** on **Supabase** (production); **PGlite** (Postgres in-process) locally and in tests | All shop data; 54 SQL migrations; one database role per actor; functions for stock movements and orders |
+| Database driver | **node-postgres** (`pg`) through Supabase's connection pooler | Queries from serverless functions |
+| AI models | **ILMU API**: `ilmu-v3.1` (assistant), `ilmu-mini-v3.3` (reading photos and Supplier replies) | The assistant, computer vision at receiving, reading quotes, festival cards. Answers are requested as JSON and checked before use |
+| Messaging | **Telegram Bot API** (webhook) | Quote requests, counter-offers and orders to Suppliers; their replies |
+| POS | **Loyverse API** and CSV upload | Sales receipts |
+| Other services | **Lalamove** (transport), **Billplz** (payouts), **HitPay** (online payment) | Each behind a port with a stand-in used when its keys are not set |
+| Notifications | **Web Push** (VAPID) | Alerts on the Owner's phone |
+| Sign-in | Passwords and PINs hashed with **scrypt**; signed session cookies | Owner and Staff accounts, enrolled Staff phones |
+| QR codes | **uqr** | The counter QR that opens the customer shop |
+| Hosting | **Vercel** (serverless functions and cron jobs) | The web app; nightly planning, morning summary, hourly POS check, festival tracking |
+| Data science | **Python** with **pandas**, **NumPy**, **SciPy** (`linprog`), **scikit-learn** (`HistGradientBoostingRegressor`), **matplotlib** | The monthly demand-forecast study in [`result/demand-forecast/`](result/demand-forecast/): fitting the weights, backtests, charts. Its forecast is saved into the app's database |
+| Tests | **Vitest** (unit and integration, about 2,000 tests), **Playwright** (browser), **pytest** (the forecast study) | `npm run check` runs typechecking, the boundary check and the tests |
+| Architecture check | **dependency-cruiser** | Fails the build when code imports another package's internals |
+| Diagrams | **Mermaid** | The diagrams in this file |
+
+Not used: Docker. The app runs on Node.js directly, on Vercel in production and with `npm run dev` locally.
+
 ## Use cases
 
 ```mermaid
