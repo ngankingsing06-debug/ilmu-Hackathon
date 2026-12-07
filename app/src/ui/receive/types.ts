@@ -12,6 +12,7 @@ export type ReceiveOp =
   | { kind: "removeLine"; lineId: number }
   | { kind: "addItem"; ingredient: string; quantity: number }
   | { kind: "photographGoods"; photoRef: string; dataUri?: string }
+  | { kind: "removeGoodsPhoto"; photoRef: string }
   | { kind: "decide"; lineId: number; rejected: number }
   | { kind: "readLabel"; lineId: number; photoRef: string; dataUri?: string }
   | { kind: "setExpiry"; lineId: number; date: string }
@@ -21,6 +22,9 @@ export type ReceiveOp =
 export type ReceiveResult = { ok: true; delivery: StaffDelivery; legible?: boolean } | { ok: false; error: string };
 
 export type Act = (key: string, op: ReceiveOp) => Promise<ReceiveResult>;
+
+/** Goods photos one Delivery keeps (screens keeps the last 5). */
+export const GOODS_PHOTO_LIMIT = 5;
 
 export type Step = "invoice" | "goods" | "check" | "labels" | "confirm" | "done";
 

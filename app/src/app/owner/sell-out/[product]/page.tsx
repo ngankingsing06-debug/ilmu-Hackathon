@@ -103,7 +103,7 @@ export default async function SellOutPage({ params, searchParams }: { params: Pr
                 <Text values={{ date: dayLabel(card.tomorrow.date), planned: card.tomorrow.planned }}>{"Tomorrow ({date}) the plan suggests {planned}."}</Text> {explain(locale, decision(card.tomorrow.reason))}
               </p>
               <Link href="/owner/replenishment" className="btn sm" style={{ marginTop: 12 }}>
-                <Text>{"Tomorrow's replenishment plan"}</Text> <Icon name="right" />
+                <Text>{"Tomorrow's restock"}</Text> <Icon name="right" />
               </Link>
             </section>
           )}

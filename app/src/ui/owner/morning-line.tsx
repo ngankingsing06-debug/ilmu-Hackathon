@@ -21,13 +21,15 @@ export function MorningLine({ line, push, locale, alerts }: { line: Line; push: 
   return (
     <section className="card morning-line" aria-labelledby="morning-line">
       <p className="heading" id="morning-line">{line.text}</p>
-      <Link href={line.url} className="btn primary morning-line-open">{t("Open the list")}</Link>
+      <div className="morning-line-actions">
+        <Link href={line.url} className="btn primary sm morning-line-open">{t("Open the list")}</Link>
+        {alerts}
+      </div>
       {push.state === "delivered" ? (
         <p className="caption">{t("Sent to your phone at {time}", { time: time(push.at) })}</p>
       ) : push.state === "not_delivered" ? (
         <p className="caption morning-line-missed" role="status">{t("Not sent to your phone at {time}: {why}", { time: time(push.at), why: push.reasons.map(why).join("; ") })}</p>
       ) : null}
-      {alerts}
     </section>
   );
 }

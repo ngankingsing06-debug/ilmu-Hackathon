@@ -5,7 +5,9 @@ import { PageHeader } from "../../../ui/page-header";
 import { TabBar } from "../../../ui/tabbar";
 import { currentLanguage } from "../../language";
 import { requireRole } from "../../session";
-import { shopSetup } from "../../store";
+import { appStore, shopSetup } from "../../store";
+import { TimeThisWeek } from "../../../ui/owner/shift-report";
+import { saveBaseline } from "../actions";
 import { OWNER_READY } from "../tabs";
 import { checkPosExport, importSheet, makeUploadLink, revokeUploadLink } from "./actions";
 import "../staff/staff.css";
@@ -23,11 +25,13 @@ export default async function SetupPage() {
   const [locale, setup] = await Promise.all([currentLanguage(), shopSetup()]);
   const t = (text: string, values?: Record<string, string | number>) => translate(locale, text, values);
   const links = await setup.links();
+  // Your time this week against your own usual minutes (moved here from Today, 2026-12-08).
+  const { week } = await (await appStore()).owner().shift();
   const when = new Intl.DateTimeFormat(localeTags[locale], { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kuala_Lumpur" });
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuala_Lumpur" }).format(new Date());
   return (
     <main>
-      <PageHeader title="Setup" subtitle={t("Manage")} back="/owner/workspace" />
+      <PageHeader title="Settings" back="/owner/workspace" />
       <div className="page setup-page">
         <Link className="card white ready-home" href="/owner/setup/connect">
           <b>{t("Connect your shop's data")}</b>
@@ -67,6 +71,11 @@ export default async function SetupPage() {
             <b>{t("Read a Supplier's chat export")}</b>
             <span className="caption">{t("Prices with the words they came from; the newest becomes their baseline.")} ›</span>
           </Link>
+        </section>
+
+        <section aria-labelledby="setup-time">
+          <h2 id="setup-time" className="heading">{t("Time saved")}</h2>
+          <div className="card white shift-card setup-time"><TimeThisWeek week={week} locale={locale} saveBaseline={saveBaseline} /></div>
         </section>
 
         <section aria-labelledby="setup-sheets">

@@ -10,7 +10,7 @@ import { STAFF_READY } from "../tabs";
 
 export const dynamic = "force-dynamic";
 
-const STATE = { not_started: "Not checked", in_progress: "Draft · continue", done: "Checked" } as const;
+const STATE = { not_started: "Not checked", in_progress: "Continue", done: "Checked" } as const;
 
 // Receive: today's Deliveries (ticket 05, US13). Picking one tells the system which order to match.
 export default async function ReceiveListPage() {
@@ -21,7 +21,8 @@ export default async function ReceiveListPage() {
     <main>
       <PageHeader title="Receive" subtitle="Deliveries expected today" />
       <div className="page">
-        <ul className="card list deliveries" aria-label="Deliveries today">
+        {deliveries.length === 0 && <p className="card caption" role="status"><Text>{"Nothing due today."}</Text></p>}
+        {deliveries.length > 0 && <ul className="card list deliveries" aria-label="Deliveries today">
           {deliveries.map((d) => (
             <li key={d.key} className="row-item">
               <Link href={`/staff/receive/${d.key}`} className="row-main" style={{ minHeight: 64 }}>
@@ -29,7 +30,7 @@ export default async function ReceiveListPage() {
                 <span className="row-name">
                   <b>{d.supplier}</b>
                   <span className="caption" style={{ display: "block" }}>
-                    {d.items.map((i) => `${i.ingredient} ${i.unit === "pcs" ? i.ordered : `${i.ordered} ${i.unit}`}`).join(" · ")}
+                    {d.items.length > 2 ? <Text values={{ count: d.items.length }}>{"{count} items"}</Text> : d.items.map((i) => `${i.ingredient} ${i.unit === "pcs" ? i.ordered : `${i.ordered} ${i.unit}`}`).join(" · ")}
                   </span>
                 </span>
                 <span className={d.state === "done" ? "state" : d.state === "in_progress" ? "chip solid" : "chip"}>
@@ -40,11 +41,7 @@ export default async function ReceiveListPage() {
               </Link>
             </li>
           ))}
-        </ul>
-        <p className="note">
-          <Icon name="info" size={14} />
-          <Text>{"Leave any time: a Delivery you started stays here as a draft."}</Text>
-        </p>
+        </ul>}
       </div>
       <TabBar role="staff" active="/staff/receive" ready={STAFF_READY} />
     </main>

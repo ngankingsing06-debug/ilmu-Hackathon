@@ -38,7 +38,7 @@ export default async function OwnerShopPage({ searchParams }: { searchParams: Pr
 
   return (
     <main>
-      <PageHeader title="Shop page" subtitle={t("What customers see, and how they can order")} back="/owner/workspace" />
+      <PageHeader title="Shop profile" subtitle={t("What customers see, and how they can order")} back="/owner/workspace" />
       <div className="page">
         {query.problem && <p className="card amber" role="alert">{explainShop(locale, query.problem)}</p>}
         {saved && <p className="card white" role="status">{t(saved)}</p>}

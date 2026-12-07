@@ -169,19 +169,20 @@ export function LessWasteCard({ locale, card, nearDate, eachBatch = true }: { lo
     <section className="card white waste-card waste-gold" aria-labelledby="less-waste">
       <div className="waste-row"><h2 id="less-waste" className="heading">{t("Less waste · {range}", { range })}</h2></div>
       <div className="waste-row waste-big"><span className="num">{kg(card.fewerThrown.kg)}</span><span className="num">{rm(card.fewerThrown.rm ?? 0)}</span></div>
-      <p className="caption">{t("fewer thrown away than expected, at what you paid (not profit)")}</p>
-      <div className="waste-sep" />
-      <Line label={t("Clearance")} value={`${kg(card.clearance.kg)} · ${rm(card.clearance.rm ?? 0)}`} />
-      <Line label={t("Clearance sets")} value={`${kg(card.sets.kg)} · ${rm(card.sets.rm ?? 0)}`} />
-      <Line label={t("Donated")} value={`${kg(card.donated.kg)} · ${rm(card.donated.rm ?? 0)}`} />
-      <Line label={t("Thrown away")} value={`${kg(card.thrown.kg)} · ${rm(card.thrown.rm ?? 0)}`} />
-      {card.priceGivenUp > 0 && <p className="caption">{t("Clearance sold {n}; price given up to clear: {rm}.", { n: card.clearanceSold, rm: rm(card.priceGivenUp) })}</p>}
-      <div className="waste-buttons">
-        {eachBatch && <Link className="btn sm" href="/owner/waste/month">{t("See each batch")} ›</Link>}
-        <a className="btn sm" href="/owner/waste/esg" download>{t("Export ESG summary (CSV)")}</a>
-      </div>
+      <p className="caption">{t("less thrown away than expected")}</p>
+      {/* Only the ways that moved stock (UI polish: four lines of "0.0 kg · RM 0.00" said nothing). */}
+      {[["Clearance", card.clearance], ["Clearance sets", card.sets], ["Donated", card.donated], ["Thrown away", card.thrown]].some(([, v]) => ((v as { kg: number | null }).kg ?? 0) > 0) && <div className="waste-sep" />}
+      {([["Clearance", card.clearance], ["Clearance sets", card.sets], ["Donated", card.donated], ["Thrown away", card.thrown]] as const)
+        .filter(([, v]) => (v.kg ?? 0) > 0).map(([label, v]) => <Line key={label} label={t(label)} value={`${kg(v.kg)} · ${rm(v.rm ?? 0)}`} />)}
       {nearDate > 0 && <Link className="text-link" href="/owner/waste">{t("{n} batches near their date: sell before it expires", { n: nearDate })} ›</Link>}
-      <p className="caption">{t("No CO2e: no Malaysian factor for food waste was found, so none is made up.")}</p>
+      {eachBatch && <div className="waste-buttons"><Link className="btn sm" href="/owner/waste/month">{t("See each batch")} ›</Link></div>}
+      <details className="caption">
+        <summary>{t("How is this calculated?")}</summary>
+        <p>{t("fewer thrown away than expected, at what you paid (not profit)")}</p>
+        {card.priceGivenUp > 0 && <p>{t("Clearance sold {n}; price given up to clear: {rm}.", { n: card.clearanceSold, rm: rm(card.priceGivenUp) })}</p>}
+        <p>{t("No CO2e: no Malaysian factor for food waste was found, so none is made up.")}</p>
+        <a className="text-link" href="/owner/waste/esg" download>{t("Export ESG summary (CSV)")}</a>
+      </details>
     </section>
   );
 }

@@ -19,6 +19,9 @@ const ingredientPhotos = new Map([
   ["Dairy Segar Whipping Cream 1 L", "cream"],
 ]);
 
+/** A bundled stock photo (with credits in /ingredient-photos/credits.txt) shows for this product. */
+export const hasCreditedPhoto = (name: string) => ingredientPhotos.has(name);
+
 function subscribe(listener: () => void) {
   const onStorage = (event: StorageEvent) => { if (!event.key || event.key === catalogStorageKey) listener(); };
   window.addEventListener("storage", onStorage);
@@ -53,7 +56,8 @@ function PhotoSource({ name, upload, fallback, catalog }: { name: string; upload
       else setFailedDefault(true);
     }
   }, [src, upload, useUpload]);
-  if (!src && !catalog && !fallback) return <>{thumb(name)}</>;
+  // No picture: a blank that keeps grid columns in place (UI polish: a lone "•" read as a stray bullet).
+  if (!src && !catalog && !fallback) { const picture = thumb(name); return picture === "•" ? <span className="product-photo none" aria-hidden="true" /> : <>{picture}</>; }
   return (
     <span className="product-photo" aria-hidden={catalog ? undefined : true}>
       {src ? (

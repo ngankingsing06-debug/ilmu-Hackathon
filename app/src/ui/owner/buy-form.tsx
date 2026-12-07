@@ -97,7 +97,7 @@ export function BuyForm({ buy, setQuantity }: {
           <div className="quotes-btns" style={{ marginTop: 12 }}>
             <Link href="/owner" className="btn sm primary quotes-act"><Text>{"Today"}</Text> <Icon name="right" /></Link>
             <Link href="/owner/orders" className="btn sm quotes-act">
-              <Text>{"Orders & returns"}</Text> <Icon name="right" />
+              <Text>{"Purchases"}</Text> <Icon name="right" />
             </Link>
           </div>
         </section>
@@ -133,7 +133,7 @@ export function BuyForm({ buy, setQuantity }: {
                     <span className="row-name">
                       {l.ingredient} <b className="num">{amount(l.quantity, l.unit)}</b>
                     </span>
-                    <b className="num line-total">{lt === null ? "—" : rm(lt)}</b>
+                    <b className="num line-total">{lt === null ? <Text>No price</Text> : rm(lt)}</b>
                   </div>
                   <div className="row-main">
                     <Stepper label={`${l.ingredient} cases`} value={packs} changed={changed} onChange={(v) => set(l, v)} max={999} />
@@ -146,15 +146,14 @@ export function BuyForm({ buy, setQuantity }: {
                       <Text values={{ count: amount(rejected.get(l.ingredient)!, l.unit) }}>{"{count} rejected at receiving today · not counted in stock"}</Text>
                     </p>
                   )}
-                  <p className="caption">
-                    {explain(locale, l.explanation)}
-                    {changed && (
-                      <b className="ink">
-                        {" "}
-                        <Text values={{ from: amount(l.suggested, l.unit), to: amount(l.quantity, l.unit) }}>{"· you changed {from} → {to}"}</Text>
-                      </b>
-                    )}
-                  </p>
+                  {changed && (
+                    <p className="caption"><b className="ink">
+                      <Text values={{ from: amount(l.suggested, l.unit), to: amount(l.quantity, l.unit) }}>{"· you changed {from} → {to}"}</Text>
+                    </b></p>
+                  )}
+                  {/* The working goes behind one tap (UI polish); numbers rounded for reading only. */}
+                  <details className="inline-evidence"><summary><Text>How is this calculated?</Text></summary>
+                    <p className="caption">{readable(explain(locale, l.explanation))}</p></details>
                 </li>
               );
             })}
@@ -177,8 +176,8 @@ export function BuyForm({ buy, setQuantity }: {
                     <Text values={{ count: amount(rejected.get(l.ingredient)!, l.unit) }}>{"{count} rejected at receiving today · not counted in stock"}</Text>
                   </p>
                 )}
-                <details className="inline-evidence"><summary><Text>View calculation</Text></summary>
-                  <p className="caption">{explain(locale, l.explanation)}</p></details>
+                <details className="inline-evidence"><summary><Text>How is this calculated?</Text></summary>
+                  <p className="caption">{readable(explain(locale, l.explanation))}</p></details>
               </li>
             ))}
           </ul>
@@ -198,4 +197,9 @@ export function BuyForm({ buy, setQuantity }: {
       </div>
     </>
   );
+}
+
+/** Long decimals in the working ("61.091 pcs") read as noise: show at most one decimal place. */
+function readable(text: string): string {
+  return text.replace(/(?<!RM )bd+.d{2,}/g, (n) => String(Math.round(Number(n) * 10) / 10));
 }

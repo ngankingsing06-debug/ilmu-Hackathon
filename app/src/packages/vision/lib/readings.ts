@@ -34,6 +34,9 @@ const condition = z
         status,
         defects: z.preprocess((v) => (v === null ? [] : v), z.array(z.string()).default([])),
         evidence: text,
+        // What the package's label says (brand, product, size), read from the photo; null: no readable label.
+        // Absent (older replies, the sample readings): no label check at all.
+        label_text: z.string().nullable().optional(),
       })
       // More defective than seen is a confused reading, not a count (review round 4, I7).
       .refine((i) => i.count_visible === null || i.count_defective === null || i.count_defective <= i.count_visible),
@@ -43,18 +46,24 @@ const condition = z
     confidence,
   })
   .transform((r) => ({
-    items: r.items.map((i) => ({
+    // A list item the model wrote down only to say it is not there ("Not visible in photo") was not seen (2026-12-08).
+    items: r.items.filter((i) => !(i.count_visible === null && !i.label_text?.trim() && NOT_SEEN.test(i.evidence))).map((i) => ({
       name: i.name,
       countVisible: i.count_visible,
       countDefective: i.count_defective,
       status: i.status,
       defects: i.defects,
       evidence: i.evidence,
+      labelText: i.label_text === undefined ? undefined : i.label_text?.trim() || null,
     })),
     overall: r.overall,
-    hiddenOrUnclear: r.hidden_or_unclear,
+    // "None", "No hidden areas": the model saying nothing is hidden, which must not ask a person to check (2026-12-07).
+    hiddenOrUnclear: NOTHING_HIDDEN.test(r.hidden_or_unclear) ? "" : r.hidden_or_unclear,
     confidence: r.confidence,
   }));
+
+const NOT_SEEN = /\bnot (visible|present|seen|shown|in (the |this )?(photo|image|picture))\b/i;
+const NOTHING_HIDDEN = /^\s*(none|nil|n\/a|nothing|no (hidden|unclear|other (items?|products?)))\b(?!.*\b(but|except|however)\b)/i;
 
 const expiry = z
   .object({

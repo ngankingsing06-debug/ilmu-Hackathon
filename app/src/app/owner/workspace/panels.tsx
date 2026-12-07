@@ -20,7 +20,7 @@ const statusLabels = {
 const actionCategories = [
   { key: "inventory", label: "Inventory alerts", filter: "Inventory", kinds: ["expired", "out", "low", "expiry", "overstock"] },
   { key: "sales", label: "Sales opportunities", filter: "Sales", kinds: ["slow", "bundle"] },
-  { key: "orders", label: "Order updates", filter: "Orders", kinds: ["return", "order", "draft", "supplier"] },
+  { key: "orders", label: "Purchase updates", filter: "Purchases", kinds: ["return", "order", "draft", "supplier"] },
   { key: "operations", label: "POS and imports", filter: "POS", kinds: ["sync"] },
 ] as const;
 
@@ -150,7 +150,7 @@ export function ReportsPanel({ data, locale, pairs }: { data: Reports; locale: L
             <div><dt>{t("Declining products")}</dt><dd>{declines.length || "—"}</dd></div>
           </dl>
           <p className="caption">{t("Insight windows stay fixed.")}</p>
-          <Link className="btn sm manage-link" href="/owner/replenishment">{t("Review replenishment")}</Link>
+          <Link className="btn sm manage-link" href="/owner/replenishment">{t("Review restock")}</Link>
         </header>
         <ReportTable name="Demand forecast" insight detailsLabel="View evidence" numericColumns={[1, 2, 3, 4, 5]} columns={["Product", "Planned packs", "Typical demand", "Trend factor", "Holiday factor", "Early sell-outs / sample days", "Forecast evidence"]} rows={data.forecast.filter(item => includes(item.product)).map((item) => [
           item.product, item.evidence ? item.planned : null, item.evidence ? numbers.format(item.typical) : null,

@@ -36,7 +36,7 @@ export function FestivalCards({ festivals, locale, setSeasonBuy }: {
                 ? t("From last {festival}'s sales and this year's trend. Selling weeks to {date}.", values)
                 : f.categories.length
                   ? t("{festival} is not in your sales history: your {factor} uplift for {categories}.", values)
-                  : t("{festival} is not in your sales history and has no uplift yet: set one in Setup.", values)}
+                  : t("{festival} is not in your sales history and has no uplift yet: set one in Settings.", values)}
             </p>
             {f.open && <p className="caption">{t("Season buy open: the Buy list orders these quantities.")}</p>}
             <div className="card-btns">

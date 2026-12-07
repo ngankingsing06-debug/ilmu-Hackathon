@@ -7,6 +7,8 @@ import type { Session } from "../db/index.js";
 import type { Photo, Vision } from "../vision/index.js";
 import { receivingOn } from "./lib/receiving.js";
 
+export { closestLine, labelCheck, packsPerCase, type LabelVerdict } from "./lib/label-check.js";
+
 export type LineStatus = "pending" | "accept_suggested" | "needs_inspection" | "reject_suggested" | "confirmed";
 
 export interface DeliveryLineView {
@@ -54,6 +56,11 @@ export interface Receiving {
    * Staff check them (the photo is kept on the lines still waiting, as evidence).
    */
   inspectGoods(deliveryId: number, photo: Photo): Promise<{ unmatchedItems: string[] }>;
+  /**
+   * Forget what every goods photo said on the lines not yet decided (a photo was taken off): they wait for a
+   * photo again. Goods that arrived expired stay a suggested rejection. Decided lines are untouched.
+   */
+  clearInspection(deliveryId: number): Promise<void>;
   /**
    * Read the expiry label of one line. An illegible label leaves the date for Staff to type with `setExpiry`.
    * A date before the day the Delivery arrived (`expiredOnArrival`) turns the line into a suggested rejection,

@@ -2,11 +2,9 @@ import Link from "next/link";
 import { Icon, type IconName } from "../../ui/icons";
 import { amount, clock12, rm, rmWhole } from "../../ui/owner/format";
 import { PosUpload } from "../../ui/owner/pos-upload";
-import { SalesTrends } from "../../ui/owner/sales-trends";
 import { TabBar } from "../../ui/tabbar";
 import { dayLabel } from "../../ui/thumbs";
 import { ProductLabel, ProductPhoto } from "../../ui/product-photo";
-import { assistantWords } from "../../packages/screens/connections";
 import { appStore, shopKits, shopMorning, shopNegotiation, shopOnline, shopSetup, shopWaste } from "../store";
 import { LessWasteCard } from "../../ui/owner/less-waste";
 import { FestivalCards } from "../../ui/owner/festival-card";
@@ -23,8 +21,7 @@ import { undoImport } from "./setup/actions";
 import "./setup/setup.css";
 import "./waste/waste.css";
 import { requireRole } from "../session";
-import { importPos, saveBaseline } from "./actions";
-import { ShiftReport } from "../../ui/owner/shift-report";
+import { importPos } from "./actions";
 import { AutoOrderedCard } from "../../ui/owner/trust-ladder";
 import { MessageAct } from "../../ui/owner/trust-actions";
 import { cancelAutoOrder, readWrongOrder } from "./suppliers/trust-actions";
@@ -66,14 +63,10 @@ export default async function OwnerTodayPage({ searchParams }: { searchParams: P
   await requireRole("owner");
   const [store, locale, query] = await Promise.all([appStore(), currentLanguage(), searchParams]);
   const owner = store.owner();
-  // The shift report last: opening it is recorded as a look (the next visit counts from this one).
   const [t, summary] = await Promise.all([owner.today(), owner.workspace.overview()]);
-  const shift = await owner.shift();
   // Offers waiting for the Owner's Yes (ticket real-shop/06).
   const loop = await shopNegotiation();
   const offers = await loop.board();
-  // The trust ladder (ticket real-shop/19): track records and Stockvia's own orders this week, for the shift report.
-  const trust = await loop.trust();
   const autoOrdered = offers.done.filter((o) => o.order?.placedBy === "agent" && o.order.status !== "cancelled");
   // Each sales import of the week, with Undo for 24 hours (ticket real-shop/09).
   const imports = await (await shopSetup()).imports();
@@ -99,7 +92,7 @@ export default async function OwnerTodayPage({ searchParams }: { searchParams: P
   const { upload, only, problem: paymentProblem } = query;
   const forDay = typeof upload === "string" && t.missingSalesDays.includes(upload) ? formatDay(upload) : null;
   const actionHref = t.evening.done ? "/owner/orders" : t.evening.sent + t.evening.skipped > 0 ? "/owner/messages" : "/owner/replenishment";
-  const actionLabel = t.evening.done ? "Track orders & returns" : actionHref === "/owner/messages" ? "Finish sending" : "Review replenishment";
+  const actionLabel = t.evening.done ? "Track purchases" : actionHref === "/owner/messages" ? "Finish sending" : "Review restock";
   const pending = Math.max(0, checks.expected - checks.deliveries);
   const numbers = new Intl.NumberFormat(localeTags[locale]);
   const sellOuts = t.sellOuts.items;
@@ -110,7 +103,7 @@ export default async function OwnerTodayPage({ searchParams }: { searchParams: P
     <main className="owner-today">
       <header className="header">
         <div className="header-text">
-          <h1 className="title">{tr("Overview")}</h1>
+          <h1 className="title">{tr("Today")}</h1>
           <p className="caption"><time dateTime={t.today}>{formatDay(t.today)}</time><span aria-hidden="true"> · </span>{t.bakeryName}</p>
         </div>
         <Link href={actionHref} className="btn primary sm dashboard-primary">{tr(actionLabel)} <Icon name="right" size={15} /></Link>
@@ -128,63 +121,26 @@ export default async function OwnerTodayPage({ searchParams }: { searchParams: P
             {tr("That page is Staff's (receiving, shelf check). You are signed in as the Owner: switch to Staff on the entry screen to see it.")}
           </p>
         )}
-        <div className="dashboard-shop-cards">
-          <OnlineCards locale={locale} home={onlineHome} tick={tickDoorPayment} count={okCountCheck} />
-          <OnlinePaymentCards locale={locale} home={paymentsHome} live={paymentState.live} refund={refundOnline} bookAnyway={bookRiderAnyway} seen={paymentProblemSeen}
-            problem={typeof paymentProblem === "string" ? paymentProblem.slice(0, 300) : null} />
-          <FestivalCards locale={locale} alerts={festivals} confirm={confirmFestivalDate} />
-          {lessWaste && nearDate && <LessWasteCard locale={locale} card={lessWaste} nearDate={nearDate.length} />}
-          {autoOrdered.length > 0 && (
-            <AutoOrderedCard
-              orders={autoOrdered}
-              locale={locale}
-              readWrong={(id) => <MessageAct action={readWrongOrder} label="Read wrong" busy="Saving…" hidden={{ id }} send={sendToSupplier} />}
-              cancel={(id) => <MessageAct action={cancelAutoOrder} label="Cancel order" busy="Cancelling…" hidden={{ id }} send={sendToSupplier} />}
-            />
-          )}
-        </div>
-
         <dl className="dashboard-grid dashboard-kpis">
-          <DashboardKpi label={tr("Revenue")} value={t.sales ? rm(t.sales.revenue) : "—"}
+          <DashboardKpi label={tr("Sales")} value={t.sales ? rm(t.sales.revenue) : "—"}
             period={tr("Today")} status={t.posSynced ? undefined : tr("POS not synced")} icon="chart" />
-          <DashboardKpi label={tr("Selling packs")} value={t.sales ? numbers.format(t.sales.units) : "—"}
+          <DashboardKpi label={tr("Items sold")} value={t.sales ? numbers.format(t.sales.units) : "—"}
             period={tr("Today")} icon="box" tone="gold" />
-          <DashboardKpi label={tr("Products to review")} value={numbers.format(summary.stockRisks)} period={tr("Current")}
+          <DashboardKpi label={tr("Low stock")} value={numbers.format(summary.stockRisks)} period={tr("Now")}
             icon="excl" tone={summary.stockRisks > 0 ? "amber" : "navy"} href="/owner/workspace?view=actions&category=inventory" />
-          <DashboardKpi label={tr("Open orders")} value={numbers.format(summary.inbound)} period={tr("Current")}
+          <DashboardKpi label={tr("Open orders")} value={numbers.format(summary.inbound)} period={tr("Now")}
             icon="cart" href="/owner/orders" />
         </dl>
 
-        <ShiftReport shift={shift} locale={locale} saveBaseline={saveBaseline} trust={trust} />
-
         <div className="dashboard-grid">
-          <SalesTrends daily={summary.daily} period={{ from: summary.week[0]!.date, to: t.today }} locale={locale} dashboard />
-          <section className="card dashboard-panel dashboard-sellers" aria-labelledby="top-sellers">
-            <header className="dashboard-panel-head"><h2 id="top-sellers" className="heading">{tr("Best sellers · last 7 days")}</h2></header>
-            {summary.bestSellers.length ? <ol>
-              {summary.bestSellers.map(({ product, units }, i) => {
-                const [, name = product, packSize] = trailingPackSize.exec(product) ?? [];
-                return <li key={product}>
-                  <span className="seller-rank">{i + 1}</span>
-                  <ProductPhoto name={product} />
-                  <div className="seller-description" translate="no">
-                    <span className="seller-name">{name}</span>
-                    {packSize && <span className="seller-spec">{packSize}</span>}
-                  </div>
-                  <strong className="seller-quantity num" aria-label={tr("{count} sold", { count: units })}>{numbers.format(units)}</strong>
-                  <span className="seller-bar" aria-hidden="true"><span style={{ width: `${100 * units / largestSeller}%` }} /></span>
-                </li>;
-              })}
-            </ol> : <p className="caption">{tr("No sales recorded for this period.")}</p>}
-          </section>
           <section className="card dashboard-panel dashboard-attention" aria-labelledby="needs-attention">
-            <header className="dashboard-panel-head"><h2 className="heading" id="needs-attention">{tr("Needs attention")}</h2><Link href="/owner/workspace?view=actions" className="btn quiet text-btn">{tr("Action center")} <Icon name="right" size={15} /></Link></header>
+            <header className="dashboard-panel-head"><h2 className="heading" id="needs-attention">{tr("Needs attention")}</h2><Link href="/owner/workspace?view=actions" className="btn quiet text-btn">{tr("See all")} <Icon name="right" size={15} /></Link></header>
             <div className="dashboard-queue">
               {offersWaiting > 0 && <section className="dashboard-claim" aria-label={tr("Ready to order")}>
-                <Link href="/owner/ready"><DashboardIcon name="cart" tone="gold" /><span className="dashboard-alert-label"><b>{tr("Ready to order")}</b><small>{tr("{ready} offers wait for your Yes · {held} for you to decide", { ready: offers.ready.length, held: offers.held.length })}</small></span><b className="dashboard-count num">{numbers.format(offersWaiting)}</b><Icon name="right" size={15} /></Link>
+                <Link href="/owner/ready"><DashboardIcon name="cart" tone="gold" /><span className="dashboard-alert-label"><b>{tr("Ready to order")}</b><small>{tr("{ready} to approve · {held} to check", { ready: offers.ready.length, held: offers.held.length })}</small></span><b className="dashboard-count num">{numbers.format(offersWaiting)}</b><Icon name="right" size={15} /></Link>
               </section>}
-              {!t.posSynced && <Link href="#pos"><DashboardIcon name="clock" tone="amber" /><span className="dashboard-alert-label">{tr("Today’s POS export is missing")}</span><Icon name="right" size={15} /></Link>}
-              {summary.stockRisks > 0 && <Link href="/owner/workspace?view=actions&category=inventory"><DashboardIcon name="excl" tone="amber" /><span className="dashboard-alert-label">{tr("Low stock or expiry risk")}</span><b className="dashboard-count num">{numbers.format(summary.stockRisks)}</b><Icon name="right" size={15} /></Link>}
+              {!t.posSynced && <Link href="#pos"><DashboardIcon name="clock" tone="amber" /><span className="dashboard-alert-label">{tr("Today's sales not uploaded")}</span><Icon name="right" size={15} /></Link>}
+              {summary.stockRisks > 0 && <Link href="/owner/workspace?view=actions&category=inventory"><DashboardIcon name="excl" tone="amber" /><span className="dashboard-alert-label">{tr("Low stock or expiring")}</span><b className="dashboard-count num">{numbers.format(summary.stockRisks)}</b><Icon name="right" size={15} /></Link>}
               {pending > 0 && <Link href="#store-activity"><DashboardIcon name="truck" /><span className="dashboard-alert-label">{tr("Pending deliveries")}</span><b className="dashboard-count num">{numbers.format(pending)}</b><Icon name="right" size={15} /></Link>}
               {sellOuts.length > 0 && <details className="dashboard-sellouts">
                 <summary><DashboardIcon name="box" tone="red" /><span className="dashboard-alert-label">{tr(t.sellOuts.scope === "today" ? "Sold out early" : "Sold out early · last 7 days")}</span>
@@ -203,6 +159,49 @@ export default async function OwnerTodayPage({ searchParams }: { searchParams: P
               </section>)}
               {t.posSynced && summary.stockRisks === 0 && pending === 0 && sellOuts.length === 0 && t.returnsToSend.length === 0 && offersWaiting === 0 && <p className="caption">{tr("No current alerts.")}</p>}
             </div>
+            <section className="dashboard-activity" id="store-activity" aria-labelledby="checks-title">
+              <h3 id="checks-title">{tr("Today's checks")}</h3>
+              <dl className="activity-facts">
+                <div><dt>{tr("Deliveries checked")}</dt><dd>{checks.deliveries} / {checks.expected}</dd></div>
+                <div><dt>{tr("Manual inspection")}</dt><dd>{checks.byHand} / {checks.items}</dd></div>
+                <div><dt>{tr("Waste today")}</dt><dd>{rmWhole(t.waste.value)}
+                  {t.waste.lines > 0 && <small>{tr(t.waste.lines === 1 ? "{count} product thrown away" : "{count} products thrown away", { count: t.waste.lines })}</small>}</dd></div>
+                <div><dt>{tr("Tomorrow’s restock")}</dt><dd>{formatDay(t.tomorrow)}
+                  {t.evening.done && <small>{tr(t.evening.skipped > 0 ? "Messages done · tomorrow is set" : "All sent · tomorrow is set")}</small>}
+                  {t.evening.sent > 0 && <small>{tr(t.evening.sent === 1 ? "{count} message sent" : "{count} messages sent", { count: t.evening.sent })}</small>}
+                  {t.evening.skipped > 0 && <small>{tr("{count} skipped, still in Messages", { count: t.evening.skipped })}</small>}</dd></div>
+              </dl>
+              {checks.deliveries > 0 && checks.byHand < checks.items && <p className="caption red-ink">{tr("{count} items went into stock without anyone confirming them: check them.", { count: checks.items - checks.byHand })}</p>}
+              {t.returnedOnDelivery.length > 0 && <details className="inline-evidence"><summary>{tr("Returned on delivery")} · {t.returnedOnDelivery.length}</summary>
+                <ul className="list">{t.returnedOnDelivery.map((r, i) => <li key={i}>{r.ingredient} × {amount(r.quantity, r.unit)} · {r.supplier} · {tr("handed back to the driver, nothing to claim")}</li>)}</ul>
+              </details>}
+              {t.staffChanges.length > 0 && <section aria-labelledby="staff-changes">
+                <h4 className="heading" id="staff-changes">{tr("Shelf count differences")}</h4>
+                <ul className="list">{t.staffChanges.map(c => <li className="row-item" key={c.product}>
+                  <div className="row-main"><span className="row-name"><ProductLabel name={c.product} /><small className="caption staff-reason">{tr(c.reason ?? "No reason given")}{c.by && ` · ${c.by}`}</small></span>
+                  <s className="strike num" aria-label={tr("Shelf target {count}", { count: c.planned })}>{c.planned}</s>
+                  <b className="num" aria-label={tr("Counted {count}", { count: c.actual })}>{c.actual}</b></div>
+                </li>)}</ul>
+              </section>}
+            </section>
+          </section>
+          <section className="card dashboard-panel dashboard-sellers" aria-labelledby="top-sellers">
+            <header className="dashboard-panel-head"><h2 id="top-sellers" className="heading">{tr("Best sellers · 7 days")}</h2></header>
+            {summary.bestSellers.length ? <ol>
+              {summary.bestSellers.map(({ product, units }, i) => {
+                const [, name = product, packSize] = trailingPackSize.exec(product) ?? [];
+                return <li key={product}>
+                  <span className="seller-rank">{i + 1}</span>
+                  <ProductPhoto name={product} />
+                  <div className="seller-description" translate="no">
+                    <span className="seller-name">{name}</span>
+                    {packSize && <span className="seller-spec">{packSize}</span>}
+                  </div>
+                  <strong className="seller-quantity num" aria-label={tr("{count} sold", { count: units })}>{numbers.format(units)}</strong>
+                  <span className="seller-bar" aria-hidden="true"><span style={{ width: `${100 * units / largestSeller}%` }} /></span>
+                </li>;
+              })}
+            </ol> : <p className="caption">{tr("No sales recorded for this period.")}</p>}
           </section>
           <section className="card dashboard-panel dashboard-operations" aria-labelledby="quick-actions">
             <header className="dashboard-panel-head"><h2 className="heading" id="quick-actions">{tr("Quick actions")}</h2></header>
@@ -210,7 +209,7 @@ export default async function OwnerTodayPage({ searchParams }: { searchParams: P
               {/* The AI Purchasing Assistant, named and one tap away (review r4 nit). */}
               <section className="dashboard-assistant" aria-labelledby="assistant-title">
                 <h3 id="assistant-title"><span aria-hidden="true">✦ </span>{tr("AI Purchasing Assistant")}</h3>
-                <p className="caption">{tr(assistantWords(process.env))}</p>
+                <p className="caption">{tr("Compares supplier prices for you.")}</p>
                 <Link href="/owner/ready" className="btn sm">{tr("Ready to order")} <Icon name="right" size={15} /></Link>
               </section>
               <PosUpload synced={t.posSynced} last={t.posImport} format={t.posFormat} forDay={forDay} importPos={importPos}
@@ -222,38 +221,28 @@ export default async function OwnerTodayPage({ searchParams }: { searchParams: P
                       <span>{formatDay(day)}</span><Link href={`/owner?upload=${day}#pos`} className="btn quiet text-btn">{tr("Upload {date}", { date: formatDay(day) })}</Link>
                     </li>)}</ul>
                   </details>}
-                  <ImportLines imports={imports} locale={locale} undo={undoImport} />
+                  {imports.length > 0 && <details className="inline-evidence"><summary>{tr("Past uploads ({count})", { count: imports.length })}</summary><ImportLines imports={imports} locale={locale} undo={undoImport} /></details>}
                 </>}
-              >
-                <section className="dashboard-activity" id="store-activity" aria-labelledby="checks-title">
-                  <h3 id="checks-title">{tr("Today's checks")}</h3>
-                  <dl className="activity-facts">
-                    <div><dt>{tr("Deliveries checked")}</dt><dd>{checks.deliveries} / {checks.expected}</dd></div>
-                    <div><dt>{tr("Manual inspection")}</dt><dd>{checks.byHand} / {checks.items}</dd></div>
-                    <div><dt>{tr("Waste today")}</dt><dd>{rmWhole(t.waste.value)}
-                      {t.waste.lines > 0 && <small>{tr(t.waste.lines === 1 ? "{count} product thrown away" : "{count} products thrown away", { count: t.waste.lines })}</small>}</dd></div>
-                    <div><dt>{tr("Tomorrow’s replenishment")}</dt><dd>{formatDay(t.tomorrow)}
-                      {t.evening.done && <small>{tr(t.evening.skipped > 0 ? "Messages done · tomorrow is set" : "All sent · tomorrow is set")}</small>}
-                      {t.evening.sent > 0 && <small>{tr(t.evening.sent === 1 ? "{count} message sent" : "{count} messages sent", { count: t.evening.sent })}</small>}
-                      {t.evening.skipped > 0 && <small>{tr("{count} skipped, still in Messages", { count: t.evening.skipped })}</small>}</dd></div>
-                  </dl>
-                  {checks.deliveries > 0 && checks.byHand < checks.items && <p className="caption red-ink">{tr("{count} items went into stock without anyone confirming them: check them.", { count: checks.items - checks.byHand })}</p>}
-                  {t.returnedOnDelivery.length > 0 && <details className="inline-evidence"><summary>{tr("Returned on delivery")} · {t.returnedOnDelivery.length}</summary>
-                    <ul className="list">{t.returnedOnDelivery.map((r, i) => <li key={i}>{r.ingredient} × {amount(r.quantity, r.unit)} · {r.supplier} · {tr("handed back to the driver, nothing to claim")}</li>)}</ul>
-                  </details>}
-                  {t.staffChanges.length > 0 && <section aria-labelledby="staff-changes">
-                    <h4 className="heading" id="staff-changes">{tr("Shelf count differences")}</h4>
-                    <ul className="list">{t.staffChanges.map(c => <li className="row-item" key={c.product}>
-                      <div className="row-main"><span className="row-name"><ProductLabel name={c.product} /><small className="caption staff-reason">{tr(c.reason ?? "No reason given")}{c.by && ` · ${c.by}`}</small></span>
-                      <s className="strike num" aria-label={tr("Shelf target {count}", { count: c.planned })}>{c.planned}</s>
-                      <b className="num" aria-label={tr("Counted {count}", { count: c.actual })}>{c.actual}</b></div>
-                    </li>)}</ul>
-                  </section>}
-                </section>
-              </PosUpload>
+              />
             </div>
           </section>
         </div>
+        <div className="dashboard-shop-cards">
+          <OnlineCards locale={locale} home={onlineHome} tick={tickDoorPayment} count={okCountCheck} />
+          <OnlinePaymentCards locale={locale} home={paymentsHome} live={paymentState.live} refund={refundOnline} bookAnyway={bookRiderAnyway} seen={paymentProblemSeen}
+            problem={typeof paymentProblem === "string" ? paymentProblem.slice(0, 300) : null} />
+          <FestivalCards locale={locale} alerts={festivals} confirm={confirmFestivalDate} />
+          {lessWaste && nearDate && (nearDate.length > 0 || (lessWaste.fewerThrown.kg ?? 0) > 0 || [lessWaste.clearance, lessWaste.sets, lessWaste.donated, lessWaste.thrown].some((v) => (v.kg ?? 0) > 0)) && <LessWasteCard locale={locale} card={lessWaste} nearDate={nearDate.length} />}
+          {autoOrdered.length > 0 && (
+            <AutoOrderedCard
+              orders={autoOrdered}
+              locale={locale}
+              readWrong={(id) => <MessageAct action={readWrongOrder} label="Read wrong" busy="Saving…" hidden={{ id }} send={sendToSupplier} />}
+              cancel={(id) => <MessageAct action={cancelAutoOrder} label="Cancel order" busy="Cancelling…" hidden={{ id }} send={sendToSupplier} />}
+            />
+          )}
+        </div>
+
       </div>
       <TabBar role="owner" active="/owner" ready={OWNER_READY} />
     </main>

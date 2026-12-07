@@ -13,6 +13,7 @@ import { trendStrings } from "./locale-trend";
 import { wasteStrings } from "./locale-waste";
 import { monthlyStrings } from "./locale-monthly";
 import { trustStrings } from "./locale-trust";
+import { polishStrings } from "./locale-polish";
 
 export const languages = ["en", "zh", "ms"] as const;
 export type Locale = (typeof languages)[number];
@@ -20,6 +21,7 @@ export const languageCookie = "stockvia-language";
 export const localeFrom = (value: unknown): Locale => value === "zh" || value === "ms" ? value : "en";
 const strings: Record<string, [string, string]> = {
   ...trustStrings,
+  ...polishStrings,
   ...trendStrings,
   ...monthlyStrings,
   ...buildR3Strings,

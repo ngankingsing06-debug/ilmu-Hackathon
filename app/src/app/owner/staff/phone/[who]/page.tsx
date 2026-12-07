@@ -21,11 +21,11 @@ export default async function AddPhonePage({ params }: { params: Promise<{ who: 
   if (who !== "shared" && !person) notFound();
   return (
     <main>
-      <PageHeader title={person ? t("Add {name}'s phone", { name: person.name }) : t("Add a shared device")} subtitle={t("Manage · Staff")} back="/owner/staff" />
+      <PageHeader title={person ? t("Add {name}'s phone", { name: person.name }) : t("Add a shared device")} subtitle={t("Settings · Staff")} back="/owner/staff" />
       <div className="page staff-access">
         <EnrolPhone who={who} name={person?.name ?? null} start={startEnrolment} />
       </div>
-      <TabBar role="owner" active="/owner/workspace" ready={OWNER_READY} />
+      <TabBar role="owner" active="/owner/staff" ready={OWNER_READY} />
     </main>
   );
 }

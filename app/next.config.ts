@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
+  // The dev-mode "N" badge sat over the sidebar in screenshots and demos (UI polish).
+  devIndicators: false,
   // PGlite ships Postgres as WebAssembly with its own file loading; keep it out of the bundle.
   serverExternalPackages: ["@electric-sql/pglite"],
   // Setup files (a POS export for the setup check, a Supplier chat export) reach Server Actions as uploads of

@@ -2,7 +2,7 @@
 
 import { Text, useLanguage } from "../language";
 import Link from "next/link";
-import { useEffect, type ReactNode } from "react";
+import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { explain } from "../locale";
 import { Icon } from "../icons";
 import { PhotoView } from "./sample-photo";
@@ -10,14 +10,20 @@ import type { Step } from "./types";
 
 const STEP_NAMES = ["Count", "Inspect", "Expiry", "Confirm"] as const;
 const STEP_INDEX: Record<Step, number> = { invoice: 0, goods: 1, check: 1, labels: 2, confirm: 3, done: 4 };
+/** Where each of the 4 steps in the bar opens, and the step before each screen (2026-12-08: going back). */
+const STEP_OPENS: Step[] = ["invoice", "check", "labels", "confirm"];
+const STEP_BEFORE: Partial<Record<Step, Step>> = { goods: "invoice", check: "goods", labels: "check", confirm: "labels" };
+/** Set by the flow: lets the header take the person back to an earlier step of an open Delivery. */
+export const StepNav = createContext<((step: Step) => void) | null>(null);
 
 /** Receiving header (pic/02): close (the Delivery stays a Draft), title, caption, the 4 steps. */
 export function ReceiveHeader({ title, subtitle, step, right }: { title: string; subtitle: string; step: Step; right?: ReactNode }) {
   const at = STEP_INDEX[step];
+  const go = useContext(StepNav);
   return (
     <>
       <header className="header">
-        <Link href="/staff/receive" className="round-btn" aria-label="Close. This Delivery stays saved as a draft">
+        <Link href="/staff/receive" className="round-btn" aria-label="Close">
           <Icon name="x" />
         </Link>
         <div>
@@ -30,12 +36,26 @@ export function ReceiveHeader({ title, subtitle, step, right }: { title: string;
         <ol className="steps" aria-label="Receiving steps">
           {STEP_NAMES.map((name, i) => (
             <li key={name} aria-current={i === at ? "step" : undefined} className={i < at ? "done" : undefined}>
-              {i + 1} · <Text>{name}</Text>
+              {go && i < at
+                ? <button type="button" className="step-back" onClick={() => go(STEP_OPENS[i]!)}>{i + 1} · <Text>{name}</Text></button>
+                : <>{i + 1} · <Text>{name}</Text></>}
             </li>
           ))}
         </ol>
       )}
     </>
+  );
+}
+
+/** "Back", beside a step's Next button (2026-12-08): to the step before, on an open Delivery. Nothing on the first step. */
+export function BackButton({ step }: { step: Step }) {
+  const go = useContext(StepNav);
+  const before = go ? STEP_BEFORE[step] : undefined;
+  if (!before) return null;
+  return (
+    <button type="button" className="btn receiving step-prev" onClick={() => go!(before)}>
+      <Icon name="back" /> <Text>{"Back"}</Text>
+    </button>
   );
 }
 

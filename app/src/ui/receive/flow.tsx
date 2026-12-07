@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { CheckStep, ConfirmStep, DoneStep, LabelsStep } from "./finish-steps";
 import { GoodsStep, InvoiceStep } from "./start-steps";
+import { StepNav } from "./parts";
 import type { Act, ReceiveOp, ReceiveResult, StaffDelivery, Step } from "./types";
 
 /** Where to pick up a Delivery: the first step with something left to do. */
@@ -50,12 +51,14 @@ export function ReceiveFlow({ initial, act }: { initial: StaffDelivery; act: Act
   const shared = { d, run, busy, error };
   return (
     <main className="receive">
+      <StepNav.Provider value={d.closed || step === "done" ? null : setStep}>
       {step === "invoice" && <InvoiceStep {...shared} next={() => setStep("goods")} />}
       {step === "goods" && <GoodsStep {...shared} next={() => setStep("check")} />}
       {step === "check" && <CheckStep {...shared} next={() => setStep("labels")} toGoods={() => setStep("goods")} toInvoice={() => setStep("invoice")} />}
       {step === "labels" && <LabelsStep {...shared} next={() => setStep("confirm")} toCheck={() => setStep("check")} />}
       {step === "confirm" && <ConfirmStep {...shared} next={() => setStep("done")} toLabels={() => setStep("labels")} />}
       {step === "done" && <DoneStep d={d} />}
+      </StepNav.Provider>
     </main>
   );
 }

@@ -22,7 +22,7 @@ export default async function OwnerReplenishmentPage() {
 
   return (
     <main className="owner-planning">
-      <PageHeader title="Tomorrow's replenishment plan" subtitle={subtitle} back="/owner" />
+      <PageHeader title="Restock" subtitle={subtitle} back="/owner" />
       <EveningSteps at={1} />
       <div className="page">
         <PlanForm plan={plan} setPlanned={setPlanned} />

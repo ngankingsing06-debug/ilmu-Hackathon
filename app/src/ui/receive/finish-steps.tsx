@@ -10,7 +10,8 @@ import { ProductPhoto } from "../product-photo";
 import { UndoBar } from "../undo-bar";
 import { useUndoable } from "../use-undoable";
 import type { Run } from "./flow";
-import { ErrorLine, Lightbox, ReceiveHeader } from "./parts";
+import { BackButton, ErrorLine, Lightbox, ReceiveHeader } from "./parts";
+import { PhotoAnalysis } from "./photo-analysis";
 import { PhotoPicker } from "./photo-picker";
 import { PhotoView } from "./sample-photo";
 import { qty, type ReturnMethod, type StaffDelivery, type StaffDeliveryLine } from "./types";
@@ -47,8 +48,9 @@ export function CheckStep({ d, run, error, next, toGoods, toInvoice }: StepProps
 
   return (
     <>
-      <ReceiveHeader title="Check each item" subtitle={left === 0 ? "All decided" : d.manual ? "Manual inspection · confirm sellable packs" : "AI suggests · you decide"} step="check" />
+      <ReceiveHeader title="Check each item" subtitle={left === 0 ? "All decided" : d.manual ? "Manual inspection · confirm sellable packs" : "Accept or reject each item"} step="check" />
       <div className="page">
+        <PhotoAnalysis readings={d.photoReadings} />
         {d.lines.map((l) => {
           const p = pending?.lineId === l.id ? pending : null;
           if ((l.decided && !editing.has(l.id)) || p) {
@@ -75,7 +77,8 @@ export function CheckStep({ d, run, error, next, toGoods, toInvoice }: StepProps
             <ItemCard
               key={l.id}
               l={l}
-              photo={photo}
+              // The photo only on items the AI found in it: on the others it suggested they were photographed.
+              photo={l.ai ? (l.ai.photo ?? photo) : null}
               manual={d.manual}
               opened={opened.has(l.id)}
               counting={counting[l.id]}
@@ -102,14 +105,17 @@ export function CheckStep({ d, run, error, next, toGoods, toInvoice }: StepProps
           <p className="caption" style={{ textAlign: "center" }}>
             {left === 0 ? "Every item decided" : `${left} item${left > 1 ? "s" : ""} left to decide`}
           </p>
-          <button type="button" className="btn primary receiving" disabled={left > 0 || pending !== null} onClick={next}>
-            <Text>{"Next · expiry labels"}</Text> <Icon name="right" />
-          </button>
+          <div className="step-buttons">
+            <BackButton step="check" />
+            <button type="button" className="btn primary receiving" disabled={left > 0 || pending !== null} onClick={next}>
+              <Text>{"Next · expiry labels"}</Text> <Icon name="right" />
+            </button>
+          </div>
         </div>
       </div>
       {zoom && photo && (
         <Lightbox
-          photoRef={photo}
+          photoRef={zoom.ai?.photo ?? photo}
           caption={`${zoom.ingredient} · goods photo`}
           onClose={() => {
             setOpened((s) => new Set(s).add(zoom.id));
@@ -159,13 +165,14 @@ function ItemCard({
   }
   const step = stepOf(l.unit);
   const aiBad = kind === "bad" && l.ai?.defective != null ? Math.min(arrived, l.ai.defective) : null;
-  const reject = Math.min(arrived, counting ?? (l.expiredOnArrival ? arrived : aiBad ?? step));
+  const wrongProduct = l.ai?.product === "wrong";
+  const reject = Math.min(arrived, counting ?? (l.expiredOnArrival || wrongProduct ? arrived : aiBad ?? step));
   const locked = kind === "spot" && !opened;
   const cls = kind === "bad" ? "card spoiled item-card" : kind === "check" ? "card amber item-card" : "card white item-card";
 
   const tag =
     kind === "bad" ? (
-      <span className="tag bad"><Icon name="x" size={14} /> {l.expiredOnArrival ? "Expired" : "Looks spoiled"}</span>
+      <span className="tag bad"><Icon name="x" size={14} /> <Text>{l.expiredOnArrival ? "Expired" : wrongProduct ? "Wrong product" : "Looks spoiled"}</Text></span>
     ) : kind === "check" ? (
       <span className="tag check"><Icon name="excl" size={14} /> <Text>{"Please check"}</Text></span>
     ) : kind === "spot" ? (
@@ -176,14 +183,14 @@ function ItemCard({
 
   const words = manual && !l.expiredOnArrival ? "Reject packs with broken seals, damage or other defects." :
     kind === "spot"
-      ? "AI: looks fresh. Open the photo before you decide."
+      ? "Open the photo before you decide."
       : l.expiredOnArrival
         ? `The label says ${l.expiryDate}, before today.`
         : l.ai
           ? l.ai.evidence
           : l.aiState === "failed"
-            ? "The AI could not tell from the photo. Look and count yourself."
-            : "No photo checked. Look and count yourself.";
+            ? "Check and count this item yourself."
+            : "Check and count this item yourself.";
 
   return (
     <section className={cls} aria-label={`${l.ingredient}: ${kind === "bad" ? "looks spoiled" : kind === "check" ? "please check" : kind === "spot" ? "spot check" : "looks fresh"}`}>
@@ -201,7 +208,7 @@ function ItemCard({
         </button>
       )}
       {kind === "bad" && l.ai && l.ai.defects.length > 0 && (
-        <ol className="defects" aria-label="What the AI saw">
+        <ol className="defects" aria-label="Damage found">
           {l.ai.defects.map((x, i) => (
             <li key={i}>
               <span className="n">{i + 1}</span>
@@ -211,15 +218,24 @@ function ItemCard({
         </ol>
       )}
       {words && <p className="body-text" style={{ color: "var(--gray-600)" }}>{kind === "check" && l.ai ? `“${words}”` : <Text>{words}</Text>}</p>}
+      {l.counted && (
+        <p className={`count-line${l.counted.packs === arrived ? "" : " off"}`}>
+          <Icon name={l.counted.packs === arrived ? "check" : "excl"} size={14} />
+          {l.counted.cases && l.counted.perCase
+            ? <Text values={{ count: l.counted.packs, cases: l.counted.cases, per: l.counted.perCase }}>{"In the photos: {count} ({cases} cases × {per})"}</Text>
+            : <Text values={{ count: l.counted.packs }}>{"In the photos: {count}"}</Text>}
+          {l.counted.packs !== arrived && <> · <Text values={{ expected: qty(arrived, l.unit) }}>{"expected {expected}"}</Text></>}
+        </p>
+      )}
       <div className="ai-line">
-        {aiBad !== null && <span>AI: {qty(aiBad, l.unit)} bad</span>}
+        {aiBad !== null && <span><Text values={{ count: qty(aiBad, l.unit) }}>{"{count} damaged"}</Text></span>}
         {!manual && counting === undefined && kind !== "spot" && (
           <button type="button" className="btn quiet text-btn" onClick={() => onCount(aiBad ?? step)}>
             {kind === "bad" ? "Change count" : "Reject some"}
           </button>
         )}
         {(!manual || photo) && <button type="button" className="btn quiet text-btn" onClick={onRetake}>
-          {manual ? "Change photo" : "Retake"}
+          {manual ? "Change photo" : "Add or remove photos"}
         </button>}
       </div>
       {counting !== undefined && (
@@ -391,9 +407,12 @@ export function LabelsStep({ d, run, busy, error, next, toCheck }: StepProps & {
               {d.manual ? "Enter the expiry date for" : "Set a date or tap No date for"} {open.map((l) => l.ingredient).join(", ")}
             </p>
           )}
-          <button type="button" className="btn primary receiving" disabled={blocked || open.length > 0} onClick={next}>
-            <Text>{"Next · confirm"}</Text> <Icon name="right" />
-          </button>
+          <div className="step-buttons">
+            <BackButton step="labels" />
+            <button type="button" className="btn primary receiving" disabled={blocked || open.length > 0} onClick={next}>
+              <Text>{"Next · confirm"}</Text> <Icon name="right" />
+            </button>
+          </div>
         </div>
       </div>
     </>
@@ -476,7 +495,7 @@ export function ConfirmStep({ d, run, busy, error, next, toLabels }: StepProps &
             ))}
             <p className="note">
               <Icon name="info" size={14} />
-              Claim later: a return draft goes to the owner. Back to driver: hand them back now; the owner sees them as returned on delivery, nothing to claim.
+              Claim later: the owner claims them from the supplier. Back to driver: hand them back now.
             </p>
           </>
         )}
@@ -487,14 +506,17 @@ export function ConfirmStep({ d, run, busy, error, next, toLabels }: StepProps &
               Choose for {missing.map((l) => l.ingredient).join(", ")}
             </p>
           )}
-          <button
-            type="button"
-            className="btn primary receiving"
-            disabled={busy || missing.length > 0}
-            onClick={async () => (await run({ kind: "close", returnMethods: methods })) && next()}
-          >
-            {busy ? "Saving…" : "Done"} <Icon name="check" stroke={2.4} />
-          </button>
+          <div className="step-buttons">
+            <BackButton step="confirm" />
+            <button
+              type="button"
+              className="btn primary receiving"
+              disabled={busy || missing.length > 0}
+              onClick={async () => (await run({ kind: "close", returnMethods: methods })) && next()}
+            >
+              {busy ? "Saving…" : "Done"} <Icon name="check" stroke={2.4} />
+            </button>
+          </div>
         </div>
       </div>
     </>

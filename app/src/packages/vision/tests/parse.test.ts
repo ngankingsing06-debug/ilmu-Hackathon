@@ -14,6 +14,31 @@ describe("reading ILMU replies (S4)", () => {
     });
   });
 
+  // 2026-12-07: ilmu-vision answers "None" when nothing is hidden; that must not send every photo to a person.
+  test.each([
+    ["None", ""],
+    ["None - the entire package is visible in the photo.", ""],
+    ["No hidden or unclear areas for the visible items.", ""],
+    ["No other items visible in photo", ""],
+    ["None, but the back of the tray is not visible", "None, but the back of the tray is not visible"],
+    ["The bottom row of eggs is hidden", "The bottom row of eggs is hidden"],
+  ])("hidden_or_unclear %j is kept as %j", (said, kept) => {
+    const r = parseReading("condition", JSON.stringify({ items: [], overall: "fresh", hidden_or_unclear: said, confidence: 0.9 }));
+    expect(r?.hiddenOrUnclear).toBe(kept);
+  });
+
+  // 2026-12-08: the model wrote every list item down, the ones not in the photo as "Not visible in photo".
+  test("an item written down only to say it is not in the photo is left out", () => {
+    const item = (name: string, count: number | null, label: string | null, evidence: string) =>
+      ({ name, count_visible: count, count_defective: null, status: "questionable", defects: [], evidence, label_text: label });
+    const r = parseReading("condition", JSON.stringify({ overall: "fresh", hidden_or_unclear: "", confidence: 0.9, items: [
+      item("Plain flour", 3, "PLAIN FLOUR 12 x 1 kg", "three sealed boxes"),
+      item("Cake flour", null, null, "Not visible in photo"),
+      item("Loose flour", null, null, "a heap of flour, too much to count"),
+    ] }));
+    expect(r?.items.map((i) => i.name)).toEqual(["Plain flour", "Loose flour"]);
+  });
+
   test("prose around the JSON object is ignored", () => {
     const r = parseReading(
       "expiry",

@@ -17,6 +17,7 @@ export function PhotoPicker({
   selected,
   busy,
   cameraAi = false,
+  room = 1,
   onPhoto,
 }: {
   /** "the invoice", "eggs": used in button text. */
@@ -26,16 +27,20 @@ export function PhotoPicker({
   busy?: boolean;
   /** Own photos are read by the real model: send the (shrunk) picture with the ref. */
   cameraAi?: boolean;
-  onPhoto: (ref: string, dataUri?: string) => void;
+  /** How many photos the Gallery may pick at once (goods: up to 5 per Delivery). */
+  room?: number;
+  onPhoto: (ref: string, dataUri?: string) => unknown;
 }) {
   const camera = useRef<HTMLInputElement>(null);
   const gallery = useRef<HTMLInputElement>(null);
   const take = async (input: HTMLInputElement | null) => {
-    const file = input?.files?.[0];
+    const files = [...(input?.files ?? [])].slice(0, Math.max(1, room));
     if (input) input.value = "";
-    if (!file) return;
-    const ref = keepTakenPhoto(file);
-    onPhoto(ref, cameraAi ? ((await shrinkPhoto(file)) ?? undefined) : undefined);
+    // One at a time, in the order picked: each photo is checked before the next is sent.
+    for (const file of files) {
+      const ref = keepTakenPhoto(file);
+      await onPhoto(ref, cameraAi ? ((await shrinkPhoto(file)) ?? undefined) : undefined);
+    }
   };
 
   return (
@@ -63,14 +68,8 @@ export function PhotoPicker({
           <Icon name="image" /> <Text>{"Gallery"}</Text>
         </button>
       </div>
-      <p className="note">
-        <Icon name="info" size={14} />
-        {cameraAi
-          ? "Your own photo is sent to the AI (ILMU), shrunk, to be read like the samples."
-          : <Text>{"Optional evidence photo. It stays on this device. Inspect and confirm the goods by hand."}</Text>}
-      </p>
       <input ref={camera} className="visually-hidden" type="file" accept="image/*" capture="environment" tabIndex={-1} aria-hidden="true" onChange={(e) => void take(e.currentTarget)} />
-      <input ref={gallery} className="visually-hidden" type="file" accept="image/*" tabIndex={-1} aria-hidden="true" onChange={(e) => void take(e.currentTarget)} />
+      <input ref={gallery} className="visually-hidden" type="file" accept="image/*" multiple={room > 1} tabIndex={-1} aria-hidden="true" onChange={(e) => void take(e.currentTarget)} />
     </div>
   );
 }

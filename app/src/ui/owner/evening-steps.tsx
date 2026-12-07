@@ -9,7 +9,7 @@ import { translate } from "../locale";
 export async function EveningSteps({ at: step }: { at: 1 | 2 | 3 | 4 }) {
   const locale = await currentLanguage();
   if (step === 4) return null;
-  const steps = ["Replenish", "Buy", "Ready to order"];
+  const steps = ["Restock", "Buy", "Ready to order"];
   const at = step === 3 ? 2 : step;
   return (
     <ol className="steps" aria-label={translate(locale, "Tonight's steps")}>

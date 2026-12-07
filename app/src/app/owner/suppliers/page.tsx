@@ -31,7 +31,7 @@ export default async function SuppliersPage() {
   const [trust, waiting] = await Promise.all([loop.trust(), loop.waiting()]);
   return (
     <main>
-      <PageHeader title="Suppliers" subtitle={t("Manage")} back="/owner/workspace" />
+      <PageHeader title="Suppliers" subtitle={t("Shop")} back="/owner/workspace" />
       <div className="page suppliers-page">
         <p className="caption">{t("Stockvia talks to a Supplier on Telegram once they tap your shop's link one time.")}</p>
         {!telegram && (

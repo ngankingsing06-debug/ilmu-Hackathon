@@ -130,7 +130,7 @@ export function ReportTrend({ trend, period, locale, scope, range, lostRevenue }
     return <p>
       {imported === 1 ? t("Nothing sold in {range}: 1 day was imported and it was 0.", { range: rangeText }) : t("Nothing sold in {range}: {n} days were imported and every one was 0.", { range: rangeText, n: imported })}
       {previousTotal > 0 && <><br />{len === 1 ? t("The day before sold {amount}.", { amount: fmt(previousTotal) }) : t("The previous {days} days sold {amount}.", { days: len, amount: fmt(previousTotal) })}{before.n > 0 && before.pct !== null && <> <b>{f.signed(before.pct)}</b></>}</>}
-      {scope.value && <><br /><Link className="trend-empty-link" href="/owner/workspace?view=catalog">{t("Check its stock in the Catalog")} ›</Link></>}
+      {scope.value && <><br /><Link className="trend-empty-link" href="/owner/workspace?view=catalog">{t("Check its stock")} ›</Link></>}
     </p>;
   }
 

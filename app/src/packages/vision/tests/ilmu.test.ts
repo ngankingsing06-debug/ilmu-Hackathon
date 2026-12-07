@@ -24,7 +24,12 @@ describe("telling the model what the Delivery holds (review round 2, R2)", () =>
     const api = stubApi([reply]);
     await ilmuVision({ apiKey: KEY, fetch: api.fetch }).read("condition", PHOTO, { expect: ["Eggs", "Strawberries"] });
     const prompt: string = api.calls[0]!.body.messages[0].content[0].text;
-    expect(prompt).toContain(`This Delivery should hold: "Eggs", "Strawberries". Use exactly these names in "name"`);
+    expect(prompt).toContain(`This Delivery should hold: "Eggs", "Strawberries".`);
+    expect(prompt).toContain(`Use one of these names in "name" when the item is that product`);
+    // A list is not a sighting: items not in the photo are left out (2026-12-07: the model listed every line).
+    expect(prompt).toContain("leave out every item on this list that is not in it");
+    // "Right product?" (2026-12-07): a label naming another brand or size is reported as read, never bent to the list.
+    expect(prompt).toContain("Never change label_text to fit this list");
   });
 
   test("without a list the prompt is the plain one", async () => {

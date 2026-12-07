@@ -46,7 +46,7 @@ export default async function ConnectPage() {
   ];
   return (
     <main>
-      <PageHeader title="Connect your shop's data" subtitle={t("Setup")} back="/owner/setup" />
+      <PageHeader title="Connect your shop's data" subtitle={t("Settings")} back="/owner/setup" />
       <div className="page setup-page connect">
         <p className="caption">{t("About 30 minutes, on your own. Each step shows what it will do before it saves anything.")}</p>
         <ol className="card white list connect-steps">

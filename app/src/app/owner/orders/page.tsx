@@ -33,7 +33,7 @@ export default async function OwnerOrdersPage() {
 
   return (
     <main>
-      <PageHeader title="Orders & returns" />
+      <PageHeader title="Purchases" />
       <div className="page detail-grid detail-orders">
         {journeys.length > 0 && (
           <section className="card white">

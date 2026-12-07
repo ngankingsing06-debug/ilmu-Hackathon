@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Text } from "./language";
 import { Brand } from "./brand";
 
 /**
@@ -11,11 +10,6 @@ export function TopBar({ language, sample = false, connect = false }: { language
   return (
     <div className="demo-banner">
       <Brand />
-      {sample && (
-        <span className="demo-status" role="status">
-          <Text>Sample data</Text>{connect && <> <a className="demo-detail" href="/owner/setup/connect"><Text>{"Connect your shop's data"}</Text></a></>}
-        </span>
-      )}
       {language}
       <div id="owner-notifications" />
     </div>

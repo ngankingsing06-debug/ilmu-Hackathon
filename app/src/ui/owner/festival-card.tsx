@@ -12,7 +12,7 @@ export function FestivalCards({ locale, alerts, confirm }: { locale: Locale; ale
   return (
     <>
       {alerts.map((a) => (
-        <section key={a.id} className="card white" style={{ boxShadow: "inset 4px 0 0 var(--gold), inset 0 0 0 1px var(--gray-100)" }} aria-label={t(a.name)}>
+        <section key={a.id} className="card white festival-alert" style={{ boxShadow: "inset 4px 0 0 var(--gold), inset 0 0 0 1px var(--gray-100)" }} aria-label={t(a.name)}>
           <div className="card-head">
             <h2 className="heading">{t(a.weeksLeft <= 1 ? "{festival} in {days} days" : "{festival} in {weeks} weeks", { festival: t(a.name), weeks: a.weeksLeft, days: a.daysLeft })}</h2>
             <span className="chip solid">{date(a.day1)}</span>

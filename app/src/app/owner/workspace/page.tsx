@@ -17,7 +17,7 @@ import { OWNER_READY } from "../tabs";
 import { ActionsPanel, ReportsPanel } from "./panels";
 
 const sections = [
-  ["catalog", "Catalog"], ["actions", "Actions"], ["reports", "Reports"], ["connections", "Connections"],
+  ["catalog", "Stock"], ["actions", "Inbox"], ["reports", "Reports"], ["connections", "Import data"],
 ] as const;
 
 export default async function WorkspacePage({ searchParams }: { searchParams: Promise<{ view?: string; days?: string; range?: string; from?: string; to?: string; scope?: string; category?: string; test?: string; problem?: string }> }) {
@@ -31,13 +31,14 @@ export default async function WorkspacePage({ searchParams }: { searchParams: Pr
   const t = (text: string) => translate(locale, text);
   return (
     <main>
-      <PageHeader title="Manage" />
+      <PageHeader title={sections.find(([key]) => key === selected)![1]} />
       <div className="page manage-page">
         <nav className="manage-nav" aria-label={t("Manage")}>
           {sections.map(([key, label]) => <Link key={key} href={`/owner/workspace?view=${key}`} aria-current={selected === key ? "page" : undefined}>{t(label)}</Link>)}
           <Link href="/owner/suppliers">{t("Suppliers")}</Link>
           <Link href="/owner/staff">{t("Staff")}</Link>
-          <Link href="/owner/setup">{t("Setup")}</Link>
+          <Link href="/owner/setup">{t("Settings")}</Link>
+          <Link href="/owner/shop">{t("Shop profile")}</Link>
         </nav>
         {selected === "catalog" && <Catalog items={await workspace.catalog()} />}
         {selected === "actions" && <ActionsPanel alerts={await workspace.alerts()} locale={locale} category={query.category} />}

@@ -26,7 +26,7 @@ export function ConnectionsPanel({ rows, locale, pos = null }: { rows: Connectio
   const pills = { connected: t("Connected"), test: t("Test mode"), "not-yet": t("Not yet"), incomplete: t("Needs setup") };
   return (
     <section className="card manage-stack" aria-labelledby="connections-heading">
-      <h2 className="heading" id="connections-heading">{t("Connections")}</h2>
+      <h2 className="heading" id="connections-heading">{t("Connected services")}</h2>
       <ul className="list connections-list">
         {pos && (
           <li className="connection-row" key="pos">

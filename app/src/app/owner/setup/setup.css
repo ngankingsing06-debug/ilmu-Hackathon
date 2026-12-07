@@ -62,3 +62,6 @@ a.card.connect-step { padding: 12px 16px; }
 .connect-note { border: 1.5px dashed var(--gray-500); border-radius: 12px; padding: 8px 10px; }
 .connect-sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .connect-template { min-height: 36px; font-size: 13px; text-decoration: none; }
+
+/* Time saved (moved from Today, 2026-12-08): one column, not the shift report's three. */
+.setup-time.shift-card { grid-template-columns: minmax(0, 1fr); max-width: 480px; }

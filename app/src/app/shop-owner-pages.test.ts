@@ -110,9 +110,9 @@ describe("the shop has one purchasing path: Ready to order", () => {
 });
 
 describe("the shop's Owner steps and old tabs", () => {
-  it("shows the shop's own evening steps: Replenish, Buy, Ready to order", async () => {
+  it("shows the shop's own evening steps: Restock, Buy, Ready to order", async () => {
     const html = (await render(async () => (await import("./owner/buy/page")).default())).replace(/<!-- -->/g, "");
-    expect(html).toContain("1 · Replenish");
+    expect(html).toContain("1 · Restock");
     expect(html).toContain("2 · Buy");
     expect(html).toContain("3 · Ready to order");
   });

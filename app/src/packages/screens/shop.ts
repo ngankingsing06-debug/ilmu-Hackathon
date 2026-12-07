@@ -25,6 +25,7 @@ import { standInQuoteReader } from "../quote-reader/mock.js";
 import { chatQuoteReader } from "../setup/reply-reader.js";
 import { DEFAULT_QUOTE_MODEL, quoteReaderFromEnv } from "../quote-reader/ilmu.js";
 import { mockVision } from "../vision/mock.js";
+import { visionFromEnv } from "../vision/ilmu.js";
 import { forgetSampleMemory, loadOwnerMemory } from "./lib/owner-memory-store.js";
 import type { OwnerPosFormat } from "./lib/types.js";
 import { sampleDataFor } from "../sample-data/index.js";
@@ -312,8 +313,11 @@ export async function openShopStore(
   const clock = options.now ?? (() => new Date());
   const db = options.db ?? (await openShopDb(env));
   const name = env.STOCKVIA_SHOP_NAME?.trim() || "Stockvia";
-  // Receiving is by hand in the shop (no sample photos); own camera photos go to no model yet.
-  const vision = rememberingVision(routedVision(mockVision({}), null));
+  // Receiving: Staff photos go to ILMU when ILMU_API_KEY is set (the camera check, at most CAMERA_READS_PER_HOUR an
+  // hour); without a key it stays by hand. The shop has no sample photos.
+  const live = visionFromEnv(env, mockVision({}));
+  const cameraAi = live.using === "ilmu";
+  const vision = rememberingVision(routedVision(mockVision({}), cameraAi ? live.vision : null));
   // Telegram when its keys are set (ADR-0012), else the stand-in: every message prepared for WhatsApp.
   const ports = connectionsFromEnv(env);
   const messaging = options.messaging ?? ports.messaging;
@@ -536,10 +540,10 @@ export async function openShopStore(
         shelf: [],
         receiving: {
           deliveries: expected,
-          manual: true,
+          manual: !cameraAi,
           memory: deliveries,
           vision,
-          cameraAi: false,
+          cameraAi,
           today,
           now,
           supplierId: (n) => own(names.supplierIds, n),
