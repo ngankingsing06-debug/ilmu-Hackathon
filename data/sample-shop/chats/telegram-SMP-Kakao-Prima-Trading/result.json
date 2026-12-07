@@ -1,0 +1,82 @@
+{
+ "name": "Priya SMP-Kakao Prima",
+ "type": "personal_chat",
+ "id": 4100000103,
+ "messages": [
+  {
+   "id": 1,
+   "type": "message",
+   "date": "2025-02-20T16:00:00",
+   "date_unixtime": "1740038400",
+   "from": "Priya SMP-Kakao Prima",
+   "from_id": "user4100000103",
+   "text": "Hi, cocoa bean prices went up a lot. From March all chocolate and cocoa +20%.",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "Hi, cocoa bean prices went up a lot. From March all chocolate and cocoa +20%."
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "type": "message",
+   "date": "2026-02-03T10:15:00",
+   "date_unixtime": "1770084900",
+   "from": "Priya SMP-Kakao Prima",
+   "from_id": "user4100000103",
+   "text": "Dark compound 1kg, 10 per ctn RM305.70. Cocoa powder 500g ctn 20 RM462.60",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "Dark compound 1kg, 10 per ctn RM305.70. Cocoa powder 500g ctn 20 RM462.60"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "type": "message",
+   "date": "2026-02-03T10:16:00",
+   "date_unixtime": "1770084960",
+   "from": "Priya SMP-Kakao Prima",
+   "from_id": "user4100000103",
+   "text": "Harga sah sampai 28/02/2026, min order RM500",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "Harga sah sampai 28/02/2026, min order RM500"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "type": "message",
+   "date": "2026-11-25T09:30:00",
+   "date_unixtime": "1795570200",
+   "from": "Priya SMP-Kakao Prima",
+   "from_id": "user4100000103",
+   "text": "Cocoa powder 1kg now RM599.20 per ctn of 12, valid until 15/12/2026",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "Cocoa powder 1kg now RM599.20 per ctn of 12, valid until 15/12/2026"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "type": "message",
+   "date": "2026-11-25T09:45:00",
+   "date_unixtime": "1795571100",
+   "from": "SMP-Owner",
+   "from_id": "user4100000000",
+   "text": "Why so high? Last month was lower",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "Why so high? Last month was lower"
+    }
+   ]
+  }
+ ]
+}

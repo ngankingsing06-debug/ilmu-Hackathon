@@ -1,0 +1,7 @@
+supplier,code,kind,contact,whatsapp,language,lead_days,festival_lead_days,order_cycle,minimum_order_rm,free_delivery_above_rm,delivery_fee_rm,chat_export
+SMP-Kilang Tepung Seri Jaya,FLOUR,"flour, sugar and dry goods distributor",Encik Rahim SMP-Seri Jaya,60100000101,ms,2,4,"weekly, order by Monday",300,500,25,whatsapp-ios
+SMP-Sejuk Dairy Supplies,DAIRY,cold-chain dairy and fats,Kevin SMP-Sejuk Dairy,60100000102,en,1,,"twice a week, Tuesday and Friday",0,800,30,whatsapp-android
+SMP-Kakao Prima Trading,CHOC,"chocolate, cocoa, decorations and essences importer",Priya SMP-Kakao Prima,60100000103,en,5,7,every two weeks,500,1000,40,telegram-json
+SMP-Kotak Ceria Packaging,PACK,"boxes, boards and festive packaging",陈老板 SMP-Kotak Ceria,60100000104,zh,3,5,"weekly, order by Wednesday",200,300,20,whatsapp-ios
+SMP-Alat Bakeri Global,TOOLS,"tins, moulds and tools importer",Ah Seng SMP-Alat Bakeri,60100000105,zh+en,10,14,monthly,400,600,35,whatsapp-android
+SMP-Jem Nanas Mak Teh,JAM,local jam and paste maker,Kak Teh SMP-Jem Nanas,60100000106,ms,3,7,"weekly, order by Thursday",150,400,15,whatsapp-ios

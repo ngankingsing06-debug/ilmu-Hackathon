@@ -1,6 +1,6 @@
 # data/: datasets for Stockvia
 
-Every downloaded or generated dataset lives here. Only this README is committed (`.gitignore`: `/data/*`, `!/data/README.md`); the files are large and are re-created with the steps below. The app's **databases** are not datasets and stay in `app/.data/` (the shop's PGlite in `app/.data/shop`, sample databases in `app/.data/sample-shop-db` and `app/.data/uci-db`).
+Every downloaded or generated dataset lives here. Since 2026-12-07 the whole folder is committed (about 315 MB, no file over 50 MB), so a fresh clone has the data without downloading; the steps below re-create it from nothing. The app's **databases** are not datasets and stay in `app/.data/` (the shop's PGlite in `app/.data/shop`, sample databases in `app/.data/sample-shop-db` and `app/.data/uci-db`).
 
 None of this is a real shop's data. When the shop connects its own POS and records, they go into the shop's database, never into this folder, and the sample data is not mixed in.
 

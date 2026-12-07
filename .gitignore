@@ -35,6 +35,6 @@ app/.data/
 .agents/
 *.zip
 
-# Downloaded and generated datasets (large; licences and sources in data/README.md)
-/data/*
-!/data/README.md
+# Downloaded and generated datasets are committed (user 2026-12-07; licences and sources in data/README.md).
+# The UCI zip is kept as received, so the *.zip rule above must not drop it.
+!/data/**/*.zip

@@ -1,0 +1,745 @@
+{
+ "label": "Sample data: a generated baking-supplies shop, not a real one",
+ "generator": {
+  "module": "app/src/packages/sample-shop",
+  "version": 1,
+  "plan": "result/research/2026-12-05-datasets.md",
+  "ticket": "app/.scratch/real-shop/issues/17-sample-shop-dataset.md"
+ },
+ "seed": 20261205,
+ "period": {
+  "from": "2024-10-01",
+  "to": "2026-12-04"
+ },
+ "counts": {
+  "skus": 163,
+  "suppliers": 6,
+  "receipts": 40974,
+  "receiptLines": 125290,
+  "homeBakerReceipts": 29679,
+  "walkInReceipts": 9646,
+  "tradeReceipts": 1445,
+  "tradeReceiptsMarked": 883,
+  "refundReceipts": 204,
+  "receiptsWithAVoid": 88,
+  "decimalLines": 1220,
+  "closedDays": 6,
+  "chats": 6,
+  "quotes": 27
+ },
+ "receiptFiles": [
+  {
+   "path": "receipts/receipts-2024-10-01_to_2025-07-31.csv",
+   "from": "2024-10-01",
+   "to": "2025-07-31",
+   "lines": 45740,
+   "receipts": 14977,
+   "bytes": 3960334
+  },
+  {
+   "path": "receipts/receipts-2025-08-01_to_2026-04-30.csv",
+   "from": "2025-08-01",
+   "to": "2026-04-30",
+   "lines": 45849,
+   "receipts": 14842,
+   "bytes": 3970858
+  },
+  {
+   "path": "receipts/receipts-2026-05-01_to_2026-12-04.csv",
+   "from": "2026-05-01",
+   "to": "2026-12-04",
+   "lines": 33701,
+   "receipts": 11155,
+   "bytes": 2920232
+  }
+ ],
+ "columns": {
+  "receipt_id": "POS receipt number (SMP-yymmdd-nnnn; refunds SMP-yymmdd-Rnnnn)",
+  "sold_at": "ISO time with +08:00",
+  "product": "catalogue name (SMP-…)",
+  "quantity": "whole units; weighed fillings in kg with decimals; negative = refund or void",
+  "unit_price": "RM per unit (per kg when weighed)",
+  "customer_type": "\"trade\" when the POS marked a trade customer; empty otherwise",
+  "refund_of": "on a refund line: the receipt number it gives back; empty otherwise"
+ },
+ "foreignLayout": {
+  "files": [
+   "receipts-foreign-layout/export-part-1.csv",
+   "receipts-foreign-layout/export-part-2.csv"
+  ],
+  "format": {
+   "columns": {
+    "receipt_id": "Receipt No",
+    "sold_at": "Date",
+    "product": "Item",
+    "quantity": "Qty",
+    "line_total": "Amount"
+   },
+   "dates": "dmy"
+  },
+  "note": "Receipt number and time on the first row of each receipt only; dd/mm/yyyy; Amount = line total with RM and thousands separators"
+ },
+ "knownSkipsToday": {
+  "file": "known-skips.csv",
+  "count": 0,
+  "byReason": {
+   "decimal": 0,
+   "refund": 0,
+   "void": 0,
+   "held-with-receipt": 0
+  },
+  "why": "Empty: since ticket 09 the POS import takes decimal (weighed) lines, refunds and voids, so no line is skipped."
+ },
+ "parameters": {
+  "rates": {
+   "homePerDay": 34,
+   "walkInPerDay": 10,
+   "tradePerDay": 1.6,
+   "tradeFlagged": 0.6,
+   "tradeLines": {
+    "min": 16,
+    "max": 24
+   },
+   "tradePriceFactor": 0.9,
+   "growthPerYear": 0.08,
+   "weekday": [
+    1.15,
+    0.8,
+    0.85,
+    0.9,
+    0.95,
+    1.05,
+    1.3
+   ],
+   "tradeWeekday": [
+    0.3,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    0.7
+   ],
+   "refundShare": 0.005,
+   "voidShare": 0.003,
+   "opens": 540,
+   "closes": 1140,
+   "peaks": [
+    {
+     "at": 660,
+     "sd": 60,
+     "weight": 0.5
+    },
+    {
+     "at": 960,
+     "sd": 75,
+     "weight": 0.5
+    }
+   ],
+   "quantity": [
+    0.75,
+    0.18,
+    0.05
+   ],
+   "weights": [
+    [
+     0.25,
+     2
+    ],
+    [
+     0.5,
+     4
+    ],
+    [
+     0.75,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1.25,
+     1
+    ],
+    [
+     1.5,
+     1
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "tradeQuantities": [
+    6,
+    10,
+    12,
+    20,
+    24,
+    40,
+    48
+   ],
+   "source": "assumption: a small Klang Valley baking-supplies shop; re-fit on the shop's own export (basket size, trade share, festival uplift)"
+  },
+  "basketModel": "home bakers: each item independently with chance p × festival uplift (catalogue.csv has no p; see the generator's catalogue); walk-ins: one item each; trade: 16-24 distinct items, carton quantities, 0.9 × shelf price",
+  "festivalWindows": {
+   "cny": {
+    "weeksBefore": 6,
+    "traffic": 1.35,
+    "uplift": [
+     {
+      "items": "pineapple jam",
+      "factor": 4
+     },
+     {
+      "items": "pineapple tart moulds",
+      "factor": 5
+     },
+     {
+      "items": "cookie jars",
+      "factor": 6
+     },
+     {
+      "items": "butter",
+      "factor": 2
+     },
+     {
+      "items": "melon seeds",
+      "factor": 4
+     },
+     {
+      "items": "lotus paste tub",
+      "factor": 5
+     },
+     {
+      "items": "ammonium bicarbonate",
+      "factor": 3
+     },
+     {
+      "items": "kuih bangkit mould",
+      "factor": 4
+     },
+     {
+      "items": "kuih bangkit set (bundle)",
+      "factor": 6
+     },
+     {
+      "items": "tapioca starch",
+      "factor": 2.5
+     },
+     {
+      "items": "cookie press",
+      "factor": 3
+     },
+     {
+      "items": "almond nibs",
+      "factor": 1.5
+     }
+    ]
+   },
+   "raya": {
+    "weeksBefore": 4,
+    "traffic": 1.3,
+    "uplift": [
+     {
+      "items": "cookie jar 1 L",
+      "factor": 6
+     },
+     {
+      "items": "butter",
+      "factor": 1.8
+     },
+     {
+      "items": "ghee",
+      "factor": 2.5
+     },
+     {
+      "items": "date paste",
+      "factor": 4
+     },
+     {
+      "items": "dahlia mould",
+      "factor": 4
+     },
+     {
+      "items": "cookie press",
+      "factor": 4
+     },
+     {
+      "items": "pineapple jam",
+      "factor": 2
+     },
+     {
+      "items": "pineapple tart moulds",
+      "factor": 2
+     },
+     {
+      "items": "cashew nuts",
+      "factor": 2
+     },
+     {
+      "items": "almond slices",
+      "factor": 2
+     },
+     {
+      "items": "chocolate rice",
+      "factor": 3
+     },
+     {
+      "items": "margarine",
+      "factor": 1.6
+     }
+    ]
+   },
+   "mid-autumn": {
+    "weeksBefore": 4,
+    "traffic": 1.1,
+    "uplift": [
+     {
+      "items": "white lotus paste (weighed)",
+      "factor": 4
+     },
+     {
+      "items": "red bean paste",
+      "factor": 2
+     },
+     {
+      "items": "mung bean paste",
+      "factor": 2
+     },
+     {
+      "items": "golden syrup",
+      "factor": 3
+     },
+     {
+      "items": "melon seeds",
+      "factor": 1.5
+     }
+    ]
+   },
+   "deepavali": {
+    "weeksBefore": 3,
+    "traffic": 1.12,
+    "uplift": [
+     {
+      "items": "ghee",
+      "factor": 3
+     },
+     {
+      "items": "rice flour",
+      "factor": 3
+     },
+     {
+      "items": "glutinous rice flour",
+      "factor": 1.5
+     },
+     {
+      "items": "white sesame",
+      "factor": 2.5
+     },
+     {
+      "items": "gel colours",
+      "factor": 1.5
+     }
+    ]
+   },
+   "christmas": {
+    "weeksBefore": 3,
+    "traffic": 1.15,
+    "uplift": [
+     {
+      "items": "whipping cream",
+      "factor": 2
+     },
+     {
+      "items": "cooking cream",
+      "factor": 1.5
+     },
+     {
+      "items": "cocoa powder",
+      "factor": 2
+     },
+     {
+      "items": "dark compound chocolate",
+      "factor": 1.8
+     },
+     {
+      "items": "candied fruit",
+      "factor": 3
+     },
+     {
+      "items": "cream cheese",
+      "factor": 1.5
+     },
+     {
+      "items": "raisins",
+      "factor": 2
+     },
+     {
+      "items": "walnuts",
+      "factor": 1.5
+     },
+     {
+      "items": "dried cranberries",
+      "factor": 2
+     }
+    ]
+   }
+  },
+  "closedDays": {
+   "cny": [
+    0,
+    1
+   ],
+   "raya": [
+    0
+   ]
+  },
+  "pairs": {
+   "tinBoard": {
+    "confidence": 0.45
+   },
+   "pipingNozzle": {
+    "bagsToNozzle": 0.5,
+    "nozzleToBags": 0.6
+   },
+   "tartJamCny": {
+    "confidence": 0.6
+   },
+   "earlySign": {
+    "confidence": 0.6,
+    "lastDays": 28
+   },
+   "tradeOnly": {
+    "confidence": 0.8,
+    "shorteningShare": 0.4
+   },
+   "rare": {
+    "receipts": 2
+   },
+   "fondant": {
+    "withA": 60,
+    "withBoth": 40
+   }
+  },
+  "intermittent": {
+   "dayChance": 0.15,
+   "variants": [
+    "Cake turntable",
+    "Offset spatula",
+    "Cooling rack",
+    "Digital kitchen scale"
+   ]
+  },
+  "trueZero": {
+   "tuesdayChance": 0.25,
+   "lastTuesdays": 8,
+   "salesInLast": 2
+  },
+  "stockOuts": [
+   {
+    "role": "cream",
+    "from": "2025-12-15",
+    "to": "2025-12-17"
+   },
+   {
+    "role": "cakeFlour",
+    "from": "2026-02-09",
+    "to": "2026-02-10"
+   },
+   {
+    "role": "tin8",
+    "from": "2026-05-11",
+    "to": "2026-05-14"
+   }
+  ],
+  "costs": {
+   "foodDriftPerMonth": 0.002,
+   "foodDriftSource": "assumption standing in for DOSM CPI 5-digit (not downloaded)",
+   "steps": [
+    {
+     "what": "butter +12%",
+     "from": "2025-07",
+     "factor": 1.12
+    },
+    {
+     "what": "chocolate and cocoa +20% (cocoa bean prices)",
+     "from": "2025-03",
+     "factor": 1.2
+    }
+   ],
+   "shelfLagMonths": 1
+  }
+ },
+ "prices": {
+  "calibrated": true,
+  "source": "Price levels from KPDN PriceCatcher (where its items cover the product); the rest assumed. Source: KPDN PriceCatcher via data.gov.my, CC BY 4.0.",
+  "anchors": [
+   {
+    "anchor": "flour",
+    "rmPerKg": 3.4,
+    "source": "KPDN PriceCatcher via data.gov.my (CC BY 4.0), pricecatcher_2026-11.csv: median of 11377 prices",
+    "items": [
+     "TEPUNG GANDUM CAP KUDA HIJAU (1kg, code 2036)",
+     "TEPUNG GANDUM NGP (BERBUNGKUS, CAP  FAIZA) (1kg, code 1870)",
+     "TEPUNG GANDUM NGP (BERBUNGKUS, CAP MUHIBAH) (1kg, code 1827)",
+     "TEPUNG GANDUM NGP (BERBUNGKUS, CAP SAUH) (1kg, code 917)"
+    ],
+    "observations": 11377
+   },
+   {
+    "anchor": "sugar",
+    "rmPerKg": 2.85,
+    "source": "KPDN PriceCatcher via data.gov.my (CC BY 4.0), pricecatcher_2026-11.csv: median of 12202 prices",
+    "items": [
+     "GULA PUTIH BERTAPIS HALUS (PELBAGAI JENAMA) (1kg, code 1590)",
+     "GULA PUTIH BERTAPIS KASAR (PELBAGAI JENAMA) (1kg, code 1589)"
+    ],
+    "observations": 12202
+   },
+   {
+    "anchor": "butter",
+    "rmPerKg": 68.72,
+    "source": "KPDN PriceCatcher via data.gov.my (CC BY 4.0), pricecatcher_2026-11.csv: median of 3326 prices",
+    "items": [
+     "MENTEGA ANCHOR (SALTED) (227g, code 1615)"
+    ],
+    "observations": 3326
+   },
+   {
+    "anchor": "margarine",
+    "rmPerKg": 20.63,
+    "source": "KPDN PriceCatcher via data.gov.my (CC BY 4.0), pricecatcher_2026-11.csv: median of 8905 prices",
+    "items": [
+     "MARJERIN DAISY (480 g, code 205)",
+     "MARJERIN PLANTA (480 g, code 206)"
+    ],
+    "observations": 8905
+   },
+   {
+    "anchor": "condensed",
+    "rmPerKg": 7.3,
+    "source": "KPDN PriceCatcher via data.gov.my (CC BY 4.0), pricecatcher_2026-11.csv: median of 14922 prices",
+    "items": [
+     "KRIMER MANIS BERVITAMIN CAP F&N (500 g, code 883)",
+     "KRIMER MANIS CAP GOLD COIN (500 g, code 884)",
+     "KRIMER MANIS PEKAT CAP SAJI (500 g, code 1953)"
+    ],
+    "observations": 14922
+   },
+   {
+    "anchor": "evaporated",
+    "rmPerKg": 7.5,
+    "source": "assumed (no matching PriceCatcher item with a weight unit in this file)",
+    "items": [],
+    "observations": 0
+   },
+   {
+    "anchor": "rice-flour",
+    "rmPerKg": 5,
+    "source": "assumed (no matching PriceCatcher item with a weight unit in this file)",
+    "items": [],
+    "observations": 0
+   },
+   {
+    "anchor": "corn-flour",
+    "rmPerKg": 9,
+    "source": "assumed (no matching PriceCatcher item with a weight unit in this file)",
+    "items": [],
+    "observations": 0
+   }
+  ],
+  "skippedItems": []
+ },
+ "chats": {
+  "files": [
+   "chats/WhatsApp Chat with SMP-Kilang Tepung Seri Jaya.txt",
+   "chats/WhatsApp Chat with SMP-Sejuk Dairy Supplies.txt",
+   "chats/telegram-SMP-Kakao-Prima-Trading/result.json",
+   "chats/WhatsApp Chat with SMP-Kotak Ceria Packaging.txt",
+   "chats/WhatsApp Chat with SMP-Alat Bakeri Global.txt",
+   "chats/WhatsApp Chat with SMP-Jem Nanas Mak Teh.txt"
+  ],
+  "note": "WhatsApp (iOS and Android) text exports and a Telegram Desktop result.json; line shapes from memory, not checked against a real export"
+ },
+ "groundTruth": [
+  {
+   "id": "pair.tin-board-8in",
+   "tickets": [
+    "10"
+   ],
+   "check": "8-inch round tin → 8-inch board is found, ranked in the top 3 by Wilson lower bound minus base rate, and survives Benjamini-Hochberg at 10%"
+  },
+  {
+   "id": "pair.piping-bags-nozzle",
+   "tickets": [
+    "10"
+   ],
+   "check": "Piping bags ↔ nozzle set is found in both directions"
+  },
+  {
+   "id": "pair.tart-mould-jam-cny",
+   "tickets": [
+    "10",
+    "15"
+   ],
+   "check": "Pineapple tart mould → pineapple jam is found as a CNY season rule and not as an all-year rule"
+  },
+  {
+   "id": "pair.lotus-cookie-jar-festival-only",
+   "tickets": [
+    "10"
+   ],
+   "check": "Lotus paste and cookie jars (both up in CNY weeks, independent within each week) are not shown: week-stratified CMH rejects them although pooled Fisher would show them"
+  },
+  {
+   "id": "pair.butter-sugar-base-rate",
+   "tickets": [
+    "10"
+   ],
+   "check": "Butter and caster sugar (high base rates, independent) are not at the top of any list once the base rate is subtracted"
+  },
+  {
+   "id": "pair.rare-vs-solid",
+   "tickets": [
+    "10"
+   ],
+   "check": "The pair seen on 2 of 2 receipts ranks below the pair seen on 40 of 60"
+  },
+  {
+   "id": "pair.chance-pairs",
+   "tickets": [
+    "10"
+   ],
+   "check": "Among the ~200 independent pairs listed, the share shown is at most the FDR expectation (repeat over 20 seeds: mean false share ≤ 10%)"
+  },
+  {
+   "id": "pair.trade-only",
+   "tickets": [
+    "10"
+   ],
+   "check": "Shortening → bread improver is absent from home-baker rules and present in the B2B (trade) rules"
+  },
+  {
+   "id": "pair.bundle-code",
+   "tickets": [
+    "10"
+   ],
+   "check": "The POS bundle code's two parts (RM 0.00 lines under the bundle line) are not reported as a discovery"
+  },
+  {
+   "id": "pair.early-sign",
+   "tickets": [
+    "10"
+   ],
+   "check": "Matcha → white compound chocolate, present only in the last 4 weeks, is labelled \"early sign\", not a rule"
+  },
+  {
+   "id": "demand.festival-uplift",
+   "tickets": [
+    "16"
+   ],
+   "check": "Computed per-item festival uplift matches the planted uplift × traffic within tolerance (hand-worked), after removing the trend"
+  },
+  {
+   "id": "demand.trend",
+   "tickets": [
+    "16"
+   ],
+   "check": "Computed growth matches the planted +8% a year within tolerance"
+  },
+  {
+   "id": "stock.shelf-life",
+   "tickets": [
+    "16"
+   ],
+   "check": "A festival order never exceeds what sells within the item's shelf life (butter 60 days)"
+  },
+  {
+   "id": "days.closed",
+   "tickets": [
+    "08"
+   ],
+   "check": "Closed days stay missing (not zero) in the demand history"
+  },
+  {
+   "id": "days.stock-out",
+   "tickets": [
+    "08"
+   ],
+   "check": "Stock-out days stay missing (not zero) for the item out of stock; its demand that day is not learnt as 0"
+  },
+  {
+   "id": "days.true-zero",
+   "tickets": [
+    "08"
+   ],
+   "check": "True zeros are zero: rose essence sold once on 2 of the last 8 Tuesdays → 0.25 a Tuesday"
+  },
+  {
+   "id": "days.intermittent-tools",
+   "tickets": [
+    "08"
+   ],
+   "check": "Tools selling 0-2 a week get a rate near the planted daily chance, not a daily forecast of 0 or 1"
+  },
+  {
+   "id": "import.decimal-lines",
+   "tickets": [
+    "09"
+   ],
+   "check": "Weighed-filling lines (0.25-2 kg) import and their receipts are not hidden"
+  },
+  {
+   "id": "import.refunds-and-voids",
+   "tickets": [
+    "09"
+   ],
+   "check": "Refund receipts and voided lines import; refunds net out against the original sale; voids net to zero"
+  },
+  {
+   "id": "import.trade-receipts",
+   "tickets": [
+    "09",
+    "10"
+   ],
+   "check": "Trade receipts are kept apart: those marked `trade` and the unmarked ones with more than 15 lines"
+  },
+  {
+   "id": "quotes.extraction",
+   "tickets": [
+    "06",
+    "09"
+   ],
+   "check": "Reading the Supplier chats extracts every true quote (item, pack, price, minimum, valid-until, source line): precision and recall against this list"
+  },
+  {
+   "id": "quotes.corrections",
+   "tickets": [
+    "06",
+    "09"
+   ],
+   "check": "A price corrected later in the thread is replaced by the correction, not kept as a second price"
+  },
+  {
+   "id": "quotes.over-baseline",
+   "tickets": [
+    "06"
+   ],
+   "check": "The quote 15% above the Supplier's own baseline is flagged"
+  },
+  {
+   "id": "calendar.festivals",
+   "tickets": [
+    "15"
+   ],
+   "check": "CNY and Mid-Autumn 2027 are computed as 6 Feb and 15 Sep; Raya, Haji and Deepavali come from the confirmed (gazetted) list"
+  }
+ ],
+ "credits": [
+  "Festival dates: gazetted list (BKPP) via reproductions; CNY and Mid-Autumn computed (research note section 5)",
+  "Source: KPDN PriceCatcher via data.gov.my, CC BY 4.0"
+ ],
+ "replaceWith": "The shop's own POS export, catalogue and Supplier chats replace these files; sample rows are never mixed with the shop's (app/README.md, \"Sample shop\")."
+}

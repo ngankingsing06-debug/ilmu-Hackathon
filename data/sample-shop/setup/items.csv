@@ -1,0 +1,24 @@
+product,unit,pack_size,supplier,supplier_names,supplier_code,units_per_pack,pack_label,contract,needs_expiry,shelf_days,safety_stock
+SMP-Mawar Cake flour 1 kg,pcs,12,SMP-Kilang Tepung Seri Jaya,tepung kek mawar 1kg,SMP-0001,12,carton 12 × 1 kg,no,yes,270,0
+SMP-Mawar Bread flour 1 kg,pcs,12,SMP-Kilang Tepung Seri Jaya,tepung roti mawar 1kg|tepung roti,SMP-0002,12,carton 12 × 1 kg,no,yes,270,0
+SMP-Bintang Gandum Plain flour 25 kg sack,pcs,1,SMP-Kilang Tepung Seri Jaya,tepung gandum bintang gandum karung 25kg|tepung gandum bintang gandum,SMP-0007,1,sack 25 kg,no,yes,270,0
+SMP-Bintang Gandum Rice flour 500 g,pcs,20,SMP-Kilang Tepung Seri Jaya,tepung beras 500g,SMP-0012,20,carton 20 × 500 g,no,yes,365,0
+SMP-Manis Jaya Caster sugar 1 kg,pcs,20,SMP-Kilang Tepung Seri Jaya,gula kastor manis jaya 1kg|gula kastor 1kg,SMP-0018,20,bale 20 × 1 kg,no,yes,720,0
+SMP-Lembu Emas Unsalted butter 250 g,pcs,40,SMP-Sejuk Dairy Supplies,lembu emas unsalted 250g|butter unsalted 250g|butter,SMP-0028,40,carton 40 × 250 g,no,yes,60,0
+SMP-Susu Sejuk Whipping cream 1 L,pcs,12,SMP-Sejuk Dairy Supplies,whipping cream 1l,SMP-0039,12,carton 12 × 1 L,no,yes,90,0
+SMP-Susu Sejuk Cream cheese block 1 kg,pcs,12,SMP-Sejuk Dairy Supplies,cream cheese block 1kg,SMP-0042,12,carton 12 × 1 kg,no,yes,120,0
+SMP-Kakao Mas Cocoa powder 500 g,pcs,20,SMP-Kakao Prima Trading,cocoa powder 500g,SMP-0049,20,carton 20 × 500 g,no,yes,540,0
+SMP-Kakao Mas Cocoa powder 1 kg,pcs,12,SMP-Kakao Prima Trading,cocoa powder 1kg,SMP-0050,12,carton 12 × 1 kg,no,yes,540,0
+SMP-Kakao Mas Dark compound chocolate 1 kg,pcs,10,SMP-Kakao Prima Trading,dark compound 1kg,SMP-0051,10,carton 10 × 1 kg,no,yes,365,0
+SMP-Mak Teh Pineapple jam (weighed) per kg,kg,5,SMP-Jem Nanas Mak Teh,jem nanas,SMP-0063,5,tub 5 kg,no,yes,60,0
+SMP-Mak Teh Pineapple jam 500 g tub,pcs,24,SMP-Jem Nanas Mak Teh,jem nanas 500g,SMP-0064,24,carton 24 × 500 g,no,yes,60,0
+SMP-Mak Teh White lotus paste (weighed) per kg,kg,5,SMP-Jem Nanas Mak Teh,pes teratai putih,SMP-0065,5,tub 5 kg,no,yes,45,0
+SMP-Mak Teh Lotus paste 500 g tub,pcs,24,SMP-Jem Nanas Mak Teh,pes teratai 500g,SMP-0066,24,carton 24 × 500 g,no,yes,45,0
+SMP-Dapur Ayu Pineapple tart mould 1 pc,pcs,12,SMP-Alat Bakeri Global,pineapple tart mould|黄梨挞模,SMP-0110,12,box of 12,no,no,,0
+SMP-Dapur Ayu Cookie press 1 pc,pcs,6,SMP-Alat Bakeri Global,cookie press|饼干枪,SMP-0112,6,box of 6,no,no,,0
+SMP-Dapur Ayu Round cake tin 8-inch,pcs,24,SMP-Alat Bakeri Global,8inch round tin|8寸圆模,SMP-0133,24,carton of 24,no,no,,0
+SMP-Ceria Cake board round 8-inch,pcs,50,SMP-Kotak Ceria Packaging,8寸蛋糕底板,SMP-0144,50,pack of 50,no,no,,0
+SMP-Ceria Cake box 8-inch,pcs,50,SMP-Kotak Ceria Packaging,8寸蛋糕盒,SMP-0148,50,bundle of 50,no,no,,0
+SMP-Ceria Cookie jar 500 ml,pcs,48,SMP-Kotak Ceria Packaging,饼干罐 500ml|饼干罐,SMP-0154,48,carton 48 × 500 ml,no,no,,0
+SMP-Ceria Cookie jar 1 L,pcs,48,SMP-Kotak Ceria Packaging,饼干罐 1l|饼干罐,SMP-0155,48,carton 48 × 1 L,no,no,,0
+SMP-Ceria Mooncake box 4 pcs,pcs,100,SMP-Kotak Ceria Packaging,月饼盒 4个装,SMP-0156,100,carton of 100,no,no,,0

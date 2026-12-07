@@ -1,0 +1,6824 @@
+{
+ "label": "Sample data: a generated baking-supplies shop, not a real one",
+ "seed": 20261205,
+ "items": [
+  {
+   "id": "pair.tin-board-8in",
+   "tickets": [
+    "10"
+   ],
+   "check": "8-inch round tin → 8-inch board is found, ranked in the top 3 by Wilson lower bound minus base rate, and survives Benjamini-Hochberg at 10%",
+   "planted": {
+    "a": {
+     "sku": "SMP-0133",
+     "product": "SMP-Dapur Ayu Round cake tin 8-inch"
+    },
+    "b": {
+     "sku": "SMP-0144",
+     "product": "SMP-Ceria Cake board round 8-inch"
+    },
+    "confidenceOnHomeReceipts": 0.45,
+    "boardOwnChanceOnHomeReceipts": 0.0214,
+    "allYear": true
+   },
+   "observed": {
+    "receipts": 39325,
+    "a": 703,
+    "b": 1064,
+    "both": 291,
+    "confidence": 0.4139,
+    "baseRateB": 0.0271,
+    "lift": 15.299
+   }
+  },
+  {
+   "id": "pair.piping-bags-nozzle",
+   "tickets": [
+    "10"
+   ],
+   "check": "Piping bags ↔ nozzle set is found in both directions",
+   "planted": {
+    "a": {
+     "sku": "SMP-0119",
+     "product": "SMP-Dapur Ayu Piping bags 100 pcs"
+    },
+    "b": {
+     "sku": "SMP-0120",
+     "product": "SMP-Dapur Ayu Nozzle set 24 pcs"
+    },
+    "bagsToNozzle": 0.5,
+    "nozzleToBags": 0.6
+   },
+   "observed": {
+    "bagsToNozzle": {
+     "receipts": 39325,
+     "a": 909,
+     "b": 728,
+     "both": 541,
+     "confidence": 0.5952,
+     "baseRateB": 0.0185,
+     "lift": 32.149
+    },
+    "nozzleToBags": {
+     "receipts": 39325,
+     "a": 728,
+     "b": 909,
+     "both": 541,
+     "confidence": 0.7431,
+     "baseRateB": 0.0231,
+     "lift": 32.149
+    }
+   }
+  },
+  {
+   "id": "pair.tart-mould-jam-cny",
+   "tickets": [
+    "10",
+    "15"
+   ],
+   "check": "Pineapple tart mould → pineapple jam is found as a CNY season rule and not as an all-year rule",
+   "planted": {
+    "a": {
+     "sku": "SMP-0110",
+     "product": "SMP-Dapur Ayu Pineapple tart mould 1 pc"
+    },
+    "b": {
+     "sku": "SMP-0064",
+     "product": "SMP-Mak Teh Pineapple jam 500 g tub"
+    },
+    "confidenceInCnyWindows": 0.6,
+    "outsideCny": "independent",
+    "cnyWindows": [
+     {
+      "festival": "cny",
+      "day1": "2024-02-10",
+      "from": "2023-12-30",
+      "to": "2024-02-09"
+     },
+     {
+      "festival": "cny",
+      "day1": "2025-01-29",
+      "from": "2024-12-18",
+      "to": "2025-01-28"
+     },
+     {
+      "festival": "cny",
+      "day1": "2026-02-17",
+      "from": "2026-01-06",
+      "to": "2026-02-16"
+     },
+     {
+      "festival": "cny",
+      "day1": "2027-02-06",
+      "from": "2026-12-26",
+      "to": "2027-02-05"
+     }
+    ]
+   },
+   "observed": {
+    "inCnyWindows": {
+     "receipts": 5547,
+     "a": 89,
+     "b": 336,
+     "both": 58,
+     "confidence": 0.6517,
+     "baseRateB": 0.0606,
+     "lift": 10.759
+    },
+    "outsideCnyWindows": {
+     "receipts": 33778,
+     "a": 132,
+     "b": 489,
+     "both": 2,
+     "confidence": 0.0152,
+     "baseRateB": 0.0145,
+     "lift": 1.047
+    },
+    "allYear": {
+     "receipts": 39325,
+     "a": 221,
+     "b": 825,
+     "both": 60,
+     "confidence": 0.2715,
+     "baseRateB": 0.021,
+     "lift": 12.941
+    }
+   }
+  },
+  {
+   "id": "pair.lotus-cookie-jar-festival-only",
+   "tickets": [
+    "10"
+   ],
+   "check": "Lotus paste and cookie jars (both up in CNY weeks, independent within each week) are not shown: week-stratified CMH rejects them although pooled Fisher would show them",
+   "planted": {
+    "a": {
+     "sku": "SMP-0066",
+     "product": "SMP-Mak Teh Lotus paste 500 g tub"
+    },
+    "b": {
+     "sku": "SMP-0154",
+     "product": "SMP-Ceria Cookie jar 500 ml"
+    },
+    "withinDay": "independent draws",
+    "sharedWeeks": "CNY windows: both uplifted there (factors in demand.festival-uplift)"
+   },
+   "observed": {
+    "pooled": {
+     "receipts": 39325,
+     "a": 650,
+     "b": 858,
+     "both": 24,
+     "confidence": 0.0369,
+     "baseRateB": 0.0218,
+     "lift": 1.692
+    },
+    "inCnyWindows": {
+     "receipts": 5547,
+     "a": 282,
+     "b": 416,
+     "both": 22,
+     "confidence": 0.078,
+     "baseRateB": 0.075,
+     "lift": 1.04
+    },
+    "outsideCnyWindows": {
+     "receipts": 33778,
+     "a": 368,
+     "b": 442,
+     "both": 2,
+     "confidence": 0.0054,
+     "baseRateB": 0.0131,
+     "lift": 0.415
+    }
+   }
+  },
+  {
+   "id": "pair.butter-sugar-base-rate",
+   "tickets": [
+    "10"
+   ],
+   "check": "Butter and caster sugar (high base rates, independent) are not at the top of any list once the base rate is subtracted",
+   "planted": {
+    "a": {
+     "sku": "SMP-0028",
+     "product": "SMP-Lembu Emas Unsalted butter 250 g"
+    },
+    "b": {
+     "sku": "SMP-0018",
+     "product": "SMP-Manis Jaya Caster sugar 1 kg"
+    },
+    "chanceA": 0.18,
+    "chanceB": 0.16,
+    "relation": "independent"
+   },
+   "observed": {
+    "receipts": 39325,
+    "a": 7413,
+    "b": 5745,
+    "both": 1062,
+    "confidence": 0.1433,
+    "baseRateB": 0.1461,
+    "lift": 0.981
+   }
+  },
+  {
+   "id": "pair.rare-vs-solid",
+   "tickets": [
+    "10"
+   ],
+   "check": "The pair seen on 2 of 2 receipts ranks below the pair seen on 40 of 60",
+   "planted": {
+    "rare": {
+     "a": {
+      "sku": "SMP-0062",
+      "product": "SMP-Pelangi Edible gold leaf 10 sheets"
+     },
+     "b": {
+      "sku": "SMP-0131",
+      "product": "SMP-Dapur Ayu Gold dust brush 1 pc"
+     },
+     "receiptsWithBoth": 2,
+     "receiptsWithA": 2
+    },
+    "solid": {
+     "a": {
+      "sku": "SMP-0061",
+      "product": "SMP-Pelangi Fondant white 1 kg"
+     },
+     "b": {
+      "sku": "SMP-0130",
+      "product": "SMP-Dapur Ayu Fondant smoother 1 pc"
+     },
+     "receiptsWithA": 60,
+     "receiptsWithBoth": 40
+    }
+   },
+   "observed": {
+    "rare": {
+     "receipts": 39325,
+     "a": 2,
+     "b": 2,
+     "both": 2,
+     "confidence": 1,
+     "baseRateB": 0.0001,
+     "lift": 19662.5
+    },
+    "solid": {
+     "receipts": 39325,
+     "a": 60,
+     "b": 40,
+     "both": 40,
+     "confidence": 0.6667,
+     "baseRateB": 0.001,
+     "lift": 655.417
+    }
+   }
+  },
+  {
+   "id": "pair.chance-pairs",
+   "tickets": [
+    "10"
+   ],
+   "check": "Among the ~200 independent pairs listed, the share shown is at most the FDR expectation (repeat over 20 seeds: mean false share ≤ 10%)",
+   "planted": {
+    "pairs": [
+     [
+      "SMP-0005",
+      "SMP-0017"
+     ],
+     [
+      "SMP-0047",
+      "SMP-0058"
+     ],
+     [
+      "SMP-0002",
+      "SMP-0069"
+     ],
+     [
+      "SMP-0020",
+      "SMP-0038"
+     ],
+     [
+      "SMP-0088",
+      "SMP-0158"
+     ],
+     [
+      "SMP-0022",
+      "SMP-0087"
+     ],
+     [
+      "SMP-0010",
+      "SMP-0069"
+     ],
+     [
+      "SMP-0010",
+      "SMP-0095"
+     ],
+     [
+      "SMP-0008",
+      "SMP-0147"
+     ],
+     [
+      "SMP-0002",
+      "SMP-0023"
+     ],
+     [
+      "SMP-0005",
+      "SMP-0046"
+     ],
+     [
+      "SMP-0056",
+      "SMP-0058"
+     ],
+     [
+      "SMP-0088",
+      "SMP-0148"
+     ],
+     [
+      "SMP-0009",
+      "SMP-0097"
+     ],
+     [
+      "SMP-0008",
+      "SMP-0086"
+     ],
+     [
+      "SMP-0019",
+      "SMP-0046"
+     ],
+     [
+      "SMP-0147",
+      "SMP-0159"
+     ],
+     [
+      "SMP-0022",
+      "SMP-0088"
+     ],
+     [
+      "SMP-0011",
+      "SMP-0151"
+     ],
+     [
+      "SMP-0003",
+      "SMP-0045"
+     ],
+     [
+      "SMP-0017",
+      "SMP-0149"
+     ],
+     [
+      "SMP-0046",
+      "SMP-0058"
+     ],
+     [
+      "SMP-0045",
+      "SMP-0150"
+     ],
+     [
+      "SMP-0016",
+      "SMP-0019"
+     ],
+     [
+      "SMP-0044",
+      "SMP-0158"
+     ],
+     [
+      "SMP-0151",
+      "SMP-0158"
+     ],
+     [
+      "SMP-0047",
+      "SMP-0159"
+     ],
+     [
+      "SMP-0024",
+      "SMP-0151"
+     ],
+     [
+      "SMP-0006",
+      "SMP-0008"
+     ],
+     [
+      "SMP-0024",
+      "SMP-0099"
+     ],
+     [
+      "SMP-0005",
+      "SMP-0084"
+     ],
+     [
+      "SMP-0016",
+      "SMP-0086"
+     ],
+     [
+      "SMP-0058",
+      "SMP-0143"
+     ],
+     [
+      "SMP-0055",
+      "SMP-0058"
+     ],
+     [
+      "SMP-0011",
+      "SMP-0016"
+     ],
+     [
+      "SMP-0008",
+      "SMP-0023"
+     ],
+     [
+      "SMP-0086",
+      "SMP-0087"
+     ],
+     [
+      "SMP-0159",
+      "SMP-0160"
+     ],
+     [
+      "SMP-0006",
+      "SMP-0017"
+     ],
+     [
+      "SMP-0074",
+      "SMP-0099"
+     ],
+     [
+      "SMP-0011",
+      "SMP-0145"
+     ],
+     [
+      "SMP-0004",
+      "SMP-0022"
+     ],
+     [
+      "SMP-0021",
+      "SMP-0056"
+     ],
+     [
+      "SMP-0037",
+      "SMP-0086"
+     ],
+     [
+      "SMP-0002",
+      "SMP-0158"
+     ],
+     [
+      "SMP-0010",
+      "SMP-0023"
+     ],
+     [
+      "SMP-0005",
+      "SMP-0147"
+     ],
+     [
+      "SMP-0069",
+      "SMP-0143"
+     ],
+     [
+      "SMP-0069",
+      "SMP-0099"
+     ],
+     [
+      "SMP-0045",
+      "SMP-0145"
+     ],
+     [
+      "SMP-0024",
+      "SMP-0069"
+     ],
+     [
+      "SMP-0016",
+      "SMP-0099"
+     ],
+     [
+      "SMP-0146",
+      "SMP-0147"
+     ],
+     [
+      "SMP-0010",
+      "SMP-0147"
+     ],
+     [
+      "SMP-0023",
+      "SMP-0097"
+     ],
+     [
+      "SMP-0055",
+      "SMP-0084"
+     ],
+     [
+      "SMP-0011",
+      "SMP-0095"
+     ],
+     [
+      "SMP-0095",
+      "SMP-0160"
+     ],
+     [
+      "SMP-0046",
+      "SMP-0150"
+     ],
+     [
+      "SMP-0089",
+      "SMP-0147"
+     ],
+     [
+      "SMP-0045",
+      "SMP-0047"
+     ],
+     [
+      "SMP-0022",
+      "SMP-0054"
+     ],
+     [
+      "SMP-0017",
+      "SMP-0044"
+     ],
+     [
+      "SMP-0020",
+      "SMP-0047"
+     ],
+     [
+      "SMP-0022",
+      "SMP-0097"
+     ],
+     [
+      "SMP-0038",
+      "SMP-0095"
+     ],
+     [
+      "SMP-0017",
+      "SMP-0088"
+     ],
+     [
+      "SMP-0006",
+      "SMP-0044"
+     ],
+     [
+      "SMP-0011",
+      "SMP-0019"
+     ],
+     [
+      "SMP-0022",
+      "SMP-0024"
+     ],
+     [
+      "SMP-0010",
+      "SMP-0160"
+     ],
+     [
+      "SMP-0024",
+      "SMP-0087"
+     ],
+     [
+      "SMP-0086",
+      "SMP-0095"
+     ],
+     [
+      "SMP-0009",
+      "SMP-0016"
+     ],
+     [
+      "SMP-0003",
+      "SMP-0085"
+     ],
+     [
+      "SMP-0055",
+      "SMP-0088"
+     ],
+     [
+      "SMP-0056",
+      "SMP-0070"
+     ],
+     [
+      "SMP-0020",
+      "SMP-0069"
+     ],
+     [
+      "SMP-0044",
+      "SMP-0146"
+     ],
+     [
+      "SMP-0023",
+      "SMP-0087"
+     ],
+     [
+      "SMP-0038",
+      "SMP-0047"
+     ],
+     [
+      "SMP-0016",
+      "SMP-0038"
+     ],
+     [
+      "SMP-0054",
+      "SMP-0086"
+     ],
+     [
+      "SMP-0017",
+      "SMP-0055"
+     ],
+     [
+      "SMP-0046",
+      "SMP-0147"
+     ],
+     [
+      "SMP-0010",
+      "SMP-0152"
+     ],
+     [
+      "SMP-0022",
+      "SMP-0099"
+     ],
+     [
+      "SMP-0008",
+      "SMP-0151"
+     ],
+     [
+      "SMP-0087",
+      "SMP-0095"
+     ],
+     [
+      "SMP-0055",
+      "SMP-0069"
+     ],
+     [
+      "SMP-0055",
+      "SMP-0147"
+     ],
+     [
+      "SMP-0070",
+      "SMP-0089"
+     ],
+     [
+      "SMP-0055",
+      "SMP-0145"
+     ],
+     [
+      "SMP-0016",
+      "SMP-0045"
+     ],
+     [
+      "SMP-0005",
+      "SMP-0052"
+     ],
+     [
+      "SMP-0147",
+      "SMP-0149"
+     ],
+     [
+      "SMP-0009",
+      "SMP-0160"
+     ],
+     [
+      "SMP-0019",
+      "SMP-0074"
+     ],
+     [
+      "SMP-0004",
+      "SMP-0023"
+     ],
+     [
+      "SMP-0010",
+      "SMP-0019"
+     ],
+     [
+      "SMP-0037",
+      "SMP-0158"
+     ],
+     [
+      "SMP-0006",
+      "SMP-0056"
+     ],
+     [
+      "SMP-0019",
+      "SMP-0044"
+     ],
+     [
+      "SMP-0004",
+      "SMP-0011"
+     ],
+     [
+      "SMP-0046",
+      "SMP-0097"
+     ],
+     [
+      "SMP-0010",
+      "SMP-0145"
+     ],
+     [
+      "SMP-0070",
+      "SMP-0146"
+     ],
+     [
+      "SMP-0022",
+      "SMP-0151"
+     ],
+     [
+      "SMP-0006",
+      "SMP-0146"
+     ],
+     [
+      "SMP-0008",
+      "SMP-0085"
+     ],
+     [
+      "SMP-0046",
+      "SMP-0151"
+     ],
+     [
+      "SMP-0052",
+      "SMP-0143"
+     ],
+     [
+      "SMP-0047",
+      "SMP-0160"
+     ],
+     [
+      "SMP-0150",
+      "SMP-0151"
+     ],
+     [
+      "SMP-0002",
+      "SMP-0009"
+     ],
+     [
+      "SMP-0085",
+      "SMP-0158"
+     ],
+     [
+      "SMP-0011",
+      "SMP-0052"
+     ],
+     [
+      "SMP-0024",
+      "SMP-0084"
+     ],
+     [
+      "SMP-0056",
+      "SMP-0149"
+     ],
+     [
+      "SMP-0011",
+      "SMP-0146"
+     ],
+     [
+      "SMP-0006",
+      "SMP-0045"
+     ],
+     [
+      "SMP-0016",
+      "SMP-0017"
+     ],
+     [
+      "SMP-0048",
+      "SMP-0095"
+     ],
+     [
+      "SMP-0045",
+      "SMP-0052"
+     ],
+     [
+      "SMP-0005",
+      "SMP-0009"
+     ],
+     [
+      "SMP-0046",
+      "SMP-0146"
+     ],
+     [
+      "SMP-0009",
+      "SMP-0024"
+     ],
+     [
+      "SMP-0047",
+      "SMP-0048"
+     ],
+     [
+      "SMP-0010",
+      "SMP-0146"
+     ],
+     [
+      "SMP-0009",
+      "SMP-0145"
+     ],
+     [
+      "SMP-0005",
+      "SMP-0097"
+     ],
+     [
+      "SMP-0056",
+      "SMP-0074"
+     ],
+     [
+      "SMP-0047",
+      "SMP-0089"
+     ],
+     [
+      "SMP-0069",
+      "SMP-0087"
+     ],
+     [
+      "SMP-0008",
+      "SMP-0048"
+     ],
+     [
+      "SMP-0008",
+      "SMP-0056"
+     ],
+     [
+      "SMP-0021",
+      "SMP-0097"
+     ],
+     [
+      "SMP-0023",
+      "SMP-0160"
+     ],
+     [
+      "SMP-0084",
+      "SMP-0097"
+     ],
+     [
+      "SMP-0088",
+      "SMP-0143"
+     ],
+     [
+      "SMP-0024",
+      "SMP-0052"
+     ],
+     [
+      "SMP-0023",
+      "SMP-0058"
+     ],
+     [
+      "SMP-0070",
+      "SMP-0087"
+     ],
+     [
+      "SMP-0017",
+      "SMP-0054"
+     ],
+     [
+      "SMP-0045",
+      "SMP-0069"
+     ],
+     [
+      "SMP-0047",
+      "SMP-0087"
+     ],
+     [
+      "SMP-0056",
+      "SMP-0148"
+     ],
+     [
+      "SMP-0054",
+      "SMP-0097"
+     ],
+     [
+      "SMP-0022",
+      "SMP-0158"
+     ],
+     [
+      "SMP-0087",
+      "SMP-0088"
+     ],
+     [
+      "SMP-0069",
+      "SMP-0084"
+     ],
+     [
+      "SMP-0003",
+      "SMP-0019"
+     ],
+     [
+      "SMP-0009",
+      "SMP-0095"
+     ],
+     [
+      "SMP-0002",
+      "SMP-0148"
+     ],
+     [
+      "SMP-0002",
+      "SMP-0003"
+     ],
+     [
+      "SMP-0045",
+      "SMP-0159"
+     ],
+     [
+      "SMP-0056",
+      "SMP-0097"
+     ],
+     [
+      "SMP-0085",
+      "SMP-0086"
+     ],
+     [
+      "SMP-0002",
+      "SMP-0152"
+     ],
+     [
+      "SMP-0095",
+      "SMP-0158"
+     ],
+     [
+      "SMP-0006",
+      "SMP-0085"
+     ],
+     [
+      "SMP-0023",
+      "SMP-0159"
+     ],
+     [
+      "SMP-0052",
+      "SMP-0089"
+     ],
+     [
+      "SMP-0020",
+      "SMP-0150"
+     ],
+     [
+      "SMP-0044",
+      "SMP-0143"
+     ],
+     [
+      "SMP-0006",
+      "SMP-0070"
+     ],
+     [
+      "SMP-0056",
+      "SMP-0084"
+     ],
+     [
+      "SMP-0021",
+      "SMP-0045"
+     ],
+     [
+      "SMP-0054",
+      "SMP-0159"
+     ],
+     [
+      "SMP-0003",
+      "SMP-0004"
+     ],
+     [
+      "SMP-0017",
+      "SMP-0074"
+     ],
+     [
+      "SMP-0085",
+      "SMP-0145"
+     ],
+     [
+      "SMP-0086",
+      "SMP-0149"
+     ],
+     [
+      "SMP-0020",
+      "SMP-0085"
+     ],
+     [
+      "SMP-0046",
+      "SMP-0095"
+     ],
+     [
+      "SMP-0056",
+      "SMP-0069"
+     ],
+     [
+      "SMP-0086",
+      "SMP-0088"
+     ],
+     [
+      "SMP-0145",
+      "SMP-0160"
+     ],
+     [
+      "SMP-0003",
+      "SMP-0152"
+     ],
+     [
+      "SMP-0017",
+      "SMP-0070"
+     ],
+     [
+      "SMP-0145",
+      "SMP-0152"
+     ],
+     [
+      "SMP-0017",
+      "SMP-0150"
+     ],
+     [
+      "SMP-0022",
+      "SMP-0048"
+     ],
+     [
+      "SMP-0143",
+      "SMP-0145"
+     ],
+     [
+      "SMP-0054",
+      "SMP-0145"
+     ],
+     [
+      "SMP-0024",
+      "SMP-0149"
+     ],
+     [
+      "SMP-0074",
+      "SMP-0084"
+     ],
+     [
+      "SMP-0019",
+      "SMP-0038"
+     ],
+     [
+      "SMP-0006",
+      "SMP-0023"
+     ],
+     [
+      "SMP-0005",
+      "SMP-0037"
+     ],
+     [
+      "SMP-0052",
+      "SMP-0151"
+     ],
+     [
+      "SMP-0017",
+      "SMP-0047"
+     ],
+     [
+      "SMP-0023",
+      "SMP-0099"
+     ],
+     [
+      "SMP-0020",
+      "SMP-0022"
+     ],
+     [
+      "SMP-0022",
+      "SMP-0058"
+     ],
+     [
+      "SMP-0019",
+      "SMP-0150"
+     ],
+     [
+      "SMP-0022",
+      "SMP-0038"
+     ],
+     [
+      "SMP-0006",
+      "SMP-0022"
+     ],
+     [
+      "SMP-0069",
+      "SMP-0146"
+     ],
+     [
+      "SMP-0020",
+      "SMP-0088"
+     ]
+    ],
+    "relation": "independent draws, no festival uplift"
+   },
+   "observed": {
+    "lifts": [
+     0.873,
+     0.595,
+     0.882,
+     1.002,
+     0.893,
+     0.973,
+     1.394,
+     0.848,
+     0.674,
+     0.962,
+     0.885,
+     1.182,
+     1.654,
+     0.701,
+     1.443,
+     1.169,
+     0.858,
+     0.934,
+     1.488,
+     0.969,
+     0.796,
+     0.725,
+     1.003,
+     1.077,
+     0.75,
+     0.747,
+     1.192,
+     1.038,
+     0.962,
+     1.091,
+     0.775,
+     1.461,
+     1.929,
+     1.191,
+     1.016,
+     0.853,
+     1.183,
+     0.635,
+     1.144,
+     0.737,
+     0.822,
+     1.107,
+     0.797,
+     1.87,
+     1.142,
+     0.978,
+     0.949,
+     1.451,
+     1.257,
+     1.087,
+     1.302,
+     1.505,
+     0.837,
+     0.971,
+     1.359,
+     0.699,
+     1.136,
+     1.15,
+     0.415,
+     0.748,
+     0.512,
+     1.211,
+     1.007,
+     0.81,
+     0.772,
+     1.545,
+     1.167,
+     0.891,
+     0.801,
+     0.911,
+     0.809,
+     1.832,
+     1.167,
+     0.902,
+     0.835,
+     1.047,
+     1.741,
+     1.574,
+     1.443,
+     0.877,
+     1.053,
+     0.967,
+     0.7,
+     0.968,
+     0.814,
+     1.885,
+     0.386,
+     1.234,
+     1.39,
+     0.791,
+     1.102,
+     1.346,
+     1.117,
+     0.914,
+     1.275,
+     1.587,
+     1.221,
+     1.108,
+     1.1,
+     1.307,
+     1.371,
+     1.141,
+     1.029,
+     0.837,
+     0.494,
+     1.074,
+     1.569,
+     0.992,
+     0.514,
+     0.982,
+     0.776,
+     1.096,
+     0.866,
+     0.583,
+     1.014,
+     0.665,
+     0.538,
+     0.691,
+     0.281,
+     1.247,
+     0.86,
+     0.799,
+     1.26,
+     0.782,
+     0.933,
+     0.91,
+     0.799,
+     1.203,
+     0.543,
+     0.76,
+     1.087,
+     0,
+     1.091,
+     1.238,
+     0.727,
+     1.003,
+     0.869,
+     1.116,
+     0.865,
+     0.865,
+     1.574,
+     1.151,
+     0.298,
+     0.918,
+     1.199,
+     1.52,
+     0.599,
+     1.713,
+     1.109,
+     0.832,
+     1.194,
+     1.084,
+     0.42,
+     1.057,
+     1.024,
+     1.464,
+     0.676,
+     0.892,
+     1.059,
+     0.912,
+     1.025,
+     0.905,
+     0.649,
+     0.938,
+     0.726,
+     0.969,
+     0.589,
+     1.048,
+     1.647,
+     1.121,
+     1.033,
+     1.105,
+     0.607,
+     1.159,
+     0.889,
+     0.667,
+     1.397,
+     1.226,
+     1.054,
+     1.314,
+     0.918,
+     0.895,
+     1.56,
+     2.236,
+     1.156,
+     1.319,
+     0.84,
+     0.544,
+     1.025,
+     0.926,
+     0.826,
+     0.913,
+     0.864,
+     1.147,
+     1.618,
+     1.28,
+     1.366,
+     0.843,
+     1.002,
+     0.847
+    ]
+   }
+  },
+  {
+   "id": "pair.trade-only",
+   "tickets": [
+    "10"
+   ],
+   "check": "Shortening → bread improver is absent from home-baker rules and present in the B2B (trade) rules",
+   "planted": {
+    "a": {
+     "sku": "SMP-0036",
+     "product": "SMP-Mentari Shortening 1 kg"
+    },
+    "b": {
+     "sku": "SMP-0093",
+     "product": "SMP-Ragi Mas Bread improver 500 g"
+    },
+    "confidenceOnTradeReceipts": 0.8,
+    "onRetailReceipts": "independent"
+   },
+   "observed": {
+    "trade": {
+     "receipts": 1445,
+     "a": 657,
+     "b": 589,
+     "both": 537,
+     "confidence": 0.8174,
+     "baseRateB": 0.4076,
+     "lift": 2.005
+    },
+    "retail": {
+     "receipts": 39325,
+     "a": 485,
+     "b": 189,
+     "both": 3,
+     "confidence": 0.0062,
+     "baseRateB": 0.0048,
+     "lift": 1.287
+    }
+   }
+  },
+  {
+   "id": "pair.bundle-code",
+   "tickets": [
+    "10"
+   ],
+   "check": "The POS bundle code's two parts (RM 0.00 lines under the bundle line) are not reported as a discovery",
+   "planted": {
+    "bundle": {
+     "sku": "SMP-0163",
+     "product": "SMP-BND Kuih Bangkit Set (mould + tapioca 1 kg) set"
+    },
+    "parts": [
+     {
+      "sku": "SMP-0113",
+      "product": "SMP-Dapur Ayu Kuih bangkit mould 1 pc"
+     },
+     {
+      "sku": "SMP-0015",
+      "product": "SMP-Bintang Gandum Tapioca starch 1 kg"
+     }
+    ],
+    "partsPrice": 0
+   },
+   "observed": {
+    "bundleReceipts": 49,
+    "withBothParts": 49
+   }
+  },
+  {
+   "id": "pair.early-sign",
+   "tickets": [
+    "10"
+   ],
+   "check": "Matcha → white compound chocolate, present only in the last 4 weeks, is labelled \"early sign\", not a rule",
+   "planted": {
+    "a": {
+     "sku": "SMP-0060",
+     "product": "SMP-Daun Hijau Matcha powder 100 g"
+    },
+    "b": {
+     "sku": "SMP-0053",
+     "product": "SMP-Kakao Mas White compound chocolate 1 kg"
+    },
+    "from": "2026-11-07",
+    "to": "2026-12-04",
+    "confidence": 0.6
+   },
+   "observed": {
+    "before": {
+     "receipts": 37951,
+     "a": 338,
+     "b": 506,
+     "both": 7,
+     "confidence": 0.0207,
+     "baseRateB": 0.0133,
+     "lift": 1.553
+    },
+    "lastWeeks": {
+     "receipts": 1374,
+     "a": 10,
+     "b": 27,
+     "both": 5,
+     "confidence": 0.5,
+     "baseRateB": 0.0197,
+     "lift": 25.444
+    }
+   }
+  },
+  {
+   "id": "demand.festival-uplift",
+   "tickets": [
+    "16"
+   ],
+   "check": "Computed per-item festival uplift matches the planted uplift × traffic within tolerance (hand-worked), after removing the trend",
+   "planted": {
+    "rule": "expected units = base × weekday × trend × traffic × uplift; overlapping windows take the largest uplift and traffic",
+    "windows": {
+     "cny": {
+      "weeksBefore": 6,
+      "traffic": 1.35
+     },
+     "raya": {
+      "weeksBefore": 4,
+      "traffic": 1.3
+     },
+     "mid-autumn": {
+      "weeksBefore": 4,
+      "traffic": 1.1
+     },
+     "deepavali": {
+      "weeksBefore": 3,
+      "traffic": 1.12
+     },
+     "christmas": {
+      "weeksBefore": 3,
+      "traffic": 1.15
+     }
+    },
+    "items": [
+     {
+      "sku": "SMP-0012",
+      "product": "SMP-Bintang Gandum Rice flour 500 g",
+      "festival": "deepavali",
+      "uplift": 3,
+      "traffic": 1.12,
+      "unitsMultiplier": 3.36,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0013",
+      "product": "SMP-Bintang Gandum Glutinous rice flour 500 g",
+      "festival": "deepavali",
+      "uplift": 1.5,
+      "traffic": 1.12,
+      "unitsMultiplier": 1.68,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0014",
+      "product": "SMP-Bintang Gandum Tapioca starch 500 g",
+      "festival": "cny",
+      "uplift": 2.5,
+      "traffic": 1.35,
+      "unitsMultiplier": 3.375,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0015",
+      "product": "SMP-Bintang Gandum Tapioca starch 1 kg",
+      "festival": "cny",
+      "uplift": 2.5,
+      "traffic": 1.35,
+      "unitsMultiplier": 3.375,
+      "cleanForTesting": false
+     },
+     {
+      "sku": "SMP-0026",
+      "product": "SMP-Manis Jaya Golden syrup 500 g",
+      "festival": "mid-autumn",
+      "uplift": 3,
+      "traffic": 1.1,
+      "unitsMultiplier": 3.3,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0028",
+      "product": "SMP-Lembu Emas Unsalted butter 250 g",
+      "festival": "cny",
+      "uplift": 2,
+      "traffic": 1.35,
+      "unitsMultiplier": 2.7,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0028",
+      "product": "SMP-Lembu Emas Unsalted butter 250 g",
+      "festival": "raya",
+      "uplift": 1.8,
+      "traffic": 1.3,
+      "unitsMultiplier": 2.34,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0029",
+      "product": "SMP-Padang Hijau Unsalted butter 250 g",
+      "festival": "cny",
+      "uplift": 2,
+      "traffic": 1.35,
+      "unitsMultiplier": 2.7,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0029",
+      "product": "SMP-Padang Hijau Unsalted butter 250 g",
+      "festival": "raya",
+      "uplift": 1.8,
+      "traffic": 1.3,
+      "unitsMultiplier": 2.34,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0030",
+      "product": "SMP-Lembu Emas Salted butter 250 g",
+      "festival": "cny",
+      "uplift": 2,
+      "traffic": 1.35,
+      "unitsMultiplier": 2.7,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0030",
+      "product": "SMP-Lembu Emas Salted butter 250 g",
+      "festival": "raya",
+      "uplift": 1.8,
+      "traffic": 1.3,
+      "unitsMultiplier": 2.34,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0031",
+      "product": "SMP-Lembu Emas Unsalted butter block 1 kg",
+      "festival": "cny",
+      "uplift": 2,
+      "traffic": 1.35,
+      "unitsMultiplier": 2.7,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0031",
+      "product": "SMP-Lembu Emas Unsalted butter block 1 kg",
+      "festival": "raya",
+      "uplift": 1.8,
+      "traffic": 1.3,
+      "unitsMultiplier": 2.34,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0032",
+      "product": "SMP-Sri Wangi Ghee 400 g",
+      "festival": "raya",
+      "uplift": 2.5,
+      "traffic": 1.3,
+      "unitsMultiplier": 3.25,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0032",
+      "product": "SMP-Sri Wangi Ghee 400 g",
+      "festival": "deepavali",
+      "uplift": 3,
+      "traffic": 1.12,
+      "unitsMultiplier": 3.36,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0033",
+      "product": "SMP-Sri Wangi Ghee 800 g",
+      "festival": "raya",
+      "uplift": 2.5,
+      "traffic": 1.3,
+      "unitsMultiplier": 3.25,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0033",
+      "product": "SMP-Sri Wangi Ghee 800 g",
+      "festival": "deepavali",
+      "uplift": 3,
+      "traffic": 1.12,
+      "unitsMultiplier": 3.36,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0034",
+      "product": "SMP-Mentari Margarine 1 kg",
+      "festival": "raya",
+      "uplift": 1.6,
+      "traffic": 1.3,
+      "unitsMultiplier": 2.08,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0035",
+      "product": "SMP-Mentari Margarine 500 g",
+      "festival": "raya",
+      "uplift": 1.6,
+      "traffic": 1.3,
+      "unitsMultiplier": 2.08,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0039",
+      "product": "SMP-Susu Sejuk Whipping cream 1 L",
+      "festival": "christmas",
+      "uplift": 2,
+      "traffic": 1.15,
+      "unitsMultiplier": 2.3,
+      "cleanForTesting": false
+     },
+     {
+      "sku": "SMP-0040",
+      "product": "SMP-Susu Sejuk Cooking cream 1 L",
+      "festival": "christmas",
+      "uplift": 1.5,
+      "traffic": 1.15,
+      "unitsMultiplier": 1.725,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0041",
+      "product": "SMP-Susu Sejuk Cream cheese 250 g",
+      "festival": "christmas",
+      "uplift": 1.5,
+      "traffic": 1.15,
+      "unitsMultiplier": 1.725,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0042",
+      "product": "SMP-Susu Sejuk Cream cheese block 1 kg",
+      "festival": "christmas",
+      "uplift": 1.5,
+      "traffic": 1.15,
+      "unitsMultiplier": 1.725,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0049",
+      "product": "SMP-Kakao Mas Cocoa powder 500 g",
+      "festival": "christmas",
+      "uplift": 2,
+      "traffic": 1.15,
+      "unitsMultiplier": 2.3,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0050",
+      "product": "SMP-Kakao Mas Cocoa powder 1 kg",
+      "festival": "christmas",
+      "uplift": 2,
+      "traffic": 1.15,
+      "unitsMultiplier": 2.3,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0051",
+      "product": "SMP-Kakao Mas Dark compound chocolate 1 kg",
+      "festival": "christmas",
+      "uplift": 1.8,
+      "traffic": 1.15,
+      "unitsMultiplier": 2.07,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0057",
+      "product": "SMP-Kakao Mas Chocolate rice 200 g",
+      "festival": "raya",
+      "uplift": 3,
+      "traffic": 1.3,
+      "unitsMultiplier": 3.9,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0063",
+      "product": "SMP-Mak Teh Pineapple jam (weighed) per kg",
+      "festival": "cny",
+      "uplift": 4,
+      "traffic": 1.35,
+      "unitsMultiplier": 5.4,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0063",
+      "product": "SMP-Mak Teh Pineapple jam (weighed) per kg",
+      "festival": "raya",
+      "uplift": 2,
+      "traffic": 1.3,
+      "unitsMultiplier": 2.6,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0064",
+      "product": "SMP-Mak Teh Pineapple jam 500 g tub",
+      "festival": "cny",
+      "uplift": 4,
+      "traffic": 1.35,
+      "unitsMultiplier": 5.4,
+      "cleanForTesting": false
+     },
+     {
+      "sku": "SMP-0064",
+      "product": "SMP-Mak Teh Pineapple jam 500 g tub",
+      "festival": "raya",
+      "uplift": 2,
+      "traffic": 1.3,
+      "unitsMultiplier": 2.6,
+      "cleanForTesting": false
+     },
+     {
+      "sku": "SMP-0065",
+      "product": "SMP-Mak Teh White lotus paste (weighed) per kg",
+      "festival": "mid-autumn",
+      "uplift": 4,
+      "traffic": 1.1,
+      "unitsMultiplier": 4.4,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0066",
+      "product": "SMP-Mak Teh Lotus paste 500 g tub",
+      "festival": "cny",
+      "uplift": 5,
+      "traffic": 1.35,
+      "unitsMultiplier": 6.75,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0067",
+      "product": "SMP-Mak Teh Red bean paste (weighed) per kg",
+      "festival": "mid-autumn",
+      "uplift": 2,
+      "traffic": 1.1,
+      "unitsMultiplier": 2.2,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0068",
+      "product": "SMP-Mak Teh Mung bean paste (weighed) per kg",
+      "festival": "mid-autumn",
+      "uplift": 2,
+      "traffic": 1.1,
+      "unitsMultiplier": 2.2,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0071",
+      "product": "SMP-Mak Teh Date paste 1 kg",
+      "festival": "raya",
+      "uplift": 4,
+      "traffic": 1.3,
+      "unitsMultiplier": 5.2,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0072",
+      "product": "SMP-Kebun Raya Almond slices 100 g",
+      "festival": "raya",
+      "uplift": 2,
+      "traffic": 1.3,
+      "unitsMultiplier": 2.6,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0073",
+      "product": "SMP-Kebun Raya Almond nibs 100 g",
+      "festival": "cny",
+      "uplift": 1.5,
+      "traffic": 1.35,
+      "unitsMultiplier": 2.025,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0075",
+      "product": "SMP-Kebun Raya Cashew nuts 100 g",
+      "festival": "raya",
+      "uplift": 2,
+      "traffic": 1.3,
+      "unitsMultiplier": 2.6,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0076",
+      "product": "SMP-Kebun Raya Walnuts 100 g",
+      "festival": "christmas",
+      "uplift": 1.5,
+      "traffic": 1.15,
+      "unitsMultiplier": 1.725,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0078",
+      "product": "SMP-Kebun Raya Raisins 100 g",
+      "festival": "christmas",
+      "uplift": 2,
+      "traffic": 1.15,
+      "unitsMultiplier": 2.3,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0079",
+      "product": "SMP-Kebun Raya Dried cranberries 100 g",
+      "festival": "christmas",
+      "uplift": 2,
+      "traffic": 1.15,
+      "unitsMultiplier": 2.3,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0080",
+      "product": "SMP-Kebun Raya Melon seeds 100 g",
+      "festival": "cny",
+      "uplift": 4,
+      "traffic": 1.35,
+      "unitsMultiplier": 5.4,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0080",
+      "product": "SMP-Kebun Raya Melon seeds 100 g",
+      "festival": "mid-autumn",
+      "uplift": 1.5,
+      "traffic": 1.1,
+      "unitsMultiplier": 1.65,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0081",
+      "product": "SMP-Kebun Raya White sesame 100 g",
+      "festival": "deepavali",
+      "uplift": 2.5,
+      "traffic": 1.12,
+      "unitsMultiplier": 2.8,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0082",
+      "product": "SMP-Kebun Raya Candied fruit mix 100 g",
+      "festival": "christmas",
+      "uplift": 3,
+      "traffic": 1.15,
+      "unitsMultiplier": 3.45,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0094",
+      "product": "SMP-Ragi Mas Ammonium bicarbonate 100 g",
+      "festival": "cny",
+      "uplift": 3,
+      "traffic": 1.35,
+      "unitsMultiplier": 4.05,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0103",
+      "product": "SMP-Pelangi Gel colour red 20 g",
+      "festival": "deepavali",
+      "uplift": 1.5,
+      "traffic": 1.12,
+      "unitsMultiplier": 1.68,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0104",
+      "product": "SMP-Pelangi Gel colour green 20 g",
+      "festival": "deepavali",
+      "uplift": 1.5,
+      "traffic": 1.12,
+      "unitsMultiplier": 1.68,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0105",
+      "product": "SMP-Pelangi Gel colour yellow 20 g",
+      "festival": "deepavali",
+      "uplift": 1.5,
+      "traffic": 1.12,
+      "unitsMultiplier": 1.68,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0106",
+      "product": "SMP-Pelangi Gel colour blue 20 g",
+      "festival": "deepavali",
+      "uplift": 1.5,
+      "traffic": 1.12,
+      "unitsMultiplier": 1.68,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0107",
+      "product": "SMP-Pelangi Gel colour black 20 g",
+      "festival": "deepavali",
+      "uplift": 1.5,
+      "traffic": 1.12,
+      "unitsMultiplier": 1.68,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0108",
+      "product": "SMP-Pelangi Gel colour pink 20 g",
+      "festival": "deepavali",
+      "uplift": 1.5,
+      "traffic": 1.12,
+      "unitsMultiplier": 1.68,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0109",
+      "product": "SMP-Pelangi Gel colour purple 20 g",
+      "festival": "deepavali",
+      "uplift": 1.5,
+      "traffic": 1.12,
+      "unitsMultiplier": 1.68,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0110",
+      "product": "SMP-Dapur Ayu Pineapple tart mould 1 pc",
+      "festival": "cny",
+      "uplift": 5,
+      "traffic": 1.35,
+      "unitsMultiplier": 6.75,
+      "cleanForTesting": false
+     },
+     {
+      "sku": "SMP-0110",
+      "product": "SMP-Dapur Ayu Pineapple tart mould 1 pc",
+      "festival": "raya",
+      "uplift": 2,
+      "traffic": 1.3,
+      "unitsMultiplier": 2.6,
+      "cleanForTesting": false
+     },
+     {
+      "sku": "SMP-0111",
+      "product": "SMP-Dapur Ayu Pineapple tart mould large 1 pc",
+      "festival": "cny",
+      "uplift": 5,
+      "traffic": 1.35,
+      "unitsMultiplier": 6.75,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0111",
+      "product": "SMP-Dapur Ayu Pineapple tart mould large 1 pc",
+      "festival": "raya",
+      "uplift": 2,
+      "traffic": 1.3,
+      "unitsMultiplier": 2.6,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0112",
+      "product": "SMP-Dapur Ayu Cookie press 1 pc",
+      "festival": "cny",
+      "uplift": 3,
+      "traffic": 1.35,
+      "unitsMultiplier": 4.05,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0112",
+      "product": "SMP-Dapur Ayu Cookie press 1 pc",
+      "festival": "raya",
+      "uplift": 4,
+      "traffic": 1.3,
+      "unitsMultiplier": 5.2,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0113",
+      "product": "SMP-Dapur Ayu Kuih bangkit mould 1 pc",
+      "festival": "cny",
+      "uplift": 4,
+      "traffic": 1.35,
+      "unitsMultiplier": 5.4,
+      "cleanForTesting": false
+     },
+     {
+      "sku": "SMP-0114",
+      "product": "SMP-Dapur Ayu Dahlia cookie mould 1 pc",
+      "festival": "raya",
+      "uplift": 4,
+      "traffic": 1.3,
+      "unitsMultiplier": 5.2,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0154",
+      "product": "SMP-Ceria Cookie jar 500 ml",
+      "festival": "cny",
+      "uplift": 6,
+      "traffic": 1.35,
+      "unitsMultiplier": 8.1,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0155",
+      "product": "SMP-Ceria Cookie jar 1 L",
+      "festival": "cny",
+      "uplift": 6,
+      "traffic": 1.35,
+      "unitsMultiplier": 8.1,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0155",
+      "product": "SMP-Ceria Cookie jar 1 L",
+      "festival": "raya",
+      "uplift": 6,
+      "traffic": 1.3,
+      "unitsMultiplier": 7.8,
+      "cleanForTesting": true
+     },
+     {
+      "sku": "SMP-0163",
+      "product": "SMP-BND Kuih Bangkit Set (mould + tapioca 1 kg) set",
+      "festival": "cny",
+      "uplift": 6,
+      "traffic": 1.35,
+      "unitsMultiplier": 8.1,
+      "cleanForTesting": false
+     }
+    ],
+    "festivalOnly": [
+     {
+      "sku": "SMP-0115",
+      "product": "SMP-Dapur Ayu Mooncake mould 50 g",
+      "festival": "mid-autumn"
+     },
+     {
+      "sku": "SMP-0116",
+      "product": "SMP-Dapur Ayu Mooncake mould 100 g",
+      "festival": "mid-autumn"
+     },
+     {
+      "sku": "SMP-0117",
+      "product": "SMP-Dapur Ayu Mooncake mould 150 g",
+      "festival": "mid-autumn"
+     },
+     {
+      "sku": "SMP-0118",
+      "product": "SMP-Dapur Ayu Murukku press 1 pc",
+      "festival": "deepavali"
+     },
+     {
+      "sku": "SMP-0140",
+      "product": "SMP-Dapur Ayu Log cake tin 12-inch",
+      "festival": "christmas"
+     },
+     {
+      "sku": "SMP-0153",
+      "product": "SMP-Ceria Tart box 20 pcs",
+      "festival": "cny"
+     },
+     {
+      "sku": "SMP-0156",
+      "product": "SMP-Ceria Mooncake box 4 pcs",
+      "festival": "mid-autumn"
+     },
+     {
+      "sku": "SMP-0157",
+      "product": "SMP-Ceria Christmas cookie tin 1 pc",
+      "festival": "christmas"
+     }
+    ]
+   },
+   "observed": {}
+  },
+  {
+   "id": "demand.trend",
+   "tickets": [
+    "16"
+   ],
+   "check": "Computed growth matches the planted +8% a year within tolerance",
+   "planted": {
+    "growthPerYear": 0.08,
+    "compounding": "daily",
+    "appliesTo": "every receipt type"
+   },
+   "observed": {}
+  },
+  {
+   "id": "stock.shelf-life",
+   "tickets": [
+    "16"
+   ],
+   "check": "A festival order never exceeds what sells within the item's shelf life (butter 60 days)",
+   "planted": {
+    "items": [
+     {
+      "sku": "SMP-0001",
+      "product": "SMP-Mawar Cake flour 1 kg",
+      "shelfLifeDays": 270,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0002",
+      "product": "SMP-Mawar Bread flour 1 kg",
+      "shelfLifeDays": 270,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0003",
+      "product": "SMP-Mawar Plain flour 1 kg",
+      "shelfLifeDays": 270,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0004",
+      "product": "SMP-Bintang Gandum Cake flour 1 kg",
+      "shelfLifeDays": 270,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0005",
+      "product": "SMP-Bintang Gandum Bread flour 1 kg",
+      "shelfLifeDays": 270,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0006",
+      "product": "SMP-Bintang Gandum Plain flour 1 kg",
+      "shelfLifeDays": 270,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0007",
+      "product": "SMP-Bintang Gandum Plain flour 25 kg sack",
+      "shelfLifeDays": 270,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0008",
+      "product": "SMP-Mawar Self-raising flour 1 kg",
+      "shelfLifeDays": 270,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0009",
+      "product": "SMP-Mawar Hong Kong flour 1 kg",
+      "shelfLifeDays": 270,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0010",
+      "product": "SMP-Bintang Gandum Wholemeal flour 1 kg",
+      "shelfLifeDays": 180,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0011",
+      "product": "SMP-Mawar Pau flour premix 1 kg",
+      "shelfLifeDays": 270,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0012",
+      "product": "SMP-Bintang Gandum Rice flour 500 g",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0013",
+      "product": "SMP-Bintang Gandum Glutinous rice flour 500 g",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0014",
+      "product": "SMP-Bintang Gandum Tapioca starch 500 g",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0015",
+      "product": "SMP-Bintang Gandum Tapioca starch 1 kg",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0016",
+      "product": "SMP-Mawar Corn flour 400 g",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0017",
+      "product": "SMP-Mawar Custard powder 300 g",
+      "shelfLifeDays": 540,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0018",
+      "product": "SMP-Manis Jaya Caster sugar 1 kg",
+      "shelfLifeDays": 720,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0019",
+      "product": "SMP-Kristal Caster sugar 1 kg",
+      "shelfLifeDays": 720,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0020",
+      "product": "SMP-Manis Jaya Icing sugar 1 kg",
+      "shelfLifeDays": 720,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0021",
+      "product": "SMP-Manis Jaya Icing sugar 500 g",
+      "shelfLifeDays": 720,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0022",
+      "product": "SMP-Kristal Brown sugar 1 kg",
+      "shelfLifeDays": 720,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0023",
+      "product": "SMP-Kristal Fine granulated sugar 1 kg",
+      "shelfLifeDays": 720,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0024",
+      "product": "SMP-Kampung Manis Gula melaka block 500 g",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0025",
+      "product": "SMP-Kristal Rock sugar 500 g",
+      "shelfLifeDays": 720,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0026",
+      "product": "SMP-Manis Jaya Golden syrup 500 g",
+      "shelfLifeDays": 540,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0027",
+      "product": "SMP-Manis Jaya Glucose syrup 1 kg",
+      "shelfLifeDays": 540,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0028",
+      "product": "SMP-Lembu Emas Unsalted butter 250 g",
+      "shelfLifeDays": 60,
+      "chilled": true
+     },
+     {
+      "sku": "SMP-0029",
+      "product": "SMP-Padang Hijau Unsalted butter 250 g",
+      "shelfLifeDays": 60,
+      "chilled": true
+     },
+     {
+      "sku": "SMP-0030",
+      "product": "SMP-Lembu Emas Salted butter 250 g",
+      "shelfLifeDays": 60,
+      "chilled": true
+     },
+     {
+      "sku": "SMP-0031",
+      "product": "SMP-Lembu Emas Unsalted butter block 1 kg",
+      "shelfLifeDays": 60,
+      "chilled": true
+     },
+     {
+      "sku": "SMP-0032",
+      "product": "SMP-Sri Wangi Ghee 400 g",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0033",
+      "product": "SMP-Sri Wangi Ghee 800 g",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0034",
+      "product": "SMP-Mentari Margarine 1 kg",
+      "shelfLifeDays": 180,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0035",
+      "product": "SMP-Mentari Margarine 500 g",
+      "shelfLifeDays": 180,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0036",
+      "product": "SMP-Mentari Shortening 1 kg",
+      "shelfLifeDays": 270,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0037",
+      "product": "SMP-Mentari Pastry margarine 1 kg",
+      "shelfLifeDays": 180,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0038",
+      "product": "SMP-Padang Hijau Butter blend 1 kg",
+      "shelfLifeDays": 120,
+      "chilled": true
+     },
+     {
+      "sku": "SMP-0039",
+      "product": "SMP-Susu Sejuk Whipping cream 1 L",
+      "shelfLifeDays": 90,
+      "chilled": true
+     },
+     {
+      "sku": "SMP-0040",
+      "product": "SMP-Susu Sejuk Cooking cream 1 L",
+      "shelfLifeDays": 90,
+      "chilled": true
+     },
+     {
+      "sku": "SMP-0041",
+      "product": "SMP-Susu Sejuk Cream cheese 250 g",
+      "shelfLifeDays": 120,
+      "chilled": true
+     },
+     {
+      "sku": "SMP-0042",
+      "product": "SMP-Susu Sejuk Cream cheese block 1 kg",
+      "shelfLifeDays": 120,
+      "chilled": true
+     },
+     {
+      "sku": "SMP-0043",
+      "product": "SMP-Susu Sejuk Mascarpone 250 g",
+      "shelfLifeDays": 45,
+      "chilled": true
+     },
+     {
+      "sku": "SMP-0044",
+      "product": "SMP-Awan Putih Non-dairy whipping cream 1 kg",
+      "shelfLifeDays": 365,
+      "chilled": true
+     },
+     {
+      "sku": "SMP-0045",
+      "product": "SMP-Awan Putih Sweetened condensed milk 500 g",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0046",
+      "product": "SMP-Awan Putih Evaporated milk 390 g",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0047",
+      "product": "SMP-Awan Putih Full cream milk powder 500 g",
+      "shelfLifeDays": 540,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0048",
+      "product": "SMP-Kampung Manis Coconut milk UHT 1 L",
+      "shelfLifeDays": 270,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0049",
+      "product": "SMP-Kakao Mas Cocoa powder 500 g",
+      "shelfLifeDays": 540,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0050",
+      "product": "SMP-Kakao Mas Cocoa powder 1 kg",
+      "shelfLifeDays": 540,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0051",
+      "product": "SMP-Kakao Mas Dark compound chocolate 1 kg",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0052",
+      "product": "SMP-Kakao Mas Milk compound chocolate 1 kg",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0053",
+      "product": "SMP-Kakao Mas White compound chocolate 1 kg",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0054",
+      "product": "SMP-Kakao Mas Dark couverture 55% 500 g",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0055",
+      "product": "SMP-Kakao Mas Chocolate chips 200 g",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0056",
+      "product": "SMP-Kakao Mas Chocolate chips 1 kg",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0057",
+      "product": "SMP-Kakao Mas Chocolate rice 200 g",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0058",
+      "product": "SMP-Pelangi Rainbow sprinkles 200 g",
+      "shelfLifeDays": 540,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0059",
+      "product": "SMP-Kakao Mas Cocoa butter 500 g",
+      "shelfLifeDays": 540,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0060",
+      "product": "SMP-Daun Hijau Matcha powder 100 g",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0061",
+      "product": "SMP-Pelangi Fondant white 1 kg",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0062",
+      "product": "SMP-Pelangi Edible gold leaf 10 sheets",
+      "shelfLifeDays": 720,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0063",
+      "product": "SMP-Mak Teh Pineapple jam (weighed) per kg",
+      "shelfLifeDays": 60,
+      "chilled": true
+     },
+     {
+      "sku": "SMP-0064",
+      "product": "SMP-Mak Teh Pineapple jam 500 g tub",
+      "shelfLifeDays": 60,
+      "chilled": true
+     },
+     {
+      "sku": "SMP-0065",
+      "product": "SMP-Mak Teh White lotus paste (weighed) per kg",
+      "shelfLifeDays": 45,
+      "chilled": true
+     },
+     {
+      "sku": "SMP-0066",
+      "product": "SMP-Mak Teh Lotus paste 500 g tub",
+      "shelfLifeDays": 45,
+      "chilled": true
+     },
+     {
+      "sku": "SMP-0067",
+      "product": "SMP-Mak Teh Red bean paste (weighed) per kg",
+      "shelfLifeDays": 45,
+      "chilled": true
+     },
+     {
+      "sku": "SMP-0068",
+      "product": "SMP-Mak Teh Mung bean paste (weighed) per kg",
+      "shelfLifeDays": 45,
+      "chilled": true
+     },
+     {
+      "sku": "SMP-0069",
+      "product": "SMP-Mak Teh Pandan kaya 500 g jar",
+      "shelfLifeDays": 30,
+      "chilled": true
+     },
+     {
+      "sku": "SMP-0070",
+      "product": "SMP-Mak Teh Coconut kaya 500 g jar",
+      "shelfLifeDays": 30,
+      "chilled": true
+     },
+     {
+      "sku": "SMP-0071",
+      "product": "SMP-Mak Teh Date paste 1 kg",
+      "shelfLifeDays": 180,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0072",
+      "product": "SMP-Kebun Raya Almond slices 100 g",
+      "shelfLifeDays": 180,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0073",
+      "product": "SMP-Kebun Raya Almond nibs 100 g",
+      "shelfLifeDays": 180,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0074",
+      "product": "SMP-Kebun Raya Ground almond 100 g",
+      "shelfLifeDays": 180,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0075",
+      "product": "SMP-Kebun Raya Cashew nuts 100 g",
+      "shelfLifeDays": 180,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0076",
+      "product": "SMP-Kebun Raya Walnuts 100 g",
+      "shelfLifeDays": 180,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0077",
+      "product": "SMP-Kebun Raya Pecans 100 g",
+      "shelfLifeDays": 180,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0078",
+      "product": "SMP-Kebun Raya Raisins 100 g",
+      "shelfLifeDays": 180,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0079",
+      "product": "SMP-Kebun Raya Dried cranberries 100 g",
+      "shelfLifeDays": 180,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0080",
+      "product": "SMP-Kebun Raya Melon seeds 100 g",
+      "shelfLifeDays": 180,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0081",
+      "product": "SMP-Kebun Raya White sesame 100 g",
+      "shelfLifeDays": 180,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0082",
+      "product": "SMP-Kebun Raya Candied fruit mix 100 g",
+      "shelfLifeDays": 180,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0083",
+      "product": "SMP-Kebun Raya Roasted peanuts 500 g",
+      "shelfLifeDays": 180,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0084",
+      "product": "SMP-Kampung Manis Desiccated coconut 250 g",
+      "shelfLifeDays": 180,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0085",
+      "product": "SMP-Ragi Mas Baking powder 100 g",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0086",
+      "product": "SMP-Ragi Mas Baking powder 500 g",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0087",
+      "product": "SMP-Ragi Mas Baking soda 100 g",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0088",
+      "product": "SMP-Ragi Mas Instant yeast 500 g",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0089",
+      "product": "SMP-Ragi Mas Instant yeast 3 × 11 g",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0090",
+      "product": "SMP-Ragi Mas Cream of tartar 50 g",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0091",
+      "product": "SMP-Ragi Mas Gelatine powder 50 g",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0092",
+      "product": "SMP-Ragi Mas Agar-agar powder 10 g × 10",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0093",
+      "product": "SMP-Ragi Mas Bread improver 500 g",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0094",
+      "product": "SMP-Ragi Mas Ammonium bicarbonate 100 g",
+      "shelfLifeDays": 365,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0095",
+      "product": "SMP-Wangi Vanilla essence 30 ml",
+      "shelfLifeDays": 720,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0096",
+      "product": "SMP-Wangi Pure vanilla extract 100 ml",
+      "shelfLifeDays": 720,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0097",
+      "product": "SMP-Wangi Pandan paste 25 ml",
+      "shelfLifeDays": 720,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0098",
+      "product": "SMP-Wangi Rose essence 30 ml",
+      "shelfLifeDays": 720,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0099",
+      "product": "SMP-Wangi Butter vanilla flavour 30 ml",
+      "shelfLifeDays": 720,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0100",
+      "product": "SMP-Wangi Ube paste 25 ml",
+      "shelfLifeDays": 720,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0101",
+      "product": "SMP-Wangi Almond essence 30 ml",
+      "shelfLifeDays": 720,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0102",
+      "product": "SMP-Wangi Red velvet emulsion 30 ml",
+      "shelfLifeDays": 720,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0103",
+      "product": "SMP-Pelangi Gel colour red 20 g",
+      "shelfLifeDays": 720,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0104",
+      "product": "SMP-Pelangi Gel colour green 20 g",
+      "shelfLifeDays": 720,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0105",
+      "product": "SMP-Pelangi Gel colour yellow 20 g",
+      "shelfLifeDays": 720,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0106",
+      "product": "SMP-Pelangi Gel colour blue 20 g",
+      "shelfLifeDays": 720,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0107",
+      "product": "SMP-Pelangi Gel colour black 20 g",
+      "shelfLifeDays": 720,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0108",
+      "product": "SMP-Pelangi Gel colour pink 20 g",
+      "shelfLifeDays": 720,
+      "chilled": false
+     },
+     {
+      "sku": "SMP-0109",
+      "product": "SMP-Pelangi Gel colour purple 20 g",
+      "shelfLifeDays": 720,
+      "chilled": false
+     }
+    ]
+   },
+   "observed": {}
+  },
+  {
+   "id": "days.closed",
+   "tickets": [
+    "08"
+   ],
+   "check": "Closed days stay missing (not zero) in the demand history",
+   "planted": {
+    "rule": {
+     "cny": [
+      0,
+      1
+     ],
+     "raya": [
+      0
+     ]
+    },
+    "dates": [
+     "2025-01-29",
+     "2025-01-30",
+     "2025-03-31",
+     "2026-02-17",
+     "2026-02-18",
+     "2026-03-21"
+    ]
+   },
+   "observed": {
+    "receiptsOnClosedDays": 0
+   }
+  },
+  {
+   "id": "days.stock-out",
+   "tickets": [
+    "08"
+   ],
+   "check": "Stock-out days stay missing (not zero) for the item out of stock; its demand that day is not learnt as 0",
+   "planted": {
+    "days": [
+     {
+      "sku": "SMP-0039",
+      "product": "SMP-Susu Sejuk Whipping cream 1 L",
+      "date": "2025-12-15",
+      "expectedUnitsWanted": 3.81
+     },
+     {
+      "sku": "SMP-0039",
+      "product": "SMP-Susu Sejuk Whipping cream 1 L",
+      "date": "2025-12-16",
+      "expectedUnitsWanted": 4.05
+     },
+     {
+      "sku": "SMP-0039",
+      "product": "SMP-Susu Sejuk Whipping cream 1 L",
+      "date": "2025-12-17",
+      "expectedUnitsWanted": 4.29
+     },
+     {
+      "sku": "SMP-0001",
+      "product": "SMP-Mawar Cake flour 1 kg",
+      "date": "2026-02-09",
+      "expectedUnitsWanted": 2.26
+     },
+     {
+      "sku": "SMP-0001",
+      "product": "SMP-Mawar Cake flour 1 kg",
+      "date": "2026-02-10",
+      "expectedUnitsWanted": 2.4
+     },
+     {
+      "sku": "SMP-0133",
+      "product": "SMP-Dapur Ayu Round cake tin 8-inch",
+      "date": "2026-05-11",
+      "expectedUnitsWanted": 0.68
+     },
+     {
+      "sku": "SMP-0133",
+      "product": "SMP-Dapur Ayu Round cake tin 8-inch",
+      "date": "2026-05-12",
+      "expectedUnitsWanted": 0.73
+     },
+     {
+      "sku": "SMP-0133",
+      "product": "SMP-Dapur Ayu Round cake tin 8-inch",
+      "date": "2026-05-13",
+      "expectedUnitsWanted": 0.77
+     },
+     {
+      "sku": "SMP-0133",
+      "product": "SMP-Dapur Ayu Round cake tin 8-inch",
+      "date": "2026-05-14",
+      "expectedUnitsWanted": 0.81
+     }
+    ]
+   },
+   "observed": {
+    "linesOnStockOutDays": 0
+   }
+  },
+  {
+   "id": "days.true-zero",
+   "tickets": [
+    "08"
+   ],
+   "check": "True zeros are zero: rose essence sold once on 2 of the last 8 Tuesdays → 0.25 a Tuesday",
+   "planted": {
+    "sku": "SMP-0098",
+    "product": "SMP-Wangi Rose essence 30 ml",
+    "soldOn": "Tuesdays only",
+    "tuesdayChance": 0.25,
+    "lastTuesdays": [
+     "2026-10-13",
+     "2026-10-20",
+     "2026-10-27",
+     "2026-11-03",
+     "2026-11-10",
+     "2026-11-17",
+     "2026-11-24",
+     "2026-12-01"
+    ],
+    "expectedPerTuesday": 0.25
+   },
+   "observed": {
+    "lastTuesdaysWithASale": [
+     "2026-10-20",
+     "2026-11-10"
+    ]
+   }
+  },
+  {
+   "id": "days.intermittent-tools",
+   "tickets": [
+    "08"
+   ],
+   "check": "Tools selling 0-2 a week get a rate near the planted daily chance, not a daily forecast of 0 or 1",
+   "planted": {
+    "items": [
+     {
+      "sku": "SMP-0125",
+      "product": "SMP-Dapur Ayu Cake turntable 1 pc"
+     },
+     {
+      "sku": "SMP-0126",
+      "product": "SMP-Dapur Ayu Offset spatula 1 pc"
+     },
+     {
+      "sku": "SMP-0127",
+      "product": "SMP-Dapur Ayu Cooling rack 1 pc"
+     },
+     {
+      "sku": "SMP-0128",
+      "product": "SMP-Dapur Ayu Digital kitchen scale 1 pc"
+     }
+    ],
+    "dayChance": 0.15,
+    "expectedPerWeek": 1.05
+   },
+   "observed": {
+    "units": {
+     "SMP-0125": 103,
+     "SMP-0126": 133,
+     "SMP-0127": 110,
+     "SMP-0128": 111
+    }
+   }
+  },
+  {
+   "id": "import.decimal-lines",
+   "tickets": [
+    "09"
+   ],
+   "check": "Weighed-filling lines (0.25-2 kg) import and their receipts are not hidden",
+   "planted": {
+    "items": [
+     {
+      "sku": "SMP-0063",
+      "product": "SMP-Mak Teh Pineapple jam (weighed) per kg"
+     },
+     {
+      "sku": "SMP-0065",
+      "product": "SMP-Mak Teh White lotus paste (weighed) per kg"
+     },
+     {
+      "sku": "SMP-0067",
+      "product": "SMP-Mak Teh Red bean paste (weighed) per kg"
+     },
+     {
+      "sku": "SMP-0068",
+      "product": "SMP-Mak Teh Mung bean paste (weighed) per kg"
+     }
+    ],
+    "kgPerLine": [
+     0.25,
+     0.5,
+     0.75,
+     1,
+     1.25,
+     1.5,
+     2
+    ]
+   },
+   "observed": {
+    "lines": 1220
+   }
+  },
+  {
+   "id": "import.refunds-and-voids",
+   "tickets": [
+    "09"
+   ],
+   "check": "Refund receipts and voided lines import; refunds net out against the original sale; voids net to zero",
+   "planted": {
+    "refundShare": 0.005,
+    "voidShare": 0.003,
+    "refunds": [
+     {
+      "receipt": "SMP-241011-R0012",
+      "refundOf": "SMP-241010-0013",
+      "sku": "SMP-0032",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-241014-R0057",
+      "refundOf": "SMP-241009-0004",
+      "sku": "SMP-0092",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-241017-R0010",
+      "refundOf": "SMP-241016-0009",
+      "sku": "SMP-0022",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-241017-R0026",
+      "refundOf": "SMP-241013-0044",
+      "sku": "SMP-0003",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-241028-R0028",
+      "refundOf": "SMP-241024-0029",
+      "sku": "SMP-0139",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-241029-R0001",
+      "refundOf": "SMP-241027-0010",
+      "sku": "SMP-0154",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-241106-R0024",
+      "refundOf": "SMP-241105-0034",
+      "sku": "SMP-0106",
+      "quantity": -3
+     },
+     {
+      "receipt": "SMP-241107-R0029",
+      "refundOf": "SMP-241105-0024",
+      "sku": "SMP-0022",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-241109-R0005",
+      "refundOf": "SMP-241104-0016",
+      "sku": "SMP-0032",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-241109-R0055",
+      "refundOf": "SMP-241106-0042",
+      "sku": "SMP-0030",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-241112-R0034",
+      "refundOf": "SMP-241109-0049",
+      "sku": "SMP-0068",
+      "quantity": -0.5
+     },
+     {
+      "receipt": "SMP-241117-R0028",
+      "refundOf": "SMP-241113-0019",
+      "sku": "SMP-0048",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-241117-R0060",
+      "refundOf": "SMP-241112-0029",
+      "sku": "SMP-0018",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-241121-R0008",
+      "refundOf": "SMP-241118-0030",
+      "sku": "SMP-0020",
+      "quantity": -5
+     },
+     {
+      "receipt": "SMP-241121-R0017",
+      "refundOf": "SMP-241119-0005",
+      "sku": "SMP-0154",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-241121-R0031",
+      "refundOf": "SMP-241117-0046",
+      "sku": "SMP-0058",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-241123-R0047",
+      "refundOf": "SMP-241120-0011",
+      "sku": "SMP-0005",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-241129-R0046",
+      "refundOf": "SMP-241126-0002",
+      "sku": "SMP-0028",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-241210-R0035",
+      "refundOf": "SMP-241207-0044",
+      "sku": "SMP-0018",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-241211-R0067",
+      "refundOf": "SMP-241210-0048",
+      "sku": "SMP-0037",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-241212-R0001",
+      "refundOf": "SMP-241211-0062",
+      "sku": "SMP-0162",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-241216-R0030",
+      "refundOf": "SMP-241211-0041",
+      "sku": "SMP-0077",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-241218-R0069",
+      "refundOf": "SMP-241217-0042",
+      "sku": "SMP-0028",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-241221-R0033",
+      "refundOf": "SMP-241216-0038",
+      "sku": "SMP-0028",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-241224-R0010",
+      "refundOf": "SMP-241219-0032",
+      "sku": "SMP-0003",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-241226-R0006",
+      "refundOf": "SMP-241224-0069",
+      "sku": "SMP-0078",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-241229-R0003",
+      "refundOf": "SMP-241226-0058",
+      "sku": "SMP-0003",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-241229-R0054",
+      "refundOf": "SMP-241228-0044",
+      "sku": "SMP-0110",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250103-R0059",
+      "refundOf": "SMP-241231-0042",
+      "sku": "SMP-0024",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250108-R0047",
+      "refundOf": "SMP-250106-0037",
+      "sku": "SMP-0004",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250113-R0045",
+      "refundOf": "SMP-250111-0057",
+      "sku": "SMP-0006",
+      "quantity": -6
+     },
+     {
+      "receipt": "SMP-250114-R0048",
+      "refundOf": "SMP-250113-0006",
+      "sku": "SMP-0029",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250121-R0038",
+      "refundOf": "SMP-250118-0005",
+      "sku": "SMP-0040",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250123-R0006",
+      "refundOf": "SMP-250121-0024",
+      "sku": "SMP-0055",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250125-R0041",
+      "refundOf": "SMP-250121-0012",
+      "sku": "SMP-0028",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250127-R0001",
+      "refundOf": "SMP-250124-0009",
+      "sku": "SMP-0028",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250127-R0027",
+      "refundOf": "SMP-250125-0082",
+      "sku": "SMP-0032",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250204-R0013",
+      "refundOf": "SMP-250202-0030",
+      "sku": "SMP-0036",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250216-R0040",
+      "refundOf": "SMP-250211-0014",
+      "sku": "SMP-0005",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250219-R0044",
+      "refundOf": "SMP-250216-0006",
+      "sku": "SMP-0099",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250220-R0032",
+      "refundOf": "SMP-250219-0016",
+      "sku": "SMP-0050",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-250224-R0050",
+      "refundOf": "SMP-250222-0019",
+      "sku": "SMP-0003",
+      "quantity": -3
+     },
+     {
+      "receipt": "SMP-250226-R0009",
+      "refundOf": "SMP-250222-0001",
+      "sku": "SMP-0097",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250308-R0024",
+      "refundOf": "SMP-250306-0007",
+      "sku": "SMP-0030",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250312-R0001",
+      "refundOf": "SMP-250309-0036",
+      "sku": "SMP-0039",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250312-R0028",
+      "refundOf": "SMP-250309-0045",
+      "sku": "SMP-0018",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250312-R0032",
+      "refundOf": "SMP-250309-0006",
+      "sku": "SMP-0004",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250315-R0074",
+      "refundOf": "SMP-250314-0035",
+      "sku": "SMP-0028",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-250321-R0055",
+      "refundOf": "SMP-250317-0027",
+      "sku": "SMP-0088",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250326-R0032",
+      "refundOf": "SMP-250322-0038",
+      "sku": "SMP-0057",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-250330-R0058",
+      "refundOf": "SMP-250329-0020",
+      "sku": "SMP-0078",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250405-R0045",
+      "refundOf": "SMP-250404-0009",
+      "sku": "SMP-0144",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250423-R0010",
+      "refundOf": "SMP-250419-0031",
+      "sku": "SMP-0044",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250424-R0008",
+      "refundOf": "SMP-250420-0032",
+      "sku": "SMP-0028",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-250425-R0037",
+      "refundOf": "SMP-250421-0018",
+      "sku": "SMP-0006",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250427-R0038",
+      "refundOf": "SMP-250426-0029",
+      "sku": "SMP-0028",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-250505-R0037",
+      "refundOf": "SMP-250504-0015",
+      "sku": "SMP-0020",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250509-R0032",
+      "refundOf": "SMP-250504-0039",
+      "sku": "SMP-0099",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250511-R0004",
+      "refundOf": "SMP-250510-0020",
+      "sku": "SMP-0022",
+      "quantity": -4
+     },
+     {
+      "receipt": "SMP-250516-R0028",
+      "refundOf": "SMP-250514-0023",
+      "sku": "SMP-0028",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250527-R0010",
+      "refundOf": "SMP-250523-0019",
+      "sku": "SMP-0142",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250531-R0040",
+      "refundOf": "SMP-250528-0036",
+      "sku": "SMP-0034",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250531-R0041",
+      "refundOf": "SMP-250530-0002",
+      "sku": "SMP-0078",
+      "quantity": -3
+     },
+     {
+      "receipt": "SMP-250601-R0040",
+      "refundOf": "SMP-250529-0001",
+      "sku": "SMP-0089",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250602-R0016",
+      "refundOf": "SMP-250528-0017",
+      "sku": "SMP-0028",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250603-R0036",
+      "refundOf": "SMP-250531-0021",
+      "sku": "SMP-0030",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-250604-R0040",
+      "refundOf": "SMP-250531-0019",
+      "sku": "SMP-0028",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250606-R0038",
+      "refundOf": "SMP-250601-0036",
+      "sku": "SMP-0095",
+      "quantity": -4
+     },
+     {
+      "receipt": "SMP-250612-R0013",
+      "refundOf": "SMP-250611-0019",
+      "sku": "SMP-0073",
+      "quantity": -4
+     },
+     {
+      "receipt": "SMP-250616-R0028",
+      "refundOf": "SMP-250615-0027",
+      "sku": "SMP-0050",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250619-R0006",
+      "refundOf": "SMP-250618-0030",
+      "sku": "SMP-0152",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-250701-R0033",
+      "refundOf": "SMP-250629-0043",
+      "sku": "SMP-0015",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250703-R0040",
+      "refundOf": "SMP-250701-0013",
+      "sku": "SMP-0030",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-250705-R0046",
+      "refundOf": "SMP-250704-0004",
+      "sku": "SMP-0144",
+      "quantity": -3
+     },
+     {
+      "receipt": "SMP-250707-R0038",
+      "refundOf": "SMP-250702-0024",
+      "sku": "SMP-0159",
+      "quantity": -3
+     },
+     {
+      "receipt": "SMP-250715-R0032",
+      "refundOf": "SMP-250711-0024",
+      "sku": "SMP-0028",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250717-R0033",
+      "refundOf": "SMP-250716-0019",
+      "sku": "SMP-0018",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250724-R0003",
+      "refundOf": "SMP-250720-0020",
+      "sku": "SMP-0049",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250727-R0030",
+      "refundOf": "SMP-250724-0040",
+      "sku": "SMP-0025",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250730-R0002",
+      "refundOf": "SMP-250725-0002",
+      "sku": "SMP-0158",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250805-R0032",
+      "refundOf": "SMP-250731-0024",
+      "sku": "SMP-0137",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250811-R0003",
+      "refundOf": "SMP-250806-0002",
+      "sku": "SMP-0040",
+      "quantity": -4
+     },
+     {
+      "receipt": "SMP-250812-R0030",
+      "refundOf": "SMP-250811-0012",
+      "sku": "SMP-0029",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250817-R0052",
+      "refundOf": "SMP-250815-0005",
+      "sku": "SMP-0028",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250822-R0028",
+      "refundOf": "SMP-250819-0025",
+      "sku": "SMP-0020",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-250825-R0002",
+      "refundOf": "SMP-250820-0029",
+      "sku": "SMP-0010",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-250826-R0018",
+      "refundOf": "SMP-250822-0017",
+      "sku": "SMP-0068",
+      "quantity": -0.25
+     },
+     {
+      "receipt": "SMP-250829-R0004",
+      "refundOf": "SMP-250824-0027",
+      "sku": "SMP-0028",
+      "quantity": -5
+     },
+     {
+      "receipt": "SMP-250829-R0032",
+      "refundOf": "SMP-250828-0006",
+      "sku": "SMP-0005",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-250902-R0038",
+      "refundOf": "SMP-250830-0016",
+      "sku": "SMP-0001",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250912-R0029",
+      "refundOf": "SMP-250910-0035",
+      "sku": "SMP-0029",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250912-R0049",
+      "refundOf": "SMP-250909-0010",
+      "sku": "SMP-0105",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250913-R0039",
+      "refundOf": "SMP-250912-0047",
+      "sku": "SMP-0003",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250917-R0033",
+      "refundOf": "SMP-250913-0056",
+      "sku": "SMP-0144",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250922-R0024",
+      "refundOf": "SMP-250918-0014",
+      "sku": "SMP-0039",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250924-R0032",
+      "refundOf": "SMP-250919-0007",
+      "sku": "SMP-0006",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250929-R0034",
+      "refundOf": "SMP-250924-0041",
+      "sku": "SMP-0018",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-250930-R0044",
+      "refundOf": "SMP-250925-0050",
+      "sku": "SMP-0018",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-251002-R0002",
+      "refundOf": "SMP-251001-0032",
+      "sku": "SMP-0035",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-251003-R0042",
+      "refundOf": "SMP-251001-0036",
+      "sku": "SMP-0079",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-251006-R0028",
+      "refundOf": "SMP-251004-0027",
+      "sku": "SMP-0029",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-251010-R0011",
+      "refundOf": "SMP-251008-0012",
+      "sku": "SMP-0020",
+      "quantity": -3
+     },
+     {
+      "receipt": "SMP-251010-R0020",
+      "refundOf": "SMP-251009-0051",
+      "sku": "SMP-0159",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-251015-R0017",
+      "refundOf": "SMP-251013-0002",
+      "sku": "SMP-0028",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-251019-R0041",
+      "refundOf": "SMP-251014-0034",
+      "sku": "SMP-0013",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-251026-R0041",
+      "refundOf": "SMP-251024-0031",
+      "sku": "SMP-0079",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-251030-R0001",
+      "refundOf": "SMP-251026-0032",
+      "sku": "SMP-0120",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-251103-R0017",
+      "refundOf": "SMP-251102-0006",
+      "sku": "SMP-0004",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-251107-R0038",
+      "refundOf": "SMP-251103-0031",
+      "sku": "SMP-0044",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-251124-R0004",
+      "refundOf": "SMP-251121-0009",
+      "sku": "SMP-0041",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-251127-R0048",
+      "refundOf": "SMP-251123-0021",
+      "sku": "SMP-0135",
+      "quantity": -4
+     },
+     {
+      "receipt": "SMP-251214-R0010",
+      "refundOf": "SMP-251213-0031",
+      "sku": "SMP-0039",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-251215-R0035",
+      "refundOf": "SMP-251212-0066",
+      "sku": "SMP-0075",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-251219-R0052",
+      "refundOf": "SMP-251218-0028",
+      "sku": "SMP-0028",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-260101-R0040",
+      "refundOf": "SMP-251231-0015",
+      "sku": "SMP-0152",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260103-R0012",
+      "refundOf": "SMP-251231-0042",
+      "sku": "SMP-0107",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260107-R0054",
+      "refundOf": "SMP-260102-0057",
+      "sku": "SMP-0021",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-260114-R0002",
+      "refundOf": "SMP-260113-0037",
+      "sku": "SMP-0018",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260115-R0004",
+      "refundOf": "SMP-260114-0021",
+      "sku": "SMP-0099",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260119-R0014",
+      "refundOf": "SMP-260117-0065",
+      "sku": "SMP-0028",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260123-R0039",
+      "refundOf": "SMP-260118-0085",
+      "sku": "SMP-0025",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260125-R0009",
+      "refundOf": "SMP-260123-0003",
+      "sku": "SMP-0025",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260125-R0048",
+      "refundOf": "SMP-260124-0006",
+      "sku": "SMP-0005",
+      "quantity": -4
+     },
+     {
+      "receipt": "SMP-260129-R0025",
+      "refundOf": "SMP-260124-0043",
+      "sku": "SMP-0046",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260204-R0023",
+      "refundOf": "SMP-260201-0008",
+      "sku": "SMP-0018",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260204-R0032",
+      "refundOf": "SMP-260130-0014",
+      "sku": "SMP-0028",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260204-R0047",
+      "refundOf": "SMP-260131-0071",
+      "sku": "SMP-0028",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260208-R0043",
+      "refundOf": "SMP-260204-0065",
+      "sku": "SMP-0028",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-260210-R0057",
+      "refundOf": "SMP-260208-0026",
+      "sku": "SMP-0018",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260213-R0029",
+      "refundOf": "SMP-260210-0018",
+      "sku": "SMP-0015",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260216-R0029",
+      "refundOf": "SMP-260214-0005",
+      "sku": "SMP-0028",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260219-R0012",
+      "refundOf": "SMP-260214-0044",
+      "sku": "SMP-0018",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260219-R0016",
+      "refundOf": "SMP-260213-0047",
+      "sku": "SMP-0155",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260219-R0023",
+      "refundOf": "SMP-260215-0046",
+      "sku": "SMP-0087",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260220-R0011",
+      "refundOf": "SMP-260219-0037",
+      "sku": "SMP-0077",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260223-R0048",
+      "refundOf": "SMP-260221-0018",
+      "sku": "SMP-0028",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260227-R0013",
+      "refundOf": "SMP-260223-0056",
+      "sku": "SMP-0136",
+      "quantity": -3
+     },
+     {
+      "receipt": "SMP-260303-R0046",
+      "refundOf": "SMP-260226-0008",
+      "sku": "SMP-0028",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260308-R0043",
+      "refundOf": "SMP-260303-0045",
+      "sku": "SMP-0093",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-260312-R0061",
+      "refundOf": "SMP-260307-0046",
+      "sku": "SMP-0045",
+      "quantity": -3
+     },
+     {
+      "receipt": "SMP-260319-R0047",
+      "refundOf": "SMP-260315-0061",
+      "sku": "SMP-0122",
+      "quantity": -6
+     },
+     {
+      "receipt": "SMP-260329-R0007",
+      "refundOf": "SMP-260325-0003",
+      "sku": "SMP-0097",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-260330-R0043",
+      "refundOf": "SMP-260327-0020",
+      "sku": "SMP-0064",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260406-R0036",
+      "refundOf": "SMP-260404-0002",
+      "sku": "SMP-0004",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260411-R0054",
+      "refundOf": "SMP-260410-0019",
+      "sku": "SMP-0034",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260412-R0034",
+      "refundOf": "SMP-260411-0071",
+      "sku": "SMP-0090",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260413-R0039",
+      "refundOf": "SMP-260411-0012",
+      "sku": "SMP-0046",
+      "quantity": -3
+     },
+     {
+      "receipt": "SMP-260415-R0043",
+      "refundOf": "SMP-260413-0038",
+      "sku": "SMP-0106",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-260417-R0004",
+      "refundOf": "SMP-260415-0005",
+      "sku": "SMP-0042",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260421-R0012",
+      "refundOf": "SMP-260418-0046",
+      "sku": "SMP-0024",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260427-R0001",
+      "refundOf": "SMP-260426-0058",
+      "sku": "SMP-0001",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260430-R0046",
+      "refundOf": "SMP-260426-0056",
+      "sku": "SMP-0003",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-260510-R0031",
+      "refundOf": "SMP-260507-0008",
+      "sku": "SMP-0028",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260511-R0036",
+      "refundOf": "SMP-260509-0006",
+      "sku": "SMP-0018",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260514-R0010",
+      "refundOf": "SMP-260510-0029",
+      "sku": "SMP-0019",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260514-R0028",
+      "refundOf": "SMP-260513-0001",
+      "sku": "SMP-0001",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260525-R0004",
+      "refundOf": "SMP-260524-0020",
+      "sku": "SMP-0032",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260601-R0021",
+      "refundOf": "SMP-260530-0054",
+      "sku": "SMP-0018",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260602-R0017",
+      "refundOf": "SMP-260530-0062",
+      "sku": "SMP-0028",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260603-R0022",
+      "refundOf": "SMP-260530-0008",
+      "sku": "SMP-0015",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-260606-R0014",
+      "refundOf": "SMP-260602-0036",
+      "sku": "SMP-0006",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260609-R0020",
+      "refundOf": "SMP-260605-0014",
+      "sku": "SMP-0144",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260615-R0005",
+      "refundOf": "SMP-260614-0007",
+      "sku": "SMP-0028",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260618-R0008",
+      "refundOf": "SMP-260617-0005",
+      "sku": "SMP-0013",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260619-R0048",
+      "refundOf": "SMP-260614-0019",
+      "sku": "SMP-0039",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260624-R0021",
+      "refundOf": "SMP-260619-0018",
+      "sku": "SMP-0018",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260628-R0026",
+      "refundOf": "SMP-260626-0037",
+      "sku": "SMP-0074",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260630-R0022",
+      "refundOf": "SMP-260627-0026",
+      "sku": "SMP-0003",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260701-R0036",
+      "refundOf": "SMP-260630-0023",
+      "sku": "SMP-0032",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260704-R0020",
+      "refundOf": "SMP-260630-0032",
+      "sku": "SMP-0028",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260704-R0037",
+      "refundOf": "SMP-260701-0028",
+      "sku": "SMP-0028",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260711-R0002",
+      "refundOf": "SMP-260710-0035",
+      "sku": "SMP-0037",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260714-R0019",
+      "refundOf": "SMP-260710-0036",
+      "sku": "SMP-0034",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260716-R0040",
+      "refundOf": "SMP-260714-0029",
+      "sku": "SMP-0026",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260717-R0009",
+      "refundOf": "SMP-260713-0003",
+      "sku": "SMP-0064",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260718-R0040",
+      "refundOf": "SMP-260715-0001",
+      "sku": "SMP-0067",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260723-R0019",
+      "refundOf": "SMP-260718-0023",
+      "sku": "SMP-0029",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260729-R0040",
+      "refundOf": "SMP-260727-0052",
+      "sku": "SMP-0030",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260811-R0009",
+      "refundOf": "SMP-260809-0025",
+      "sku": "SMP-0001",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-260813-R0021",
+      "refundOf": "SMP-260811-0042",
+      "sku": "SMP-0020",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260817-R0020",
+      "refundOf": "SMP-260813-0008",
+      "sku": "SMP-0028",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260821-R0042",
+      "refundOf": "SMP-260816-0051",
+      "sku": "SMP-0003",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260901-R0024",
+      "refundOf": "SMP-260828-0044",
+      "sku": "SMP-0045",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260904-R0016",
+      "refundOf": "SMP-260830-0054",
+      "sku": "SMP-0048",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260908-R0018",
+      "refundOf": "SMP-260904-0050",
+      "sku": "SMP-0070",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260910-R0011",
+      "refundOf": "SMP-260909-0012",
+      "sku": "SMP-0070",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260916-R0052",
+      "refundOf": "SMP-260911-0026",
+      "sku": "SMP-0116",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260917-R0028",
+      "refundOf": "SMP-260915-0001",
+      "sku": "SMP-0055",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260920-R0036",
+      "refundOf": "SMP-260916-0004",
+      "sku": "SMP-0085",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-260921-R0022",
+      "refundOf": "SMP-260918-0025",
+      "sku": "SMP-0065",
+      "quantity": -0.75
+     },
+     {
+      "receipt": "SMP-261002-R0010",
+      "refundOf": "SMP-260930-0037",
+      "sku": "SMP-0068",
+      "quantity": -0.75
+     },
+     {
+      "receipt": "SMP-261003-R0008",
+      "refundOf": "SMP-261002-0016",
+      "sku": "SMP-0029",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-261005-R0028",
+      "refundOf": "SMP-260930-0001",
+      "sku": "SMP-0152",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-261006-R0018",
+      "refundOf": "SMP-261005-0042",
+      "sku": "SMP-0045",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-261008-R0016",
+      "refundOf": "SMP-261004-0007",
+      "sku": "SMP-0109",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-261018-R0041",
+      "refundOf": "SMP-261013-0032",
+      "sku": "SMP-0087",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-261019-R0011",
+      "refundOf": "SMP-261017-0039",
+      "sku": "SMP-0052",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-261019-R0015",
+      "refundOf": "SMP-261015-0005",
+      "sku": "SMP-0019",
+      "quantity": -2
+     },
+     {
+      "receipt": "SMP-261024-R0036",
+      "refundOf": "SMP-261019-0012",
+      "sku": "SMP-0047",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-261025-R0061",
+      "refundOf": "SMP-261024-0010",
+      "sku": "SMP-0028",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-261028-R0034",
+      "refundOf": "SMP-261023-0055",
+      "sku": "SMP-0013",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-261106-R0007",
+      "refundOf": "SMP-261105-0049",
+      "sku": "SMP-0029",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-261108-R0047",
+      "refundOf": "SMP-261103-0017",
+      "sku": "SMP-0133",
+      "quantity": -1
+     },
+     {
+      "receipt": "SMP-261123-R0034",
+      "refundOf": "SMP-261119-0046",
+      "sku": "SMP-0039",
+      "quantity": -3
+     }
+    ]
+   },
+   "observed": {
+    "refundReceipts": 204,
+    "receiptsWithAVoid": 88
+   }
+  },
+  {
+   "id": "import.trade-receipts",
+   "tickets": [
+    "09",
+    "10"
+   ],
+   "check": "Trade receipts are kept apart: those marked `trade` and the unmarked ones with more than 15 lines",
+   "planted": {
+    "share": "about 3.5% of receipts",
+    "flaggedShare": 0.6,
+    "linesAtLeast": 16,
+    "column": "customer_type = trade"
+   },
+   "observed": {
+    "tradeReceipts": 1445,
+    "flagged": 883,
+    "unflagged": 562,
+    "tradeReceiptIds": [
+     "SMP-241001-0001",
+     "SMP-241001-0016",
+     "SMP-241002-0001",
+     "SMP-241002-0008",
+     "SMP-241002-0025",
+     "SMP-241003-0030",
+     "SMP-241004-0005",
+     "SMP-241004-0014",
+     "SMP-241010-0014",
+     "SMP-241010-0028",
+     "SMP-241011-0001",
+     "SMP-241011-0050",
+     "SMP-241012-0050",
+     "SMP-241013-0036",
+     "SMP-241013-0052",
+     "SMP-241014-0051",
+     "SMP-241015-0008",
+     "SMP-241016-0017",
+     "SMP-241016-0041",
+     "SMP-241016-0046",
+     "SMP-241017-0055",
+     "SMP-241018-0047",
+     "SMP-241020-0051",
+     "SMP-241022-0016",
+     "SMP-241022-0026",
+     "SMP-241022-0043",
+     "SMP-241023-0001",
+     "SMP-241023-0036",
+     "SMP-241025-0010",
+     "SMP-241025-0042",
+     "SMP-241026-0009",
+     "SMP-241026-0029",
+     "SMP-241026-0043",
+     "SMP-241027-0048",
+     "SMP-241028-0003",
+     "SMP-241028-0022",
+     "SMP-241028-0027",
+     "SMP-241028-0029",
+     "SMP-241028-0031",
+     "SMP-241029-0006",
+     "SMP-241029-0009",
+     "SMP-241029-0034",
+     "SMP-241030-0004",
+     "SMP-241031-0004",
+     "SMP-241031-0007",
+     "SMP-241031-0016",
+     "SMP-241101-0015",
+     "SMP-241101-0020",
+     "SMP-241102-0011",
+     "SMP-241104-0001",
+     "SMP-241104-0005",
+     "SMP-241104-0025",
+     "SMP-241105-0020",
+     "SMP-241105-0025",
+     "SMP-241106-0003",
+     "SMP-241106-0004",
+     "SMP-241106-0007",
+     "SMP-241106-0011",
+     "SMP-241106-0027",
+     "SMP-241107-0007",
+     "SMP-241107-0013",
+     "SMP-241107-0016",
+     "SMP-241107-0036",
+     "SMP-241107-0045",
+     "SMP-241108-0014",
+     "SMP-241108-0034",
+     "SMP-241108-0037",
+     "SMP-241109-0004",
+     "SMP-241109-0026",
+     "SMP-241110-0009",
+     "SMP-241110-0038",
+     "SMP-241110-0044",
+     "SMP-241111-0007",
+     "SMP-241111-0013",
+     "SMP-241111-0016",
+     "SMP-241114-0005",
+     "SMP-241114-0008",
+     "SMP-241115-0003",
+     "SMP-241115-0020",
+     "SMP-241116-0010",
+     "SMP-241116-0055",
+     "SMP-241117-0009",
+     "SMP-241119-0003",
+     "SMP-241119-0023",
+     "SMP-241119-0027",
+     "SMP-241119-0030",
+     "SMP-241120-0023",
+     "SMP-241120-0034",
+     "SMP-241120-0037",
+     "SMP-241121-0024",
+     "SMP-241122-0020",
+     "SMP-241122-0030",
+     "SMP-241122-0036",
+     "SMP-241122-0041",
+     "SMP-241122-0042",
+     "SMP-241123-0001",
+     "SMP-241125-0010",
+     "SMP-241127-0025",
+     "SMP-241127-0032",
+     "SMP-241128-0030",
+     "SMP-241128-0037",
+     "SMP-241129-0019",
+     "SMP-241129-0022",
+     "SMP-241129-0035",
+     "SMP-241130-0054",
+     "SMP-241201-0026",
+     "SMP-241202-0033",
+     "SMP-241202-0039",
+     "SMP-241203-0025",
+     "SMP-241203-0026",
+     "SMP-241204-0001",
+     "SMP-241204-0028",
+     "SMP-241204-0034",
+     "SMP-241204-0039",
+     "SMP-241205-0017",
+     "SMP-241205-0029",
+     "SMP-241205-0035",
+     "SMP-241206-0021",
+     "SMP-241207-0060",
+     "SMP-241209-0004",
+     "SMP-241209-0018",
+     "SMP-241210-0003",
+     "SMP-241210-0017",
+     "SMP-241210-0052",
+     "SMP-241211-0001",
+     "SMP-241211-0004",
+     "SMP-241211-0057",
+     "SMP-241211-0068",
+     "SMP-241212-0012",
+     "SMP-241213-0019",
+     "SMP-241213-0031",
+     "SMP-241216-0035",
+     "SMP-241217-0007",
+     "SMP-241217-0039",
+     "SMP-241218-0026",
+     "SMP-241218-0039",
+     "SMP-241219-0007",
+     "SMP-241219-0021",
+     "SMP-241219-0047",
+     "SMP-241219-0054",
+     "SMP-241219-0061",
+     "SMP-241220-0008",
+     "SMP-241220-0028",
+     "SMP-241220-0050",
+     "SMP-241221-0048",
+     "SMP-241222-0035",
+     "SMP-241223-0043",
+     "SMP-241223-0044",
+     "SMP-241224-0008",
+     "SMP-241224-0012",
+     "SMP-241224-0027",
+     "SMP-241224-0070",
+     "SMP-241225-0014",
+     "SMP-241225-0016",
+     "SMP-241225-0017",
+     "SMP-241225-0021",
+     "SMP-241226-0025",
+     "SMP-241226-0049",
+     "SMP-241227-0035",
+     "SMP-241229-0001",
+     "SMP-241229-0068",
+     "SMP-241231-0011",
+     "SMP-241231-0021",
+     "SMP-241231-0053",
+     "SMP-250101-0007",
+     "SMP-250101-0017",
+     "SMP-250101-0021",
+     "SMP-250101-0038",
+     "SMP-250101-0041",
+     "SMP-250101-0047",
+     "SMP-250102-0005",
+     "SMP-250102-0059",
+     "SMP-250103-0006",
+     "SMP-250103-0007",
+     "SMP-250104-0049",
+     "SMP-250105-0028",
+     "SMP-250106-0003",
+     "SMP-250106-0008",
+     "SMP-250106-0023",
+     "SMP-250106-0033",
+     "SMP-250107-0027",
+     "SMP-250107-0046",
+     "SMP-250107-0052",
+     "SMP-250107-0061",
+     "SMP-250108-0003",
+     "SMP-250108-0021",
+     "SMP-250109-0018",
+     "SMP-250109-0042",
+     "SMP-250110-0043",
+     "SMP-250110-0045",
+     "SMP-250112-0035",
+     "SMP-250113-0003",
+     "SMP-250113-0026",
+     "SMP-250113-0054",
+     "SMP-250115-0023",
+     "SMP-250116-0026",
+     "SMP-250116-0041",
+     "SMP-250117-0010",
+     "SMP-250117-0011",
+     "SMP-250118-0078",
+     "SMP-250120-0004",
+     "SMP-250120-0006",
+     "SMP-250121-0010",
+     "SMP-250122-0002",
+     "SMP-250123-0029",
+     "SMP-250124-0033",
+     "SMP-250124-0042",
+     "SMP-250124-0045",
+     "SMP-250125-0021",
+     "SMP-250127-0030",
+     "SMP-250128-0011",
+     "SMP-250128-0013",
+     "SMP-250128-0030",
+     "SMP-250128-0034",
+     "SMP-250131-0001",
+     "SMP-250131-0020",
+     "SMP-250131-0037",
+     "SMP-250131-0040",
+     "SMP-250203-0030",
+     "SMP-250203-0031",
+     "SMP-250206-0001",
+     "SMP-250206-0004",
+     "SMP-250206-0008",
+     "SMP-250206-0016",
+     "SMP-250207-0041",
+     "SMP-250207-0043",
+     "SMP-250208-0026",
+     "SMP-250208-0042",
+     "SMP-250210-0002",
+     "SMP-250210-0029",
+     "SMP-250211-0041",
+     "SMP-250212-0020",
+     "SMP-250212-0026",
+     "SMP-250213-0021",
+     "SMP-250213-0033",
+     "SMP-250214-0018",
+     "SMP-250214-0037",
+     "SMP-250214-0045",
+     "SMP-250215-0016",
+     "SMP-250215-0038",
+     "SMP-250217-0024",
+     "SMP-250218-0028",
+     "SMP-250219-0019",
+     "SMP-250219-0028",
+     "SMP-250219-0033",
+     "SMP-250219-0051",
+     "SMP-250219-0055",
+     "SMP-250221-0029",
+     "SMP-250221-0031",
+     "SMP-250222-0040",
+     "SMP-250222-0043",
+     "SMP-250224-0002",
+     "SMP-250224-0019",
+     "SMP-250224-0026",
+     "SMP-250224-0037",
+     "SMP-250224-0041",
+     "SMP-250225-0027",
+     "SMP-250225-0032",
+     "SMP-250227-0003",
+     "SMP-250228-0009",
+     "SMP-250228-0021",
+     "SMP-250228-0051",
+     "SMP-250302-0010",
+     "SMP-250302-0023",
+     "SMP-250303-0009",
+     "SMP-250303-0011",
+     "SMP-250303-0025",
+     "SMP-250303-0037",
+     "SMP-250305-0010",
+     "SMP-250305-0028",
+     "SMP-250305-0037",
+     "SMP-250306-0003",
+     "SMP-250306-0006",
+     "SMP-250306-0012",
+     "SMP-250306-0036",
+     "SMP-250308-0020",
+     "SMP-250309-0016",
+     "SMP-250310-0002",
+     "SMP-250311-0015",
+     "SMP-250311-0022",
+     "SMP-250312-0022",
+     "SMP-250312-0036",
+     "SMP-250312-0048",
+     "SMP-250313-0005",
+     "SMP-250313-0014",
+     "SMP-250313-0032",
+     "SMP-250313-0037",
+     "SMP-250313-0042",
+     "SMP-250313-0060",
+     "SMP-250314-0033",
+     "SMP-250314-0038",
+     "SMP-250315-0002",
+     "SMP-250315-0004",
+     "SMP-250315-0005",
+     "SMP-250316-0025",
+     "SMP-250317-0006",
+     "SMP-250317-0028",
+     "SMP-250319-0004",
+     "SMP-250319-0036",
+     "SMP-250321-0003",
+     "SMP-250321-0008",
+     "SMP-250321-0012",
+     "SMP-250321-0037",
+     "SMP-250321-0044",
+     "SMP-250321-0056",
+     "SMP-250322-0042",
+     "SMP-250322-0073",
+     "SMP-250323-0023",
+     "SMP-250324-0045",
+     "SMP-250325-0013",
+     "SMP-250325-0035",
+     "SMP-250326-0012",
+     "SMP-250326-0031",
+     "SMP-250327-0003",
+     "SMP-250327-0004",
+     "SMP-250327-0022",
+     "SMP-250328-0013",
+     "SMP-250328-0048",
+     "SMP-250328-0059",
+     "SMP-250401-0003",
+     "SMP-250403-0021",
+     "SMP-250404-0041",
+     "SMP-250404-0051",
+     "SMP-250405-0025",
+     "SMP-250405-0038",
+     "SMP-250405-0057",
+     "SMP-250407-0019",
+     "SMP-250407-0021",
+     "SMP-250408-0006",
+     "SMP-250408-0021",
+     "SMP-250408-0028",
+     "SMP-250410-0008",
+     "SMP-250410-0017",
+     "SMP-250411-0013",
+     "SMP-250411-0027",
+     "SMP-250411-0040",
+     "SMP-250411-0041",
+     "SMP-250414-0015",
+     "SMP-250414-0031",
+     "SMP-250414-0044",
+     "SMP-250415-0012",
+     "SMP-250415-0021",
+     "SMP-250415-0022",
+     "SMP-250415-0031",
+     "SMP-250416-0022",
+     "SMP-250416-0034",
+     "SMP-250416-0039",
+     "SMP-250417-0004",
+     "SMP-250417-0025",
+     "SMP-250417-0040",
+     "SMP-250419-0034",
+     "SMP-250420-0006",
+     "SMP-250422-0011",
+     "SMP-250422-0014",
+     "SMP-250422-0029",
+     "SMP-250422-0034",
+     "SMP-250423-0009",
+     "SMP-250423-0020",
+     "SMP-250423-0041",
+     "SMP-250424-0004",
+     "SMP-250424-0006",
+     "SMP-250424-0011",
+     "SMP-250424-0014",
+     "SMP-250424-0034",
+     "SMP-250425-0045",
+     "SMP-250428-0010",
+     "SMP-250429-0018",
+     "SMP-250429-0026",
+     "SMP-250429-0029",
+     "SMP-250502-0018",
+     "SMP-250502-0029",
+     "SMP-250502-0037",
+     "SMP-250503-0014",
+     "SMP-250503-0049",
+     "SMP-250505-0002",
+     "SMP-250505-0018",
+     "SMP-250507-0010",
+     "SMP-250507-0021",
+     "SMP-250508-0002",
+     "SMP-250508-0019",
+     "SMP-250508-0040",
+     "SMP-250509-0020",
+     "SMP-250512-0016",
+     "SMP-250512-0025",
+     "SMP-250512-0041",
+     "SMP-250514-0007",
+     "SMP-250515-0031",
+     "SMP-250515-0042",
+     "SMP-250516-0012",
+     "SMP-250516-0017",
+     "SMP-250516-0020",
+     "SMP-250516-0037",
+     "SMP-250517-0014",
+     "SMP-250517-0022",
+     "SMP-250517-0040",
+     "SMP-250517-0042",
+     "SMP-250517-0047",
+     "SMP-250520-0025",
+     "SMP-250520-0035",
+     "SMP-250521-0004",
+     "SMP-250522-0020",
+     "SMP-250522-0043",
+     "SMP-250524-0029",
+     "SMP-250526-0027",
+     "SMP-250526-0032",
+     "SMP-250528-0004",
+     "SMP-250528-0043",
+     "SMP-250529-0005",
+     "SMP-250529-0025",
+     "SMP-250530-0010",
+     "SMP-250530-0019",
+     "SMP-250530-0020",
+     "SMP-250530-0031",
+     "SMP-250530-0047",
+     "SMP-250531-0017",
+     "SMP-250531-0027",
+     "SMP-250603-0023",
+     "SMP-250603-0030",
+     "SMP-250604-0003",
+     "SMP-250605-0008",
+     "SMP-250605-0024",
+     "SMP-250605-0031",
+     "SMP-250607-0001",
+     "SMP-250607-0008",
+     "SMP-250609-0014",
+     "SMP-250609-0021",
+     "SMP-250609-0024",
+     "SMP-250610-0002",
+     "SMP-250610-0018",
+     "SMP-250610-0019",
+     "SMP-250611-0033",
+     "SMP-250612-0022",
+     "SMP-250612-0030",
+     "SMP-250612-0042",
+     "SMP-250613-0009",
+     "SMP-250613-0050",
+     "SMP-250614-0015",
+     "SMP-250615-0001",
+     "SMP-250615-0016",
+     "SMP-250616-0024",
+     "SMP-250616-0027",
+     "SMP-250617-0008",
+     "SMP-250617-0024",
+     "SMP-250617-0046",
+     "SMP-250619-0019",
+     "SMP-250619-0023",
+     "SMP-250619-0026",
+     "SMP-250619-0038",
+     "SMP-250620-0012",
+     "SMP-250620-0024",
+     "SMP-250621-0019",
+     "SMP-250621-0025",
+     "SMP-250621-0042",
+     "SMP-250622-0015",
+     "SMP-250624-0016",
+     "SMP-250624-0026",
+     "SMP-250624-0029",
+     "SMP-250626-0004",
+     "SMP-250626-0021",
+     "SMP-250626-0025",
+     "SMP-250627-0047",
+     "SMP-250629-0019",
+     "SMP-250629-0038",
+     "SMP-250630-0031",
+     "SMP-250630-0032",
+     "SMP-250701-0008",
+     "SMP-250702-0007",
+     "SMP-250702-0020",
+     "SMP-250702-0026",
+     "SMP-250703-0017",
+     "SMP-250703-0020",
+     "SMP-250703-0031",
+     "SMP-250704-0002",
+     "SMP-250704-0029",
+     "SMP-250705-0022",
+     "SMP-250705-0037",
+     "SMP-250706-0011",
+     "SMP-250708-0003",
+     "SMP-250708-0015",
+     "SMP-250708-0022",
+     "SMP-250709-0003",
+     "SMP-250709-0020",
+     "SMP-250709-0047",
+     "SMP-250710-0026",
+     "SMP-250711-0013",
+     "SMP-250711-0033",
+     "SMP-250711-0036",
+     "SMP-250713-0056",
+     "SMP-250715-0018",
+     "SMP-250716-0003",
+     "SMP-250717-0004",
+     "SMP-250717-0015",
+     "SMP-250718-0003",
+     "SMP-250718-0031",
+     "SMP-250719-0037",
+     "SMP-250719-0045",
+     "SMP-250721-0015",
+     "SMP-250722-0023",
+     "SMP-250723-0023",
+     "SMP-250724-0007",
+     "SMP-250724-0027",
+     "SMP-250726-0001",
+     "SMP-250726-0027",
+     "SMP-250727-0011",
+     "SMP-250727-0026",
+     "SMP-250727-0051",
+     "SMP-250728-0007",
+     "SMP-250728-0024",
+     "SMP-250729-0019",
+     "SMP-250729-0031",
+     "SMP-250729-0032",
+     "SMP-250729-0041",
+     "SMP-250730-0027",
+     "SMP-250731-0021",
+     "SMP-250801-0032",
+     "SMP-250801-0040",
+     "SMP-250802-0047",
+     "SMP-250802-0050",
+     "SMP-250804-0012",
+     "SMP-250804-0017",
+     "SMP-250804-0020",
+     "SMP-250805-0004",
+     "SMP-250805-0007",
+     "SMP-250806-0007",
+     "SMP-250806-0026",
+     "SMP-250806-0040",
+     "SMP-250808-0013",
+     "SMP-250808-0022",
+     "SMP-250808-0039",
+     "SMP-250811-0014",
+     "SMP-250811-0028",
+     "SMP-250812-0031",
+     "SMP-250813-0001",
+     "SMP-250813-0007",
+     "SMP-250813-0036",
+     "SMP-250813-0049",
+     "SMP-250815-0013",
+     "SMP-250815-0018",
+     "SMP-250815-0033",
+     "SMP-250815-0035",
+     "SMP-250815-0038",
+     "SMP-250815-0050",
+     "SMP-250819-0005",
+     "SMP-250819-0018",
+     "SMP-250821-0005",
+     "SMP-250821-0006",
+     "SMP-250821-0026",
+     "SMP-250822-0001",
+     "SMP-250822-0049",
+     "SMP-250823-0040",
+     "SMP-250825-0001",
+     "SMP-250825-0014",
+     "SMP-250825-0018",
+     "SMP-250826-0005",
+     "SMP-250826-0011",
+     "SMP-250826-0028",
+     "SMP-250827-0025",
+     "SMP-250827-0029",
+     "SMP-250827-0043",
+     "SMP-250829-0035",
+     "SMP-250829-0039",
+     "SMP-250830-0030",
+     "SMP-250901-0026",
+     "SMP-250902-0004",
+     "SMP-250902-0023",
+     "SMP-250902-0034",
+     "SMP-250903-0001",
+     "SMP-250903-0003",
+     "SMP-250903-0004",
+     "SMP-250903-0014",
+     "SMP-250904-0021",
+     "SMP-250904-0030",
+     "SMP-250904-0038",
+     "SMP-250904-0040",
+     "SMP-250905-0006",
+     "SMP-250906-0028",
+     "SMP-250907-0047",
+     "SMP-250908-0011",
+     "SMP-250908-0015",
+     "SMP-250908-0019",
+     "SMP-250909-0007",
+     "SMP-250909-0016",
+     "SMP-250909-0017",
+     "SMP-250909-0033",
+     "SMP-250910-0022",
+     "SMP-250910-0027",
+     "SMP-250910-0033",
+     "SMP-250910-0034",
+     "SMP-250912-0026",
+     "SMP-250912-0061",
+     "SMP-250913-0014",
+     "SMP-250914-0005",
+     "SMP-250914-0022",
+     "SMP-250914-0050",
+     "SMP-250915-0023",
+     "SMP-250915-0027",
+     "SMP-250915-0041",
+     "SMP-250916-0009",
+     "SMP-250916-0037",
+     "SMP-250916-0041",
+     "SMP-250916-0052",
+     "SMP-250917-0027",
+     "SMP-250917-0037",
+     "SMP-250917-0053",
+     "SMP-250918-0038",
+     "SMP-250918-0046",
+     "SMP-250918-0048",
+     "SMP-250919-0024",
+     "SMP-250919-0028",
+     "SMP-250919-0071",
+     "SMP-250920-0011",
+     "SMP-250920-0020",
+     "SMP-250922-0032",
+     "SMP-250923-0023",
+     "SMP-250923-0031",
+     "SMP-250923-0043",
+     "SMP-250924-0010",
+     "SMP-250924-0034",
+     "SMP-250925-0003",
+     "SMP-250926-0046",
+     "SMP-250927-0035",
+     "SMP-250927-0058",
+     "SMP-250928-0034",
+     "SMP-250929-0009",
+     "SMP-250929-0014",
+     "SMP-250929-0031",
+     "SMP-250929-0043",
+     "SMP-250930-0020",
+     "SMP-250930-0024",
+     "SMP-251002-0028",
+     "SMP-251002-0034",
+     "SMP-251004-0040",
+     "SMP-251006-0001",
+     "SMP-251006-0012",
+     "SMP-251007-0042",
+     "SMP-251008-0009",
+     "SMP-251008-0011",
+     "SMP-251008-0023",
+     "SMP-251009-0015",
+     "SMP-251009-0029",
+     "SMP-251009-0050",
+     "SMP-251010-0009",
+     "SMP-251010-0017",
+     "SMP-251010-0035",
+     "SMP-251013-0007",
+     "SMP-251013-0019",
+     "SMP-251013-0031",
+     "SMP-251014-0028",
+     "SMP-251015-0040",
+     "SMP-251016-0028",
+     "SMP-251017-0012",
+     "SMP-251017-0032",
+     "SMP-251017-0039",
+     "SMP-251017-0058",
+     "SMP-251018-0022",
+     "SMP-251018-0041",
+     "SMP-251018-0049",
+     "SMP-251020-0014",
+     "SMP-251020-0015",
+     "SMP-251020-0022",
+     "SMP-251020-0034",
+     "SMP-251021-0004",
+     "SMP-251021-0031",
+     "SMP-251022-0012",
+     "SMP-251022-0026",
+     "SMP-251022-0041",
+     "SMP-251023-0009",
+     "SMP-251023-0019",
+     "SMP-251024-0027",
+     "SMP-251024-0030",
+     "SMP-251025-0015",
+     "SMP-251025-0018",
+     "SMP-251027-0024",
+     "SMP-251028-0004",
+     "SMP-251028-0026",
+     "SMP-251029-0006",
+     "SMP-251029-0009",
+     "SMP-251030-0011",
+     "SMP-251031-0014",
+     "SMP-251102-0009",
+     "SMP-251103-0007",
+     "SMP-251104-0008",
+     "SMP-251105-0044",
+     "SMP-251106-0003",
+     "SMP-251106-0025",
+     "SMP-251107-0014",
+     "SMP-251107-0030",
+     "SMP-251108-0060",
+     "SMP-251109-0011",
+     "SMP-251110-0008",
+     "SMP-251110-0017",
+     "SMP-251110-0018",
+     "SMP-251110-0029",
+     "SMP-251111-0019",
+     "SMP-251112-0039",
+     "SMP-251112-0040",
+     "SMP-251113-0014",
+     "SMP-251114-0020",
+     "SMP-251114-0029",
+     "SMP-251114-0032",
+     "SMP-251114-0055",
+     "SMP-251115-0025",
+     "SMP-251115-0036",
+     "SMP-251115-0050",
+     "SMP-251117-0015",
+     "SMP-251117-0027",
+     "SMP-251118-0012",
+     "SMP-251118-0013",
+     "SMP-251118-0018",
+     "SMP-251118-0025",
+     "SMP-251119-0020",
+     "SMP-251120-0008",
+     "SMP-251120-0019",
+     "SMP-251122-0039",
+     "SMP-251124-0022",
+     "SMP-251124-0039",
+     "SMP-251125-0004",
+     "SMP-251125-0007",
+     "SMP-251127-0040",
+     "SMP-251128-0006",
+     "SMP-251128-0022",
+     "SMP-251128-0025",
+     "SMP-251128-0034",
+     "SMP-251129-0044",
+     "SMP-251201-0014",
+     "SMP-251201-0016",
+     "SMP-251203-0035",
+     "SMP-251204-0001",
+     "SMP-251205-0002",
+     "SMP-251205-0005",
+     "SMP-251205-0010",
+     "SMP-251205-0015",
+     "SMP-251205-0024",
+     "SMP-251205-0045",
+     "SMP-251205-0046",
+     "SMP-251205-0048",
+     "SMP-251208-0027",
+     "SMP-251209-0001",
+     "SMP-251210-0046",
+     "SMP-251211-0011",
+     "SMP-251212-0044",
+     "SMP-251212-0065",
+     "SMP-251213-0010",
+     "SMP-251213-0045",
+     "SMP-251213-0051",
+     "SMP-251215-0009",
+     "SMP-251215-0042",
+     "SMP-251216-0003",
+     "SMP-251216-0010",
+     "SMP-251216-0046",
+     "SMP-251217-0006",
+     "SMP-251217-0009",
+     "SMP-251218-0002",
+     "SMP-251218-0014",
+     "SMP-251218-0039",
+     "SMP-251218-0042",
+     "SMP-251218-0053",
+     "SMP-251219-0015",
+     "SMP-251219-0023",
+     "SMP-251220-0036",
+     "SMP-251220-0048",
+     "SMP-251221-0004",
+     "SMP-251221-0015",
+     "SMP-251222-0004",
+     "SMP-251222-0009",
+     "SMP-251222-0036",
+     "SMP-251223-0027",
+     "SMP-251223-0030",
+     "SMP-251224-0030",
+     "SMP-251224-0035",
+     "SMP-251226-0012",
+     "SMP-251226-0026",
+     "SMP-251226-0039",
+     "SMP-251226-0040",
+     "SMP-251226-0044",
+     "SMP-251228-0004",
+     "SMP-251228-0037",
+     "SMP-251228-0046",
+     "SMP-251229-0002",
+     "SMP-251229-0017",
+     "SMP-251230-0006",
+     "SMP-251230-0007",
+     "SMP-251231-0010",
+     "SMP-251231-0012",
+     "SMP-251231-0032",
+     "SMP-260101-0004",
+     "SMP-260101-0026",
+     "SMP-260102-0017",
+     "SMP-260102-0035",
+     "SMP-260102-0055",
+     "SMP-260102-0059",
+     "SMP-260103-0032",
+     "SMP-260105-0023",
+     "SMP-260106-0003",
+     "SMP-260106-0018",
+     "SMP-260106-0042",
+     "SMP-260107-0046",
+     "SMP-260107-0057",
+     "SMP-260107-0063",
+     "SMP-260109-0019",
+     "SMP-260109-0046",
+     "SMP-260109-0052",
+     "SMP-260109-0065",
+     "SMP-260111-0048",
+     "SMP-260112-0029",
+     "SMP-260112-0037",
+     "SMP-260112-0044",
+     "SMP-260113-0052",
+     "SMP-260114-0003",
+     "SMP-260114-0054",
+     "SMP-260115-0057",
+     "SMP-260115-0061",
+     "SMP-260116-0009",
+     "SMP-260116-0039",
+     "SMP-260116-0068",
+     "SMP-260116-0072",
+     "SMP-260117-0017",
+     "SMP-260117-0064",
+     "SMP-260118-0021",
+     "SMP-260118-0070",
+     "SMP-260118-0088",
+     "SMP-260119-0034",
+     "SMP-260119-0043",
+     "SMP-260120-0017",
+     "SMP-260120-0022",
+     "SMP-260120-0028",
+     "SMP-260121-0010",
+     "SMP-260121-0020",
+     "SMP-260121-0028",
+     "SMP-260121-0066",
+     "SMP-260121-0077",
+     "SMP-260122-0004",
+     "SMP-260122-0021",
+     "SMP-260122-0050",
+     "SMP-260122-0064",
+     "SMP-260123-0017",
+     "SMP-260123-0036",
+     "SMP-260123-0051",
+     "SMP-260123-0064",
+     "SMP-260126-0013",
+     "SMP-260126-0020",
+     "SMP-260126-0034",
+     "SMP-260126-0038",
+     "SMP-260126-0046",
+     "SMP-260126-0050",
+     "SMP-260126-0051",
+     "SMP-260127-0005",
+     "SMP-260127-0022",
+     "SMP-260128-0019",
+     "SMP-260128-0046",
+     "SMP-260129-0035",
+     "SMP-260130-0032",
+     "SMP-260130-0052",
+     "SMP-260131-0042",
+     "SMP-260131-0082",
+     "SMP-260131-0092",
+     "SMP-260201-0029",
+     "SMP-260202-0022",
+     "SMP-260202-0028",
+     "SMP-260203-0010",
+     "SMP-260203-0020",
+     "SMP-260203-0021",
+     "SMP-260203-0030",
+     "SMP-260203-0043",
+     "SMP-260203-0077",
+     "SMP-260204-0055",
+     "SMP-260204-0070",
+     "SMP-260205-0010",
+     "SMP-260205-0023",
+     "SMP-260206-0002",
+     "SMP-260206-0029",
+     "SMP-260206-0037",
+     "SMP-260207-0022",
+     "SMP-260207-0027",
+     "SMP-260207-0031",
+     "SMP-260207-0032",
+     "SMP-260207-0061",
+     "SMP-260209-0051",
+     "SMP-260210-0003",
+     "SMP-260210-0061",
+     "SMP-260211-0003",
+     "SMP-260212-0016",
+     "SMP-260212-0034",
+     "SMP-260212-0048",
+     "SMP-260212-0064",
+     "SMP-260213-0039",
+     "SMP-260213-0061",
+     "SMP-260214-0063",
+     "SMP-260214-0071",
+     "SMP-260216-0009",
+     "SMP-260216-0022",
+     "SMP-260216-0041",
+     "SMP-260216-0055",
+     "SMP-260219-0029",
+     "SMP-260220-0010",
+     "SMP-260220-0037",
+     "SMP-260220-0041",
+     "SMP-260220-0042",
+     "SMP-260221-0025",
+     "SMP-260221-0037",
+     "SMP-260223-0009",
+     "SMP-260223-0054",
+     "SMP-260224-0029",
+     "SMP-260224-0036",
+     "SMP-260224-0044",
+     "SMP-260224-0047",
+     "SMP-260225-0009",
+     "SMP-260225-0031",
+     "SMP-260225-0047",
+     "SMP-260225-0051",
+     "SMP-260226-0052",
+     "SMP-260226-0054",
+     "SMP-260227-0024",
+     "SMP-260227-0050",
+     "SMP-260228-0016",
+     "SMP-260228-0022",
+     "SMP-260301-0049",
+     "SMP-260303-0019",
+     "SMP-260303-0059",
+     "SMP-260304-0007",
+     "SMP-260304-0017",
+     "SMP-260304-0039",
+     "SMP-260305-0006",
+     "SMP-260305-0008",
+     "SMP-260305-0023",
+     "SMP-260306-0001",
+     "SMP-260306-0012",
+     "SMP-260306-0033",
+     "SMP-260307-0033",
+     "SMP-260309-0011",
+     "SMP-260309-0048",
+     "SMP-260311-0004",
+     "SMP-260311-0006",
+     "SMP-260311-0024",
+     "SMP-260311-0061",
+     "SMP-260312-0013",
+     "SMP-260312-0021",
+     "SMP-260312-0053",
+     "SMP-260313-0023",
+     "SMP-260313-0050",
+     "SMP-260314-0005",
+     "SMP-260316-0009",
+     "SMP-260316-0015",
+     "SMP-260316-0060",
+     "SMP-260317-0052",
+     "SMP-260318-0007",
+     "SMP-260318-0010",
+     "SMP-260318-0031",
+     "SMP-260318-0033",
+     "SMP-260318-0052",
+     "SMP-260319-0015",
+     "SMP-260319-0051",
+     "SMP-260320-0018",
+     "SMP-260320-0065",
+     "SMP-260323-0003",
+     "SMP-260323-0016",
+     "SMP-260323-0019",
+     "SMP-260324-0021",
+     "SMP-260325-0010",
+     "SMP-260325-0012",
+     "SMP-260325-0018",
+     "SMP-260325-0032",
+     "SMP-260327-0008",
+     "SMP-260327-0036",
+     "SMP-260328-0008",
+     "SMP-260328-0025",
+     "SMP-260328-0035",
+     "SMP-260330-0009",
+     "SMP-260330-0015",
+     "SMP-260330-0025",
+     "SMP-260331-0003",
+     "SMP-260401-0009",
+     "SMP-260401-0031",
+     "SMP-260402-0001",
+     "SMP-260402-0002",
+     "SMP-260402-0023",
+     "SMP-260403-0006",
+     "SMP-260403-0014",
+     "SMP-260403-0043",
+     "SMP-260405-0004",
+     "SMP-260406-0040",
+     "SMP-260407-0015",
+     "SMP-260407-0018",
+     "SMP-260407-0020",
+     "SMP-260407-0038",
+     "SMP-260407-0043",
+     "SMP-260408-0011",
+     "SMP-260409-0026",
+     "SMP-260409-0029",
+     "SMP-260409-0034",
+     "SMP-260411-0008",
+     "SMP-260411-0059",
+     "SMP-260412-0005",
+     "SMP-260413-0020",
+     "SMP-260413-0028",
+     "SMP-260414-0024",
+     "SMP-260414-0027",
+     "SMP-260414-0032",
+     "SMP-260414-0041",
+     "SMP-260415-0017",
+     "SMP-260416-0043",
+     "SMP-260416-0044",
+     "SMP-260417-0033",
+     "SMP-260417-0038",
+     "SMP-260418-0066",
+     "SMP-260419-0027",
+     "SMP-260420-0006",
+     "SMP-260421-0036",
+     "SMP-260422-0028",
+     "SMP-260422-0031",
+     "SMP-260423-0015",
+     "SMP-260423-0034",
+     "SMP-260424-0020",
+     "SMP-260425-0028",
+     "SMP-260425-0056",
+     "SMP-260427-0016",
+     "SMP-260427-0026",
+     "SMP-260427-0038",
+     "SMP-260428-0007",
+     "SMP-260428-0021",
+     "SMP-260428-0034",
+     "SMP-260429-0032",
+     "SMP-260429-0046",
+     "SMP-260429-0048",
+     "SMP-260430-0022",
+     "SMP-260430-0030",
+     "SMP-260501-0034",
+     "SMP-260502-0003",
+     "SMP-260502-0034",
+     "SMP-260504-0001",
+     "SMP-260504-0011",
+     "SMP-260504-0012",
+     "SMP-260505-0011",
+     "SMP-260508-0012",
+     "SMP-260509-0053",
+     "SMP-260511-0010",
+     "SMP-260511-0032",
+     "SMP-260511-0039",
+     "SMP-260512-0022",
+     "SMP-260513-0002",
+     "SMP-260513-0043",
+     "SMP-260514-0034",
+     "SMP-260515-0024",
+     "SMP-260516-0055",
+     "SMP-260517-0023",
+     "SMP-260518-0023",
+     "SMP-260519-0011",
+     "SMP-260519-0021",
+     "SMP-260519-0028",
+     "SMP-260520-0017",
+     "SMP-260520-0034",
+     "SMP-260521-0038",
+     "SMP-260522-0005",
+     "SMP-260522-0022",
+     "SMP-260522-0032",
+     "SMP-260522-0053",
+     "SMP-260523-0025",
+     "SMP-260525-0012",
+     "SMP-260525-0024",
+     "SMP-260527-0007",
+     "SMP-260527-0034",
+     "SMP-260528-0016",
+     "SMP-260528-0042",
+     "SMP-260529-0024",
+     "SMP-260529-0025",
+     "SMP-260529-0043",
+     "SMP-260529-0053",
+     "SMP-260530-0045",
+     "SMP-260530-0059",
+     "SMP-260601-0024",
+     "SMP-260601-0026",
+     "SMP-260602-0007",
+     "SMP-260602-0026",
+     "SMP-260602-0042",
+     "SMP-260603-0047",
+     "SMP-260603-0052",
+     "SMP-260604-0025",
+     "SMP-260604-0028",
+     "SMP-260604-0035",
+     "SMP-260605-0017",
+     "SMP-260605-0030",
+     "SMP-260605-0038",
+     "SMP-260605-0040",
+     "SMP-260606-0013",
+     "SMP-260608-0003",
+     "SMP-260608-0024",
+     "SMP-260608-0030",
+     "SMP-260608-0040",
+     "SMP-260609-0008",
+     "SMP-260609-0043",
+     "SMP-260609-0044",
+     "SMP-260610-0013",
+     "SMP-260611-0014",
+     "SMP-260612-0008",
+     "SMP-260613-0015",
+     "SMP-260613-0043",
+     "SMP-260613-0052",
+     "SMP-260615-0001",
+     "SMP-260615-0016",
+     "SMP-260615-0017",
+     "SMP-260615-0046",
+     "SMP-260617-0004",
+     "SMP-260617-0013",
+     "SMP-260617-0017",
+     "SMP-260617-0025",
+     "SMP-260618-0030",
+     "SMP-260618-0038",
+     "SMP-260619-0011",
+     "SMP-260619-0022",
+     "SMP-260621-0010",
+     "SMP-260623-0027",
+     "SMP-260624-0019",
+     "SMP-260624-0039",
+     "SMP-260625-0032",
+     "SMP-260626-0028",
+     "SMP-260626-0035",
+     "SMP-260627-0002",
+     "SMP-260627-0019",
+     "SMP-260627-0020",
+     "SMP-260627-0029",
+     "SMP-260629-0019",
+     "SMP-260629-0022",
+     "SMP-260701-0001",
+     "SMP-260701-0023",
+     "SMP-260702-0019",
+     "SMP-260702-0041",
+     "SMP-260702-0050",
+     "SMP-260703-0007",
+     "SMP-260703-0058",
+     "SMP-260704-0004",
+     "SMP-260704-0011",
+     "SMP-260704-0013",
+     "SMP-260705-0036",
+     "SMP-260706-0011",
+     "SMP-260707-0012",
+     "SMP-260707-0026",
+     "SMP-260708-0002",
+     "SMP-260708-0027",
+     "SMP-260708-0033",
+     "SMP-260710-0009",
+     "SMP-260710-0016",
+     "SMP-260710-0017",
+     "SMP-260710-0021",
+     "SMP-260711-0008",
+     "SMP-260711-0014",
+     "SMP-260713-0028",
+     "SMP-260714-0030",
+     "SMP-260714-0035",
+     "SMP-260716-0021",
+     "SMP-260717-0019",
+     "SMP-260717-0027",
+     "SMP-260717-0034",
+     "SMP-260717-0042",
+     "SMP-260718-0011",
+     "SMP-260718-0016",
+     "SMP-260718-0018",
+     "SMP-260718-0027",
+     "SMP-260720-0011",
+     "SMP-260720-0013",
+     "SMP-260720-0028",
+     "SMP-260721-0012",
+     "SMP-260721-0014",
+     "SMP-260721-0036",
+     "SMP-260721-0039",
+     "SMP-260722-0008",
+     "SMP-260722-0010",
+     "SMP-260722-0024",
+     "SMP-260723-0017",
+     "SMP-260723-0034",
+     "SMP-260724-0007",
+     "SMP-260724-0008",
+     "SMP-260724-0016",
+     "SMP-260724-0017",
+     "SMP-260727-0009",
+     "SMP-260727-0013",
+     "SMP-260727-0048",
+     "SMP-260728-0011",
+     "SMP-260728-0032",
+     "SMP-260729-0029",
+     "SMP-260729-0034",
+     "SMP-260730-0005",
+     "SMP-260730-0030",
+     "SMP-260730-0033",
+     "SMP-260730-0049",
+     "SMP-260731-0003",
+     "SMP-260731-0012",
+     "SMP-260731-0029",
+     "SMP-260731-0040",
+     "SMP-260801-0050",
+     "SMP-260803-0027",
+     "SMP-260804-0002",
+     "SMP-260804-0015",
+     "SMP-260805-0003",
+     "SMP-260805-0017",
+     "SMP-260806-0037",
+     "SMP-260806-0039",
+     "SMP-260808-0030",
+     "SMP-260808-0066",
+     "SMP-260810-0006",
+     "SMP-260810-0031",
+     "SMP-260812-0001",
+     "SMP-260812-0038",
+     "SMP-260813-0003",
+     "SMP-260813-0006",
+     "SMP-260813-0011",
+     "SMP-260813-0024",
+     "SMP-260814-0001",
+     "SMP-260814-0017",
+     "SMP-260814-0034",
+     "SMP-260814-0040",
+     "SMP-260815-0009",
+     "SMP-260816-0046",
+     "SMP-260817-0002",
+     "SMP-260817-0008",
+     "SMP-260817-0025",
+     "SMP-260818-0010",
+     "SMP-260818-0035",
+     "SMP-260818-0037",
+     "SMP-260819-0011",
+     "SMP-260819-0030",
+     "SMP-260819-0032",
+     "SMP-260819-0046",
+     "SMP-260821-0019",
+     "SMP-260821-0041",
+     "SMP-260821-0049",
+     "SMP-260821-0051",
+     "SMP-260824-0002",
+     "SMP-260824-0017",
+     "SMP-260824-0032",
+     "SMP-260825-0009",
+     "SMP-260825-0037",
+     "SMP-260825-0041",
+     "SMP-260825-0047",
+     "SMP-260826-0021",
+     "SMP-260826-0022",
+     "SMP-260827-0017",
+     "SMP-260901-0001",
+     "SMP-260901-0008",
+     "SMP-260901-0040",
+     "SMP-260902-0022",
+     "SMP-260903-0001",
+     "SMP-260903-0002",
+     "SMP-260903-0033",
+     "SMP-260903-0037",
+     "SMP-260903-0048",
+     "SMP-260904-0046",
+     "SMP-260906-0047",
+     "SMP-260907-0009",
+     "SMP-260907-0043",
+     "SMP-260908-0005",
+     "SMP-260908-0046",
+     "SMP-260909-0028",
+     "SMP-260909-0039",
+     "SMP-260909-0044",
+     "SMP-260910-0022",
+     "SMP-260910-0054",
+     "SMP-260911-0001",
+     "SMP-260911-0017",
+     "SMP-260911-0030",
+     "SMP-260911-0049",
+     "SMP-260911-0066",
+     "SMP-260912-0014",
+     "SMP-260912-0032",
+     "SMP-260914-0030",
+     "SMP-260914-0031",
+     "SMP-260915-0018",
+     "SMP-260916-0020",
+     "SMP-260916-0026",
+     "SMP-260916-0033",
+     "SMP-260916-0034",
+     "SMP-260916-0041",
+     "SMP-260917-0002",
+     "SMP-260917-0019",
+     "SMP-260917-0038",
+     "SMP-260918-0008",
+     "SMP-260918-0032",
+     "SMP-260918-0033",
+     "SMP-260918-0043",
+     "SMP-260919-0005",
+     "SMP-260919-0058",
+     "SMP-260920-0025",
+     "SMP-260920-0043",
+     "SMP-260921-0006",
+     "SMP-260921-0029",
+     "SMP-260922-0006",
+     "SMP-260922-0010",
+     "SMP-260922-0021",
+     "SMP-260923-0027",
+     "SMP-260923-0046",
+     "SMP-260923-0047",
+     "SMP-260924-0003",
+     "SMP-260924-0018",
+     "SMP-260924-0046",
+     "SMP-260925-0002",
+     "SMP-260925-0012",
+     "SMP-260925-0028",
+     "SMP-260925-0033",
+     "SMP-260925-0062",
+     "SMP-260926-0032",
+     "SMP-260926-0039",
+     "SMP-260927-0020",
+     "SMP-260928-0006",
+     "SMP-260929-0009",
+     "SMP-260930-0011",
+     "SMP-260930-0015",
+     "SMP-260930-0021",
+     "SMP-260930-0024",
+     "SMP-260930-0031",
+     "SMP-261001-0007",
+     "SMP-261001-0012",
+     "SMP-261002-0002",
+     "SMP-261002-0040",
+     "SMP-261002-0060",
+     "SMP-261003-0023",
+     "SMP-261003-0024",
+     "SMP-261003-0061",
+     "SMP-261004-0020",
+     "SMP-261005-0048",
+     "SMP-261005-0049",
+     "SMP-261006-0001",
+     "SMP-261006-0029",
+     "SMP-261007-0007",
+     "SMP-261007-0036",
+     "SMP-261008-0011",
+     "SMP-261008-0042",
+     "SMP-261008-0049",
+     "SMP-261009-0004",
+     "SMP-261009-0018",
+     "SMP-261009-0038",
+     "SMP-261010-0037",
+     "SMP-261010-0047",
+     "SMP-261012-0009",
+     "SMP-261012-0034",
+     "SMP-261013-0002",
+     "SMP-261013-0004",
+     "SMP-261013-0011",
+     "SMP-261013-0028",
+     "SMP-261013-0035",
+     "SMP-261014-0029",
+     "SMP-261015-0009",
+     "SMP-261015-0017",
+     "SMP-261016-0002",
+     "SMP-261016-0003",
+     "SMP-261016-0005",
+     "SMP-261016-0011",
+     "SMP-261016-0044",
+     "SMP-261017-0030",
+     "SMP-261017-0045",
+     "SMP-261017-0060",
+     "SMP-261018-0012",
+     "SMP-261019-0028",
+     "SMP-261020-0027",
+     "SMP-261020-0044",
+     "SMP-261021-0002",
+     "SMP-261021-0008",
+     "SMP-261021-0022",
+     "SMP-261021-0037",
+     "SMP-261021-0048",
+     "SMP-261022-0005",
+     "SMP-261022-0012",
+     "SMP-261022-0016",
+     "SMP-261022-0051",
+     "SMP-261023-0057",
+     "SMP-261024-0050",
+     "SMP-261024-0084",
+     "SMP-261026-0010",
+     "SMP-261027-0025",
+     "SMP-261027-0035",
+     "SMP-261027-0054",
+     "SMP-261028-0037",
+     "SMP-261028-0045",
+     "SMP-261029-0009",
+     "SMP-261029-0027",
+     "SMP-261030-0020",
+     "SMP-261030-0021",
+     "SMP-261030-0055",
+     "SMP-261031-0013",
+     "SMP-261031-0026",
+     "SMP-261102-0008",
+     "SMP-261102-0022",
+     "SMP-261102-0030",
+     "SMP-261102-0039",
+     "SMP-261102-0046",
+     "SMP-261104-0007",
+     "SMP-261104-0018",
+     "SMP-261104-0036",
+     "SMP-261105-0009",
+     "SMP-261105-0017",
+     "SMP-261106-0053",
+     "SMP-261108-0058",
+     "SMP-261109-0032",
+     "SMP-261110-0003",
+     "SMP-261110-0038",
+     "SMP-261110-0039",
+     "SMP-261110-0045",
+     "SMP-261111-0003",
+     "SMP-261111-0006",
+     "SMP-261112-0006",
+     "SMP-261112-0019",
+     "SMP-261113-0048",
+     "SMP-261114-0046",
+     "SMP-261115-0001",
+     "SMP-261116-0001",
+     "SMP-261116-0008",
+     "SMP-261116-0016",
+     "SMP-261116-0042",
+     "SMP-261117-0031",
+     "SMP-261117-0038",
+     "SMP-261119-0007",
+     "SMP-261119-0009",
+     "SMP-261119-0015",
+     "SMP-261119-0023",
+     "SMP-261119-0038",
+     "SMP-261119-0044",
+     "SMP-261121-0007",
+     "SMP-261123-0031",
+     "SMP-261125-0003",
+     "SMP-261125-0014",
+     "SMP-261125-0021",
+     "SMP-261126-0030",
+     "SMP-261126-0037",
+     "SMP-261126-0041",
+     "SMP-261127-0037",
+     "SMP-261127-0039",
+     "SMP-261127-0040",
+     "SMP-261128-0020",
+     "SMP-261128-0045",
+     "SMP-261129-0022",
+     "SMP-261129-0067",
+     "SMP-261130-0024",
+     "SMP-261130-0025",
+     "SMP-261130-0032",
+     "SMP-261130-0044",
+     "SMP-261130-0045",
+     "SMP-261201-0005",
+     "SMP-261201-0036",
+     "SMP-261202-0010",
+     "SMP-261202-0012",
+     "SMP-261202-0027",
+     "SMP-261202-0044",
+     "SMP-261203-0017",
+     "SMP-261203-0020",
+     "SMP-261203-0025",
+     "SMP-261204-0026",
+     "SMP-261204-0054"
+    ]
+   }
+  },
+  {
+   "id": "quotes.extraction",
+   "tickets": [
+    "06",
+    "09"
+   ],
+   "check": "Reading the Supplier chats extracts every true quote (item, pack, price, minimum, valid-until, source line): precision and recall against this list",
+   "planted": {
+    "quotes": [
+     "quote:flour-cake",
+     "quote:flour-bread-wrong",
+     "quote:flour-caster",
+     "quote:flour-rice",
+     "quote:flour-bread-right",
+     "quote:flour-sack-per-kg",
+     "quote:flour-cake-nov",
+     "quote:dairy-butter-july",
+     "quote:dairy-butter-dec",
+     "quote:dairy-cream-dec",
+     "quote:dairy-butter-counter",
+     "quote:dairy-cheese-per-kg",
+     "quote:choc-dark",
+     "quote:choc-cocoa500",
+     "quote:choc-cocoa1-over",
+     "quote:pack-box8",
+     "quote:pack-board8",
+     "quote:pack-jar-wrong",
+     "quote:pack-jar-right",
+     "quote:pack-mooncake-box",
+     "quote:tools-tart-mould",
+     "quote:tools-cookie-press",
+     "quote:tools-tin8",
+     "quote:jam-tub5",
+     "quote:jam-per-kg-small",
+     "quote:jam-lotus-tub",
+     "quote:jam-lotus-kg"
+    ]
+   },
+   "observed": {
+    "count": 27
+   }
+  },
+  {
+   "id": "quotes.corrections",
+   "tickets": [
+    "06",
+    "09"
+   ],
+   "check": "A price corrected later in the thread is replaced by the correction, not kept as a second price",
+   "planted": {
+    "corrections": [
+     {
+      "correct": "quote:flour-bread-right",
+      "replaces": "quote:flour-bread-wrong"
+     },
+     {
+      "correct": "quote:pack-jar-right",
+      "replaces": "quote:pack-jar-wrong"
+     }
+    ]
+   },
+   "observed": {}
+  },
+  {
+   "id": "quotes.over-baseline",
+   "tickets": [
+    "06"
+   ],
+   "check": "The quote 15% above the Supplier's own baseline is flagged",
+   "planted": {
+    "quote": [
+     "quote:choc-cocoa1-over"
+    ],
+    "overBaseline": 1.15
+   },
+   "observed": {
+    "overBaseline": [
+     1.15
+    ]
+   }
+  },
+  {
+   "id": "calendar.festivals",
+   "tickets": [
+    "15"
+   ],
+   "check": "CNY and Mid-Autumn 2027 are computed as 6 Feb and 15 Sep; Raya, Haji and Deepavali come from the confirmed (gazetted) list",
+   "planted": {
+    "festivals": [
+     {
+      "festival": "cny",
+      "name": "Chinese New Year",
+      "day1": "2024-02-10",
+      "source": "computed (new moon and solar term, China time); checked against the HKO lunar-date API in the research note"
+     },
+     {
+      "festival": "raya",
+      "name": "Hari Raya Aidilfitri",
+      "day1": "2024-04-10",
+      "source": "gazetted list via timeanddate.com (secondary)"
+     },
+     {
+      "festival": "haji",
+      "name": "Hari Raya Haji",
+      "day1": "2024-06-17",
+      "source": "gazetted list via timeanddate.com (secondary)"
+     },
+     {
+      "festival": "mid-autumn",
+      "name": "Mid-Autumn Festival",
+      "day1": "2024-09-17",
+      "source": "computed (new moon and solar term, China time); checked against the HKO lunar-date API in the research note"
+     },
+     {
+      "festival": "deepavali",
+      "name": "Deepavali",
+      "day1": "2024-10-31",
+      "source": "gazetted list via timeanddate.com (secondary)"
+     },
+     {
+      "festival": "christmas",
+      "name": "Christmas",
+      "day1": "2024-12-25",
+      "source": "fixed date"
+     },
+     {
+      "festival": "cny",
+      "name": "Chinese New Year",
+      "day1": "2025-01-29",
+      "source": "computed (new moon and solar term, China time); checked against the HKO lunar-date API in the research note"
+     },
+     {
+      "festival": "raya",
+      "name": "Hari Raya Aidilfitri",
+      "day1": "2025-03-31",
+      "source": "gazetted list via timeanddate.com (secondary)"
+     },
+     {
+      "festival": "haji",
+      "name": "Hari Raya Haji",
+      "day1": "2025-06-07",
+      "source": "gazetted list via timeanddate.com (secondary)"
+     },
+     {
+      "festival": "mid-autumn",
+      "name": "Mid-Autumn Festival",
+      "day1": "2025-10-06",
+      "source": "computed (new moon and solar term, China time); checked against the HKO lunar-date API in the research note"
+     },
+     {
+      "festival": "deepavali",
+      "name": "Deepavali",
+      "day1": "2025-10-20",
+      "source": "gazetted list via timeanddate.com (secondary)"
+     },
+     {
+      "festival": "christmas",
+      "name": "Christmas",
+      "day1": "2025-12-25",
+      "source": "fixed date"
+     },
+     {
+      "festival": "cny",
+      "name": "Chinese New Year",
+      "day1": "2026-02-17",
+      "source": "computed (new moon and solar term, China time); checked against the HKO lunar-date API in the research note"
+     },
+     {
+      "festival": "raya",
+      "name": "Hari Raya Aidilfitri",
+      "day1": "2026-03-21",
+      "source": "gazetted list via Bank Muamalat's printed 2026 list (as planned)"
+     },
+     {
+      "festival": "haji",
+      "name": "Hari Raya Haji",
+      "day1": "2026-05-27",
+      "source": "gazetted list via Bank Muamalat's printed 2026 list (as planned)"
+     },
+     {
+      "festival": "mid-autumn",
+      "name": "Mid-Autumn Festival",
+      "day1": "2026-09-25",
+      "source": "computed (new moon and solar term, China time); checked against the HKO lunar-date API in the research note"
+     },
+     {
+      "festival": "deepavali",
+      "name": "Deepavali",
+      "day1": "2026-11-08",
+      "source": "gazetted list via Bank Muamalat's printed 2026 list (as planned)"
+     },
+     {
+      "festival": "christmas",
+      "name": "Christmas",
+      "day1": "2026-12-25",
+      "source": "fixed date"
+     },
+     {
+      "festival": "cny",
+      "name": "Chinese New Year",
+      "day1": "2027-02-06",
+      "source": "computed (new moon and solar term, China time); checked against the HKO lunar-date API in the research note"
+     },
+     {
+      "festival": "raya",
+      "name": "Hari Raya Aidilfitri",
+      "day1": "2027-03-10",
+      "source": "gazetted list via FMM circular GI/15/2026 (subject to change)"
+     },
+     {
+      "festival": "haji",
+      "name": "Hari Raya Haji",
+      "day1": "2027-05-17",
+      "source": "gazetted list via FMM circular GI/15/2026 (subject to change)"
+     },
+     {
+      "festival": "mid-autumn",
+      "name": "Mid-Autumn Festival",
+      "day1": "2027-09-15",
+      "source": "computed (new moon and solar term, China time); checked against the HKO lunar-date API in the research note"
+     },
+     {
+      "festival": "deepavali",
+      "name": "Deepavali",
+      "day1": "2027-10-28",
+      "source": "gazetted list via FMM circular GI/15/2026 (subject to change)"
+     },
+     {
+      "festival": "christmas",
+      "name": "Christmas",
+      "day1": "2027-12-25",
+      "source": "fixed date"
+     }
+    ]
+   },
+   "observed": {}
+  }
+ ],
+ "quotes": [
+  {
+   "sku": "SMP-0001",
+   "product": "SMP-Mawar Cake flour 1 kg",
+   "packUnits": 12,
+   "packLabel": "carton 12 × 1 kg",
+   "packPrice": 52.1,
+   "unitPrice": 4.3417,
+   "per": "pack",
+   "statedPrice": 52.1,
+   "minimum": {
+    "kind": "rm",
+    "value": 300
+   },
+   "validFrom": null,
+   "validUntil": "2026-01-31",
+   "freeDeliveryAbove": 500,
+   "variants": [],
+   "language": "ms",
+   "id": "quote:flour-cake",
+   "supplier": "SMP-Kilang Tepung Seri Jaya",
+   "file": "chats/WhatsApp Chat with SMP-Kilang Tepung Seri Jaya.txt",
+   "line": 3,
+   "messageId": null,
+   "quotedOn": "2026-01-05",
+   "supersedes": null,
+   "supersededBy": null,
+   "baselineUnitCost": 4.34,
+   "overBaseline": 1
+  },
+  {
+   "sku": "SMP-0002",
+   "product": "SMP-Mawar Bread flour 1 kg",
+   "packUnits": 12,
+   "packLabel": "carton 12 × 1 kg",
+   "packPrice": 52.3,
+   "unitPrice": 4.3583,
+   "per": "pack",
+   "statedPrice": 52.3,
+   "minimum": {
+    "kind": "rm",
+    "value": 300
+   },
+   "validFrom": null,
+   "validUntil": "2026-01-31",
+   "freeDeliveryAbove": 500,
+   "variants": [
+    "corrected-later"
+   ],
+   "language": "ms",
+   "id": "quote:flour-bread-wrong",
+   "supplier": "SMP-Kilang Tepung Seri Jaya",
+   "file": "chats/WhatsApp Chat with SMP-Kilang Tepung Seri Jaya.txt",
+   "line": 4,
+   "messageId": null,
+   "quotedOn": "2026-01-05",
+   "supersedes": null,
+   "supersededBy": "quote:flour-bread-right",
+   "baselineUnitCost": 4.26,
+   "overBaseline": 1.02
+  },
+  {
+   "sku": "SMP-0018",
+   "product": "SMP-Manis Jaya Caster sugar 1 kg",
+   "packUnits": 20,
+   "packLabel": "bale 20 × 1 kg",
+   "packPrice": 66,
+   "unitPrice": 3.3,
+   "per": "pack",
+   "statedPrice": 66,
+   "minimum": {
+    "kind": "rm",
+    "value": 300
+   },
+   "validFrom": null,
+   "validUntil": "2026-01-31",
+   "freeDeliveryAbove": 500,
+   "variants": [
+    "two-quotes-one-line"
+   ],
+   "language": "ms",
+   "id": "quote:flour-caster",
+   "supplier": "SMP-Kilang Tepung Seri Jaya",
+   "file": "chats/WhatsApp Chat with SMP-Kilang Tepung Seri Jaya.txt",
+   "line": 4,
+   "messageId": null,
+   "quotedOn": "2026-01-05",
+   "supersedes": null,
+   "supersededBy": null,
+   "baselineUnitCost": 3.3,
+   "overBaseline": 1
+  },
+  {
+   "sku": "SMP-0012",
+   "product": "SMP-Bintang Gandum Rice flour 500 g",
+   "packUnits": 20,
+   "packLabel": "carton 20 × 500 g",
+   "packPrice": 40.2,
+   "unitPrice": 2.01,
+   "per": "pack",
+   "statedPrice": 40.2,
+   "minimum": {
+    "kind": "rm",
+    "value": 300
+   },
+   "validFrom": null,
+   "validUntil": "2026-01-31",
+   "freeDeliveryAbove": 500,
+   "variants": [
+    "typo"
+   ],
+   "language": "ms",
+   "id": "quote:flour-rice",
+   "supplier": "SMP-Kilang Tepung Seri Jaya",
+   "file": "chats/WhatsApp Chat with SMP-Kilang Tepung Seri Jaya.txt",
+   "line": 7,
+   "messageId": null,
+   "quotedOn": "2026-01-05",
+   "supersedes": null,
+   "supersededBy": null,
+   "baselineUnitCost": 2.01,
+   "overBaseline": 1
+  },
+  {
+   "sku": "SMP-0002",
+   "product": "SMP-Mawar Bread flour 1 kg",
+   "packUnits": 12,
+   "packLabel": "carton 12 × 1 kg",
+   "packPrice": 51.1,
+   "unitPrice": 4.2583,
+   "per": "pack",
+   "statedPrice": 51.1,
+   "minimum": {
+    "kind": "rm",
+    "value": 300
+   },
+   "validFrom": null,
+   "validUntil": "2026-01-31",
+   "freeDeliveryAbove": 500,
+   "variants": [
+    "correction"
+   ],
+   "language": "ms",
+   "id": "quote:flour-bread-right",
+   "supplier": "SMP-Kilang Tepung Seri Jaya",
+   "file": "chats/WhatsApp Chat with SMP-Kilang Tepung Seri Jaya.txt",
+   "line": 8,
+   "messageId": null,
+   "quotedOn": "2026-01-05",
+   "supersedes": "quote:flour-bread-wrong",
+   "supersededBy": null,
+   "baselineUnitCost": 4.26,
+   "overBaseline": 1
+  },
+  {
+   "sku": "SMP-0007",
+   "product": "SMP-Bintang Gandum Plain flour 25 kg sack",
+   "packUnits": 1,
+   "packLabel": "sack 25 kg",
+   "packPrice": 59.25,
+   "unitPrice": 59.25,
+   "per": "kg",
+   "statedPrice": 2.37,
+   "minimum": null,
+   "validFrom": "2026-11-01",
+   "validUntil": null,
+   "freeDeliveryAbove": null,
+   "variants": [
+    "per-kg"
+   ],
+   "language": "ms",
+   "id": "quote:flour-sack-per-kg",
+   "supplier": "SMP-Kilang Tepung Seri Jaya",
+   "file": "chats/WhatsApp Chat with SMP-Kilang Tepung Seri Jaya.txt",
+   "line": 10,
+   "messageId": null,
+   "quotedOn": "2026-11-02",
+   "supersedes": null,
+   "supersededBy": null,
+   "baselineUnitCost": 59.28,
+   "overBaseline": 1
+  },
+  {
+   "sku": "SMP-0001",
+   "product": "SMP-Mawar Cake flour 1 kg",
+   "packUnits": 12,
+   "packLabel": "carton 12 × 1 kg",
+   "packPrice": 53.2,
+   "unitPrice": 4.4333,
+   "per": "pack",
+   "statedPrice": 53.2,
+   "minimum": null,
+   "validFrom": null,
+   "validUntil": "2026-11-30",
+   "freeDeliveryAbove": null,
+   "variants": [
+    "expiry"
+   ],
+   "language": "ms",
+   "id": "quote:flour-cake-nov",
+   "supplier": "SMP-Kilang Tepung Seri Jaya",
+   "file": "chats/WhatsApp Chat with SMP-Kilang Tepung Seri Jaya.txt",
+   "line": 11,
+   "messageId": null,
+   "quotedOn": "2026-11-02",
+   "supersedes": null,
+   "supersededBy": null,
+   "baselineUnitCost": 4.43,
+   "overBaseline": 1
+  },
+  {
+   "sku": "SMP-0028",
+   "product": "SMP-Lembu Emas Unsalted butter 250 g",
+   "packUnits": 40,
+   "packLabel": "carton 40 × 250 g",
+   "packPrice": 620,
+   "unitPrice": 15.5,
+   "per": "unit",
+   "statedPrice": 15.5,
+   "minimum": null,
+   "validFrom": "2025-07-01",
+   "validUntil": null,
+   "freeDeliveryAbove": null,
+   "variants": [
+    "per-unit",
+    "price-rise-notice"
+   ],
+   "language": "en",
+   "id": "quote:dairy-butter-july",
+   "supplier": "SMP-Sejuk Dairy Supplies",
+   "file": "chats/WhatsApp Chat with SMP-Sejuk Dairy Supplies.txt",
+   "line": 2,
+   "messageId": null,
+   "quotedOn": "2025-06-20",
+   "supersedes": null,
+   "supersededBy": null,
+   "baselineUnitCost": 15.5,
+   "overBaseline": 1
+  },
+  {
+   "sku": "SMP-0028",
+   "product": "SMP-Lembu Emas Unsalted butter 250 g",
+   "packUnits": 40,
+   "packLabel": "carton 40 × 250 g",
+   "packPrice": 626,
+   "unitPrice": 15.65,
+   "per": "pack",
+   "statedPrice": 626,
+   "minimum": null,
+   "validFrom": null,
+   "validUntil": "2025-12-31",
+   "freeDeliveryAbove": 800,
+   "variants": [
+    "expiry"
+   ],
+   "language": "en",
+   "id": "quote:dairy-butter-dec",
+   "supplier": "SMP-Sejuk Dairy Supplies",
+   "file": "chats/WhatsApp Chat with SMP-Sejuk Dairy Supplies.txt",
+   "line": 4,
+   "messageId": null,
+   "quotedOn": "2025-12-01",
+   "supersedes": null,
+   "supersededBy": null,
+   "baselineUnitCost": 15.65,
+   "overBaseline": 1
+  },
+  {
+   "sku": "SMP-0039",
+   "product": "SMP-Susu Sejuk Whipping cream 1 L",
+   "packUnits": 12,
+   "packLabel": "carton 12 × 1 L",
+   "packPrice": 245.9,
+   "unitPrice": 20.4917,
+   "per": "pack",
+   "statedPrice": 245.9,
+   "minimum": null,
+   "validFrom": null,
+   "validUntil": "2025-12-31",
+   "freeDeliveryAbove": 800,
+   "variants": [],
+   "language": "en",
+   "id": "quote:dairy-cream-dec",
+   "supplier": "SMP-Sejuk Dairy Supplies",
+   "file": "chats/WhatsApp Chat with SMP-Sejuk Dairy Supplies.txt",
+   "line": 5,
+   "messageId": null,
+   "quotedOn": "2025-12-01",
+   "supersedes": null,
+   "supersededBy": null,
+   "baselineUnitCost": 20.49,
+   "overBaseline": 1
+  },
+  {
+   "sku": "SMP-0028",
+   "product": "SMP-Lembu Emas Unsalted butter 250 g",
+   "packUnits": 40,
+   "packLabel": "carton 40 × 250 g",
+   "packPrice": 613,
+   "unitPrice": 15.325,
+   "per": "pack",
+   "statedPrice": 613,
+   "minimum": {
+    "kind": "packs",
+    "value": 5
+   },
+   "validFrom": null,
+   "validUntil": "2025-12-31",
+   "freeDeliveryAbove": null,
+   "variants": [
+    "counter-offer-reply"
+   ],
+   "language": "en",
+   "id": "quote:dairy-butter-counter",
+   "supplier": "SMP-Sejuk Dairy Supplies",
+   "file": "chats/WhatsApp Chat with SMP-Sejuk Dairy Supplies.txt",
+   "line": 7,
+   "messageId": null,
+   "quotedOn": "2025-12-01",
+   "supersedes": null,
+   "supersededBy": null,
+   "baselineUnitCost": 15.65,
+   "overBaseline": 0.98
+  },
+  {
+   "sku": "SMP-0042",
+   "product": "SMP-Susu Sejuk Cream cheese block 1 kg",
+   "packUnits": 12,
+   "packLabel": "carton 12 × 1 kg",
+   "packPrice": 463.2,
+   "unitPrice": 38.6,
+   "per": "kg",
+   "statedPrice": 38.6,
+   "minimum": null,
+   "validFrom": null,
+   "validUntil": "2026-12-31",
+   "freeDeliveryAbove": null,
+   "variants": [
+    "per-kg"
+   ],
+   "language": "en",
+   "id": "quote:dairy-cheese-per-kg",
+   "supplier": "SMP-Sejuk Dairy Supplies",
+   "file": "chats/WhatsApp Chat with SMP-Sejuk Dairy Supplies.txt",
+   "line": 8,
+   "messageId": null,
+   "quotedOn": "2026-11-20",
+   "supersedes": null,
+   "supersededBy": null,
+   "baselineUnitCost": 38.6,
+   "overBaseline": 1
+  },
+  {
+   "sku": "SMP-0051",
+   "product": "SMP-Kakao Mas Dark compound chocolate 1 kg",
+   "packUnits": 10,
+   "packLabel": "carton 10 × 1 kg",
+   "packPrice": 305.7,
+   "unitPrice": 30.57,
+   "per": "pack",
+   "statedPrice": 305.7,
+   "minimum": {
+    "kind": "rm",
+    "value": 500
+   },
+   "validFrom": null,
+   "validUntil": "2026-02-28",
+   "freeDeliveryAbove": null,
+   "variants": [],
+   "language": "mixed",
+   "id": "quote:choc-dark",
+   "supplier": "SMP-Kakao Prima Trading",
+   "file": "chats/telegram-SMP-Kakao-Prima-Trading/result.json",
+   "line": null,
+   "messageId": 2,
+   "quotedOn": "2026-02-03",
+   "supersedes": null,
+   "supersededBy": null,
+   "baselineUnitCost": 30.57,
+   "overBaseline": 1
+  },
+  {
+   "sku": "SMP-0049",
+   "product": "SMP-Kakao Mas Cocoa powder 500 g",
+   "packUnits": 20,
+   "packLabel": "carton 20 × 500 g",
+   "packPrice": 462.6,
+   "unitPrice": 23.13,
+   "per": "pack",
+   "statedPrice": 462.6,
+   "minimum": {
+    "kind": "rm",
+    "value": 500
+   },
+   "validFrom": null,
+   "validUntil": "2026-02-28",
+   "freeDeliveryAbove": null,
+   "variants": [
+    "two-quotes-one-message"
+   ],
+   "language": "mixed",
+   "id": "quote:choc-cocoa500",
+   "supplier": "SMP-Kakao Prima Trading",
+   "file": "chats/telegram-SMP-Kakao-Prima-Trading/result.json",
+   "line": null,
+   "messageId": 2,
+   "quotedOn": "2026-02-03",
+   "supersedes": null,
+   "supersededBy": null,
+   "baselineUnitCost": 23.13,
+   "overBaseline": 1
+  },
+  {
+   "sku": "SMP-0050",
+   "product": "SMP-Kakao Mas Cocoa powder 1 kg",
+   "packUnits": 12,
+   "packLabel": "carton 12 × 1 kg",
+   "packPrice": 599.2,
+   "unitPrice": 49.9333,
+   "per": "pack",
+   "statedPrice": 599.2,
+   "minimum": null,
+   "validFrom": null,
+   "validUntil": "2026-12-15",
+   "freeDeliveryAbove": null,
+   "variants": [
+    "over-baseline-15"
+   ],
+   "language": "en",
+   "id": "quote:choc-cocoa1-over",
+   "supplier": "SMP-Kakao Prima Trading",
+   "file": "chats/telegram-SMP-Kakao-Prima-Trading/result.json",
+   "line": null,
+   "messageId": 4,
+   "quotedOn": "2026-11-25",
+   "supersedes": null,
+   "supersededBy": null,
+   "baselineUnitCost": 43.42,
+   "overBaseline": 1.15
+  },
+  {
+   "sku": "SMP-0148",
+   "product": "SMP-Ceria Cake box 8-inch",
+   "packUnits": 50,
+   "packLabel": "bundle of 50",
+   "packPrice": 96.5,
+   "unitPrice": 1.93,
+   "per": "pack",
+   "statedPrice": 96.5,
+   "minimum": null,
+   "validFrom": null,
+   "validUntil": "2026-01-31",
+   "freeDeliveryAbove": 300,
+   "variants": [],
+   "language": "zh",
+   "id": "quote:pack-box8",
+   "supplier": "SMP-Kotak Ceria Packaging",
+   "file": "chats/WhatsApp Chat with SMP-Kotak Ceria Packaging.txt",
+   "line": 3,
+   "messageId": null,
+   "quotedOn": "2026-01-10",
+   "supersedes": null,
+   "supersededBy": null,
+   "baselineUnitCost": 1.93,
+   "overBaseline": 1
+  },
+  {
+   "sku": "SMP-0144",
+   "product": "SMP-Ceria Cake board round 8-inch",
+   "packUnits": 50,
+   "packLabel": "pack of 50",
+   "packPrice": 49.5,
+   "unitPrice": 0.99,
+   "per": "pack",
+   "statedPrice": 49.5,
+   "minimum": null,
+   "validFrom": null,
+   "validUntil": "2026-01-31",
+   "freeDeliveryAbove": 300,
+   "variants": [
+    "two-quotes-one-line"
+   ],
+   "language": "zh",
+   "id": "quote:pack-board8",
+   "supplier": "SMP-Kotak Ceria Packaging",
+   "file": "chats/WhatsApp Chat with SMP-Kotak Ceria Packaging.txt",
+   "line": 3,
+   "messageId": null,
+   "quotedOn": "2026-01-10",
+   "supersedes": null,
+   "supersededBy": null,
+   "baselineUnitCost": 0.99,
+   "overBaseline": 1
+  },
+  {
+   "sku": "SMP-0154",
+   "product": "SMP-Ceria Cookie jar 500 ml",
+   "packUnits": 48,
+   "packLabel": "carton 48 × 500 ml",
+   "packPrice": 926,
+   "unitPrice": 19.2917,
+   "per": "pack",
+   "statedPrice": 926,
+   "minimum": null,
+   "validFrom": null,
+   "validUntil": "2026-01-31",
+   "freeDeliveryAbove": 300,
+   "variants": [
+    "corrected-later"
+   ],
+   "language": "zh",
+   "id": "quote:pack-jar-wrong",
+   "supplier": "SMP-Kotak Ceria Packaging",
+   "file": "chats/WhatsApp Chat with SMP-Kotak Ceria Packaging.txt",
+   "line": 5,
+   "messageId": null,
+   "quotedOn": "2026-01-10",
+   "supersedes": null,
+   "supersededBy": "quote:pack-jar-right",
+   "baselineUnitCost": 1.93,
+   "overBaseline": 10
+  },
+  {
+   "sku": "SMP-0154",
+   "product": "SMP-Ceria Cookie jar 500 ml",
+   "packUnits": 48,
+   "packLabel": "carton 48 × 500 ml",
+   "packPrice": 92.6,
+   "unitPrice": 1.9292,
+   "per": "pack",
+   "statedPrice": 92.6,
+   "minimum": null,
+   "validFrom": null,
+   "validUntil": "2026-01-31",
+   "freeDeliveryAbove": 300,
+   "variants": [
+    "correction"
+   ],
+   "language": "zh",
+   "id": "quote:pack-jar-right",
+   "supplier": "SMP-Kotak Ceria Packaging",
+   "file": "chats/WhatsApp Chat with SMP-Kotak Ceria Packaging.txt",
+   "line": 6,
+   "messageId": null,
+   "quotedOn": "2026-01-10",
+   "supersedes": "quote:pack-jar-wrong",
+   "supersededBy": null,
+   "baselineUnitCost": 1.93,
+   "overBaseline": 1
+  },
+  {
+   "sku": "SMP-0156",
+   "product": "SMP-Ceria Mooncake box 4 pcs",
+   "packUnits": 100,
+   "packLabel": "carton of 100",
+   "packPrice": 248,
+   "unitPrice": 2.48,
+   "per": "pack",
+   "statedPrice": 248,
+   "minimum": null,
+   "validFrom": null,
+   "validUntil": "2026-09-20",
+   "freeDeliveryAbove": null,
+   "variants": [
+    "expiry",
+    "date-without-year"
+   ],
+   "language": "zh",
+   "id": "quote:pack-mooncake-box",
+   "supplier": "SMP-Kotak Ceria Packaging",
+   "file": "chats/WhatsApp Chat with SMP-Kotak Ceria Packaging.txt",
+   "line": 7,
+   "messageId": null,
+   "quotedOn": "2026-08-28",
+   "supersedes": null,
+   "supersededBy": null,
+   "baselineUnitCost": 2.48,
+   "overBaseline": 1
+  },
+  {
+   "sku": "SMP-0110",
+   "product": "SMP-Dapur Ayu Pineapple tart mould 1 pc",
+   "packUnits": 12,
+   "packLabel": "box of 12",
+   "packPrice": 56.9,
+   "unitPrice": 4.7417,
+   "per": "pack",
+   "statedPrice": 56.9,
+   "minimum": null,
+   "validFrom": null,
+   "validUntil": null,
+   "freeDeliveryAbove": null,
+   "variants": [],
+   "language": "mixed",
+   "id": "quote:tools-tart-mould",
+   "supplier": "SMP-Alat Bakeri Global",
+   "file": "chats/WhatsApp Chat with SMP-Alat Bakeri Global.txt",
+   "line": 2,
+   "messageId": null,
+   "quotedOn": "2025-12-08",
+   "supersedes": null,
+   "supersededBy": null,
+   "baselineUnitCost": 4.74,
+   "overBaseline": 1
+  },
+  {
+   "sku": "SMP-0112",
+   "product": "SMP-Dapur Ayu Cookie press 1 pc",
+   "packUnits": 6,
+   "packLabel": "box of 6",
+   "packPrice": 143.64,
+   "unitPrice": 23.94,
+   "per": "unit",
+   "statedPrice": 23.94,
+   "minimum": {
+    "kind": "pcs",
+    "value": 6
+   },
+   "validFrom": null,
+   "validUntil": null,
+   "freeDeliveryAbove": null,
+   "variants": [
+    "per-unit",
+    "two-quotes-one-line"
+   ],
+   "language": "mixed",
+   "id": "quote:tools-cookie-press",
+   "supplier": "SMP-Alat Bakeri Global",
+   "file": "chats/WhatsApp Chat with SMP-Alat Bakeri Global.txt",
+   "line": 2,
+   "messageId": null,
+   "quotedOn": "2025-12-08",
+   "supersedes": null,
+   "supersededBy": null,
+   "baselineUnitCost": 23.94,
+   "overBaseline": 1
+  },
+  {
+   "sku": "SMP-0133",
+   "product": "SMP-Dapur Ayu Round cake tin 8-inch",
+   "packUnits": 24,
+   "packLabel": "carton of 24",
+   "packPrice": 286.6,
+   "unitPrice": 11.9417,
+   "per": "pack",
+   "statedPrice": 286.6,
+   "minimum": null,
+   "validFrom": null,
+   "validUntil": "2026-11-30",
+   "freeDeliveryAbove": null,
+   "variants": [
+    "three-languages",
+    "date-without-year"
+   ],
+   "language": "mixed",
+   "id": "quote:tools-tin8",
+   "supplier": "SMP-Alat Bakeri Global",
+   "file": "chats/WhatsApp Chat with SMP-Alat Bakeri Global.txt",
+   "line": 4,
+   "messageId": null,
+   "quotedOn": "2026-11-15",
+   "supersedes": null,
+   "supersededBy": null,
+   "baselineUnitCost": 11.94,
+   "overBaseline": 1
+  },
+  {
+   "sku": "SMP-0063",
+   "product": "SMP-Mak Teh Pineapple jam (weighed) per kg",
+   "packUnits": 5,
+   "packLabel": "tub 5 kg",
+   "packPrice": 64.9,
+   "unitPrice": 12.98,
+   "per": "pack",
+   "statedPrice": 64.9,
+   "minimum": null,
+   "validFrom": null,
+   "validUntil": null,
+   "freeDeliveryAbove": null,
+   "variants": [],
+   "language": "ms",
+   "id": "quote:jam-tub5",
+   "supplier": "SMP-Jem Nanas Mak Teh",
+   "file": "chats/WhatsApp Chat with SMP-Jem Nanas Mak Teh.txt",
+   "line": 2,
+   "messageId": null,
+   "quotedOn": "2026-01-02",
+   "supersedes": null,
+   "supersededBy": null,
+   "baselineUnitCost": 12.98,
+   "overBaseline": 1
+  },
+  {
+   "sku": "SMP-0063",
+   "product": "SMP-Mak Teh Pineapple jam (weighed) per kg",
+   "packUnits": 5,
+   "packLabel": "tub 5 kg",
+   "packPrice": 71.5,
+   "unitPrice": 14.3,
+   "per": "kg",
+   "statedPrice": 14.3,
+   "minimum": {
+    "kind": "kg-below",
+    "value": 5
+   },
+   "validFrom": null,
+   "validUntil": null,
+   "freeDeliveryAbove": null,
+   "variants": [
+    "per-kg",
+    "two-quotes-one-line"
+   ],
+   "language": "ms",
+   "id": "quote:jam-per-kg-small",
+   "supplier": "SMP-Jem Nanas Mak Teh",
+   "file": "chats/WhatsApp Chat with SMP-Jem Nanas Mak Teh.txt",
+   "line": 2,
+   "messageId": null,
+   "quotedOn": "2026-01-02",
+   "supersedes": null,
+   "supersededBy": null,
+   "baselineUnitCost": 12.98,
+   "overBaseline": 1.1
+  },
+  {
+   "sku": "SMP-0066",
+   "product": "SMP-Mak Teh Lotus paste 500 g tub",
+   "packUnits": 24,
+   "packLabel": "carton 24 × 500 g",
+   "packPrice": 327.1,
+   "unitPrice": 13.6292,
+   "per": "pack",
+   "statedPrice": 327.1,
+   "minimum": null,
+   "validFrom": null,
+   "validUntil": null,
+   "freeDeliveryAbove": null,
+   "variants": [],
+   "language": "ms",
+   "id": "quote:jam-lotus-tub",
+   "supplier": "SMP-Jem Nanas Mak Teh",
+   "file": "chats/WhatsApp Chat with SMP-Jem Nanas Mak Teh.txt",
+   "line": 3,
+   "messageId": null,
+   "quotedOn": "2026-01-02",
+   "supersedes": null,
+   "supersededBy": null,
+   "baselineUnitCost": 13.63,
+   "overBaseline": 1
+  },
+  {
+   "sku": "SMP-0065",
+   "product": "SMP-Mak Teh White lotus paste (weighed) per kg",
+   "packUnits": 5,
+   "packLabel": "tub 5 kg",
+   "packPrice": 117.1,
+   "unitPrice": 23.42,
+   "per": "pack",
+   "statedPrice": 117.1,
+   "minimum": null,
+   "validFrom": null,
+   "validUntil": null,
+   "freeDeliveryAbove": null,
+   "variants": [
+    "festival-lead-time"
+   ],
+   "language": "ms",
+   "id": "quote:jam-lotus-kg",
+   "supplier": "SMP-Jem Nanas Mak Teh",
+   "file": "chats/WhatsApp Chat with SMP-Jem Nanas Mak Teh.txt",
+   "line": 5,
+   "messageId": null,
+   "quotedOn": "2026-08-20",
+   "supersedes": null,
+   "supersededBy": null,
+   "baselineUnitCost": 23.41,
+   "overBaseline": 1
+  }
+ ],
+ "festivals": [
+  {
+   "festival": "cny",
+   "name": "Chinese New Year",
+   "day1": "2024-02-10",
+   "source": "computed (new moon and solar term, China time); checked against the HKO lunar-date API in the research note"
+  },
+  {
+   "festival": "raya",
+   "name": "Hari Raya Aidilfitri",
+   "day1": "2024-04-10",
+   "source": "gazetted list via timeanddate.com (secondary)"
+  },
+  {
+   "festival": "haji",
+   "name": "Hari Raya Haji",
+   "day1": "2024-06-17",
+   "source": "gazetted list via timeanddate.com (secondary)"
+  },
+  {
+   "festival": "mid-autumn",
+   "name": "Mid-Autumn Festival",
+   "day1": "2024-09-17",
+   "source": "computed (new moon and solar term, China time); checked against the HKO lunar-date API in the research note"
+  },
+  {
+   "festival": "deepavali",
+   "name": "Deepavali",
+   "day1": "2024-10-31",
+   "source": "gazetted list via timeanddate.com (secondary)"
+  },
+  {
+   "festival": "christmas",
+   "name": "Christmas",
+   "day1": "2024-12-25",
+   "source": "fixed date"
+  },
+  {
+   "festival": "cny",
+   "name": "Chinese New Year",
+   "day1": "2025-01-29",
+   "source": "computed (new moon and solar term, China time); checked against the HKO lunar-date API in the research note"
+  },
+  {
+   "festival": "raya",
+   "name": "Hari Raya Aidilfitri",
+   "day1": "2025-03-31",
+   "source": "gazetted list via timeanddate.com (secondary)"
+  },
+  {
+   "festival": "haji",
+   "name": "Hari Raya Haji",
+   "day1": "2025-06-07",
+   "source": "gazetted list via timeanddate.com (secondary)"
+  },
+  {
+   "festival": "mid-autumn",
+   "name": "Mid-Autumn Festival",
+   "day1": "2025-10-06",
+   "source": "computed (new moon and solar term, China time); checked against the HKO lunar-date API in the research note"
+  },
+  {
+   "festival": "deepavali",
+   "name": "Deepavali",
+   "day1": "2025-10-20",
+   "source": "gazetted list via timeanddate.com (secondary)"
+  },
+  {
+   "festival": "christmas",
+   "name": "Christmas",
+   "day1": "2025-12-25",
+   "source": "fixed date"
+  },
+  {
+   "festival": "cny",
+   "name": "Chinese New Year",
+   "day1": "2026-02-17",
+   "source": "computed (new moon and solar term, China time); checked against the HKO lunar-date API in the research note"
+  },
+  {
+   "festival": "raya",
+   "name": "Hari Raya Aidilfitri",
+   "day1": "2026-03-21",
+   "source": "gazetted list via Bank Muamalat's printed 2026 list (as planned)"
+  },
+  {
+   "festival": "haji",
+   "name": "Hari Raya Haji",
+   "day1": "2026-05-27",
+   "source": "gazetted list via Bank Muamalat's printed 2026 list (as planned)"
+  },
+  {
+   "festival": "mid-autumn",
+   "name": "Mid-Autumn Festival",
+   "day1": "2026-09-25",
+   "source": "computed (new moon and solar term, China time); checked against the HKO lunar-date API in the research note"
+  },
+  {
+   "festival": "deepavali",
+   "name": "Deepavali",
+   "day1": "2026-11-08",
+   "source": "gazetted list via Bank Muamalat's printed 2026 list (as planned)"
+  },
+  {
+   "festival": "christmas",
+   "name": "Christmas",
+   "day1": "2026-12-25",
+   "source": "fixed date"
+  },
+  {
+   "festival": "cny",
+   "name": "Chinese New Year",
+   "day1": "2027-02-06",
+   "source": "computed (new moon and solar term, China time); checked against the HKO lunar-date API in the research note"
+  },
+  {
+   "festival": "raya",
+   "name": "Hari Raya Aidilfitri",
+   "day1": "2027-03-10",
+   "source": "gazetted list via FMM circular GI/15/2026 (subject to change)"
+  },
+  {
+   "festival": "haji",
+   "name": "Hari Raya Haji",
+   "day1": "2027-05-17",
+   "source": "gazetted list via FMM circular GI/15/2026 (subject to change)"
+  },
+  {
+   "festival": "mid-autumn",
+   "name": "Mid-Autumn Festival",
+   "day1": "2027-09-15",
+   "source": "computed (new moon and solar term, China time); checked against the HKO lunar-date API in the research note"
+  },
+  {
+   "festival": "deepavali",
+   "name": "Deepavali",
+   "day1": "2027-10-28",
+   "source": "gazetted list via FMM circular GI/15/2026 (subject to change)"
+  },
+  {
+   "festival": "christmas",
+   "name": "Christmas",
+   "day1": "2027-12-25",
+   "source": "fixed date"
+  }
+ ]
+}
