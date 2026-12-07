@@ -195,3 +195,8 @@
   - 顺序：先单独跑迁移（输出 `migrations applied on the Postgres server`，线上现在到 `0055`），再部署。`vercel.json` 备份到 scratchpad，部署时换成 `vercel.hobby.json`，部署后还原并用 `cmp` 核对。
   - 部署前：类型检查和边界检查通过。全部测试 2005 条里 8 条失败后修掉：7 条是测试还断言旧的 sample 措辞（其中 `SAMPLE_LABEL` 是写进生成数据文件的标签，被整句替换误改，已改回原文），1 条是 `review-round5` 整套一起跑时超时。修完只重跑了受影响的 39 个测试文件（413 条全过），没有再整套重跑。
   - 部署后：`/api/heartbeat` 204，`/shop` 200（页面上是「Trial mode: …」，没有 Sample 字样），两个登录页 200，`/owner` 200（跳登录的指令在页面流里），不带密钥的 Telegram webhook 401，最近 10 分钟日志没有错误。登录后的页面没有在线上看过。
+- **评审两轮后的修复上线，并推到 main（2026-12-08 早上，部署 `stockvia-o8mfpgztm`，提交 `8121c4f`，用户说「你先帮我部署吧」「然后也帮我 push 去 main 一下」）**：带上 ILMU 按店主说的商品和数量建采购草稿（Q65）、两轮评审的修复（`reviews/2026-12-08-manual-purchase-ilmu.md`）、另一个会话的「在 Telegram 回答供应商」和设置页改动。
+  - 迁移 `0055_supplier_telegram_username`（另一个会话的）和 `0056_purchase_line_totals` 先单独跑，看到成功后才部署。
+  - 完整检查 2016 个测试，只有 `review-round5` 在整套一起跑时超时。第 2 轮评审之后的修复没有再进浏览器走一遍。
+  - 部署后：心跳 204，网店和两个登录页 200，没登录访问 `/owner/buy` 只有跳登录页的指令、没有店主数据。登录后的页面没在线上看过。
+  - 提交前扫过：没有 `.env`、密钥样式的字符串或超过 20MB 的文件。`main` 从 `9675c45` 快进到 `8121c4f`，`stockvia-final-merge` 同步推送。这次提交之后改的文件（包括这条记录）还没提交。
